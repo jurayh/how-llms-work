@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 1 · The Transformer — How LLMs Work</title>
-<meta name="description" content="How LLMs Work, Chapter 1: a visual, interactive explanation of how a Transformer language model works — communicate, compute, repeat.">
+<title>Chapter 1: The Transformer · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 1: a visual, interactive explanation of how a Transformer language model works: communicate, compute, repeat.">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -181,7 +181,7 @@
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · The Transformer</span></div>
     <h1>How a Transformer <em>thinks.</em></h1>
-    <p class="sub">One idea, repeated many times. Tap through the tour — then go deeper: tensors, activations, encoder vs. decoder, and the KV cache.</p>
+    <p class="sub">One idea, repeated many times. Tap through the tour first, then go deeper: tensors, activations, encoder vs. decoder, and the KV cache.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Communicate</b></div>
       <div class="m2"><small>II</small><b>Compute</b></div>
@@ -197,7 +197,7 @@
   <section class="panel" data-panel="0">
     <p class="kicker">Step 1 · The whole job</p>
     <h2>It only ever predicts the next token</h2>
-    <p class="lead">A language model reads everything so far and scores what could come next. Pick a word — then it does the same thing again. <b>Writing is this loop, run thousands of times.</b></p>
+    <p class="lead">A language model reads everything so far and scores what could come next. Pick a word, and it does the same thing again. <b>Writing is this loop, run thousands of times.</b></p>
     <div class="card">
       <div class="sentence" id="seqsentence"></div>
       <div class="bars" id="seqbars"></div>
@@ -206,7 +206,7 @@
     </div>
     <div class="takeaway">There is no separate “writing” module. Fluency, facts and reasoning all have to live inside <b>“what token comes next, given everything before it?”</b></div>
     <details><summary>What is a token?</summary>
-      <p>A token is a chunk of text — often a word piece like <i>un-</i>, <i>-believ-</i>, <i>-able</i>, sometimes a whole word, sometimes punctuation. A model has a fixed vocabulary of tens or hundreds of thousands of tokens, and everything it reads or writes is a sequence of them.</p>
+      <p>A token is a chunk of text, often a word piece like <i>un-</i>, <i>-believ-</i>, <i>-able</i>, sometimes a whole word, sometimes punctuation. A model has a fixed vocabulary of tens or hundreds of thousands of tokens, and everything it reads or writes is a sequence of them.</p>
     </details>
   </section>
 
@@ -214,7 +214,7 @@
   <section class="panel" data-panel="1">
     <p class="kicker">Step 2 · Words become numbers</p>
     <h2>Each token becomes a list of numbers</h2>
-    <p class="lead">The model cannot work with letters, so each token is looked up in a giant table and turned into a <b>vector</b> — thousands of numbers that encode how the token behaves. Similar tokens end up with similar vectors. Tap a token:</p>
+    <p class="lead">The model cannot work with letters, so each token is looked up in a giant table and turned into a <b>vector</b>: thousands of numbers that encode how the token behaves. Similar tokens end up with similar vectors. Tap a token:</p>
     <div class="card">
       <div class="chips" id="embchips"></div>
       <div class="seg teal" style="margin-top:16px">
@@ -225,7 +225,7 @@
         <div>
           <h3 id="embtitle"></h3>
           <div class="vec" id="embvec"></div>
-          <p class="small">8 numbers shown; a real model uses thousands. No single number means “is an animal” — meaning is spread across all of them.</p>
+          <p class="small">8 numbers shown; a real model uses thousands. No single number means “is an animal”. Meaning is spread across all of them.</p>
         </div>
         <div>
           <h3>Meaning has geography</h3>
@@ -234,7 +234,7 @@
         </div>
       </div>
     </div>
-    <div class="takeaway">Notice the two <b>the</b>s: same meaning, different position — so the model also mixes in <b>where</b> each token sits. Order is information.</div>
+    <div class="takeaway">Notice the two <b>the</b>s: same meaning, different position, so the model also mixes in <b>where</b> each token sits. Order is information.</div>
   </section>
 
   <!-- 3 · ATTENTION -->
@@ -259,18 +259,18 @@
       <div id="attmatrix"></div>
       <p class="small" id="attnote" style="text-align:center"></p>
       <div class="qkv">
-        <div class="q"><b>Query — “what I’m looking for”</b><span>Each token broadcasts a question, e.g. <i>it</i> asks: “which noun do I refer to?”</span></div>
-        <div class="k"><b>Key — “what I offer”</b><span>Each token advertises what it contains, e.g. <i>animal</i> offers: “I’m a living thing, a subject.”</span></div>
-        <div class="v"><b>Value — “what I pass along”</b><span>When a query matches a key, that token’s value flows into the asker, in proportion to the match.</span></div>
+        <div class="q"><b>Query: “what I’m looking for”</b><span>Each token broadcasts a question, e.g. <i>it</i> asks: “which noun do I refer to?”</span></div>
+        <div class="k"><b>Key: “what I offer”</b><span>Each token advertises what it contains, e.g. <i>animal</i> offers: “I’m a living thing, a subject.”</span></div>
+        <div class="v"><b>Value: “what I pass along”</b><span>When a query matches a key, that token’s value flows into the asker, in proportion to the match.</span></div>
       </div>
       <h3 style="margin-top:18px">Inside one head, in order</h3>
       <div class="stageflow" id="attflow"></div>
       <div class="partdetail" id="attflowdetail"></div>
     </div>
-    <div class="takeaway">Attention is a <b>soft lookup</b>: instead of picking one token, it blends many, weighted by relevance. Dozens of heads do this in parallel, each tracking a different kind of relationship. And a token may only look <b>backwards</b> — the future is masked out, because predicting it is the whole job.</div>
+    <div class="takeaway">Attention is a <b>soft lookup</b>: instead of picking one token, it blends many, weighted by relevance. Dozens of heads do this in parallel, each tracking a different kind of relationship. And a token may only look <b>backwards</b>. The future is masked out, because predicting it is the whole job.</div>
     <details><summary>The one formula</summary>
       <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d) · V</div>
-      <p>Match every query against every key (QKᵀ), turn matches into weights that sum to 1 (softmax), then take the weighted blend of values (· V). That is genuinely all of it — everything else is learned tables that produce Q, K and V from each token’s vector.</p>
+      <p>Match every query against every key (QKᵀ), turn matches into weights that sum to 1 (softmax), then take the weighted blend of values (· V). That really is all of it. Everything else is learned tables that produce Q, K and V from each token’s vector.</p>
     </details>
   </section>
 
@@ -284,9 +284,9 @@
       <div class="bars" id="mlpbars"></div>
       <p class="hint">Illustrative features. In a real model these patterns are learned, distributed, and rarely this tidy.</p>
     </div>
-    <div class="takeaway">Attention moves information <b>between</b> tokens; the MLP transforms it <b>within</b> a token. Much of what a model “knows” — facts, associations, habits — is stored in these MLP weights.</div>
+    <div class="takeaway">Attention moves information <b>between</b> tokens; the MLP transforms it <b>within</b> a token. Much of what a model “knows” (facts, associations, habits) is stored in these MLP weights.</div>
     <details><summary>Why “alone” matters</summary>
-      <p>The same MLP is applied to every position independently, which is what makes Transformers fast to train on GPUs: thousands of tokens processed in parallel. Attention is the only place tokens exchange information — which is why the communicate/compute split is the right mental model.</p>
+      <p>The same MLP is applied to every position independently, which is what makes Transformers fast to train on GPUs: thousands of tokens processed in parallel. Attention is the only place tokens exchange information, which is why the communicate/compute split is the right mental model.</p>
     </details>
   </section>
 
@@ -294,7 +294,7 @@
   <section class="panel" data-panel="4">
     <p class="kicker">Step 5 · Repeat</p>
     <h2>Stack the loop dozens of times</h2>
-    <p class="lead">Each token carries a running note (the <b>residual stream</b>). Every layer reads the note, adds what attention found, adds what the MLP computed — and hands the richer note to the next layer. Drag through the layers and watch the note for <b>it</b> evolve:</p>
+    <p class="lead">Each token carries a running note (the <b>residual stream</b>). Every layer reads the note, adds what attention found, adds what the MLP computed, then hands the richer note to the next layer. Drag through the layers and watch the note for <b>it</b> evolve:</p>
     <div class="card">
       <div class="flow">
         <div class="box"><b>Running note</b><span>everything known about this token so far</span></div>
@@ -309,9 +309,9 @@
       <input type="range" id="layerslider" min="0" max="5" step="1" aria-label="Layer">
       <div class="sliderlab"><span>Input</span><span id="layerlabel"></span><span>Final layer</span></div>
     </div>
-    <div class="takeaway">Early layers mostly handle <b>grammar and local structure</b>; later layers build <b>meaning and intent</b>. Depth is rounds of talk-then-think before the model commits to an answer. Nothing is ever overwritten — each layer only <b>adds</b> to the note, which is what lets very deep stacks train stably.</div>
+    <div class="takeaway">Early layers mostly handle <b>grammar and local structure</b>; later layers build <b>meaning and intent</b>. Depth is rounds of talk-then-think before the model commits to an answer. Nothing is ever overwritten. Each layer only <b>adds</b> to the note, which is what lets very deep stacks train stably.</div>
     <div class="card" style="margin-top:12px">
-      <h3>The blueprint — every building block</h3>
+      <h3>The blueprint: every building block</h3>
       <p class="small">The paper’s Figure 1, redrawn for a phone. Tap any block: each one exists because it fixes a specific problem. Flip between today’s decoder and the original 2017 design to see what changed.</p>
       <div class="seg teal" id="variantseg" style="margin-top:14px">
         <button data-action="variant" data-val="modern">Modern decoder (GPT / Llama)</button>
@@ -325,9 +325,9 @@
 
   <!-- 6 · OUTPUT -->
   <section class="panel" data-panel="5">
-    <p class="kicker">Step 6 · Answer — and learn</p>
+    <p class="kicker">Step 6 · Answer, and learn</p>
     <h2>Score every token, then choose</h2>
-    <p class="lead">The final note of the last token is compared against every token in the vocabulary, producing a score for each. Scores become probabilities, and one token is chosen. <b>Temperature</b> controls how adventurous the choice is — drag it:</p>
+    <p class="lead">The final note of the last token is compared against every token in the vocabulary, producing a score for each. Scores become probabilities, and one token is chosen. <b>Temperature</b> controls how adventurous the choice is. Drag it:</p>
     <div class="card">
       <div class="sentence">The cat sat on the <span class="blank" id="sampled">?</span></div>
       <div class="bars" id="tempbars"></div>
@@ -339,10 +339,10 @@
       </div>
     </div>
     <div class="grid2" style="margin-top:12px">
-      <div class="card"><h3>While training</h3><p class="small">The model reads trillions of tokens of text. At each position the true next token is known, so every wrong guess nudges billions of weights slightly toward guessing better. That nudging <i>is</i> the learning — grammar, facts and reasoning are absorbed because they help predict what comes next.</p></div>
-      <div class="card"><h3>While you use it</h3><p class="small">The weights are frozen. Nothing is learned from your conversation in the moment; the only thing that changes is the context — the tokens so far, whose notes are rebuilt layer by layer for every new token.</p></div>
+      <div class="card"><h3>While training</h3><p class="small">The model reads trillions of tokens of text. At each position the true next token is known, so every wrong guess nudges billions of weights slightly toward guessing better. That nudging <i>is</i> the learning. Grammar, facts and reasoning get absorbed because they help predict what comes next.</p></div>
+      <div class="card"><h3>While you use it</h3><p class="small">The weights are frozen. Nothing is learned from your conversation in the moment; the only thing that changes is the context: the tokens so far, whose notes are rebuilt layer by layer for every new token.</p></div>
     </div>
-    <div class="takeaway">The whole machine: <b>tokens → vectors → (communicate → compute) × dozens of layers → scores for the next token → pick one → repeat.</b> Everything else in modern LLMs — scale, context length, tools, reasoning traces — is built on this loop.</div>
+    <div class="takeaway">The whole machine: <b>tokens → vectors → (communicate → compute) × dozens of layers → scores for the next token → pick one → repeat.</b> Everything else in modern LLMs (scale, context length, tools, reasoning traces) is built on this loop.</div>
   </section>
 
   <footer class="nav">
@@ -372,7 +372,7 @@
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Tensors</p>
       <h3>Everything is a tensor, and shapes are the contract</h3>
-      <p class="lead">A <b>tensor</b> is just a grid of numbers with a shape: a vector is 1-D, a matrix 2-D, the activations for a whole batch 3-D — <b>[B, T, d]</b>. Almost every bug and every cost in a Transformer can be read off the shapes. Pick a model size and watch every tensor in one block:</p>
+      <p class="lead">A <b>tensor</b> is just a grid of numbers with a shape: a vector is 1-D, a matrix 2-D, the activations for a whole batch 3-D: <b>[B, T, d]</b>. Almost every bug and every cost in a Transformer can be read off the shapes. Pick a model size and watch every tensor in one block:</p>
       <div class="card">
         <div class="seg teal" id="modelseg">
           <button data-action="model" data-val="toy">Toy (this page)</button>
@@ -394,31 +394,31 @@
       <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
       <div class="card">
         <div class="flow">
-          <div class="box"><b>Note X</b><span>[T, d] — every token’s running note</span></div>
+          <div class="box"><b>Note X</b><span>[T, d], every token’s running note</span></div>
           <div class="arrow">→</div>
           <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
           <div class="arrow">→</div>
           <div class="box"><b style="color:var(--teal)">h heads</b><span>each: softmax(QKᵀ/√d<sub>head</sub>)V on its slice</span></div>
           <div class="arrow">→</div>
-          <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again — heads vote into one update</span></div>
+          <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again, heads vote into one update</span></div>
         </div>
         <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
         <div class="sliderlab"><span>Heads h (splitting d = 768)</span><span id="headlabel"></span></div>
         <input type="range" id="headslider" min="0" max="4" step="1" aria-label="Number of heads">
         <div class="flow" id="headboxes"></div>
-        <div class="sliderlab" style="margin-top:14px"><span>Softmax sharpness — “it” listening</span><span id="atttemplabel"></span></div>
+        <div class="sliderlab" style="margin-top:14px"><span>Softmax sharpness: “it” listening</span><span id="atttemplabel"></span></div>
         <input type="range" id="atttempslider" min="0.2" max="2" step="0.1" aria-label="Softmax temperature">
         <div class="bars" id="attsharp"></div>
         <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
-        <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero — that is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
+        <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
       </div>
-      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once — grammar in one, meaning in another, position in a third.</div>
+      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · Activation functions</p>
       <h3>The bend that makes depth mean something</h3>
-      <p class="lead">Stack linear maps and you get one linear map — depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
+      <p class="lead">Stack linear maps and you just get one bigger linear map. Depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
       <div class="card">
         <div class="seg" id="actseg">
           <button data-action="act" data-val="relu">ReLU · 2017</button>
@@ -434,15 +434,15 @@
           <div class="arrow">vs</div>
           <div class="box"><b style="color:var(--coral)">SwiGLU MLP</b><span>two projections: SiLU(gate) ⊙ up, then → d. Three matrices, hidden ≈ 8d/3.</span></div>
         </div>
-        <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better — which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
+        <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better, which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
       </div>
-      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features — just averaging.</div>
+      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Encoding &amp; decoding</p>
       <h3>Three families, one block, different masks</h3>
-      <p class="lead">The 2017 model had an <b>encoder</b> that reads the input and a <b>decoder</b> that writes the output. Since then the field split the pair three ways. The block barely changes — what changes is <b>who may attend to whom</b>:</p>
+      <p class="lead">The 2017 model had an <b>encoder</b> that reads the input and a <b>decoder</b> that writes the output. Since then the field split the pair three ways. The block barely changes. What changes is <b>who may attend to whom</b>:</p>
       <div class="card">
         <div class="seg teal" id="archseg">
           <button data-action="arch" data-val="enc">Encoder-only</button>
@@ -456,7 +456,7 @@
           </div>
           <div class="partdetail" id="archdetail" style="margin-top:0"></div>
         </div>
-        <p class="small" style="margin-top:12px"><b>Cross-attention</b> is the encoder–decoder’s extra sub-layer: queries come from the decoder, keys and values from the encoder’s output. It is the one place “self” stops applying — and the direct descendant of the 2014 attention that fixed translation’s bottleneck.</p>
+        <p class="small" style="margin-top:12px"><b>Cross-attention</b> is the encoder–decoder’s extra sub-layer: queries come from the decoder, keys and values from the encoder’s output. It is the one place “self” stops applying, and the direct descendant of the 2014 attention that fixed translation’s bottleneck.</p>
       </div>
       <div class="takeaway">Encoder = <b>understand</b> (see everything). Decoder = <b>generate</b> (see only the past). Encoder–decoder = <b>transform</b> one sequence into another. Chat models are decoders because generation is the product.</div>
     </section>
@@ -464,7 +464,7 @@
     <section class="deepsec">
       <p class="kicker">Deep dive 5 · KV cache</p>
       <h3>Never recompute the past</h3>
-      <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives — so store them. That store is the <b>KV cache</b>. Step through it:</p>
+      <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives, so store them. That store is the <b>KV cache</b>. Step through it:</p>
       <div class="card">
         <div class="sentence" id="kvsentence"></div>
         <div class="kvtable" id="kvtable"></div>
@@ -486,13 +486,13 @@
         <input type="range" id="batchslider" min="1" max="32" step="1" aria-label="Batch size">
         <div class="bigstats" id="kvcost"></div>
         <div class="formula">cache bytes = 2 · layers · KV heads · d<sub>head</sub> · T · batch · bytes/number</div>
-        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> — sharing each KV head across a group of query heads — is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 5, Inference.</p>
+        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 5, Inference.</p>
       </div>
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
     </section>
   </div>
 
-  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017), Jay Alammar’s <i>The Illustrated Transformer</i>, Stanford CS224N Lecture 8, Princeton COS 484 Lecture 9, CMU 11-711 on decoding, and MIT 6.5940 Lecture 12 — the university decks this deep dive borrows its patterns from.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017), Jay Alammar’s <i>The Illustrated Transformer</i>, Stanford CS224N Lecture 8, Princeton COS 484 Lecture 9, CMU 11-711 on decoding, and MIT 6.5940 Lecture 12, the university decks this deep dive borrows its patterns from.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 
 <script>
@@ -544,8 +544,8 @@
     previous:[.005,.04,.02,.03,.005,.06,.72,.12]
   };
   var HEADNOTE = {
-    meaning:"A meaning head: “it” mostly listens to “animal” — that is who was tired.",
-    grammar:"A grammar head: “it” listens to “because” and itself — clause structure, not meaning.",
+    meaning:"A meaning head: “it” mostly listens to “animal”, because that is who was tired.",
+    grammar:"A grammar head: “it” listens to “because” and itself: clause structure, not meaning.",
     previous:"A previous-word head: some heads just track local order, whatever the words are."
   };
   var MLPDATA = {
@@ -555,11 +555,11 @@
     "mat":[["flat surface",.86],["things rest on it",.79],["household object",.66],["can decide things",.02]]
   };
   var LAYERS = [
-    ["Input","“it” — a pronoun, 8th token. Nothing else known yet."],
-    ["Layer 1","“it” — pronoun, start of a clause, follows “because”."],
-    ["Layer 4","“it” — subject of this clause; refers to some earlier noun."],
-    ["Layer 12","“it” — refers to the animal, the one that didn’t cross."],
-    ["Layer 24","“it” — the animal, and tiredness is about to be predicated of it."],
+    ["Input","“it”, a pronoun, 8th token. Nothing else known yet."],
+    ["Layer 1","“it”, pronoun, start of a clause, follows “because”."],
+    ["Layer 4","“it”, subject of this clause; refers to some earlier noun."],
+    ["Layer 12","“it”, refers to the animal, the one that didn’t cross."],
+    ["Layer 24","“it”, the animal, and tiredness is about to be predicated of it."],
     ["Final layer","Note complete: next token is very likely “was”."]
   ];
   var TEMPBASE = [["mat",.46],["floor",.24],["roof",.12],["chair",.10],["moon",.02],["…everything else",.06]];
@@ -588,17 +588,17 @@
 
   /* ---------- deep dive ---------- */
   var ATTSTAGES = [
-    ["Q·Kᵀ","score every pair","Each query is dotted with every key: one score per (asker, token) pair — a T×T grid per head. High dot product = “you have what I’m looking for.”"],
+    ["Q·Kᵀ","score every pair","Each query is dotted with every key: one score per (asker, token) pair: a T×T grid per head. High dot product = “you have what I’m looking for.”"],
     ["÷ √d","scale","Divide by the square root of the head width. Without it, scores grow with dimension, the softmax saturates, and gradients vanish."],
     ["mask","hide the future","Future positions are set to −∞ before the softmax, so their weight becomes exactly zero. This is what makes next-token training honest."],
-    ["softmax","weights","Scores become weights that sum to 1 per asker. Soft, not a hard pick — so the model can blend, and gradients can flow."],
+    ["softmax","weights","Scores become weights that sum to 1 per asker. Soft, not a hard pick, so the model can blend, and gradients can flow."],
     ["× V","blend values","The output is the weighted sum of value vectors: information actually moves from token to token here."]
   ];
   var PARTS = {
-    tokens:["Input tokens","Problem: text is discrete. Fix: token ids index into a learned embedding table — the entry point from symbols to numbers. Cost: the table is V×d, often the single biggest matrix in a small model."],
-    embed:["Token embedding + position","Problem: attention alone is order-blind — shuffle the tokens, same result. Fix: position is mixed in, as added sinusoids in 2017, or as RoPE rotations of Q and K in modern models."],
+    tokens:["Input tokens","Problem: text is discrete. Fix: token ids index into a learned embedding table: the entry point from symbols to numbers. Cost: the table is V×d, often the single biggest matrix in a small model."],
+    embed:["Token embedding + position","Problem: attention alone is order-blind: shuffle the tokens, same result. Fix: position is mixed in, as added sinusoids in 2017, or as RoPE rotations of Q and K in modern models."],
     norm:["Norm (RMSNorm / LayerNorm)","Problem: activations drift in scale across dozens of layers and training destabilises. Fix: renormalise each token’s note. Modern models put the norm before each sub-layer (pre-norm) and use RMSNorm; 2017 used post-norm LayerNorm."],
-    attn:["Multi-head attention","Problem: tokens need context from each other, at any distance, in parallel. Fix: h soft dictionary lookups at once, concatenated and projected back to width d. Cost: T² scores — the quadratic term."],
+    attn:["Multi-head attention","Problem: tokens need context from each other, at any distance, in parallel. Fix: h soft dictionary lookups at once, concatenated and projected back to width d. Cost: T² scores, the quadratic term."],
     add:["Residual add","Problem: deep stacks forget and gradients die. Fix: every sub-layer only adds an update to the running note; the identity path carries signal and gradient through all layers."],
     mlp:["MLP / feed-forward","Problem: attention only mixes; something must compute. Fix: a per-token two-layer network, widened to ≈4d (or gated SwiGLU at ≈8d/3), where most parameters and much of the model’s stored knowledge live."],
     finalnorm:["Final norm","One last renormalisation before the output projection, so logits start from a well-scaled note. A pre-norm model needs it; the 2017 post-norm design did not."],
@@ -672,7 +672,7 @@
     out += '</svg>';
     document.getElementById("blueprint").innerHTML = out;
     var note = S.variant === "modern"
-      ? "Reads top to bottom (the paper draws it bottom-up). Pre-norm, RoPE, SwiGLU, no biases — the Llama-style recipe."
+      ? "Reads top to bottom (the paper draws it bottom-up). Pre-norm, RoPE, SwiGLU, no biases: the Llama-style recipe."
       : "The 2017 decoder half. The original also had an encoder stack and cross-attention between the two; modern chat models keep only this half.";
     document.getElementById("partdetail").innerHTML =
       "<b>"+PARTS[S.part][0]+"</b>"+PARTS[S.part][1]+'<span style="display:block;margin-top:8px;color:var(--muted);font-size:13.5px">'+note+"</span>";
@@ -683,7 +683,7 @@
         + '<button data-action="attstage" data-val="'+i+'" class="'+(i===S.attstage?"on":"")+'"><b>'+st[0]+'</b><span>'+st[1]+'</span></button>';
     }).join("");
     document.getElementById("attflowdetail").innerHTML =
-      "<b>"+ATTSTAGES[S.attstage][0]+" — "+ATTSTAGES[S.attstage][1]+"</b>"+ATTSTAGES[S.attstage][2];
+      "<b>"+ATTSTAGES[S.attstage][0]+", "+ATTSTAGES[S.attstage][1]+"</b>"+ATTSTAGES[S.attstage][2];
   }
   var MODELS = {
     toy:{name:"Toy", d:512, h:8, layers:6, dff:2048, vocab:32000, mlp:"ReLU MLP, 4d"},
@@ -703,16 +703,16 @@
       return '<div class="row"><b>'+name+'</b><div><code>'+shape+'</code><span>'+note+'</span></div></div>';
     }
     document.getElementById("shapes").innerHTML =
-      row("Notes X","[B, "+fmt(T)+", "+fmt(m.d)+"]","batch × positions × width — the running note for every token")
+      row("Notes X","[B, "+fmt(T)+", "+fmt(m.d)+"]","batch × positions × width, the running note for every token")
       + row("Q, K, V","[B, "+m.h+", "+fmt(T)+", "+dh+"]","split into "+m.h+" heads of width "+dh)
-      + row("Scores","[B, "+m.h+", "+fmt(T)+", "+fmt(T)+"]",fmt(m.h*T*T)+" scores per layer — this is the T² term")
+      + row("Scores","[B, "+m.h+", "+fmt(T)+", "+fmt(T)+"]",fmt(m.h*T*T)+" scores per layer. This is the T² term")
       + row("Attn out","[B, "+fmt(T)+", "+fmt(m.d)+"]","heads concatenated, projected back to width d")
-      + row("MLP hidden","[B, "+fmt(T)+", "+fmt(m.dff)+"]",m.mlp+" — widened, bent, projected back")
+      + row("MLP hidden","[B, "+fmt(T)+", "+fmt(m.dff)+"]",m.mlp+", widened, bent, projected back")
       + row("Logits","[B, "+fmt(T)+", "+fmt(m.vocab)+"]","one score per vocabulary token, per position");
     document.getElementById("shapecode").textContent =
       "x: [B,T,"+m.d+"] → attn → [B,T,"+m.d+"] → mlp → [B,T,"+m.d+"]   (× "+m.layers+" layers)";
     document.getElementById("shapenote").textContent =
-      m.name+": d="+fmt(m.d)+", "+m.h+" heads, "+m.layers+" layers. Drag T and watch only the scores row explode — everything else grows linearly. That asymmetry drives most of inference engineering.";
+      m.name+": d="+fmt(m.d)+", "+m.h+" heads, "+m.layers+" layers. Drag T and watch only the scores row explode. Everything else grows linearly. That gap is behind most of inference engineering.";
   }
   var HEADOPTS = [4,8,12,16,32];
   function renderHeads() {
@@ -739,11 +739,11 @@
     return s*y; }
   var ACTS = {
     relu:{name:"ReLU", f:function(x){return Math.max(0,x);},
-      d:"<b>ReLU — max(0, x).</b> The 2017 choice: dead simple, exact zeros, sparse activations. A unit whose input stays negative stops learning entirely (“dead ReLU”), and the kink at 0 is abrupt."},
+      d:"<b>ReLU: max(0, x).</b> The 2017 choice: very simple, exact zeros, sparse activations. A unit whose input stays negative stops learning entirely (“dead ReLU”), and the kink at 0 is abrupt."},
     gelu:{name:"GELU", f:function(x){return x*0.5*(1+erf(x/Math.SQRT2));},
-      d:"<b>GELU — x·Φ(x).</b> BERT and GPT’s bend: smooth, lets a little negative signal through, weights the input by how likely it is to be positive. Slightly better behaved near zero than ReLU."},
+      d:"<b>GELU: x·Φ(x).</b> BERT and GPT’s bend: smooth, lets a little negative signal through, weights the input by how likely it is to be positive. A bit better behaved near zero than ReLU."},
     silu:{name:"SiLU", f:function(x){return x/(1+Math.exp(-x));},
-      d:"<b>SiLU — x·σ(x).</b> Smooth like GELU with a deeper dip. On its own it is just a bend; its real job today is inside SwiGLU, gating one projection by another."}
+      d:"<b>SiLU: x·σ(x).</b> Smooth like GELU with a deeper dip. On its own it is just a bend; its real job today is inside SwiGLU, gating one projection by another."}
   };
   function renderAct() {
     document.querySelectorAll("#actseg button").forEach(function (b) {
@@ -774,11 +774,11 @@
   }
   var ARCHS = {
     enc:{cap:"Rows ask, columns answer. Everything allowed: bidirectional.",
-      d:"<b>Encoder-only — BERT, RoBERTa.</b> Every token sees every other, both directions. Trained by hiding ~15% of tokens and reconstructing them (masked language modelling). Superb at understanding: classification, search, embeddings. It cannot generate left-to-right — there is no “next” in its world."},
+      d:"<b>Encoder-only (BERT, RoBERTa).</b> Every token sees every other, both directions. Trained by hiding ~15% of tokens and reconstructing them (masked language modelling). Great at understanding: classification, search, embeddings. It cannot generate left-to-right. There is no “next” in its world."},
     dec:{cap:"The triangle again: each token sees itself and the past only.",
-      d:"<b>Decoder-only — GPT, Llama, Claude.</b> Causal mask, trained to predict the next token at every position. One objective, endless data, and generation falls out naturally. This is the family the tour describes, and the one that ate the field."},
-    encdec:{cap:"Cross-attention: decoder rows ask, encoder columns answer — all allowed.",
-      d:"<b>Encoder–decoder — T5, BART, the 2017 original.</b> Encoder reads the source bidirectionally; decoder generates the target causally, cross-attending to the encoder at every layer. Still excellent for translation and structured transformation, where input and output are genuinely different sequences."}
+      d:"<b>Decoder-only (GPT, Llama, Claude).</b> Causal mask, trained to predict the next token at every position. One objective, endless data, and generation falls out naturally. This is the family the tour describes, and the one that won."},
+    encdec:{cap:"Cross-attention: decoder rows ask, encoder columns answer, all allowed.",
+      d:"<b>Encoder–decoder (T5, BART, the 2017 original).</b> Encoder reads the source bidirectionally; decoder generates the target causally, cross-attending to the encoder at every layer. Still great for translation and structured transformation, where input and output are truly different sequences."}
   };
   function renderArch() {
     document.querySelectorAll("#archseg button").forEach(function (b) {
@@ -814,7 +814,7 @@
     document.getElementById("kvstats").innerHTML =
       '<div><b>'+n+'</b><span>tokens so far, K/V stored per layer per head</span></div>'
       + '<div><b>'+naive+'</b><span>position-computations without a cache (1+2+…+'+n+')</span></div>'
-      + '<div><b>'+n+'</b><span>with a cache — one new position per token</span></div>';
+      + '<div><b>'+n+'</b><span>with a cache: one new position per token</span></div>';
     var ci = KVCTXS.indexOf(S.kvctx); if (ci < 0) ci = 3;
     var cs = document.getElementById("kvctxslider"); if (+cs.value !== ci) cs.value = ci;
     document.getElementById("kvctxlabel").textContent = fmt(S.kvctx)+" tokens";
@@ -828,7 +828,7 @@
     document.getElementById("kvcost").innerHTML =
       '<div><b>'+fmtGB(gb(S.kvheads))+'</b><span>cache at '+fmt(S.kvctx)+' tokens, batch '+S.batch+', '+S.kvheads+' KV heads</span></div>'
       + '<div><b>'+fmtGB(gb(32))+'</b><span>same, with full MHA (32 KV heads)</span></div>'
-      + '<div><b>'+(gb(32)/gb(S.kvheads)).toFixed(0)+'×</b><span>smaller than MHA — the GQA/MQA saving</span></div>';
+      + '<div><b>'+(gb(32)/gb(S.kvheads)).toFixed(0)+'×</b><span>smaller than MHA, the GQA/MQA saving</span></div>';
   }
   function renderDeep() {
     renderAttFlow(); renderBlueprint(); renderShapes();
@@ -882,7 +882,7 @@
       }).join("");
     document.getElementById("embnear").textContent = near.length
       ? "Squashed to 2 dimensions for display: “"+word+"” sits near "+near.join(" and ")+". Closeness = similar behaviour in text."
-      : "Squashed to 2 dimensions for display. Function words like “"+word+"” live in their own neighbourhood — grammar, not things.";
+      : "Squashed to 2 dimensions for display. Function words like “"+word+"” live in their own neighbourhood: grammar, not things.";
 
     // 3 attention
     document.getElementById("attchips").innerHTML = ATT.map(function (t, i) {
@@ -942,10 +942,10 @@
           + 'style="background:rgba(20,150,135,'+a.toFixed(2)+');color:'+(a>0.55?"#fff":"var(--muted)")+'">'+txt+'</span>';
       });
     });
-    mx += '</div><p class="hint">Each row is one token asking; darker = listens more. The grey × triangle is the future — masked out. Tap a row to inspect it.</p>';
+    mx += '</div><p class="hint">Each row is one token asking; darker = listens more. The grey × triangle is the future, masked out. Tap a row to inspect it.</p>';
     document.getElementById("attmatrix").innerHTML = mx;
     document.getElementById("attnote").textContent =
-      "“"+ATT[S.query]+"” is asking. " + (S.query === 7 ? HEADNOTE[S.head] : "Try “it” for the clearest example — or switch heads and watch the same token ask different questions.");
+      "“"+ATT[S.query]+"” is asking. " + (S.query === 7 ? HEADNOTE[S.head] : "Try “it” for the clearest example, or switch heads and watch the same token ask different questions.");
 
     // 4 mlp
     document.getElementById("mlpchips").innerHTML = Object.keys(MLPDATA).map(function (t) {
