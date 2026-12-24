@@ -111,6 +111,42 @@
     .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
     .resource-type, .paper-year { padding-top:0; }
   }
+
+  /* Interactive history timescale */
+  .timescale { margin-top:56px; }
+  .timescale h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:28px; font-weight:600; margin:0 0 6px; }
+  .timescale .intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .time-card { border:1px solid var(--border); border-radius:18px; background:var(--surface); padding:18px; }
+  .time-controls { display:grid; gap:8px; margin-bottom:8px; }
+  .time-seg { display:flex; flex-wrap:wrap; gap:6px; }
+  .time-seg button { font:inherit; font-size:13px; font-weight:650; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--muted); padding:8px 12px; cursor:pointer; }
+  .time-seg button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .time-scroll { overflow-x:auto; padding:6px 2px 10px; scrollbar-width:thin; }
+  .time-track { position:relative; min-width:780px; height:238px; margin:0 8px; }
+  .time-axis { position:absolute; left:0; right:0; top:118px; height:2px; background:var(--border); }
+  .time-era { position:absolute; top:104px; height:30px; border-radius:999px; opacity:.13; }
+  .time-era-label { position:absolute; top:8px; transform:translateX(-50%); font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+  .time-point { position:absolute; top:118px; transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; border:3px solid var(--surface); cursor:pointer; padding:0; box-shadow:0 0 0 1px var(--border); z-index:2; }
+  .time-point.networks { background:var(--teal); }
+  .time-point.attention { background:var(--coral); }
+  .time-point.scale { background:var(--violet); }
+  .time-point.selected { width:30px; height:30px; box-shadow:0 0 0 3px var(--text); z-index:3; }
+  .time-label { position:absolute; width:104px; transform:translateX(-50%); text-align:center; pointer-events:none; }
+  .time-label.above { bottom:132px; }
+  .time-label.below { top:132px; }
+  .time-label b { display:block; font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--coral); }
+  .time-label span { display:block; color:var(--muted); font-size:11.5px; line-height:1.25; margin-top:2px; }
+  .time-detail { border-top:1px solid var(--border); padding-top:16px; margin-top:4px; }
+  .time-detail .when { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); }
+  .time-detail h4 { font-family:Georgia,serif; font-size:24px; font-weight:600; margin:4px 0 6px; }
+  .time-detail p { color:var(--muted); line-height:1.65; margin:0; }
+  .time-detail .why { margin-top:10px; color:var(--text); }
+  .time-nav { display:flex; justify-content:space-between; gap:10px; margin-top:16px; }
+  .time-nav button { font:inherit; font-weight:700; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); padding:10px 15px; cursor:pointer; }
+  .time-nav button:disabled { opacity:.4; cursor:default; }
+  .time-legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:12.5px; margin-top:12px; }
+  .time-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  @media (max-width:640px) { .time-card { padding:14px; } .time-track { min-width:720px; } }
 </style>
 </head>
 <body>
@@ -192,6 +228,41 @@
     </a>
   </div>
 
+
+  <section class="timescale" id="timescale">
+    <h2>Timescale</h2>
+    <h3>From threshold neurons to reasoning models</h3>
+    <p class="intro">Eighty years on one line. The long quiet stretches matter as much as the breakthroughs: ideas often waited decades for data, compute, or one missing mechanism. Tap a point, filter by thread, or switch from story spacing to real time.</p>
+    <div class="time-card">
+      <div class="time-controls">
+        <div class="time-seg" id="timefilters" aria-label="Timeline thread filter">
+          <button data-time-filter="all">All threads</button>
+          <button data-time-filter="networks">Neural networks</button>
+          <button data-time-filter="attention">Attention and Transformers</button>
+          <button data-time-filter="scale">Scale and training</button>
+        </div>
+        <div class="time-seg" id="timescales" aria-label="Timeline scale">
+          <button data-time-scale="story">Story spacing</button>
+          <button data-time-scale="real">Real time</button>
+          <button data-time-scale="roots">Zoom: roots</button>
+          <button data-time-scale="attention">Zoom: attention era</button>
+          <button data-time-scale="scale">Zoom: scale era</button>
+        </div>
+      </div>
+      <div class="time-scroll"><div class="time-track" id="timetrack"></div></div>
+      <div class="time-detail" id="timedetail"></div>
+      <div class="time-nav">
+        <button id="timeprev">← Earlier</button>
+        <button id="timenext">Later →</button>
+      </div>
+      <div class="time-legend">
+        <span><i style="background:var(--teal)"></i>Neural networks</span>
+        <span><i style="background:var(--coral)"></i>Attention and Transformers</span>
+        <span><i style="background:var(--violet)"></i>Scale and training</span>
+      </div>
+    </div>
+  </section>
+
 <section class="reading" id="further-reading">
     <h2>Further reading</h2>
     <p class="reading-intro">Each chapter ends with two shelves: <b>Keep exploring</b> for blogs, interactives, videos, slides and code, and <b>Landmark papers</b> for the primary sources, in historical order, with reading guidance.</p>
@@ -221,5 +292,67 @@
 
   <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–4 are live; the rest are on the way.</footer>
 </div>
+
+<script>
+(function () {
+  var EVENTS = [
+    {year:1943,cat:"networks",title:"Threshold neurons",short:"McCulloch and Pitts",body:"McCulloch and Pitts turn the neuron into a mathematical threshold unit. Networks of simple switches can implement logic and memory.",why:"The first clear bridge from brains to computation.",href:"neural-networks/#history",link:"Chapter 1 history"},
+    {year:1958,cat:"networks",title:"The perceptron learns",short:"Rosenblatt",body:"Frank Rosenblatt makes the weights learnable from examples instead of setting them by hand.",why:"Learning enters the picture, but one layer has hard limits.",href:"neural-networks/#history",link:"Chapter 1 history"},
+    {year:1969,cat:"networks",title:"The XOR winter",short:"Minsky and Papert",body:"Perceptrons shows what a single layer cannot represent, including XOR. Funding and enthusiasm cool for years.",why:"The missing ingredient is hidden layers that can actually be trained.",href:"neural-networks/#history",link:"Chapter 1 history"},
+    {year:1986,cat:"networks",title:"Backpropagation",short:"Rumelhart, Hinton, Williams",body:"Error gradients flow backward through hidden layers, so internal representations can be learned rather than designed.",why:"This is still the learning engine under every chapter in the guide.",href:"neural-networks/#further-reading",link:"Landmark paper"},
+    {year:1997,cat:"networks",title:"LSTM memory",short:"Hochreiter and Schmidhuber",body:"Long short-term memory gives recurrent networks gates that protect information across many time steps.",why:"Sequence models get a usable memory, at the cost of serial computation.",href:"transformer/#history",link:"Chapter 2 history"},
+    {year:1998,cat:"networks",title:"LeNet reads digits",short:"LeCun et al.",body:"Convolution, pooling and end-to-end gradient training recognize handwritten digits in a practical system.",why:"Learned features beat hand-designed features when data and compute arrive.",href:"neural-networks/#further-reading",link:"Landmark paper"},
+    {year:2012,cat:"scale",title:"AlexNet and GPUs",short:"Krizhevsky, Sutskever, Hinton",body:"A deep convolutional network trained on GPUs wins ImageNet by a wide margin. ReLU, dropout and augmentation become defaults.",why:"The modern recipe appears: architecture plus data plus parallel hardware.",href:"neural-networks/#further-reading",link:"Landmark paper"},
+    {year:2013,cat:"networks",title:"Word vectors",short:"Word2vec",body:"Mikolov and colleagues show that meaning can live in learned vector geometry. Similar words land near each other.",why:"Embeddings become the input language of neural NLP.",href:"neural-networks/#further-reading",link:"Landmark paper"},
+    {year:2014,cat:"attention",title:"Attention cracks the bottleneck",short:"Bahdanau et al.",body:"A translation decoder learns where to look in the source sentence instead of relying on one fixed-size vector.",why:"Soft lookup over positions is born. The Transformer later removes everything around it.",href:"transformer/#history",link:"Chapter 2 history"},
+    {year:2015,cat:"networks",title:"Residuals and normalization",short:"ResNet and BatchNorm",body:"Residual connections and normalization make very deep networks trainable in practice.",why:"Depth stops being the enemy. The residual stream becomes central plumbing.",href:"neural-networks/#further-reading",link:"Landmark papers"},
+    {year:2017,cat:"attention",title:"Attention Is All You Need",short:"The Transformer",body:"Vaswani and colleagues drop recurrence and convolution. Attention plus feed-forward layers, stacked, trains in parallel across the sequence.",why:"The architecture of the LLM era arrives in one paper.",href:"transformer/",link:"Chapter 2"},
+    {year:2018,cat:"attention",title:"BERT and GPT split",short:"Encoder versus decoder",body:"BERT reads both ways for understanding. GPT predicts next tokens for generation. Same block, opposite bets.",why:"Pretraining becomes the platform, and generation eventually wins the product.",href:"transformer/#history",link:"Chapter 2 history"},
+    {year:2020,cat:"scale",title:"GPT-3 and scaling laws",short:"Scale becomes strategy",body:"A 175B next-token model performs tasks from examples in the prompt, while scaling laws make loss partly predictable.",why:"The objective stays simple. The budget becomes the research programme.",href:"training/",link:"Chapter 4"},
+    {year:2022,cat:"scale",title:"Chinchilla and ChatGPT",short:"Balance, then behaviour",body:"Chinchilla corrects the model-versus-data split. ChatGPT adds instruction tuning and RLHF, turning prediction into assistance.",why:"Training efficiency and post-training become first-class design choices.",href:"training/#further-reading",link:"Landmark paper"},
+    {year:2023,cat:"attention",title:"Open decoders refine the block",short:"Llama and GQA",body:"RoPE, RMSNorm, SwiGLU and grouped-query attention settle into a widely copied open-model recipe.",why:"The 2017 skeleton gets better plumbing and a cheaper KV cache.",href:"transformer/#field-marks",link:"Field marks"},
+    {year:2024,cat:"scale",title:"MoE and MLA at frontier scale",short:"DeepSeek V3",body:"DeepSeek V3 combines mixture-of-experts capacity with multi-head latent attention, caching a compressed latent instead of full keys and values.",why:"Total parameters, active compute and cache memory become separate budgets.",href:"transformer/#field-marks",link:"Field marks"},
+    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"training/",link:"Chapter 4"}
+  ];
+  var RANGES = {story:[1943,2025],real:[1943,2025],roots:[1943,2012],attention:[2012,2020],scale:[2020,2025]};
+  var state = {filter:"all",scale:"story",selected:10};
+  function visible(){ return EVENTS.map(function(e,i){return {e:e,i:i};}).filter(function(x){return state.filter==="all" || x.e.cat===state.filter;}); }
+  function position(x,idx,count){
+    var range=RANGES[state.scale];
+    if(state.scale==="story") return count===1 ? 50 : 4 + 92*idx/(count-1);
+    return 3 + 94*(x.e.year-range[0])/(range[1]-range[0]);
+  }
+  function render(){
+    document.querySelectorAll("[data-time-filter]").forEach(function(b){b.classList.toggle("on",b.dataset.timeFilter===state.filter);});
+    document.querySelectorAll("[data-time-scale]").forEach(function(b){b.classList.toggle("on",b.dataset.timeScale===state.scale);});
+    var items=visible();
+    if(!items.some(function(x){return x.i===state.selected;})) state.selected=items[Math.floor(items.length/2)].i;
+    var range=RANGES[state.scale];
+    function xpos(year){return 3+94*(year-range[0])/(range[1]-range[0]);}
+    var eras=state.scale==="story" ? "" :
+      '<span class="time-era" style="left:'+xpos(Math.max(range[0],1943))+'%;width:'+Math.max(0,xpos(Math.min(range[1],2012))-xpos(Math.max(range[0],1943)))+'%;background:var(--teal)"></span>'+
+      '<span class="time-era" style="left:'+xpos(Math.max(range[0],2012))+'%;width:'+Math.max(0,xpos(Math.min(range[1],2020))-xpos(Math.max(range[0],2012)))+'%;background:var(--coral)"></span>'+
+      '<span class="time-era" style="left:'+xpos(Math.max(range[0],2020))+'%;width:'+Math.max(0,xpos(Math.min(range[1],2025))-xpos(Math.max(range[0],2020)))+'%;background:var(--violet)"></span>';
+    var html=eras+'<span class="time-axis"></span>';
+    items.forEach(function(x,idx){
+      var left=position(x,idx,items.length), above=idx%2===0;
+      html+='<span class="time-label '+(above?"above":"below")+'" style="left:'+left+'%"><b>'+x.e.year+'</b><span>'+x.e.short+'</span></span>';
+      html+='<button class="time-point '+x.e.cat+(x.i===state.selected?" selected":"")+'" style="left:'+left+'%" data-time-event="'+x.i+'" aria-label="'+x.e.year+': '+x.e.title+'"></button>';
+    });
+    document.getElementById("timetrack").innerHTML=html;
+    var e=EVENTS[state.selected];
+    document.getElementById("timedetail").innerHTML='<span class="when">'+e.year+' · '+(e.cat==="networks"?"Neural networks":e.cat==="attention"?"Attention and Transformers":"Scale and training")+'</span><h4>'+e.title+'</h4><p>'+e.body+'</p><p class="why"><b>Why it matters:</b> '+e.why+'</p><p style="margin-top:10px"><a href="'+e.href+'" style="color:var(--coral);font-weight:700;text-decoration:none">'+e.link+' →</a></p>';
+    var pos=items.findIndex(function(x){return x.i===state.selected;});
+    document.getElementById("timeprev").disabled=pos<=0;
+    document.getElementById("timenext").disabled=pos>=items.length-1;
+    document.querySelectorAll("[data-time-event]").forEach(function(b){b.addEventListener("click",function(){state.selected=+b.dataset.timeEvent;render();});});
+  }
+  document.querySelectorAll("[data-time-filter]").forEach(function(b){b.addEventListener("click",function(){state.filter=b.dataset.timeFilter;render();});});
+  document.querySelectorAll("[data-time-scale]").forEach(function(b){b.addEventListener("click",function(){state.scale=b.dataset.timeScale;render();});});
+  document.getElementById("timeprev").addEventListener("click",function(){var items=visible(),pos=items.findIndex(function(x){return x.i===state.selected;});if(pos>0){state.selected=items[pos-1].i;render();}});
+  document.getElementById("timenext").addEventListener("click",function(){var items=visible(),pos=items.findIndex(function(x){return x.i===state.selected;});if(pos<items.length-1){state.selected=items[pos+1].i;render();}});
+  render();
+})();
+</script>
 </body>
 </html>

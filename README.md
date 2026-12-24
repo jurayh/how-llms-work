@@ -5,7 +5,10 @@
 A field guide to large language models: visual, interactive intuition, one
 chapter at a time. A short tour first, then a deep-dive appendix. Every
 knob on every page is yours to turn. About three minutes a chapter,
-phone-friendly, no math required, depth behind a tap.
+phone-friendly, no math required, depth behind a tap. The home page also
+has an interactive timescale from 1943 threshold neurons to modern
+reasoning models, with story spacing, real time, era zooms and thread
+filters.
 
 ## Chapters
 
