@@ -63,25 +63,93 @@ language model end to end. Also as a [page](notebooks/).
 
 ## Further reading
 
-- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/)
-  (Georgia Tech Polo Club): a real GPT-2 running live in your browser, with
-  your own text, temperature and sampling controls.
-- [3Blue1Brown: Transformers](https://www.3blue1brown.com/lessons/gpt/) and
-  [Attention, step by step](https://www.3blue1brown.com/lessons/attention/):
-  the best geometric intuition for embeddings and queries/keys/values.
-- [LLM Visualization](https://bbycroft.net/llm) (Brendan Bycroft): a 3D
-  walkthrough of a tiny working GPT, down to individual matrix operations.
-- Jay Alammar, [*The Illustrated Transformer*](https://jalammar.github.io/illustrated-transformer/)
-  The canonical diagram-first reference (2017 encoder–decoder design).
-- Andrej Karpathy, [*Let's build GPT*](https://www.youtube.com/watch?v=kCc8FmEb1nY&pp=ugUEEgJlbtIHCQkgDAGHKiGM7w%3D%3D)
-  Build the whole thing in code, from bigram baseline to multi-head attention.
-- Sebastian Raschka, [*A Visual Guide to Attention Variants in Modern LLMs*](https://magazine.sebastianraschka.com/p/visual-attention-variants)
-  What changed since 2017: GQA, MLA, sliding-window and hybrid attention.
-- Vaswani et al., *Attention Is All You Need* (2017): https://arxiv.org/abs/1706.03762
-- University decks this guide borrows its patterns from: Stanford CS224N
-  Lecture 8 (self-attention recipe), Princeton COS 484 Lecture 9
-  (encoder/decoder build-up), UC Berkeley Scalable AI Lecture 2 (notation
-  and shapes), Stanford CS336 Lecture 3 (2017 vs. modern block), CMU
-  11-711 on decoding and Stanford MS&E 319 Lecture 5 (KV cache), MIT
-  6.5940 Lecture 12 (variants by what they save), and Harvard's
-  *Annotated Transformer*.
+Each chapter page ends with the same two shelves. Links below are the curated set.
+
+### Chapter 1: Neural Networks
+
+**Keep exploring**
+
+- [TensorFlow Playground](https://playground.tensorflow.org/) (Interactive, Google): Train tiny networks in the browser and watch features, depth and learning rate change the decision boundary.
+- [Neural Networks](https://www.3blue1brown.com/lessons/neural-networks/) (Video, 3Blue1Brown): The clearest geometric account of neurons, gradient descent and backpropagation.
+- [Neural Networks and Deep Learning](https://neuralnetworksanddeeplearning.com/) (Book, Michael Nielsen): A free book that derives backpropagation slowly, with code and exercises. Start with Chapters 1 and 2.
+- [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/) (Course notes, Stanford CS231n): The chain rule as local gradients flowing through a computation graph, with worked examples.
+- [micrograd](https://github.com/karpathy/micrograd) (Code, Andrej Karpathy): Build a tiny autograd engine and a neural network library from scratch.
+- [Multilayer Perceptrons](https://d2l.ai/chapter_multilayer-perceptrons/index.html) (Book, Dive into Deep Learning): Activations, initialization, dropout and training, with runnable PyTorch code.
+
+**Landmark papers**
+
+- **1943**, [A Logical Calculus of the Ideas Immanent in Nervous Activity](https://www.aemea.org/math/McCulloch_Pitts_1943.pdf), McCulloch and Pitts. Turned the neuron into a mathematical threshold unit and showed networks of them can implement logic and memory. *How to read it:* Read the assumptions and first theorems. The notation is dated; the idea is foundational.
+- **1958**, [The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain](https://doi.org/10.1037/h0042519), Frank Rosenblatt. Made weights learnable from examples rather than set by hand, and connected learning to statistical generalization. *How to read it:* Read the opening questions and architecture. Skip the densest probability calculations on a first pass.
+- **1986**, [Learning Representations by Back-propagating Errors](https://doi.org/10.1038/323533a0), Rumelhart, Hinton and Williams. Showed hidden units can discover useful internal representations when error gradients flow backward through the network. *How to read it:* Read all four pages. This is the shortest monumental paper on the shelf.
+- **1998**, [Gradient-Based Learning Applied to Document Recognition](https://kamikoliu.github.io/article/Caffe-LeNet/LeNet.pdf), LeCun, Bottou, Bengio and Haffner. LeNet and the argument that learned features plus end-to-end gradient training beat hand-designed recognition pipelines. *How to read it:* Read the introduction, LeNet-5 section and comparisons. The systems sections are historical detail.
+- **2012**, [ImageNet Classification with Deep Convolutional Neural Networks](http://www.cs.toronto.edu/~fritz/absps/imagenet.pdf), Krizhevsky, Sutskever and Hinton. AlexNet: ReLU, dropout, data augmentation and GPUs made deep networks decisively win at large-scale perception. *How to read it:* Read the architecture and results. Notice how many modern defaults appear at once.
+- **2013**, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), Mikolov et al.. Word2vec showed meaning can live in learned vector geometry, the direct ancestor of token embeddings. *How to read it:* Read the model definitions and analogy examples.
+- **2015**, [Batch Normalization: Accelerating Deep Network Training](https://arxiv.org/abs/1502.03167), Ioffe and Szegedy. Made deep optimization far more forgiving by controlling activation scale inside the network. *How to read it:* Read the method and learning-rate experiments; treat the original explanation critically.
+- **2015**, [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), He et al.. Residual connections let very deep networks learn corrections to an identity path. The Transformer residual stream inherits this idea. *How to read it:* Read the degradation problem, residual formulation and depth experiments.
+
+### Chapter 2: The Transformer
+
+**Keep exploring**
+
+- [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) (Blog, Jay Alammar): The canonical diagram-first walk through the original encoder-decoder model.
+- [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) (Interactive, Georgia Tech Polo Club): A real GPT-2 running in your browser, with attention and sampling exposed.
+- [LLM Visualization](https://bbycroft.net/llm) (Interactive, Brendan Bycroft): A 3D walk through a tiny GPT, down to individual matrix operations.
+- [Attention, Step by Step](https://www.3blue1brown.com/lessons/attention/) (Video, 3Blue1Brown): Queries, keys and values as geometry. Pair it with the companion GPT lesson.
+- [The Annotated Transformer](http://nlp.seas.harvard.edu/annotated-transformer/) (Code, Harvard NLP): The 2017 paper beside a working PyTorch implementation, dimensions included.
+- [Lecture 8: Self-Attention and Transformers](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1254/slides_w25/cs224n-2025-lecture08-transformers.pdf) (Slides, Stanford CS224N): A rigorous lecture build-up from recurrence limits to self-attention and variants.
+- [A Visual Guide to Attention Variants](https://magazine.sebastianraschka.com/p/visual-attention-variants) (Blog, Sebastian Raschka): What changed after 2017: grouped-query, multi-head latent and hybrid attention.
+- [Let's Build GPT](https://www.youtube.com/watch?v=kCc8FmEb1nY) (Video + code, Andrej Karpathy): Build a decoder-only Transformer from a bigram baseline to multi-head attention.
+
+**Landmark papers**
+
+- **2015**, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473), Bahdanau, Cho and Bengio. Introduced attention as a learned soft alignment, freeing translation from one fixed-size sentence vector. *How to read it:* Read the model section and alignment figures.
+- **2017**, [Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani et al.. Removed recurrence and convolution, made attention the whole sequence mixer, and unlocked parallel training at scale. *How to read it:* Read Figure 1, Section 3 and the training setup. Keep the appendix diagram from this chapter beside it.
+- **2018**, [BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805), Devlin et al.. Established the encoder-only, pretrain-then-fine-tune pattern for language understanding. *How to read it:* Read masked language modelling, input embeddings and the ablation studies.
+- **2020**, [Language Models Are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al.. GPT-3 showed scale plus in-context examples can turn next-token prediction into a general task interface. *How to read it:* Read the introduction, few-shot setup and scaling discussion. The benchmark catalogue can be skimmed.
+- **2020**, [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202), Noam Shazeer. A short paper behind SwiGLU and the gated MLPs used in Llama-style models. *How to read it:* Read the variants and perplexity table.
+- **2021**, [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864), Su et al.. RoPE encodes relative position by rotating queries and keys, now a default in modern decoders. *How to read it:* Read the motivation and relative-position derivation.
+- **2022**, [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html), Olsson et al.. Identified a concrete two-head circuit behind copying and much of in-context learning. *How to read it:* Read the mechanism and phase-change evidence; this is interpretability at its clearest.
+- **2023**, [GQA: Training Generalized Multi-Query Transformer Models](https://arxiv.org/abs/2305.13245), Ainslie et al.. Grouped-query attention shrinks the KV cache while preserving most of multi-head quality. *How to read it:* Read the quality-versus-speed trade-off and uptraining method.
+
+### Chapter 3: Tokenization
+
+**Keep exploring**
+
+- [Let's Build the GPT Tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) (Video, Andrej Karpathy): Two hours that explain BPE, regex pre-splitting, special tokens and the strange behaviours tokenizers cause.
+- [minbpe](https://github.com/karpathy/minbpe) (Code, Andrej Karpathy): A minimal BPE implementation with exercises that lead to a GPT-4-style tokenizer.
+- [Tiktokenizer](https://tiktokenizer.vercel.app/) (Interactive, dqbd): Paste text and see exactly how OpenAI tokenizers split it, token by token.
+- [Tokenizers](https://huggingface.co/learn/llm-course/chapter6/1) (Course, Hugging Face LLM Course, Chapter 6): BPE, WordPiece and Unigram with runnable examples and the Tokenizers library.
+- [Byte Pair Encoding from Scratch](https://sebastianraschka.com/blog/2025/bpe-from-scratch.html) (Blog, Sebastian Raschka): A compact implementation-first explanation of merges, encoding and decoding.
+- [tiktoken](https://github.com/openai/tiktoken) (Code, OpenAI): The production tokenizer library behind GPT models. Read the encoding definitions and regexes.
+
+**Landmark papers**
+
+- **1948**, [A Mathematical Theory of Communication](http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf), Claude Shannon. Founded information theory: entropy, redundancy, compression and the bit. Tokenization is applied source coding. *How to read it:* Read the introduction and discrete noiseless systems. Do not try to finish it in one sitting.
+- **1994**, [A New Algorithm for Data Compression](https://jacobfilipp.com/DrDobbs/articles/CUJ/1994/9402/gage/gage.htm), Philip Gage. Byte pair encoding began as a practical compressor: repeatedly replace the most frequent adjacent pair. *How to read it:* Read the theory section; the C listings are optional.
+- **2016**, [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909), Sennrich, Haddow and Birch. Brought BPE into NLP and made open-vocabulary subword translation practical. *How to read it:* Read the algorithm and vocabulary-size experiments.
+- **2016**, [Google's Neural Machine Translation System](https://arxiv.org/abs/1609.08144), Wu et al.. A production system paper that popularized WordPiece-style subwords inside a complete translation stack. *How to read it:* Read the model architecture and wordpiece section; skim deployment detail.
+- **2018**, [SentencePiece: A Simple and Language Independent Subword Tokenizer](https://arxiv.org/abs/1808.06226), Kudo and Richardson. Removed assumptions about spaces and language-specific pre-tokenization, enabling multilingual subword models. *How to read it:* Read the design choices and comparison with BPE.
+- **2018**, [Subword Regularization and Unigram Language Modeling](https://arxiv.org/abs/1808.06266), Taku Kudo. The probabilistic alternative to greedy merges: keep several segmentations and learn their probabilities. *How to read it:* Read the unigram model and subword regularization experiments.
+- **2021**, [ByT5: Towards a Token-Free Future](https://arxiv.org/abs/2105.13626), Xue et al.. The counterargument: model bytes directly and pay in sequence length instead of vocabulary bias. *How to read it:* Read the trade-off discussion and robustness results.
+- **2023**, [Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425), Petrov et al.. Measured how tokenizer design becomes unequal cost, context and quality across languages. *How to read it:* Read the metrics and language comparisons.
+
+### Chapter 4: Training
+
+**Keep exploring**
+
+- [Let's Reproduce GPT-2 (124M)](https://www.youtube.com/watch?v=l8pRSuU81PU) (Video, Andrej Karpathy): A full training run in public: model, batches, mixed precision, hyperparameters, evaluation and results.
+- [nanoGPT](https://github.com/karpathy/nanoGPT) (Code, Andrej Karpathy): The minimal training loop worth reading line by line.
+- [Language Modeling from Scratch](http://cs336.stanford.edu/) (Course, Stanford CS336): Tokenization, architecture, systems, scaling laws, data and alignment, built from first principles.
+- [The Smol Training Playbook](https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook) (Playbook, Hugging Face): An unusually honest account of ablations, data mixes, failures, restarts and infrastructure behind SmolLM3.
+- [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (Playbook, Hugging Face): Data, tensor, pipeline and sequence parallelism explained with practical training configurations.
+- [Optimization Algorithms](https://d2l.ai/chapter_optimization/index.html) (Book, Dive into Deep Learning): SGD, momentum, Adam and learning-rate schedules with derivations and code.
+
+**Landmark papers**
+
+- **2014**, [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980), Kingma and Ba. Adaptive per-parameter steps made large-network training much less sensitive to a single global learning rate. *How to read it:* Read the algorithm, bias correction and convergence discussion.
+- **2020**, [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361), Kaplan et al.. Showed loss follows smooth power laws in parameters, data and compute, making large runs partly predictable. *How to read it:* Read the headline laws and allocation conclusions, then compare them with Chinchilla.
+- **2020**, [Language Models Are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al.. GPT-3 made the training objective itself the interface: predict text well enough and tasks emerge from prompts. *How to read it:* Read scale, in-context learning and limitations.
+- **2022**, [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556), Hoffmann et al.. Chinchilla corrected the model-versus-data split and gave the roughly 20 tokens per parameter rule. *How to read it:* Read the three approaches and IsoFLOP analysis.
+- **2023**, [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264), Muennighoff et al.. Quantified repeated epochs: extra passes help, then decay, which matters when fresh text runs out. *How to read it:* Read the repeated-data scaling curves and practical recommendations.
+- **2023**, [PaLM: Scaling Language Modeling with Pathways](https://arxiv.org/abs/2204.02311), Chowdhery et al.. A systems and training report from the first 540B dense model era, including failures and discontinuous improvements. *How to read it:* Read training stability, scaling and few-shot sections.
+- **2024**, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783), Grattafiori et al.. A modern open training report: data curation, scaling-law choices, parallelism, quality control and post-training. *How to read it:* Read pretraining and infrastructure first; use the rest as a reference.

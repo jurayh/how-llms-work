@@ -93,6 +93,24 @@
     .chapter-pager { grid-template-columns:1fr; }
     .chapter-pager .pager-next { text-align:left; }
   }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -173,6 +191,25 @@
       <span class="status">Open →</span>
     </a>
   </div>
+
+<section class="reading" id="further-reading">
+    <h2>Further reading</h2>
+    <p class="reading-intro">Each chapter ends with two shelves: <b>Keep exploring</b> for blogs, interactives, videos, slides and code, and <b>Landmark papers</b> for the primary sources, in historical order, with reading guidance.</p>
+    <div class="resource-list">
+      <a href="neural-networks/#further-reading"><span class="resource-type">Chapter 1</span><span><span class="resource-title">Neural Networks shelf →</span><span class="resource-why">TensorFlow Playground, 3Blue1Brown, Nielsen, CS231n, micrograd; papers from McCulloch and Pitts to ResNet.</span></span></a>
+      <a href="transformer/#further-reading"><span class="resource-type">Chapter 2</span><span><span class="resource-title">Transformer shelf →</span><span class="resource-why">Illustrated Transformer, live GPT-2, Annotated Transformer, CS224N slides; papers from attention to induction heads.</span></span></a>
+      <a href="tokenization/#further-reading"><span class="resource-type">Chapter 3</span><span><span class="resource-title">Tokenization shelf →</span><span class="resource-why">Karpathy, minbpe, Tiktokenizer and Hugging Face; papers from Shannon and Gage to tokenizer unfairness.</span></span></a>
+      <a href="training/#further-reading"><span class="resource-type">Chapter 4</span><span><span class="resource-title">Training shelf →</span><span class="resource-why">Karpathy, CS336 and Hugging Face playbooks; papers from Adam and Kaplan to Chinchilla and Llama 3.</span></span></a>
+    </div>
+    <h3>If you read five papers</h3>
+    <div class="paper-list">
+      <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener"><span class="paper-year">1986</span><span><span class="paper-title">Learning Representations by Back-propagating Errors ↗</span><span class="paper-authors">Rumelhart, Hinton and Williams</span><span class="paper-why">Showed hidden units can discover useful internal representations when error gradients flow backward through the network.</span><span class="paper-read"><b>How to read it:</b> Read all four pages. This is the shortest monumental paper on the shelf.</span></span></a>
+      <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener"><span class="paper-year">2017</span><span><span class="paper-title">Attention Is All You Need ↗</span><span class="paper-authors">Vaswani et al.</span><span class="paper-why">Removed recurrence and convolution, made attention the whole sequence mixer, and unlocked parallel training at scale.</span><span class="paper-read"><b>How to read it:</b> Read Figure 1, Section 3 and the training setup. Keep the appendix diagram from this chapter beside it.</span></span></a>
+      <a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener"><span class="paper-year">2016</span><span><span class="paper-title">Neural Machine Translation of Rare Words with Subword Units ↗</span><span class="paper-authors">Sennrich, Haddow and Birch</span><span class="paper-why">Brought BPE into NLP and made open-vocabulary subword translation practical.</span><span class="paper-read"><b>How to read it:</b> Read the algorithm and vocabulary-size experiments.</span></span></a>
+      <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Scaling Laws for Neural Language Models ↗</span><span class="paper-authors">Kaplan et al.</span><span class="paper-why">Showed loss follows smooth power laws in parameters, data and compute, making large runs partly predictable.</span><span class="paper-read"><b>How to read it:</b> Read the headline laws and allocation conclusions, then compare them with Chinchilla.</span></span></a>
+      <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Training Compute-Optimal Large Language Models ↗</span><span class="paper-authors">Hoffmann et al.</span><span class="paper-why">Chinchilla corrected the model-versus-data split and gave the roughly 20 tokens per parameter rule.</span><span class="paper-read"><b>How to read it:</b> Read the three approaches and IsoFLOP analysis.</span></span></a>
+    </div>
+  </section>
 
   <div class="how">
     <h3>How to read this guide</h3>

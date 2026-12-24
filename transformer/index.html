@@ -225,6 +225,24 @@
     .chapter-pager { grid-template-columns:1fr; }
     .chapter-pager .pager-next { text-align:left; }
   }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -257,6 +275,7 @@
 <a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>From seq2seq and attention to modern decoders</span></span><span class="route-arrow">↓</span></a>
 <a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Parameters, attention cost, KV cache and decode speed</span></span><span class="route-arrow">↓</span></a>
 <a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Blueprint, tensors, heads, activations, masks, KV cache, position</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </div>
   </nav>
   <div id="tour"></div>
@@ -690,11 +709,41 @@
     </section>
 
 
-<nav class="chapter-pager" aria-label="Previous and next">
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">The Illustrated Transformer ↗</span><span class="resource-source">Jay Alammar</span><span class="resource-why">The canonical diagram-first walk through the original encoder-decoder model.</span></span></a>
+      <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Transformer Explainer ↗</span><span class="resource-source">Georgia Tech Polo Club</span><span class="resource-why">A real GPT-2 running in your browser, with attention and sampling exposed.</span></span></a>
+      <a href="https://bbycroft.net/llm" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">LLM Visualization ↗</span><span class="resource-source">Brendan Bycroft</span><span class="resource-why">A 3D walk through a tiny GPT, down to individual matrix operations.</span></span></a>
+      <a href="https://www.3blue1brown.com/lessons/attention/" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Attention, Step by Step ↗</span><span class="resource-source">3Blue1Brown</span><span class="resource-why">Queries, keys and values as geometry. Pair it with the companion GPT lesson.</span></span></a>
+      <a href="http://nlp.seas.harvard.edu/annotated-transformer/" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">The Annotated Transformer ↗</span><span class="resource-source">Harvard NLP</span><span class="resource-why">The 2017 paper beside a working PyTorch implementation, dimensions included.</span></span></a>
+      <a href="https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1254/slides_w25/cs224n-2025-lecture08-transformers.pdf" target="_blank" rel="noopener"><span class="resource-type">Slides</span><span><span class="resource-title">Lecture 8: Self-Attention and Transformers ↗</span><span class="resource-source">Stanford CS224N</span><span class="resource-why">A rigorous lecture build-up from recurrence limits to self-attention and variants.</span></span></a>
+      <a href="https://magazine.sebastianraschka.com/p/visual-attention-variants" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">A Visual Guide to Attention Variants ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">What changed after 2017: grouped-query, multi-head latent and hybrid attention.</span></span></a>
+      <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener"><span class="resource-type">Video + code</span><span><span class="resource-title">Let's Build GPT ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">Build a decoder-only Transformer from a bigram baseline to multi-head attention.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
+    <div class="paper-list">
+      <a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Neural Machine Translation by Jointly Learning to Align and Translate ↗</span><span class="paper-authors">Bahdanau, Cho and Bengio</span><span class="paper-why">Introduced attention as a learned soft alignment, freeing translation from one fixed-size sentence vector.</span><span class="paper-read"><b>How to read it:</b> Read the model section and alignment figures.</span></span></a>
+      <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener"><span class="paper-year">2017</span><span><span class="paper-title">Attention Is All You Need ↗</span><span class="paper-authors">Vaswani et al.</span><span class="paper-why">Removed recurrence and convolution, made attention the whole sequence mixer, and unlocked parallel training at scale.</span><span class="paper-read"><b>How to read it:</b> Read Figure 1, Section 3 and the training setup. Keep the appendix diagram from this chapter beside it.</span></span></a>
+      <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">BERT: Pre-training of Deep Bidirectional Transformers ↗</span><span class="paper-authors">Devlin et al.</span><span class="paper-why">Established the encoder-only, pretrain-then-fine-tune pattern for language understanding.</span><span class="paper-read"><b>How to read it:</b> Read masked language modelling, input embeddings and the ablation studies.</span></span></a>
+      <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Language Models Are Few-Shot Learners ↗</span><span class="paper-authors">Brown et al.</span><span class="paper-why">GPT-3 showed scale plus in-context examples can turn next-token prediction into a general task interface.</span><span class="paper-read"><b>How to read it:</b> Read the introduction, few-shot setup and scaling discussion. The benchmark catalogue can be skimmed.</span></span></a>
+      <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">GLU Variants Improve Transformer ↗</span><span class="paper-authors">Noam Shazeer</span><span class="paper-why">A short paper behind SwiGLU and the gated MLPs used in Llama-style models.</span><span class="paper-read"><b>How to read it:</b> Read the variants and perplexity table.</span></span></a>
+      <a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">RoFormer: Enhanced Transformer with Rotary Position Embedding ↗</span><span class="paper-authors">Su et al.</span><span class="paper-why">RoPE encodes relative position by rotating queries and keys, now a default in modern decoders.</span><span class="paper-read"><b>How to read it:</b> Read the motivation and relative-position derivation.</span></span></a>
+      <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">In-context Learning and Induction Heads ↗</span><span class="paper-authors">Olsson et al.</span><span class="paper-why">Identified a concrete two-head circuit behind copying and much of in-context learning.</span><span class="paper-read"><b>How to read it:</b> Read the mechanism and phase-change evidence; this is interpretability at its clearest.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">GQA: Training Generalized Multi-Query Transformer Models ↗</span><span class="paper-authors">Ainslie et al.</span><span class="paper-why">Grouped-query attention shrinks the KV cache while preserving most of multi-head quality.</span><span class="paper-read"><b>How to read it:</b> Read the quality-versus-speed trade-off and uptraining method.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Previous and next">
     <a href="../neural-networks/"><small>Previous · Chapter 1</small><b>← Neural Networks</b></a>
     <a class="pager-next" href="../tokenization/"><small>Next · Chapter 3</small><b>Tokenization →</b></a>
   </nav>
-  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017), Jay Alammar’s <i>The Illustrated Transformer</i>, Stanford CS224N Lecture 8, Princeton COS 484 Lecture 9, CMU 11-711 on decoding, and MIT 6.5940 Lecture 12, the university decks this deep dive borrows its patterns from.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 
 <script>

@@ -223,6 +223,24 @@
     .chapter-pager { grid-template-columns:1fr; }
     .chapter-pager .pager-next { text-align:left; }
   }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -254,6 +272,7 @@
 <a href="#history" data-section="history"><span class="route-num">02</span><span><b>History</b><span>From compression to modern vocabularies</span></span><span class="route-arrow">↓</span></a>
 <a href="#numbers" data-section="numbers"><span class="route-num">03</span><span><b>Numbers</b><span>Characters, words, embedding cost and bills</span></span><span class="route-arrow">↓</span></a>
 <a href="#deep" data-section="deep"><span class="route-num">04</span><span><b>Appendix</b><span>BPE precisely, economics, families, special tokens, failures</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">05</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </div>
   </nav>
   <div id="tour"></div>
@@ -467,11 +486,39 @@ Encoding new text: apply merges in rank order.</div>
   </div>
 
 
-<nav class="chapter-pager" aria-label="Previous and next">
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Let's Build the GPT Tokenizer ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">Two hours that explain BPE, regex pre-splitting, special tokens and the strange behaviours tokenizers cause.</span></span></a>
+      <a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">minbpe ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">A minimal BPE implementation with exercises that lead to a GPT-4-style tokenizer.</span></span></a>
+      <a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Tiktokenizer ↗</span><span class="resource-source">dqbd</span><span class="resource-why">Paste text and see exactly how OpenAI tokenizers split it, token by token.</span></span></a>
+      <a href="https://huggingface.co/learn/llm-course/chapter6/1" target="_blank" rel="noopener"><span class="resource-type">Course</span><span><span class="resource-title">Tokenizers ↗</span><span class="resource-source">Hugging Face LLM Course, Chapter 6</span><span class="resource-why">BPE, WordPiece and Unigram with runnable examples and the Tokenizers library.</span></span></a>
+      <a href="https://sebastianraschka.com/blog/2025/bpe-from-scratch.html" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">Byte Pair Encoding from Scratch ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">A compact implementation-first explanation of merges, encoding and decoding.</span></span></a>
+      <a href="https://github.com/openai/tiktoken" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">tiktoken ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The production tokenizer library behind GPT models. Read the encoding definitions and regexes.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
+    <div class="paper-list">
+      <a href="http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf" target="_blank" rel="noopener"><span class="paper-year">1948</span><span><span class="paper-title">A Mathematical Theory of Communication ↗</span><span class="paper-authors">Claude Shannon</span><span class="paper-why">Founded information theory: entropy, redundancy, compression and the bit. Tokenization is applied source coding.</span><span class="paper-read"><b>How to read it:</b> Read the introduction and discrete noiseless systems. Do not try to finish it in one sitting.</span></span></a>
+      <a href="https://jacobfilipp.com/DrDobbs/articles/CUJ/1994/9402/gage/gage.htm" target="_blank" rel="noopener"><span class="paper-year">1994</span><span><span class="paper-title">A New Algorithm for Data Compression ↗</span><span class="paper-authors">Philip Gage</span><span class="paper-why">Byte pair encoding began as a practical compressor: repeatedly replace the most frequent adjacent pair.</span><span class="paper-read"><b>How to read it:</b> Read the theory section; the C listings are optional.</span></span></a>
+      <a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener"><span class="paper-year">2016</span><span><span class="paper-title">Neural Machine Translation of Rare Words with Subword Units ↗</span><span class="paper-authors">Sennrich, Haddow and Birch</span><span class="paper-why">Brought BPE into NLP and made open-vocabulary subword translation practical.</span><span class="paper-read"><b>How to read it:</b> Read the algorithm and vocabulary-size experiments.</span></span></a>
+      <a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener"><span class="paper-year">2016</span><span><span class="paper-title">Google's Neural Machine Translation System ↗</span><span class="paper-authors">Wu et al.</span><span class="paper-why">A production system paper that popularized WordPiece-style subwords inside a complete translation stack.</span><span class="paper-read"><b>How to read it:</b> Read the model architecture and wordpiece section; skim deployment detail.</span></span></a>
+      <a href="https://arxiv.org/abs/1808.06226" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">SentencePiece: A Simple and Language Independent Subword Tokenizer ↗</span><span class="paper-authors">Kudo and Richardson</span><span class="paper-why">Removed assumptions about spaces and language-specific pre-tokenization, enabling multilingual subword models.</span><span class="paper-read"><b>How to read it:</b> Read the design choices and comparison with BPE.</span></span></a>
+      <a href="https://arxiv.org/abs/1808.06266" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">Subword Regularization and Unigram Language Modeling ↗</span><span class="paper-authors">Taku Kudo</span><span class="paper-why">The probabilistic alternative to greedy merges: keep several segmentations and learn their probabilities.</span><span class="paper-read"><b>How to read it:</b> Read the unigram model and subword regularization experiments.</span></span></a>
+      <a href="https://arxiv.org/abs/2105.13626" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">ByT5: Towards a Token-Free Future ↗</span><span class="paper-authors">Xue et al.</span><span class="paper-why">The counterargument: model bytes directly and pay in sequence length instead of vocabulary bias.</span><span class="paper-read"><b>How to read it:</b> Read the trade-off discussion and robustness results.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.15425" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Language Model Tokenizers Introduce Unfairness Between Languages ↗</span><span class="paper-authors">Petrov et al.</span><span class="paper-why">Measured how tokenizer design becomes unequal cost, context and quality across languages.</span><span class="paper-read"><b>How to read it:</b> Read the metrics and language comparisons.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Previous and next">
     <a href="../transformer/"><small>Previous · Chapter 2</small><b>← The Transformer</b></a>
     <a class="pager-next" href="../training/"><small>Next · Chapter 4</small><b>Training →</b></a>
   </nav>
-  <p class="fineprint">Token splits and counts here are illustrations in the style of modern BPE tokenizers, not output from a specific one; appendix figures use real vocabulary sizes. Further reading: Sennrich et al., <i>Neural Machine Translation of Rare Words with Subword Units</i> (2016); Karpathy’s <i>Let’s build the GPT Tokenizer</i>; OpenAI’s tiktoken; Hugging Face’s tokenizer course chapter.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer</a></p>
+  <p class="fineprint">Token splits and counts here are illustrations in the style of modern BPE tokenizers, not output from a specific one; appendix figures use real vocabulary sizes.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer</a></p>
 </div>
 <script>
 (function () {
