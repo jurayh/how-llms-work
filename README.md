@@ -1,5 +1,7 @@
 # How LLMs Work
 
+**Read it live: https://jurayh.github.io/how-llms-work/**
+
 Visual, interactive intuition for large language models — one chapter at a
 time, each built around a single idea you can poke, drag and tap until it
 clicks. About three minutes a chapter, phone-friendly, no math required,
