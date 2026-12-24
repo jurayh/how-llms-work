@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How LLMs Work</title>
+<meta name="description" content="Visual, interactive intuition for how large language models work — one chapter at a time. Chapter 1: the Transformer.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #f7f3ea);
+    --surface: var(--hatch-widget-surface, #fffdf8);
+    --surface-muted: var(--hatch-widget-surface-muted, #efe9dc);
+    --text: var(--hatch-widget-text, #1d2733);
+    --muted: var(--hatch-widget-muted, #5d6875);
+    --border: var(--hatch-widget-border, #ddd3c0);
+    --accent: var(--hatch-widget-accent, #0f766e);
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #0f766e;
+    --violet: #6d5bd0;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:880px; margin:0 auto; padding:34px 18px 34px; }
+  header { text-align:center; }
+  h1 { font-size:clamp(36px,8vw,58px); line-height:1.02; margin:0 0 12px; letter-spacing:-.025em; }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.55; max-width:620px; margin:0 auto; }
+  .sub b { color:var(--text); }
+  .promise { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:20px 0 6px; }
+  .promise span { padding:7px 13px; border-radius:999px; font-weight:700; font-size:13.5px; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); }
+  .start { display:inline-block; margin-top:18px; font-weight:800; font-size:16.5px; padding:13px 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); text-decoration:none; box-shadow:0 8px 24px var(--shadow); }
+  .start:hover { filter:brightness(1.07); }
+  h2 { font-size:14px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:38px 0 14px; text-align:center; }
+  .chapters { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .chapters { grid-template-columns:1fr; } }
+  .chapter { display:block; background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:20px; text-decoration:none; color:var(--text); box-shadow:0 8px 24px var(--shadow); }
+  a.chapter { transition:border-color .15s, transform .15s; }
+  a.chapter:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .chapter.soon { opacity:.62; box-shadow:none; }
+  .chapter .num { font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  .chapter.soon .num { color:var(--muted); }
+  .chapter h3 { margin:5px 0 7px; font-size:22px; letter-spacing:-.01em; }
+  .chapter p { margin:0; color:var(--muted); font-size:15px; line-height:1.55; }
+  .chapter .mantra { margin-top:13px; display:flex; gap:6px; flex-wrap:wrap; }
+  .chapter .mantra span { padding:5px 10px; border-radius:999px; font-weight:700; font-size:12.5px; background:var(--surface-muted); }
+  .chapter .mantra .m1 { color:var(--teal); } .chapter .mantra .m2 { color:var(--coral); } .chapter .mantra .m3 { color:var(--violet); }
+  .chapter .status { margin-top:14px; font-weight:800; font-size:14px; color:var(--accent); }
+  .chapter.soon .status { color:var(--muted); font-weight:650; }
+  .how { margin-top:30px; background:var(--surface-muted); border-radius:20px; padding:20px 22px; }
+  .how h3 { margin:0 0 8px; font-size:17px; }
+  .how p { margin:0; color:var(--muted); font-size:15px; line-height:1.6; }
+  .how p + p { margin-top:9px; }
+  .how b { color:var(--text); }
+  footer { text-align:center; color:var(--muted); font-size:13px; line-height:1.6; margin-top:28px; }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How LLMs Work</h1>
+    <p class="sub">Visual, interactive intuition for large language models — <b>one chapter at a time</b>, each built around a single idea you can poke, drag and tap until it clicks.</p>
+    <div class="promise"><span>~3 minutes a chapter</span><span>Phone-friendly</span><span>No math required</span><span>Depth behind a tap</span></div>
+    <a class="start" href="transformer/">Start with Chapter 1 →</a>
+  </header>
+
+  <h2>Chapters</h2>
+  <div class="chapters">
+    <a class="chapter" href="transformer/">
+      <div class="num">Chapter 1</div>
+      <h3>The Transformer</h3>
+      <p>How does a model turn a sentence into a prediction of the next token? Attention, MLPs, and the loop that stacks them dozens of times.</p>
+      <div class="mantra"><span class="m1">Communicate</span><span class="m2">Compute</span><span class="m3">Repeat</span></div>
+      <div class="status">Read it →</div>
+    </a>
+    <div class="chapter soon">
+      <div class="num">Chapter 2</div>
+      <h3>Tokenization</h3>
+      <p>Why does the model see “unbelievable” as three pieces, miscount the letters in “strawberry”, and charge by the token?</p>
+      <div class="status">Coming soon</div>
+    </div>
+    <div class="chapter soon">
+      <div class="num">Chapter 3</div>
+      <h3>Training</h3>
+      <p>How does guessing the next token over trillions of examples teach grammar, facts and reasoning? Loss, gradients, and scale.</p>
+      <div class="status">Coming soon</div>
+    </div>
+    <div class="chapter soon">
+      <div class="num">Chapter 4</div>
+      <h3>Post-training</h3>
+      <p>How does a raw autocomplete become an assistant that follows instructions? SFT, RLHF, RLVR and rejection sampling.</p>
+      <div class="status">Coming soon</div>
+    </div>
+    <div class="chapter soon">
+      <div class="num">Chapter 5</div>
+      <h3>Inference</h3>
+      <p>Why does generating feel slow, what is the KV cache actually caching, and what do temperature and context limits really do?</p>
+      <div class="status">Coming soon</div>
+    </div>
+    <div class="chapter soon">
+      <div class="num">Chapter 6</div>
+      <h3>Agents</h3>
+      <p>What changes when the model gets tools, memory and a loop with the world — and how do we know if it is any good?</p>
+      <div class="status">Coming soon</div>
+    </div>
+  </div>
+
+  <div class="how">
+    <h3>How to read these</h3>
+    <p>Every chapter is a short sequence of tappable steps. <b>Tap everything</b> — tokens, heads, sliders. The one formula, when there is one, hides behind a tap for when you want it.</p>
+    <p>Numbers are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such. In a real model, every vector, weight and probability is learned from data. Each chapter ends by pointing to the deeper, real-model tools.</p>
+  </div>
+
+  <footer>How LLMs Work — a growing series of interactive explainers.<br>Chapter 1 is live; the rest are on the way.</footer>
+</div>
+</body>
+</html>

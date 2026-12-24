@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1 · The Transformer — How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 1: a visual, interactive explanation of how a Transformer language model works — communicate, compute, repeat.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #f7f3ea);
+    --surface: var(--hatch-widget-surface, #fffdf8);
+    --surface-muted: var(--hatch-widget-surface-muted, #efe9dc);
+    --text: var(--hatch-widget-text, #1d2733);
+    --muted: var(--hatch-widget-muted, #5d6875);
+    --border: var(--hatch-widget-border, #ddd3c0);
+    --accent: var(--hatch-widget-accent, #0f766e);
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #0f766e;
+    --violet: #6d5bd0;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:880px; margin:0 auto; padding:22px 18px 28px; }
+  header { text-align:center; padding:6px 0 4px; }
+  h1 { font-size:clamp(28px,6vw,44px); line-height:1.05; margin:0 0 8px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); font-size:16px; line-height:1.45; max-width:620px; margin:0 auto; }
+  .mantra { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0 4px; }
+  .mantra span { padding:7px 13px; border-radius:999px; font-weight:700; font-size:14px; border:1.5px solid var(--border); background:var(--surface); }
+  .mantra .m1 { color:var(--teal); } .mantra .m2 { color:var(--coral); } .mantra .m3 { color:var(--violet); }
+  .mantra i { align-self:center; color:var(--muted); font-style:normal; }
+  nav.steps { display:flex; gap:6px; margin:18px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 12px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; }
+  nav.steps button.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .progress { height:5px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:6px 0 16px; }
+  .progress div { height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-size:12.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 4px; }
+  h2 { font-size:clamp(23px,4.6vw,32px); margin:0 0 8px; letter-spacing:-.015em; line-height:1.15; }
+  .lead { font-size:16.5px; line-height:1.55; color:var(--muted); margin:0 0 16px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:18px; box-shadow:0 8px 24px var(--shadow); }
+  .card + .card { margin-top:12px; }
+  .sentence { font-size:clamp(19px,4.4vw,26px); font-weight:700; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:13.5px; margin:8px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:13px; padding:9px 12px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:650; padding:9px 14px; border-radius:13px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:700; padding:8px 15px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:var(--on-accent); background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-size:16px; }
+  .card p.small, p.small { color:var(--muted); font-size:14px; line-height:1.5; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:15px; padding:13px; background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:14px; border-left:4px solid var(--accent); background:var(--surface-muted); border-radius:0 14px 14px 0; padding:13px 16px; font-size:15.5px; line-height:1.55; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--accent); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:15px; padding:14px 10px; background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:750; font-size:15px; padding:11px 20px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:center; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker" style="text-align:center"><a href="../" style="color:var(--accent);text-decoration:none">How LLMs Work</a> · Chapter 1</p>
+    <h1>How a Transformer thinks</h1>
+    <p class="sub">One idea, repeated many times. Tap through it — every step is something you can poke.</p>
+    <div class="mantra"><span class="m1">Communicate</span><i>→</i><span class="m2">Compute</span><i>→</i><span class="m3">Repeat</span></div>
+  </header>
+
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="progress"><div id="progressbar"></div></div>
+
+  <!-- 1 · PREDICT -->
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 1 · The whole job</p>
+    <h2>It only ever predicts the next token</h2>
+    <p class="lead">A language model reads everything so far and scores what could come next. Pick a word — then it does the same thing again. <b>Writing is this loop, run thousands of times.</b></p>
+    <div class="card">
+      <div class="sentence" id="seqsentence"></div>
+      <div class="bars" id="seqbars"></div>
+      <p class="hint" id="seqhint">Tap a candidate to append it.</p>
+      <div class="btnrow"><button class="btn" data-action="seq-reset">Start over</button></div>
+    </div>
+    <div class="takeaway">There is no separate “writing” module. Fluency, facts and reasoning all have to live inside <b>“what token comes next, given everything before it?”</b></div>
+    <details><summary>What is a token?</summary>
+      <p>A token is a chunk of text — often a word piece like <i>un-</i>, <i>-believ-</i>, <i>-able</i>, sometimes a whole word, sometimes punctuation. A model has a fixed vocabulary of tens or hundreds of thousands of tokens, and everything it reads or writes is a sequence of them.</p>
+    </details>
+  </section>
+
+  <!-- 2 · VECTORS -->
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 2 · Words become numbers</p>
+    <h2>Each token becomes a list of numbers</h2>
+    <p class="lead">The model cannot work with letters, so each token is looked up in a giant table and turned into a <b>vector</b> — thousands of numbers that encode how the token behaves. Similar tokens end up with similar vectors. Tap a token:</p>
+    <div class="card">
+      <div class="chips" id="embchips"></div>
+      <div class="seg teal" style="margin-top:16px">
+        <button data-action="pos" data-val="off" id="pos-off">Meaning only</button>
+        <button data-action="pos" data-val="on" id="pos-on">Meaning + position</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <h3 id="embtitle"></h3>
+          <div class="vec" id="embvec"></div>
+          <p class="small">8 numbers shown; a real model uses thousands. No single number means “is an animal” — meaning is spread across all of them.</p>
+        </div>
+        <div>
+          <h3>Meaning has geography</h3>
+          <div class="map" id="embmap"></div>
+          <p class="small" id="embnear"></p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">Notice the two <b>the</b>s: same meaning, different position — so the model also mixes in <b>where</b> each token sits. Order is information.</div>
+  </section>
+
+  <!-- 3 · ATTENTION -->
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 3 · Communicate</p>
+    <h2>Attention: tokens look at each other</h2>
+    <p class="lead">Now each token asks: <b>“who else in this sentence has information I need?”</b> It gathers a weighted blend from the others. Tap a token to see where it looks, switch the “head” for a different kind of looking, and flip between arcs, bars and the full matrix.</p>
+    <div class="card">
+      <div class="chips" id="attchips"></div>
+      <div class="seg" style="margin-top:16px" id="headseg">
+        <button data-action="head" data-val="meaning">Meaning head</button>
+        <button data-action="head" data-val="grammar">Grammar head</button>
+        <button data-action="head" data-val="previous">Previous-word head</button>
+      </div>
+      <div class="seg teal" id="viewseg">
+        <button data-action="attview" data-val="arcs">Arcs</button>
+        <button data-action="attview" data-val="bars">Bars</button>
+        <button data-action="attview" data-val="matrix">Matrix</button>
+      </div>
+      <div class="arcs" id="attarcs"></div>
+      <div class="bars" id="attbars"></div>
+      <div id="attmatrix"></div>
+      <p class="small" id="attnote" style="text-align:center"></p>
+      <div class="qkv">
+        <div class="q"><b>Query — “what I’m looking for”</b><span>Each token broadcasts a question, e.g. <i>it</i> asks: “which noun do I refer to?”</span></div>
+        <div class="k"><b>Key — “what I offer”</b><span>Each token advertises what it contains, e.g. <i>animal</i> offers: “I’m a living thing, a subject.”</span></div>
+        <div class="v"><b>Value — “what I pass along”</b><span>When a query matches a key, that token’s value flows into the asker, in proportion to the match.</span></div>
+      </div>
+    </div>
+    <div class="takeaway">Attention is a <b>soft lookup</b>: instead of picking one token, it blends many, weighted by relevance. Dozens of heads do this in parallel, each tracking a different kind of relationship. And a token may only look <b>backwards</b> — the future is masked out, because predicting it is the whole job.</div>
+    <details><summary>The one formula</summary>
+      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d) · V</div>
+      <p>Match every query against every key (QKᵀ), turn matches into weights that sum to 1 (softmax), then take the weighted blend of values (· V). That is genuinely all of it — everything else is learned tables that produce Q, K and V from each token’s vector.</p>
+    </details>
+  </section>
+
+  <!-- 4 · MLP -->
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 4 · Compute</p>
+    <h2>Then each token thinks alone</h2>
+    <p class="lead">After gathering context, every token is processed <b>by itself</b> through a small neural network (the MLP). Think of it as pattern detectors firing: “this looks like X, so add Y to my note.” Tap a token:</p>
+    <div class="card">
+      <div class="chips" id="mlpchips"></div>
+      <div class="bars" id="mlpbars"></div>
+      <p class="hint">Illustrative features. In a real model these patterns are learned, distributed, and rarely this tidy.</p>
+    </div>
+    <div class="takeaway">Attention moves information <b>between</b> tokens; the MLP transforms it <b>within</b> a token. Much of what a model “knows” — facts, associations, habits — is stored in these MLP weights.</div>
+    <details><summary>Why “alone” matters</summary>
+      <p>The same MLP is applied to every position independently, which is what makes Transformers fast to train on GPUs: thousands of tokens processed in parallel. Attention is the only place tokens exchange information — which is why the communicate/compute split is the right mental model.</p>
+    </details>
+  </section>
+
+  <!-- 5 · LAYERS -->
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 5 · Repeat</p>
+    <h2>Stack the loop dozens of times</h2>
+    <p class="lead">Each token carries a running note (the <b>residual stream</b>). Every layer reads the note, adds what attention found, adds what the MLP computed — and hands the richer note to the next layer. Drag through the layers and watch the note for <b>it</b> evolve:</p>
+    <div class="card">
+      <div class="flow">
+        <div class="box"><b>Running note</b><span>everything known about this token so far</span></div>
+        <div class="arrow">+</div>
+        <div class="box"><b style="color:var(--teal)">Attention adds</b><span>context gathered from other tokens</span></div>
+        <div class="arrow">+</div>
+        <div class="box"><b style="color:var(--coral)">MLP adds</b><span>patterns and recalled knowledge</span></div>
+        <div class="arrow">→</div>
+        <div class="box"><b>Richer note</b><span>input to the next layer</span></div>
+      </div>
+      <div class="note" id="layernote"></div>
+      <input type="range" id="layerslider" min="0" max="5" step="1" aria-label="Layer">
+      <div class="sliderlab"><span>Input</span><span id="layerlabel"></span><span>Final layer</span></div>
+    </div>
+    <div class="takeaway">Early layers mostly handle <b>grammar and local structure</b>; later layers build <b>meaning and intent</b>. Depth is rounds of talk-then-think before the model commits to an answer. Nothing is ever overwritten — each layer only <b>adds</b> to the note, which is what lets very deep stacks train stably.</div>
+  </section>
+
+  <!-- 6 · OUTPUT -->
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 6 · Answer — and learn</p>
+    <h2>Score every token, then choose</h2>
+    <p class="lead">The final note of the last token is compared against every token in the vocabulary, producing a score for each. Scores become probabilities, and one token is chosen. <b>Temperature</b> controls how adventurous the choice is — drag it:</p>
+    <div class="card">
+      <div class="sentence">The cat sat on the <span class="blank" id="sampled">?</span></div>
+      <div class="bars" id="tempbars"></div>
+      <input type="range" id="tempslider" min="0.2" max="1.6" step="0.1" aria-label="Temperature">
+      <div class="sliderlab"><span>Low temperature · predictable</span><span id="templabel"></span><span>High · surprising</span></div>
+      <div class="btnrow">
+        <button class="btn primary" data-action="sample">Sample a token</button>
+        <button class="btn" data-action="greedy">Always pick the top one</button>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>While training</h3><p class="small">The model reads trillions of tokens of text. At each position the true next token is known, so every wrong guess nudges billions of weights slightly toward guessing better. That nudging <i>is</i> the learning — grammar, facts and reasoning are absorbed because they help predict what comes next.</p></div>
+      <div class="card"><h3>While you use it</h3><p class="small">The weights are frozen. Nothing is learned from your conversation in the moment; the only thing that changes is the context — the tokens so far, whose notes are rebuilt layer by layer for every new token.</p></div>
+    </div>
+    <div class="takeaway">The whole machine: <b>tokens → vectors → (communicate → compute) × dozens of layers → scores for the next token → pick one → repeat.</b> Everything else in modern LLMs — scale, context length, tools, reasoning traces — is built on this loop.</div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" id="prevbtn" data-action="prev">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" id="nextbtn" data-action="next">Next →</button>
+  </footer>
+  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017) and Jay Alammar’s <i>The Illustrated Transformer</i>.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+</div>
+
+<script>
+(function () {
+  var defaults = { step:0, seq:["The","cat","sat","on","the"], stage:0, done:false,
+                   emb:1, pos:true, query:7, head:"meaning", attview:"arcs", mlp:"it",
+                   layer:2, temp:0.8, sampled:"" };
+  var S = Object.assign({}, defaults);
+
+  function save(patch) {
+    S = Object.assign({}, S, patch);
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      try { window.hatchWidget.setState(S); } catch (e) {}
+    }
+    render();
+  }
+  if (window.hatchWidget && window.hatchWidget.getState) {
+    try {
+      var got = window.hatchWidget.getState(defaults);
+      if (got && got.then) got.then(function (v) { if (v) { S = Object.assign({}, defaults, v); render(); } });
+      else if (got) S = Object.assign({}, defaults, got);
+    } catch (e) {}
+  }
+  window.addEventListener("hatch-widget-state", function (e) {
+    if (e.detail && e.detail.state) { S = Object.assign({}, defaults, e.detail.state); render(); }
+  });
+
+  var STEPNAMES = ["Predict","Vectors","Attention","Think","Layers","Answer"];
+  var STAGES = [
+    [["mat",.44],["floor",.23],["roof",.10],["chair",.07],["moon",.01],["…everything else",.15]],
+    [["and",.34],[".",.29],["because",.18],["while",.08],["…everything else",.11]],
+    [["it",.36],["the",.24],["then",.12],["slept",.09],["…everything else",.19]],
+    [["purred",.31],["slept",.27],["was",.18],[".",.14],["…everything else",.10]]
+  ];
+  var EMBTOKENS = ["The","cat","sat","on","the","mat"];
+  var EMBVEC = {
+    "the":[.62,-.18,.05,.31,-.44,.12,.08,-.27], "cat":[-.21,.84,.67,-.35,.18,.52,-.61,.24],
+    "sat":[.14,.22,-.58,.73,-.19,.41,.36,-.52], "on":[.48,-.33,.11,-.62,.57,-.08,.29,.16],
+    "mat":[-.37,.58,.44,-.12,.66,.31,-.48,.09]
+  };
+  var MAPPTS = [["cat",24,28],["dog",34,38],["kitten",15,17],["mat",68,70],["floor",80,58],["chair",60,82],["sat",47,45],["ran",57,30],["the",84,18]];
+  var ATT = ["The","animal","didn’t","cross","the","street","because","it","was","tired"];
+  var ATTIT = {
+    meaning:[.02,.55,.05,.12,.02,.09,.07,.08],
+    grammar:[.02,.18,.05,.10,.03,.06,.34,.22],
+    previous:[.005,.04,.02,.03,.005,.06,.72,.12]
+  };
+  var HEADNOTE = {
+    meaning:"A meaning head: “it” mostly listens to “animal” — that is who was tired.",
+    grammar:"A grammar head: “it” listens to “because” and itself — clause structure, not meaning.",
+    previous:"A previous-word head: some heads just track local order, whatever the words are."
+  };
+  var MLPDATA = {
+    "it":[["needs a referent nearby",.91],["is a pronoun",.88],["subject of its clause",.74],["is a physical object",.06]],
+    "cat":[["is an animal",.93],["can move / act",.81],["often indoors, as a pet",.64],["is a verb",.03]],
+    "sat":[["past tense",.9],["posture / position verb",.78],["expects a place after it",.69],["is a noun",.05]],
+    "mat":[["flat surface",.86],["things rest on it",.79],["household object",.66],["can decide things",.02]]
+  };
+  var LAYERS = [
+    ["Input","“it” — a pronoun, 8th token. Nothing else known yet."],
+    ["Layer 1","“it” — pronoun, start of a clause, follows “because”."],
+    ["Layer 4","“it” — subject of this clause; refers to some earlier noun."],
+    ["Layer 12","“it” — refers to the animal, the one that didn’t cross."],
+    ["Layer 24","“it” — the animal, and tiredness is about to be predicated of it."],
+    ["Final layer","Note complete: next token is very likely “was”."]
+  ];
+  var TEMPBASE = [["mat",.46],["floor",.24],["roof",.12],["chair",.10],["moon",.02],["…everything else",.06]];
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function barHTML(word, p, cls, action) {
+    var inner = '<span class="word">'+esc(word)+'</span><span class="track"><span class="fill '+(cls||"")+'" style="display:block;width:'+Math.round(p*100)+'%"></span></span><span class="pct">'+Math.round(p*100)+'%</span>';
+    if (action) return '<button class="bar" data-action="'+action+'" data-val="'+esc(word)+'">'+inner+'</button>';
+    return '<div class="bar">'+inner+'</div>';
+  }
+
+  function attentionWeights(qq) {
+    var q = (qq === undefined ? S.query : qq), head = S.head, w = [], i;
+    if (q === 7) return ATTIT[head].slice();
+    for (i = 0; i <= q; i++) w.push(0.02);
+    if (head === "previous") { if (q > 0) w[q-1] += .68; w[q] += .16; }
+    else if (head === "grammar") { w[q] += .3; if (q > 0) w[q-1] += .34; if (q > 1) w[q-2] += .12; }
+    else {
+      var content = {1:.3, 3:.24, 5:.24, 7:.2, 9:.26};
+      for (i = 0; i <= q; i++) if (content[i]) w[i] += content[i];
+      w[q] += .14;
+    }
+    var sum = w.reduce(function(a,b){return a+b;},0);
+    return w.map(function(x){ return x/sum; });
+  }
+
+  function render() {
+    // nav + panels
+    document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
+      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'">'+(i+1)+". "+n+'</button>';
+    }).join("");
+    document.getElementById("progressbar").style.width = ((S.step+1)/6*100)+"%";
+    var panels = document.querySelectorAll("section.panel");
+    panels.forEach(function (p) { p.classList.toggle("on", +p.dataset.panel === S.step); });
+    document.getElementById("where").textContent = "Step "+(S.step+1)+" of 6";
+    document.getElementById("prevbtn").disabled = S.step === 0;
+    document.getElementById("nextbtn").textContent = S.step === 5 ? "Back to start ↺" : "Next →";
+
+    // 1 predict
+    document.getElementById("seqsentence").innerHTML =
+      esc(S.seq.join(" ").replace(/ \./g, ".")) + (S.done ? "" : ' <span class="blank">?</span>');
+    document.getElementById("seqbars").innerHTML = S.done ? "" :
+      STAGES[S.stage].map(function (c) {
+        return c[0].charAt(0) === "…" ? barHTML(c[0], c[1], "amber") : barHTML(c[0], c[1], "", "pick");
+      }).join("");
+    document.getElementById("seqhint").textContent = S.done
+      ? "That is a whole sentence, built one prediction at a time. Start over and choose differently."
+      : "Tap a candidate to append it. Notice how the odds reshuffle after every choice.";
+
+    // 2 vectors
+    document.getElementById("embchips").innerHTML = EMBTOKENS.map(function (t, i) {
+      return '<button data-action="emb" data-val="'+i+'" class="'+(i===S.emb?"on":"")+'">'+t+'<small>position '+(i+1)+'</small></button>';
+    }).join("");
+    document.getElementById("pos-on").classList.toggle("on", S.pos);
+    document.getElementById("pos-off").classList.toggle("on", !S.pos);
+    var word = EMBTOKENS[S.emb].toLowerCase();
+    var vec = EMBVEC[word].map(function (v, i) {
+      var adj = S.pos ? v + Math.sin((S.emb+1)*(i+1)*1.7)*0.16 : v;
+      return Math.max(-1, Math.min(1, adj));
+    });
+    document.getElementById("embtitle").textContent = "“"+EMBTOKENS[S.emb]+"” as numbers"+(S.pos ? " (position "+(S.emb+1)+" mixed in)" : "");
+    document.getElementById("embvec").innerHTML = vec.map(function (v, i) {
+      return '<div class="row"><span>d'+(i+1)+'</span><span class="track"><span class="fill '+(v<0?"coral":"")+'" style="display:block;width:'+Math.round((v+1)/2*100)+'%"></span></span><span>'+v.toFixed(2)+'</span></div>';
+    }).join("");
+    var near = {cat:["dog","kitten"], the:[], sat:["ran"], on:[], mat:["floor","chair"]}[word] || [];
+    document.getElementById("embmap").innerHTML =
+      '<div class="axis" style="left:50%;top:0;width:1.5px;height:100%"></div><div class="axis" style="top:50%;left:0;height:1.5px;width:100%"></div>' +
+      MAPPTS.map(function (p) {
+        var cls = p[0] === word ? "on" : (near.indexOf(p[0]) >= 0 ? "near" : "");
+        return '<span class="pt '+cls+'" style="left:'+p[1]+'%;top:'+p[2]+'%">'+p[0]+'</span>';
+      }).join("");
+    document.getElementById("embnear").textContent = near.length
+      ? "Squashed to 2 dimensions for display: “"+word+"” sits near "+near.join(" and ")+". Closeness = similar behaviour in text."
+      : "Squashed to 2 dimensions for display. Function words like “"+word+"” live in their own neighbourhood — grammar, not things.";
+
+    // 3 attention
+    document.getElementById("attchips").innerHTML = ATT.map(function (t, i) {
+      return '<button data-action="query" data-val="'+i+'" class="'+(i===S.query?"on":"")+'">'+t+'</button>';
+    }).join("");
+    document.querySelectorAll("#headseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.head);
+    });
+    document.querySelectorAll("#viewseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.attview);
+    });
+    var w = attentionWeights();
+    document.getElementById("attarcs").style.display = S.attview === "arcs" ? "" : "none";
+    document.getElementById("attbars").style.display = S.attview === "bars" ? "" : "none";
+    document.getElementById("attmatrix").style.display = S.attview === "matrix" ? "" : "none";
+    // arcs: asking token on the left, listened-to tokens on the right
+    var yq = 44 + S.query * 32;
+    var order = w.map(function (x, i) { return i; }).sort(function (a, b) { return w[a] - w[b]; });
+    var curves = order.filter(function (i) { return w[i] > 0.015; }).map(function (i) {
+      var yi = 44 + i * 32;
+      var d = i === S.query
+        ? "M100,"+yq+" C160,"+(yq-30)+" 240,"+(yq-30)+" 300,"+yq
+        : "M100,"+yq+" C185,"+yq+" 215,"+yi+" 300,"+yi;
+      return '<path d="'+d+'" fill="none" stroke="var(--teal)" stroke-linecap="round" stroke-width="'+(1 + w[i]*15).toFixed(1)+'" opacity="'+(0.22 + w[i]*0.78).toFixed(2)+'"/>';
+    }).join("");
+    var labels = ATT.map(function (t, i) {
+      var y = 44 + i * 32, future = i > S.query;
+      var pct = (!future && w[i] >= 0.07) ? ' <tspan class="pct">'+Math.round(w[i]*100)+'%</tspan>' : "";
+      return '<text x="92" y="'+(y+5)+'" text-anchor="end" class="'+(i===S.query?"query":"")+'">'+t+'</text>'
+        + '<text x="308" y="'+(y+5)+'" class="'+(future?"future":(i===S.query?"query":""))+'">'+t+pct+'</text>'
+        + '<rect class="hit" x="0" y="'+(y-15)+'" width="100" height="30" data-action="query" data-val="'+i+'"/>'
+        + '<rect class="hit" x="300" y="'+(y-15)+'" width="100" height="30" data-action="query" data-val="'+i+'"/>';
+    }).join("");
+    document.getElementById("attarcs").innerHTML =
+      '<svg viewBox="0 0 400 352" role="img" aria-label="Attention arcs from '+ATT[S.query]+'">'
+      + '<text x="92" y="18" text-anchor="end" class="head">ASKING</text>'
+      + '<text x="308" y="18" class="head">LISTENING TO</text>'
+      + curves + labels + '</svg>'
+      + '<p class="hint">Curve thickness = how much “'+ATT[S.query]+'” listens to each token. Tap any token to make it the asker.</p>';
+    document.getElementById("attbars").innerHTML = ATT.map(function (t, i) {
+      if (i > S.query) return '<div class="bar blocked"><span class="word">'+t+'</span><span class="track"></span><span class="pct">future</span></div>';
+      return barHTML(t, w[i], i === S.query ? "violet" : "");
+    }).join("");
+    // matrix: every token asking at once; the grey triangle is the causal mask
+    var short = ["The","ani","did","cro","the","str","bec","it","was","tir"];
+    var mx = '<div class="matrix"><span></span>' + short.map(function (s) {
+      return '<span class="colhead">'+s+'</span>';
+    }).join("");
+    ATT.forEach(function (t, r) {
+      var rw = attentionWeights(r);
+      mx += '<button class="rowhead'+(r===S.query?" on":"")+'" data-action="query" data-val="'+r+'">'+t+'</button>';
+      ATT.forEach(function (t2, c) {
+        if (c > r) { mx += '<span class="cell future">×</span>'; return; }
+        var a = 0.07 + rw[c] * 0.93;
+        var txt = (r === S.query && rw[c] >= 0.05) ? Math.round(rw[c]*100) : "";
+        mx += '<span class="cell'+(r===S.query?" selrow":"")+'" data-action="query" data-val="'+r+'" '
+          + 'style="background:rgba(20,150,135,'+a.toFixed(2)+');color:'+(a>0.55?"#fff":"var(--muted)")+'">'+txt+'</span>';
+      });
+    });
+    mx += '</div><p class="hint">Each row is one token asking; darker = listens more. The grey × triangle is the future — masked out. Tap a row to inspect it.</p>';
+    document.getElementById("attmatrix").innerHTML = mx;
+    document.getElementById("attnote").textContent =
+      "“"+ATT[S.query]+"” is asking. " + (S.query === 7 ? HEADNOTE[S.head] : "Try “it” for the clearest example — or switch heads and watch the same token ask different questions.");
+
+    // 4 mlp
+    document.getElementById("mlpchips").innerHTML = Object.keys(MLPDATA).map(function (t) {
+      return '<button data-action="mlp" data-val="'+t+'" class="'+(t===S.mlp?"on":"")+'">'+t+'</button>';
+    }).join("");
+    document.getElementById("mlpbars").innerHTML = MLPDATA[S.mlp].map(function (f) {
+      return '<div class="bar" style="grid-template-columns:1fr 130px 52px"><span class="word" style="white-space:normal">'+f[0]+'</span><span class="track"><span class="fill coral" style="display:block;width:'+Math.round(f[1]*100)+'%"></span></span><span class="pct">'+Math.round(f[1]*100)+'%</span></div>';
+    }).join("");
+
+    // 5 layers
+    var ls = document.getElementById("layerslider");
+    if (+ls.value !== S.layer) ls.value = S.layer;
+    document.getElementById("layerlabel").textContent = LAYERS[S.layer][0];
+    document.getElementById("layernote").textContent = LAYERS[S.layer][1];
+
+    // 6 temperature
+    var ts = document.getElementById("tempslider");
+    if (Math.abs(+ts.value - S.temp) > 0.001) ts.value = S.temp;
+    document.getElementById("templabel").textContent = "temperature "+(+S.temp).toFixed(1);
+    var scaled = TEMPBASE.map(function (c) { return [c[0], Math.pow(c[1], 1/S.temp)]; });
+    var tot = scaled.reduce(function (a, c) { return a + c[1]; }, 0);
+    document.getElementById("tempbars").innerHTML = scaled.map(function (c) {
+      return barHTML(c[0], c[1]/tot, c[0] === S.sampled ? "coral" : "");
+    }).join("");
+    document.getElementById("sampled").textContent = S.sampled || "?";
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var a = el.dataset.action, v = el.dataset.val;
+    if (a === "goto") save({ step:+v });
+    else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
+    else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
+    else if (a === "pick") {
+      var stage = S.stage + 1;
+      save({ seq: S.seq.concat([v]), stage: Math.min(stage, 3), done: stage > 3 });
+    }
+    else if (a === "seq-reset") save({ seq: defaults.seq.slice(), stage:0, done:false });
+    else if (a === "emb") save({ emb:+v });
+    else if (a === "pos") save({ pos: v === "on" });
+    else if (a === "query") save({ query:+v });
+    else if (a === "head") save({ head:v });
+    else if (a === "attview") save({ attview:v });
+    else if (a === "mlp") save({ mlp:v });
+    else if (a === "greedy") save({ sampled:"mat" });
+    else if (a === "sample") {
+      var scaled = TEMPBASE.map(function (c) { return [c[0], Math.pow(c[1], 1/S.temp)]; });
+      var tot = scaled.reduce(function (x, c) { return x + c[1]; }, 0);
+      var r = Math.random() * tot, pick = "mat";
+      for (var i = 0; i < scaled.length; i++) { r -= scaled[i][1]; if (r <= 0) { pick = scaled[i][0]; break; } }
+      save({ sampled: pick.charAt(0) === "…" ? "mat" : pick });
+    }
+    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  document.getElementById("layerslider").addEventListener("input", function (e) { save({ layer:+e.target.value }); });
+  document.getElementById("tempslider").addEventListener("input", function (e) { save({ temp:+e.target.value }); });
+
+  render();
+})();
+</script>
+</body>
+</html>
