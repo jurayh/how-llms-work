@@ -198,7 +198,7 @@
       <div class="m2"><small>II</small><b>Bend</b></div>
       <div class="m3"><small>III</small><b>Learn</b></div>
     </div>
-    <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -308,6 +308,38 @@
     <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
   </footer>
 
+  <div class="deep" id="playground">
+    <p class="kicker">Playground</p>
+    <h2>Train it yourself, for real</h2>
+    <p class="intro">Everything above used hand-set numbers. This does not. A real little network, two inputs, one hidden layer, one output, trains in your browser on the points below. Predict first: can 2 hidden units learn the ring? Then press train and check.</p>
+    <div class="card">
+      <div class="seg teal" id="pgdata">
+        <button data-action="pgdata" data-val="ring">Ring</button>
+        <button data-action="pgdata" data-val="xor">XOR corners</button>
+        <button data-action="pgdata" data-val="moons">Two moons</button>
+        <button data-action="pgdata" data-val="spiral">Spiral</button>
+      </div>
+      <canvas id="pgcanvas" width="440" height="440" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border);margin-top:14px;touch-action:manipulation;cursor:crosshair" aria-label="Training playground. Tap to add a point."></canvas>
+      <div class="stats" id="pgstats" style="margin-top:14px"></div>
+      <div class="sliderlab"><span>Hidden units</span><span id="pgunitslabel"></span></div>
+      <input type="range" id="pgunits" min="0" max="5" step="1" aria-label="Playground hidden units">
+      <div class="sliderlab"><span>Learning rate</span><span id="pglrlabel"></span></div>
+      <input type="range" id="pglr" min="0" max="4" step="1" aria-label="Playground learning rate">
+      <div class="seg" id="pgclass" style="margin-top:10px">
+        <button data-action="pgclass" data-val="1">Tap adds teal</button>
+        <button data-action="pgclass" data-val="0">Tap adds coral</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" data-action="pgtrain" id="pgtrainbtn">Train</button>
+        <button class="btn" data-action="pgstep">+50 epochs</button>
+        <button class="btn" data-action="pgreset">New weights</button>
+        <button class="btn" data-action="pgpoints">New points</button>
+      </div>
+      <p class="small" id="pgnote"></p>
+      <p class="small">How to read it: the background is the network’s belief at every spot, teal for one class, coral for the other, pale where it is unsure. The boundary is where belief crosses 50%. Watch it bend around the data as epochs pass. Try the spiral with 2 units, then with 16. Try a huge learning rate and watch it explode. This is the same forward pass, backprop and descent from the tour, running for real.</p>
+    </div>
+  </div>
+
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2>The deep dive: training machinery</h2>
@@ -374,7 +406,7 @@
 (function () {
   var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
-                   drift:2, epochs:12 };
+                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0 };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -553,6 +585,127 @@
       : "Squashed to 2 dimensions for display. “"+S.emb+"” keeps its own neighbourhood.";
 
     renderDeep();
+    renderPlayground();
+  }
+
+  // ---------- Playground: a real network, trained live ----------
+  var PGUNITS = [1,2,4,8,16,32];
+  var PGLRS = [0.05,0.2,0.5,1.5,5];
+  var pg = { pts:[], W1:[], b1:[], W2:[], b2:0, epoch:0, loss:0, acc:0, training:false, raf:0 };
+  function pgRand(seed) { var s = seed; return function () { s = (s*1103515245+12345)%2147483648; return s/2147483648; }; }
+  function pgMakePoints() {
+    var rnd = pgRand(12345 + S.pgseed*7919);
+    var pts = [], i, a, r;
+    if (S.pgdata === "ring") {
+      for (i=0;i<70;i++){ a=rnd()*6.283; r=0.25+rnd()*0.35; pts.push([Math.cos(a)*r, Math.sin(a)*r, 1]); }
+      for (i=0;i<70;i++){ a=rnd()*6.283; r=1.05+rnd()*0.55; pts.push([Math.cos(a)*r, Math.sin(a)*r, 0]); }
+    } else if (S.pgdata === "xor") {
+      for (i=0;i<140;i++){
+        var x=(rnd()*2-1)*1.5, y=(rnd()*2-1)*1.5;
+        if (Math.abs(x)<0.18||Math.abs(y)<0.18) continue;
+        pts.push([x,y,(x>0)===(y>0)?1:0]);
+      }
+    } else if (S.pgdata === "moons") {
+      for (i=0;i<70;i++){ a=rnd()*3.1416; pts.push([Math.cos(a)*1.1-0.35+(rnd()-0.5)*0.22, Math.sin(a)*1.1-0.25+(rnd()-0.5)*0.22, 1]); }
+      for (i=0;i<70;i++){ a=rnd()*3.1416; pts.push([-Math.cos(a)*1.1+0.35+(rnd()-0.5)*0.22, -Math.sin(a)*1.1+0.55+(rnd()-0.5)*0.22, 0]); }
+    } else {
+      for (i=0;i<80;i++){ var t=i/80*3.6; pts.push([Math.sin(t*2.2)*t*0.42+(rnd()-0.5)*0.12, Math.cos(t*2.2)*t*0.42+(rnd()-0.5)*0.12, 1]); }
+      for (i=0;i<80;i++){ var t2=i/80*3.6; pts.push([-Math.sin(t2*2.2)*t2*0.42+(rnd()-0.5)*0.12, -Math.cos(t2*2.2)*t2*0.42+(rnd()-0.5)*0.12, 0]); }
+    }
+    pg.pts = pts;
+  }
+  function pgInitWeights() {
+    var H = PGUNITS[S.pgunits], rnd = pgRand(999 + S.pgseed*31 + H);
+    pg.W1=[]; pg.b1=[]; pg.W2=[]; pg.b2=0; pg.epoch=0;
+    for (var h=0;h<H;h++){
+      pg.W1.push([(rnd()*2-1)*1.2,(rnd()*2-1)*1.2]);
+      pg.b1.push((rnd()*2-1)*0.5);
+      pg.W2.push((rnd()*2-1)*1.2);
+    }
+    pgEval();
+  }
+  function pgForward(x,y) {
+    var H = pg.W1.length, hid=[];
+    for (var h=0;h<H;h++) hid.push(Math.tanh(pg.W1[h][0]*x + pg.W1[h][1]*y + pg.b1[h]));
+    var z = pg.b2;
+    for (var h2=0;h2<H;h2++) z += pg.W2[h2]*hid[h2];
+    return { hid:hid, p:1/(1+Math.exp(-z)) };
+  }
+  function pgEval() {
+    var loss=0, correct=0;
+    pg.pts.forEach(function (pt) {
+      var p = Math.min(0.999999, Math.max(0.000001, pgForward(pt[0],pt[1]).p));
+      loss += -(pt[2]*Math.log(p) + (1-pt[2])*Math.log(1-p));
+      if ((p>0.5?1:0)===pt[2]) correct++;
+    });
+    pg.loss = pg.pts.length ? loss/pg.pts.length : 0;
+    pg.acc = pg.pts.length ? correct/pg.pts.length : 0;
+  }
+  function pgEpoch() {
+    var H = pg.W1.length, lr = PGLRS[S.pglr], N = pg.pts.length;
+    var gW1=pg.W1.map(function(){return [0,0];}), gb1=pg.b1.map(function(){return 0;}),
+        gW2=pg.W2.map(function(){return 0;}), gb2=0;
+    pg.pts.forEach(function (pt) {
+      var f = pgForward(pt[0],pt[1]);
+      var dz = (f.p - pt[2]) / N;
+      gb2 += dz;
+      for (var h=0;h<H;h++){
+        gW2[h] += dz * f.hid[h];
+        var dh = dz * pg.W2[h] * (1 - f.hid[h]*f.hid[h]);
+        gW1[h][0] += dh * pt[0]; gW1[h][1] += dh * pt[1]; gb1[h] += dh;
+      }
+    });
+    for (var h2=0;h2<H;h2++){
+      pg.W1[h2][0] -= lr*gW1[h2][0]; pg.W1[h2][1] -= lr*gW1[h2][1];
+      pg.b1[h2] -= lr*gb1[h2]; pg.W2[h2] -= lr*gW2[h2];
+    }
+    pg.b2 -= lr*gb2;
+    pg.epoch++;
+  }
+  function pgDraw() {
+    var cv = document.getElementById("pgcanvas");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d"), W = cv.width, G = 44, cell = W/G;
+    for (var gy=0; gy<G; gy++) for (var gx=0; gx<G; gx++) {
+      var x = (gx+0.5)/G*4-2, y = 2-(gy+0.5)/G*4;
+      var p = pgForward(x,y).p;
+      var a = Math.abs(p-0.5)*2;
+      ctx.fillStyle = p>0.5 ? "rgba(20,102,92,"+(0.06+a*0.5).toFixed(3)+")" : "rgba(201,79,46,"+(0.06+a*0.5).toFixed(3)+")";
+      ctx.fillRect(gx*cell, gy*cell, cell+1, cell+1);
+    }
+    pg.pts.forEach(function (pt) {
+      var cx=(pt[0]+2)/4*W, cy=(2-pt[1])/4*W;
+      ctx.beginPath(); ctx.arc(cx,cy,5,0,6.283);
+      ctx.fillStyle = pt[2] ? "#14665c" : "#c94f2e"; ctx.fill();
+      ctx.lineWidth=1.6; ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.stroke();
+    });
+    document.getElementById("pgstats").innerHTML =
+      '<div class="stat"><b>'+pg.epoch+'</b><span>epochs</span></div>'
+      + '<div class="stat"><b>'+pg.loss.toFixed(3)+'</b><span>loss</span></div>'
+      + '<div class="stat"><b>'+Math.round(pg.acc*100)+'%</b><span>accuracy</span></div>'
+      + '<div class="stat"><b>'+(PGUNITS[S.pgunits]*4+1)+'</b><span>weights</span></div>';
+    document.getElementById("pgnote").textContent =
+      !isFinite(pg.loss) ? "It exploded. That learning rate is too large for this network. Reset the weights and try smaller. Real training runs die exactly like this."
+      : pg.epoch===0 ? "Fresh random weights. The boundary means nothing yet. Press Train."
+      : pg.acc>0.97 ? "Solved. The boundary wraps the data. Now make it harder: fewer units, or the spiral."
+      : pg.acc>0.85 ? "Learning. The boundary is bending into shape."
+      : "Still struggling. More epochs, more units, or a bigger learning rate might help. Or the shape needs more bends than this network has.";
+    document.getElementById("pgtrainbtn").textContent = pg.training ? "Pause" : "Train";
+  }
+  function pgLoop() {
+    if (!pg.training) return;
+    for (var i=0;i<4;i++) pgEpoch();
+    pgEval(); pgDraw();
+    if (typeof requestAnimationFrame === "function") pg.raf = requestAnimationFrame(pgLoop);
+  }
+  function renderPlayground() {
+    document.querySelectorAll("#pgdata button").forEach(function (b) { b.classList.toggle("on", b.dataset.val === S.pgdata); });
+    document.querySelectorAll("#pgclass button").forEach(function (b) { b.classList.toggle("on", +b.dataset.val === S.pgclass); });
+    var u = document.getElementById("pgunits"); if (+u.value !== S.pgunits) u.value = S.pgunits;
+    document.getElementById("pgunitslabel").textContent = PGUNITS[S.pgunits]+" hidden units";
+    var l = document.getElementById("pglr"); if (+l.value !== S.pglr) l.value = S.pglr;
+    document.getElementById("pglrlabel").textContent = "lr = "+PGLRS[S.pglr];
+    pgDraw();
   }
   function renderDeep() {
     var ds = document.getElementById("driftslider"); if (+ds.value !== S.drift) ds.value = S.drift;
@@ -593,6 +746,12 @@
     else if (a === "bpnext") save({ bp: Math.min(S.bp+1, BPSTEPS.length-1) });
     else if (a === "bpreset") save({ bp:0 });
     else if (a === "emb") save({ emb:v });
+    else if (a === "pgdata") { pg.training=false; save({ pgdata:v }); pgMakePoints(); pgInitWeights(); renderPlayground(); }
+    else if (a === "pgclass") save({ pgclass:+v });
+    else if (a === "pgtrain") { pg.training=!pg.training; if (pg.training) pgLoop(); else pgDraw(); }
+    else if (a === "pgstep") { for (var i=0;i<50;i++) pgEpoch(); pgEval(); pgDraw(); }
+    else if (a === "pgreset") { pg.training=false; save({ pgseed:S.pgseed+1 }); pgInitWeights(); renderPlayground(); }
+    else if (a === "pgpoints") { pg.training=false; save({ pgseed:S.pgseed+1 }); pgMakePoints(); pgInitWeights(); renderPlayground(); }
     if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
   });
   [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],
@@ -603,6 +762,16 @@
     });
   });
 
+  document.getElementById("pgunits").addEventListener("input", function (e) {
+    pg.training=false; save({ pgunits:+e.target.value }); pgInitWeights(); renderPlayground();
+  });
+  document.getElementById("pglr").addEventListener("input", function (e) { save({ pglr:+e.target.value }); });
+  document.getElementById("pgcanvas").addEventListener("click", function (e) {
+    var r = e.target.getBoundingClientRect();
+    var x = (e.clientX-r.left)/r.width*4-2, y = 2-(e.clientY-r.top)/r.height*4;
+    pg.pts.push([x,y,S.pgclass]); pgEval(); pgDraw();
+  });
+  pgMakePoints(); pgInitWeights();
   render();
 })();
 </script>
