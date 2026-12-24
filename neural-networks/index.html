@@ -243,6 +243,15 @@
     .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
     .resource-type, .paper-year { padding-top:0; }
   }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -416,7 +425,7 @@
   <div class="deep" id="playground">
     <p class="kicker">Playground</p>
     <h2>Train it yourself, for real</h2>
-    <p class="intro">Everything above used hand-set numbers. This does not. A real little network, two inputs, one hidden layer, one output, trains in your browser on the points below. Predict first: can 2 hidden units learn the ring? Then press train and check.</p>
+    <p class="intro">Everything above used hand-set numbers. This does not. A real little network, two inputs, one hidden layer, one output, trains in your browser on the points below. The diagram beside the boundary is that exact network, with its actual weights changing as it learns. Predict first: can 2 hidden units learn the ring? Then press train and check.</p>
     <div class="card">
       <div class="seg teal" id="pgdata">
         <button data-action="pgdata" data-val="ring">Ring</button>
@@ -424,7 +433,15 @@
         <button data-action="pgdata" data-val="moons">Two moons</button>
         <button data-action="pgdata" data-val="spiral">Spiral</button>
       </div>
-      <canvas id="pgcanvas" width="440" height="440" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border);margin-top:14px;touch-action:manipulation;cursor:crosshair" aria-label="Training playground. Tap to add a point."></canvas>
+      <div class="pg-layout">
+        <canvas id="pgcanvas" width="440" height="440" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border);touch-action:manipulation;cursor:crosshair" aria-label="Training playground. Tap to add a point."></canvas>
+        <div class="pg-network" aria-label="The actual neural network being trained">
+          <h3>The actual network</h3>
+          <p class="pgnet-sub">Same weights, live. Line thickness is weight size, colour is sign, node brightness is average activation across the points.</p>
+          <div id="pgnetwork"></div>
+          <div class="pg-legend"><span><i style="background:var(--teal)"></i>positive weight</span><span><i style="background:var(--coral)"></i>negative weight</span><span>bias shown under each neuron</span></div>
+        </div>
+      </div>
       <div class="stats" id="pgstats" style="margin-top:14px"></div>
       <div class="sliderlab"><span>Hidden units</span><span id="pgunitslabel"></span></div>
       <input type="range" id="pgunits" min="0" max="5" step="1" aria-label="Playground hidden units">
@@ -441,7 +458,7 @@
         <button class="btn" data-action="pgpoints">New points</button>
       </div>
       <p class="small" id="pgnote"></p>
-      <p class="small">How to read it: the background is the network’s belief at every spot, teal for one class, coral for the other, pale where it is unsure. The boundary is where belief crosses 50%. Watch it bend around the data as epochs pass. Try the spiral with 2 units, then with 16. Try a huge learning rate and watch it explode. This is the same forward pass, backprop and descent from the tour, running for real.</p>
+      <p class="small">How to read it: on the left, the background is the network’s belief at every spot. On the right is the network itself: x and y enter, each hidden neuron bends with tanh, and the output neuron turns the weighted vote into a probability. Thick lines are doing more work; when a line flips colour, its weight has crossed zero., teal for one class, coral for the other, pale where it is unsure. The boundary is where belief crosses 50%. Watch it bend around the data as epochs pass. Try the spiral with 2 units, then with 16. Try a huge learning rate and watch it explode. This is the same forward pass, backprop and descent from the tour, running for real.</p>
     </div>
   </div>
 
@@ -827,6 +844,45 @@
     pg.b2 -= lr*gb2;
     pg.epoch++;
   }
+
+  function pgNetworkSVG() {
+    var H = pg.W1.length;
+    var avg = pg.W1.map(function(){return 0;});
+    pg.pts.forEach(function(pt){ var f=pgForward(pt[0],pt[1]); f.hid.forEach(function(v,h){avg[h]+=Math.abs(v);}); });
+    if (pg.pts.length) avg = avg.map(function(v){return v/pg.pts.length;});
+    function ys(n){ var out=[]; for(var i=0;i<n;i++) out.push(n===1?220:54+i*(332/(n-1))); return out; }
+    var iy=[150,290], hy=ys(H), oy=220;
+    function edge(x1,y1,x2,y2,w){
+      var mag=Math.min(1,Math.abs(w)/3);
+      return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(w>=0?"#14665c":"#c94f2e")+'" stroke-width="'+(0.7+5*mag).toFixed(2)+'" stroke-opacity="'+(0.22+0.68*mag).toFixed(2)+'" stroke-linecap="round"><title>weight '+w.toFixed(3)+'</title></line>';
+    }
+    var svg='<svg viewBox="0 0 520 440" role="img" aria-label="Live diagram of the playground neural network">';
+    svg+='<text x="70" y="28" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">INPUTS</text>';
+    svg+='<text x="260" y="28" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">HIDDEN · TANH</text>';
+    svg+='<text x="450" y="28" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">OUTPUT</text>';
+    for(var h=0;h<H;h++){
+      svg+=edge(92,iy[0],238,hy[h],pg.W1[h][0]);
+      svg+=edge(92,iy[1],238,hy[h],pg.W1[h][1]);
+      svg+=edge(282,hy[h],428,oy,pg.W2[h]);
+    }
+    [["x",iy[0]],["y",iy[1]]].forEach(function(d){
+      svg+='<circle cx="70" cy="'+d[1]+'" r="22" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.5"/>';
+      svg+='<text x="70" y="'+(d[1]+6)+'" text-anchor="middle" font-size="18" font-weight="700" fill="var(--text)">'+d[0]+'</text>';
+    });
+    for(var j=0;j<H;j++){
+      var a=avg[j]||0;
+      svg+='<circle cx="260" cy="'+hy[j]+'" r="'+(H>8?15:19)+'" fill="rgba(20,102,92,'+(0.10+0.72*a).toFixed(2)+')" stroke="var(--teal)" stroke-width="2"><title>hidden '+(j+1)+', bias '+pg.b1[j].toFixed(3)+', average activation '+a.toFixed(2)+'</title></circle>';
+      svg+='<text x="260" y="'+(hy[j]+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">h'+(j+1)+'</text>';
+      if(H<=8) svg+='<text x="260" y="'+(hy[j]+34)+'" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">b '+pg.b1[j].toFixed(2)+'</text>';
+    }
+    var pCenter=pgForward(0,0).p;
+    svg+='<circle cx="450" cy="'+oy+'" r="25" fill="rgba(201,79,46,'+(0.12+0.68*Math.abs(pCenter-0.5)*2).toFixed(2)+')" stroke="var(--coral)" stroke-width="2.5"><title>output bias '+pg.b2.toFixed(3)+'</title></circle>';
+    svg+='<text x="450" y="'+(oy+5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">p</text>';
+    svg+='<text x="450" y="'+(oy+46)+'" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">b '+pg.b2.toFixed(2)+'</text>';
+    svg+='<text x="450" y="'+(oy+64)+'" text-anchor="middle" font-size="11" fill="var(--muted)">centre p '+pCenter.toFixed(2)+'</text>';
+    svg+='</svg>';
+    return svg;
+  }
   function pgDraw() {
     var cv = document.getElementById("pgcanvas");
     if (!cv || !cv.getContext) return;
@@ -855,6 +911,7 @@
       : pg.acc>0.97 ? "Solved. The boundary wraps the data. Now make it harder: fewer units, or the spiral."
       : pg.acc>0.85 ? "Learning. The boundary is bending into shape."
       : "Still struggling. More epochs, more units, or a bigger learning rate might help. Or the shape needs more bends than this network has.";
+    document.getElementById("pgnetwork").innerHTML = pgNetworkSVG();
     document.getElementById("pgtrainbtn").textContent = pg.training ? "Pause" : "Train";
   }
   function pgLoop() {

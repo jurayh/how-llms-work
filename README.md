@@ -15,7 +15,7 @@ filters.
 1. **[Neural Networks](neural-networks/)**: the machine under everything.
    *Weigh → Bend → Learn.* Neurons and weights with live knobs, feed-forward
    curve fitting, activations, gradient descent with a learning-rate dial,
-   backpropagation step by step, and embeddings. Appendix: normalization,
+   backpropagation step by step, and embeddings. The train-it-yourself playground shows the decision boundary beside the actual network diagram, with live weights, biases and activations. Appendix: normalization,
    initialization and optimizers, overfitting, and where each piece lives
    inside a Transformer.
 2. **[The Transformer](transformer/)**: how a model turns a sentence into a
