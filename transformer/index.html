@@ -133,6 +133,13 @@
   footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
   footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
   .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
   .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
   .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:6px 10px; border:1px solid var(--border); border-radius:4px; background:var(--surface-muted); white-space:pre; }
   .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
@@ -462,7 +469,33 @@
     </section>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 2 · Self-attention</p>
+      <p class="kicker">Deep dive 2 · Tensors at work</p>
+      <h3>One multiply, everywhere at once</h3>
+      <p class="lead">Here is the secret in one picture. Almost everything a Transformer does is a <b>matrix multiply</b>: the notes for all tokens, times a learned matrix, giving new notes for all tokens. Rows are tokens. Columns are features. Tap any output cell:</p>
+      <div class="card">
+        <div id="mmview"></div>
+        <p class="small" id="mmnote"></p>
+        <p class="small">That one operation, with different learned matrices, is the embedding lookup’s big sibling, the Q/K/V projections, the attention scores, the MLP, and the final vocabulary scores. Learn to read this picture and you can read the whole architecture. The shape tells you the job: <b>[T, d] × [d, d] → [T, d]</b> rewrites every note; <b>[T, d] × [d, T] → [T, T]</b> compares every token with every token; <b>[T, d] × [d, V] → [T, V]</b> scores the vocabulary.</p>
+      </div>
+      <div class="card">
+        <h3>Why this parallelizes so well</h3>
+        <p class="small"><b>Every output cell is independent.</b> The cell you tapped needs one row and one column, and nothing from its neighbours. So a GPU can compute thousands of cells at the same time, in tiles, with its tensor cores. The same holds along every axis: all positions, all heads, all batch sequences at once. Only two things are truly serial: <b>depth</b> (layer 12 needs layer 11’s notes) and <b>generation</b> (token 50 needs token 49 to exist).</p>
+        <div class="seg teal" id="parseg" style="margin-top:14px">
+          <button data-action="parmode" data-val="train">Training</button>
+          <button data-action="parmode" data-val="gen">Generating</button>
+        </div>
+        <div class="sliderlab"><span>Sequence length</span><span id="parlabel"></span></div>
+        <input type="range" id="parslider" min="0" max="4" step="1" aria-label="Sequence length">
+        <div class="bars" id="parbars"></div>
+        <p class="small" id="parnote"></p>
+        <p class="small"><b>The catch:</b> big multiplies also reuse each weight across many tokens, which is what GPUs love. Generating one token at a time reuses almost nothing: the whole model’s weights stream past to produce a single token. That is why generation feels slow, why batching many users together is nearly free, and why the KV cache from Deep dive 6 matters.</p>
+      </div>
+      <div class="takeaway">Tensors are not bookkeeping. <b>They are the reason the architecture fits the hardware:</b> one repeated multiply, independent cells, every axis parallel except depth and generation.</div>
+    </section>
+
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Self-attention</p>
       <h3>Many heads, one soft lookup each</h3>
       <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
       <div class="card">
@@ -489,7 +522,7 @@
     </section>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 3 · Activation functions</p>
+      <p class="kicker">Deep dive 4 · Activation functions</p>
       <h3>The bend that makes depth mean something</h3>
       <p class="lead">Stack linear maps and you just get one bigger linear map. Depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
       <div class="card">
@@ -513,7 +546,7 @@
     </section>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 4 · Encoding &amp; decoding</p>
+      <p class="kicker">Deep dive 5 · Encoding &amp; decoding</p>
       <h3>Three families, one block, different masks</h3>
       <p class="lead">The 2017 model had an <b>encoder</b> that reads the input and a <b>decoder</b> that writes the output. Since then the field split the pair three ways. The block barely changes. What changes is <b>who may attend to whom</b>:</p>
       <div class="card">
@@ -535,7 +568,7 @@
     </section>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 5 · KV cache</p>
+      <p class="kicker">Deep dive 6 · KV cache</p>
       <h3>Never recompute the past</h3>
       <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives, so store them. That store is the <b>KV cache</b>. Step through it:</p>
       <div class="card">
@@ -576,7 +609,7 @@
                    attstage:0, variant:"modern", part:"attn",
                    model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
                    tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1,
-                   lens:2, breaks:{}, ind:0, indpat:"cat" };
+                   lens:2, breaks:{}, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2 };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -999,7 +1032,64 @@
     document.getElementById("indnext").disabled = stage >= 3;
     document.getElementById("indnext").textContent = stage >= 3 ? "Copied" : "Next step";
   }
+  /* ---------- tensors at work ---------- */
+  var MM_TOKENS = ["The","animal","didn’t","cross","it"];
+  function mmVal(i,j,k){ var x = Math.sin((i+1)*12.9898 + (j+1)*78.233 + k*37.719) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }
+  function mmGrid(rows, cols, kind) {
+    var out = '<div class="mm" style="grid-template-columns:repeat('+cols+',1fr)">';
+    for (var i = 0; i < rows; i++) for (var j = 0; j < cols; j++) {
+      var v, cls = "cell", act = "";
+      if (kind === "x") { v = mmVal(i,j,1); if (i === S.mmr) cls += " rowon"; }
+      else if (kind === "w") { v = mmVal(i,j,2); if (j === S.mmc) cls += " colon"; }
+      else {
+        v = 0; for (var k = 0; k < 6; k++) v += mmVal(i,k,1) * mmVal(k,j,2);
+        v = v / 2.2;
+        if (i === S.mmr && j === S.mmc) cls += " sel";
+        act = ' data-action="mmcell" data-val="'+i+','+j+'"';
+      }
+      var a = Math.min(1, Math.abs(v));
+      var bg = v >= 0 ? "rgba(20,102,92,"+(0.08+a*0.75).toFixed(2)+")" : "rgba(201,79,46,"+(0.08+a*0.75).toFixed(2)+")";
+      out += '<span class="'+cls+'"'+act+' style="background:'+bg+'"></span>';
+    }
+    return out + '</div>';
+  }
+  var PARLENS = [16,128,1024,8192,65536];
+  function renderTensor() {
+    document.getElementById("mmview").innerHTML =
+      '<div class="mmwrap">'
+      + '<div><div class="mmcap">Notes X [5, 6]<br>one row per token</div>' + mmGrid(5,6,"x") + '</div>'
+      + '<div class="mmop">×</div>'
+      + '<div><div class="mmcap">Learned W [6, 5]<br>one column per new feature</div>' + mmGrid(6,5,"w") + '</div>'
+      + '<div class="mmop">=</div>'
+      + '<div><div class="mmcap">New notes Y [5, 5]<br>tap a cell</div>' + mmGrid(5,5,"y") + '</div>'
+      + '</div>';
+    var terms = [];
+    for (var k = 0; k < 6; k++) terms.push(mmVal(S.mmr,k,1).toFixed(1)+"·"+mmVal(k,S.mmc,2).toFixed(1));
+    document.getElementById("mmnote").innerHTML =
+      "Cell (token “"+MM_TOKENS[S.mmr]+"”, feature "+(S.mmc+1)+") is one dot product: row "+(S.mmr+1)+" of X times column "+(S.mmc+1)+" of W = "+terms.join(" + ")+". "
+      + "All 25 cells can be computed at the same time. In a real model this grid is [4096, 4096] × [4096, 4096], and the GPU does it in tiles across thousands of cores.";
+    document.querySelectorAll("#parseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.parmode);
+    });
+    var ps = document.getElementById("parslider"); if (+ps.value !== S.parix) ps.value = S.parix;
+    var T = PARLENS[S.parix];
+    document.getElementById("parlabel").textContent = fmt(T)+" tokens";
+    if (S.parmode === "train") {
+      document.getElementById("parbars").innerHTML =
+        barHTML("RNN, step by step", 1, "coral", fmt(T)+" serial steps")
+        + barHTML("Transformer", Math.max(0.02, 32/T), "", "1 parallel pass");
+      document.getElementById("parnote").textContent =
+        "Training reads a whole sequence at once. The causal mask hides the future, so every position can be scored in the same pass: "+fmt(T)+" predictions for the price of one sweep through the layers. An RNN must finish token 1 before token 2 can start. This, more than anything, is why Transformers won the training race.";
+    } else {
+      document.getElementById("parbars").innerHTML =
+        barHTML("Reading your prompt", Math.max(0.02, 32/T), "", "1 parallel pass")
+        + barHTML("Writing the reply", 1, "coral", fmt(T)+" serial steps");
+      document.getElementById("parnote").textContent =
+        "Generation is the serial part. Your prompt is processed in one parallel pass (prefill), then each new token needs its own pass because it depends on the token before. The KV cache keeps each of those passes cheap, but it cannot remove the sequence of steps.";
+    }
+  }
   function renderDeep() {
+    renderTensor();
     renderLab();
     renderAttFlow(); renderBlueprint(); renderShapes();
     renderHeads(); renderAct(); renderArch(); renderKV();
@@ -1162,7 +1252,9 @@
     else if (a === "head") save({ head:v });
     else if (a === "attview") save({ attview:v });
     else if (a === "mlp") save({ mlp:v });
-else if (a === "break") { var br = Object.assign({}, S.breaks); br[v] = !br[v]; save({ breaks:br }); }
+else if (a === "mmcell") { var rc = v.split(","); save({ mmr:+rc[0], mmc:+rc[1] }); }
+    else if (a === "parmode") save({ parmode:v });
+    else if (a === "break") { var br = Object.assign({}, S.breaks); br[v] = !br[v]; save({ breaks:br }); }
     else if (a === "indpat") save({ indpat:v, ind:0 });
     else if (a === "indnext") save({ ind: Math.min(S.ind+1, 3) });
     else if (a === "indreset") save({ ind:0 });
@@ -1192,7 +1284,8 @@ else if (a === "break") { var br = Object.assign({}, S.breaks); br[v] = !br[v]; 
       else save({ kvctx: KVCTXS[+e.target.value] });
     });
   });
-document.getElementById("lensslider").addEventListener("input", function (e) { save({ lens:+e.target.value }); });
+document.getElementById("parslider").addEventListener("input", function (e) { save({ parix:+e.target.value }); });
+  document.getElementById("lensslider").addEventListener("input", function (e) { save({ lens:+e.target.value }); });
   document.getElementById("atttempslider").addEventListener("input", function (e) { save({ atttemp:+e.target.value }); });
   document.getElementById("actxslider").addEventListener("input", function (e) { save({ actx:+e.target.value }); });
   document.getElementById("tempslider").addEventListener("input", function (e) { save({ temp:+e.target.value }); });
