@@ -2,17 +2,22 @@
 
 **Read it live: https://jurayh.github.io/how-llms-work/**
 
-Visual, interactive intuition for large language models — one chapter at a
-time, each built around a single idea you can poke, drag and tap until it
-clicks. About three minutes a chapter, phone-friendly, no math required,
-depth behind a tap.
+A field guide to large language models: visual, interactive intuition, one
+chapter at a time. A short tour first, then a deep-dive appendix — every
+knob on every page is yours to turn. About three minutes a chapter,
+phone-friendly, no math required, depth behind a tap.
 
 ## Chapters
 
 1. **[The Transformer](transformer/)** — how a model turns a sentence into a
    prediction of the next token. *Communicate → Compute → Repeat.* Six
    tappable steps: predict, vectors, attention (arcs / bars / matrix, with
-   switchable heads), MLP, layers, answer.
+   switchable heads), MLP, layers, answer. Plus a deep-dive appendix:
+   the full blueprint diagram (modern vs. 2017, tap any block), tensors
+   and shapes with model presets and a context-length knob, multi-head
+   attention and softmax sharpness, activation curves (ReLU / GELU / SiLU,
+   SwiGLU), encoder vs. decoder families, and a KV-cache stepper with a
+   cost calculator (context × KV heads × batch).
 2. **Tokenization** *(coming soon)* — why "unbelievable" is three pieces and
    "strawberry" is hard to spell.
 3. **Training** *(coming soon)* — how next-token prediction over trillions of
@@ -32,8 +37,9 @@ Open `index.html` in any browser, or serve the folder with any static host
 
 ## A note on the numbers
 
-All numbers are hand-set illustrations, chosen to show the shape of each
-mechanism and labelled as such. In a real model every vector, weight and
+Tour numbers are hand-set illustrations, chosen to show the shape of each
+mechanism and labelled as such; appendix numbers use real model dimensions
+(GPT-2 small, Llama-2 7B). In a real model every vector, weight and
 probability is learned from data, and features are distributed rather than
 neatly labelled.
 
@@ -54,3 +60,10 @@ neatly labelled.
 - Sebastian Raschka, [*A Visual Guide to Attention Variants in Modern LLMs*](https://magazine.sebastianraschka.com/p/visual-attention-variants)
   — what changed since 2017: GQA, MLA, sliding-window and hybrid attention.
 - Vaswani et al., *Attention Is All You Need* (2017) — https://arxiv.org/abs/1706.03762
+- University decks this guide borrows its patterns from: Stanford CS224N
+  Lecture 8 (self-attention recipe), Princeton COS 484 Lecture 9
+  (encoder/decoder build-up), UC Berkeley Scalable AI Lecture 2 (notation
+  and shapes), Stanford CS336 Lecture 3 (2017 vs. modern block), CMU
+  11-711 on decoding and Stanford MS&E 319 Lecture 5 (KV cache), MIT
+  6.5940 Lecture 12 (variants by what they save), and Harvard's
+  *Annotated Transformer*.

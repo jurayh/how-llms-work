@@ -14,48 +14,57 @@
     --text: var(--hatch-widget-text, #1d2733);
     --muted: var(--hatch-widget-muted, #5d6875);
     --border: var(--hatch-widget-border, #ddd3c0);
-    --accent: var(--hatch-widget-accent, #0f766e);
+    --accent: #c94f2e;
     --on-accent: var(--hatch-widget-on-accent, #ffffff);
     --coral: #c94f2e;
     --amber: #b97d10;
-    --teal: #0f766e;
-    --violet: #6d5bd0;
+    --teal: #14665c;
+    --violet: #5b5f97;
     --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
   }
   html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
   }
-  body { margin:0; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { max-width:880px; margin:0 auto; padding:22px 18px 28px; }
-  header { text-align:center; padding:6px 0 4px; }
-  h1 { font-size:clamp(28px,6vw,44px); line-height:1.05; margin:0 0 8px; letter-spacing:-.02em; }
-  .sub { color:var(--muted); font-size:16px; line-height:1.45; max-width:620px; margin:0 auto; }
-  .mantra { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0 4px; }
-  .mantra span { padding:7px 13px; border-radius:999px; font-weight:700; font-size:14px; border:1.5px solid var(--border); background:var(--surface); }
-  .mantra .m1 { color:var(--teal); } .mantra .m2 { color:var(--coral); } .mantra .m3 { color:var(--violet); }
-  .mantra i { align-self:center; color:var(--muted); font-style:normal; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:860px; margin:0 auto; padding:26px 20px 34px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text); padding-bottom:9px; margin-bottom:22px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:16.5px; line-height:1.55; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:24px 0 6px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:11px 12px 12px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.14em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
   nav.steps { display:flex; gap:6px; margin:18px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
   nav.steps::-webkit-scrollbar { display:none; }
-  nav.steps button { flex:1 0 auto; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 12px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; }
-  nav.steps button.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-  .progress { height:5px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:6px 0 16px; }
-  .progress div { height:100%; background:var(--accent); border-radius:99px; transition:width .35s ease; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:2px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
   section.panel { display:none; }
   section.panel.on { display:block; animation:fade .3s ease; }
   @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
-  .kicker { font-size:12.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 4px; }
-  h2 { font-size:clamp(23px,4.6vw,32px); margin:0 0 8px; letter-spacing:-.015em; line-height:1.15; }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
   .lead { font-size:16.5px; line-height:1.55; color:var(--muted); margin:0 0 16px; max-width:700px; }
   .lead b, .takeaway b { color:var(--text); }
-  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:18px; box-shadow:0 8px 24px var(--shadow); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:20px; }
   .card + .card { margin-top:12px; }
   .sentence { font-size:clamp(19px,4.4vw,26px); font-weight:700; line-height:1.5; text-align:center; padding:6px 2px 2px; }
   .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
   .hint { text-align:center; color:var(--muted); font-size:13.5px; margin:8px 0 0; }
   .bars { display:grid; gap:8px; margin-top:14px; }
   button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
-  button.bar { border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:13px; padding:9px 12px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar { border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:4px; padding:9px 12px; cursor:pointer; transition:border-color .15s, transform .15s; }
   button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
   .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -65,14 +74,14 @@
   .bar.blocked { opacity:.42; }
   .bar.blocked .word { text-decoration:line-through; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-  .chips button { font:inherit; font-size:16px; font-weight:650; padding:9px 14px; border-radius:13px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
-  .chips button.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .chips button { font:inherit; font-size:16px; font-weight:650; padding:9px 14px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
   .chips button.future { opacity:.45; }
   .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
   .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
-  .seg button { font:inherit; font-size:14px; font-weight:700; padding:8px 15px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
-  .seg button.on { color:var(--on-accent); background:var(--coral); border-color:var(--coral); }
-  .seg.teal button.on { background:var(--teal); border-color:var(--teal); }
+  .seg button { font:inherit; font-size:14px; font-weight:700; padding:8px 15px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
   .vec { display:grid; gap:6px; margin-top:6px; }
@@ -83,11 +92,11 @@
   .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
   .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
   .map .pt.near { border-color:var(--coral); color:var(--coral); }
-  .card h3 { margin:0 0 6px; font-size:16px; }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
   .card p.small, p.small { color:var(--muted); font-size:14px; line-height:1.5; margin:6px 0 0; }
   .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
   @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
-  .qkv div { border-radius:15px; padding:13px; background:var(--surface-muted); }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
   .qkv b { display:block; font-size:15px; margin-bottom:3px; }
   .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
   .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
@@ -105,12 +114,12 @@
   .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
   .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
   .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
-  .takeaway { margin-top:14px; border-left:4px solid var(--accent); background:var(--surface-muted); border-radius:0 14px 14px 0; padding:13px 16px; font-size:15.5px; line-height:1.55; }
+  .takeaway { margin-top:16px; border-left:3px solid var(--coral); padding:4px 0 4px 16px; font-family:Georgia,serif; font-size:17px; line-height:1.55; }
   details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
-  summary { cursor:pointer; font-weight:700; color:var(--accent); font-size:14.5px; }
-  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:4px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
   .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
-  .flow .box { flex:1 1 120px; border-radius:15px; padding:14px 10px; background:var(--surface-muted); }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
   .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
   .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
   .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
@@ -118,22 +127,67 @@
   input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
   .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
   .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
-  .btn { font:inherit; font-weight:750; font-size:15px; padding:11px 20px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
-  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .btn { font:inherit; font-weight:750; font-size:15px; padding:11px 20px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
   .btn:disabled { opacity:.4; cursor:default; }
   footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
   footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
-  .fineprint { text-align:center; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:12px; background:var(--surface-muted); border-radius:0; padding:13px 16px; border-left:3px solid var(--coral); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:56px; border-top:2px solid var(--text); padding-top:26px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:34px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
   button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="kicker" style="text-align:center"><a href="../" style="color:var(--accent);text-decoration:none">How LLMs Work</a> · Chapter 1</p>
-    <h1>How a Transformer thinks</h1>
-    <p class="sub">One idea, repeated many times. Tap through it — every step is something you can poke.</p>
-    <div class="mantra"><span class="m1">Communicate</span><i>→</i><span class="m2">Compute</span><i>→</i><span class="m3">Repeat</span></div>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · The Transformer</span></div>
+    <h1>How a Transformer <em>thinks.</em></h1>
+    <p class="sub">One idea, repeated many times. Tap through the tour — then go deeper: tensors, activations, encoder vs. decoder, and the KV cache.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Communicate</b></div>
+      <div class="m2"><small>II</small><b>Compute</b></div>
+      <div class="m3"><small>III</small><b>Repeat</b></div>
+    </div>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -209,6 +263,9 @@
         <div class="k"><b>Key — “what I offer”</b><span>Each token advertises what it contains, e.g. <i>animal</i> offers: “I’m a living thing, a subject.”</span></div>
         <div class="v"><b>Value — “what I pass along”</b><span>When a query matches a key, that token’s value flows into the asker, in proportion to the match.</span></div>
       </div>
+      <h3 style="margin-top:18px">Inside one head, in order</h3>
+      <div class="stageflow" id="attflow"></div>
+      <div class="partdetail" id="attflowdetail"></div>
     </div>
     <div class="takeaway">Attention is a <b>soft lookup</b>: instead of picking one token, it blends many, weighted by relevance. Dozens of heads do this in parallel, each tracking a different kind of relationship. And a token may only look <b>backwards</b> — the future is masked out, because predicting it is the whole job.</div>
     <details><summary>The one formula</summary>
@@ -253,6 +310,17 @@
       <div class="sliderlab"><span>Input</span><span id="layerlabel"></span><span>Final layer</span></div>
     </div>
     <div class="takeaway">Early layers mostly handle <b>grammar and local structure</b>; later layers build <b>meaning and intent</b>. Depth is rounds of talk-then-think before the model commits to an answer. Nothing is ever overwritten — each layer only <b>adds</b> to the note, which is what lets very deep stacks train stably.</div>
+    <div class="card" style="margin-top:12px">
+      <h3>The blueprint — every building block</h3>
+      <p class="small">The paper’s Figure 1, redrawn for a phone. Tap any block: each one exists because it fixes a specific problem. Flip between today’s decoder and the original 2017 design to see what changed.</p>
+      <div class="seg teal" id="variantseg" style="margin-top:14px">
+        <button data-action="variant" data-val="modern">Modern decoder (GPT / Llama)</button>
+        <button data-action="variant" data-val="paper">2017 paper</button>
+      </div>
+      <div class="bp" id="blueprint"></div>
+      <div class="partdetail" id="partdetail"></div>
+      <p class="hint">After Vaswani et al. (2017), Figure 1; modern variant after Stanford CS336’s 2017-vs-today diff.</p>
+    </div>
   </section>
 
   <!-- 6 · OUTPUT -->
@@ -282,14 +350,159 @@
     <span class="where" id="where"></span>
     <button class="btn primary" id="nextbtn" data-action="next">Next →</button>
   </footer>
-  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017) and Jay Alammar’s <i>The Illustrated Transformer</i>.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+  <!-- DEEP DIVE -->
+  <div class="deep" id="deep">
+    <p class="kicker">Appendix</p>
+    <h2>The deep dive: same machine, closer up</h2>
+    <p class="intro">The tour gave you the shape. Here is the machinery: the tensors and their sizes, what happens inside self-attention, why the MLP needs a bend, the three architecture families, and the cache that makes generation affordable. Each part starts plain, then gets exact.</p>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Notation used below</h3>
+      <div class="shapes">
+        <div class="row"><b>B</b><div><code>batch</code><span>sequences processed in parallel</span></div></div>
+        <div class="row"><b>T</b><div><code>sequence length</code><span>tokens in the context so far</span></div></div>
+        <div class="row"><b>d</b><div><code>d_model</code><span>width of each token’s running note</span></div></div>
+        <div class="row"><b>h · d_head</b><div><code>heads · head width</code><span>usually h × d_head = d</span></div></div>
+        <div class="row"><b>d_ff</b><div><code>MLP hidden width</code><span>often ≈ 4d, or ≈ 8d/3 when gated</span></div></div>
+        <div class="row"><b>V</b><div><code>vocabulary size</code><span>how many tokens the model can output</span></div></div>
+      </div>
+      <p class="hint">Notation after UC Berkeley’s Scalable AI course: define once, use everywhere.</p>
+    </div>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · Tensors</p>
+      <h3>Everything is a tensor, and shapes are the contract</h3>
+      <p class="lead">A <b>tensor</b> is just a grid of numbers with a shape: a vector is 1-D, a matrix 2-D, the activations for a whole batch 3-D — <b>[B, T, d]</b>. Almost every bug and every cost in a Transformer can be read off the shapes. Pick a model size and watch every tensor in one block:</p>
+      <div class="card">
+        <div class="seg teal" id="modelseg">
+          <button data-action="model" data-val="toy">Toy (this page)</button>
+          <button data-action="model" data-val="gpt2">GPT-2 small</button>
+          <button data-action="model" data-val="llama7">Llama-2 7B</button>
+        </div>
+        <div class="sliderlab"><span>Context length T</span><span id="tlabel"></span></div>
+        <input type="range" id="tslider" min="0" max="4" step="1" aria-label="Context length">
+        <div class="shapes" id="shapes"></div>
+        <div class="formula" id="shapecode"></div>
+        <p class="small" id="shapenote"></p>
+      </div>
+      <div class="takeaway">Read shapes left to right: <b>batch, position, feature</b>. Attention is the only operation that mixes the position axis; the MLP only ever touches the feature axis, one position at a time. That one sentence is the whole architecture.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Self-attention</p>
+      <h3>Many heads, one soft lookup each</h3>
+      <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
+      <div class="card">
+        <div class="flow">
+          <div class="box"><b>Note X</b><span>[T, d] — every token’s running note</span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b style="color:var(--teal)">h heads</b><span>each: softmax(QKᵀ/√d<sub>head</sub>)V on its slice</span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again — heads vote into one update</span></div>
+        </div>
+        <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
+        <div class="sliderlab"><span>Heads h (splitting d = 768)</span><span id="headlabel"></span></div>
+        <input type="range" id="headslider" min="0" max="4" step="1" aria-label="Number of heads">
+        <div class="flow" id="headboxes"></div>
+        <div class="sliderlab" style="margin-top:14px"><span>Softmax sharpness — “it” listening</span><span id="atttemplabel"></span></div>
+        <input type="range" id="atttempslider" min="0.2" max="2" step="0.1" aria-label="Softmax temperature">
+        <div class="bars" id="attsharp"></div>
+        <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
+        <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero — that is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
+      </div>
+      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once — grammar in one, meaning in another, position in a third.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Activation functions</p>
+      <h3>The bend that makes depth mean something</h3>
+      <p class="lead">Stack linear maps and you get one linear map — depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
+      <div class="card">
+        <div class="seg" id="actseg">
+          <button data-action="act" data-val="relu">ReLU · 2017</button>
+          <button data-action="act" data-val="gelu">GELU · BERT / GPT</button>
+          <button data-action="act" data-val="silu">SiLU · inside SwiGLU</button>
+        </div>
+        <div class="actplot" id="actplot"></div>
+        <div class="sliderlab"><span>Input x</span><span id="actxlabel"></span></div>
+        <input type="range" id="actxslider" min="-3" max="3" step="0.1" aria-label="Activation input">
+        <div class="partdetail" id="actdetail"></div>
+        <div class="flow" style="margin-top:14px">
+          <div class="box"><b>Classic MLP</b><span>d → 4d, bend, → d. Two matrices.</span></div>
+          <div class="arrow">vs</div>
+          <div class="box"><b style="color:var(--coral)">SwiGLU MLP</b><span>two projections: SiLU(gate) ⊙ up, then → d. Three matrices, hidden ≈ 8d/3.</span></div>
+        </div>
+        <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better — which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
+      </div>
+      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features — just averaging.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · Encoding &amp; decoding</p>
+      <h3>Three families, one block, different masks</h3>
+      <p class="lead">The 2017 model had an <b>encoder</b> that reads the input and a <b>decoder</b> that writes the output. Since then the field split the pair three ways. The block barely changes — what changes is <b>who may attend to whom</b>:</p>
+      <div class="card">
+        <div class="seg teal" id="archseg">
+          <button data-action="arch" data-val="enc">Encoder-only</button>
+          <button data-action="arch" data-val="dec">Decoder-only</button>
+          <button data-action="arch" data-val="encdec">Encoder–decoder</button>
+        </div>
+        <div class="archgrid">
+          <div>
+            <div class="maskgrid" id="maskgrid"></div>
+            <p class="hint" id="maskcap"></p>
+          </div>
+          <div class="partdetail" id="archdetail" style="margin-top:0"></div>
+        </div>
+        <p class="small" style="margin-top:12px"><b>Cross-attention</b> is the encoder–decoder’s extra sub-layer: queries come from the decoder, keys and values from the encoder’s output. It is the one place “self” stops applying — and the direct descendant of the 2014 attention that fixed translation’s bottleneck.</p>
+      </div>
+      <div class="takeaway">Encoder = <b>understand</b> (see everything). Decoder = <b>generate</b> (see only the past). Encoder–decoder = <b>transform</b> one sequence into another. Chat models are decoders because generation is the product.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 5 · KV cache</p>
+      <h3>Never recompute the past</h3>
+      <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives — so store them. That store is the <b>KV cache</b>. Step through it:</p>
+      <div class="card">
+        <div class="sentence" id="kvsentence"></div>
+        <div class="kvtable" id="kvtable"></div>
+        <div class="btnrow">
+          <button class="btn primary" data-action="kvnext" id="kvnext">Generate next token</button>
+          <button class="btn" data-action="kvreset">Reset</button>
+        </div>
+        <div class="bigstats" id="kvstats"></div>
+        <p class="small" style="margin-top:12px"><b>Prefill vs. decode:</b> reading your prompt processes all its tokens in parallel and fills the cache (compute-heavy). Generating then goes one token at a time, each step reading the whole cache (memory-heavy). That split is why long prompts feel different from long answers.</p>
+        <h3 style="margin-top:18px">What the cache costs at real scale</h3>
+        <div class="sliderlab"><span>Context length</span><span id="kvctxlabel"></span></div>
+        <input type="range" id="kvctxslider" min="0" max="5" step="1" aria-label="KV cache context length">
+        <div class="seg teal" id="kvheadseg" style="margin-top:10px">
+          <button data-action="kvheads" data-val="32">MHA · 32 KV heads</button>
+          <button data-action="kvheads" data-val="8">GQA · 8</button>
+          <button data-action="kvheads" data-val="1">MQA · 1</button>
+        </div>
+        <div class="sliderlab"><span>Batch (sequences at once)</span><span id="batchlabel"></span></div>
+        <input type="range" id="batchslider" min="1" max="32" step="1" aria-label="Batch size">
+        <div class="bigstats" id="kvcost"></div>
+        <div class="formula">cache bytes = 2 · layers · KV heads · d<sub>head</sub> · T · batch · bytes/number</div>
+        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> — sharing each KV head across a group of query heads — is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 5, Inference.</p>
+      </div>
+      <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
+    </section>
+  </div>
+
+  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017), Jay Alammar’s <i>The Illustrated Transformer</i>, Stanford CS224N Lecture 8, Princeton COS 484 Lecture 9, CMU 11-711 on decoding, and MIT 6.5940 Lecture 12 — the university decks this deep dive borrows its patterns from.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 
 <script>
 (function () {
   var defaults = { step:0, seq:["The","cat","sat","on","the"], stage:0, done:false,
                    emb:1, pos:true, query:7, head:"meaning", attview:"arcs", mlp:"it",
-                   layer:2, temp:0.8, sampled:"" };
+                   layer:2, temp:0.8, sampled:"",
+                   attstage:0, variant:"modern", part:"attn",
+                   model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
+                   tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1 };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -373,10 +586,259 @@
     return w.map(function(x){ return x/sum; });
   }
 
+  /* ---------- deep dive ---------- */
+  var ATTSTAGES = [
+    ["Q·Kᵀ","score every pair","Each query is dotted with every key: one score per (asker, token) pair — a T×T grid per head. High dot product = “you have what I’m looking for.”"],
+    ["÷ √d","scale","Divide by the square root of the head width. Without it, scores grow with dimension, the softmax saturates, and gradients vanish."],
+    ["mask","hide the future","Future positions are set to −∞ before the softmax, so their weight becomes exactly zero. This is what makes next-token training honest."],
+    ["softmax","weights","Scores become weights that sum to 1 per asker. Soft, not a hard pick — so the model can blend, and gradients can flow."],
+    ["× V","blend values","The output is the weighted sum of value vectors: information actually moves from token to token here."]
+  ];
+  var PARTS = {
+    tokens:["Input tokens","Problem: text is discrete. Fix: token ids index into a learned embedding table — the entry point from symbols to numbers. Cost: the table is V×d, often the single biggest matrix in a small model."],
+    embed:["Token embedding + position","Problem: attention alone is order-blind — shuffle the tokens, same result. Fix: position is mixed in, as added sinusoids in 2017, or as RoPE rotations of Q and K in modern models."],
+    norm:["Norm (RMSNorm / LayerNorm)","Problem: activations drift in scale across dozens of layers and training destabilises. Fix: renormalise each token’s note. Modern models put the norm before each sub-layer (pre-norm) and use RMSNorm; 2017 used post-norm LayerNorm."],
+    attn:["Multi-head attention","Problem: tokens need context from each other, at any distance, in parallel. Fix: h soft dictionary lookups at once, concatenated and projected back to width d. Cost: T² scores — the quadratic term."],
+    add:["Residual add","Problem: deep stacks forget and gradients die. Fix: every sub-layer only adds an update to the running note; the identity path carries signal and gradient through all layers."],
+    mlp:["MLP / feed-forward","Problem: attention only mixes; something must compute. Fix: a per-token two-layer network, widened to ≈4d (or gated SwiGLU at ≈8d/3), where most parameters and much of the model’s stored knowledge live."],
+    finalnorm:["Final norm","One last renormalisation before the output projection, so logits start from a well-scaled note. A pre-norm model needs it; the 2017 post-norm design did not."],
+    lmhead:["LM head (unembedding)","Problem: turn a note back into a choice among V tokens. Fix: project d → V, often sharing weights with the embedding table. Cost: V×d again."],
+    softmax:["Softmax","Scores become probabilities over the vocabulary. Sampling from this distribution, one token at a time, is generation."]
+  };
+  function bpItems() {
+    var modern = S.variant === "modern";
+    var items = [
+      {id:"tokens", t:"Input tokens", s:"ids in a vocabulary of size V", c:"var(--muted)", h:44},
+      {id:"embed", t:"Token embedding", s:modern ? "+ RoPE position (in attention)" : "+ sinusoidal position encoding", c:"var(--violet)", h:44}
+    ];
+    var blockStart = items.length;
+    if (modern) items.push(
+      {id:"norm", t:"RMSNorm", s:"pre-norm", c:"var(--amber)", h:38},
+      {id:"attn", t:"Multi-head attention", s:"h heads · concat → W_O", c:"var(--teal)", h:58, heads:true},
+      {id:"add", t:"+  residual add", s:"note += attention update", c:"var(--muted)", h:38},
+      {id:"norm", t:"RMSNorm", s:"pre-norm", c:"var(--amber)", h:38},
+      {id:"mlp", t:"MLP · SwiGLU", s:"gate ⊙ up, ≈8d/3 wide", c:"var(--coral)", h:50},
+      {id:"add", t:"+  residual add", s:"note += MLP update", c:"var(--muted)", h:38});
+    else items.push(
+      {id:"attn", t:"Masked multi-head attention", s:"h heads · concat → W_O", c:"var(--teal)", h:58, heads:true},
+      {id:"add", t:"+  residual add", s:"", c:"var(--muted)", h:38},
+      {id:"norm", t:"LayerNorm", s:"post-norm: Add & Norm", c:"var(--amber)", h:38},
+      {id:"mlp", t:"Feed-forward · ReLU", s:"d → 4d → d", c:"var(--coral)", h:50},
+      {id:"add", t:"+  residual add", s:"", c:"var(--muted)", h:38},
+      {id:"norm", t:"LayerNorm", s:"post-norm: Add & Norm", c:"var(--amber)", h:38});
+    var blockEnd = items.length - 1;
+    if (modern) items.push({id:"finalnorm", t:"Final RMSNorm", s:"", c:"var(--amber)", h:38});
+    items.push(
+      {id:"lmhead", t:"LM head", s:"d → V logits", c:"var(--violet)", h:44},
+      {id:"softmax", t:"Softmax", s:"next-token probabilities", c:"var(--muted)", h:44});
+    return {items:items, blockStart:blockStart, blockEnd:blockEnd};
+  }
+  function renderBlueprint() {
+    document.querySelectorAll("#variantseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.variant);
+    });
+    var bp = bpItems(), y = 8, pos = [];
+    bp.items.forEach(function (it) { pos.push(y); y += it.h + 14; });
+    var H = y + 2, x = 78, w = 216;
+    var out = '<svg viewBox="0 0 380 '+H+'" role="img" aria-label="Transformer blueprint">';
+    // residual bypasses around attention and MLP branches
+    function bypass(fromIdx, toIdx) {
+      var y1 = pos[fromIdx] - 7, y2 = pos[toIdx] + bp.items[toIdx].h/2;
+      return '<path d="M'+(x+w/2)+','+y1+' L44,'+y1+' L44,'+y2+' L'+(x-8)+','+y2+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    }
+    var attnIdx = bp.items.findIndex(function(i){return i.id==="attn";});
+    var mlpIdx = bp.items.findIndex(function(i){return i.id==="mlp";});
+    var addIdx = bp.items.map(function(i,ix){return i.id==="add"?ix:-1;}).filter(function(i){return i>=0;});
+    out += bypass(S.variant==="modern" ? attnIdx-1 : attnIdx, addIdx[0]);
+    out += bypass(S.variant==="modern" ? mlpIdx-1 : mlpIdx, addIdx[1]);
+    out += '<text x="30" y="'+((pos[attnIdx]+pos[addIdx[0]])/2)+'" class="s" transform="rotate(-90 30 '+((pos[attnIdx]+pos[addIdx[0]])/2)+')" text-anchor="middle">residual</text>';
+    // repeated-block bracket
+    var by1 = pos[bp.blockStart] - 7, by2 = pos[bp.blockEnd] + bp.items[bp.blockEnd].h + 7;
+    out += '<path d="M312,'+by1+' L326,'+by1+' L326,'+by2+' L312,'+by2+'" fill="none" stroke="var(--violet)" stroke-width="2"/>';
+    out += '<text x="336" y="'+((by1+by2)/2)+'" class="side">× N</text>';
+    bp.items.forEach(function (it, i) {
+      var yy = pos[i], sel = S.part === it.id;
+      if (i > 0) out += '<path d="M'+(x+w/2)+','+(yy-14)+' L'+(x+w/2)+','+yy+'" stroke="var(--muted)" stroke-width="1.5"/><path d="M'+(x+w/2-4)+','+(yy-5)+' L'+(x+w/2)+','+yy+' L'+(x+w/2+4)+','+(yy-5)+'" fill="none" stroke="var(--muted)" stroke-width="1.5"/>';
+      out += '<rect x="'+x+'" y="'+yy+'" width="'+w+'" height="'+it.h+'" rx="4" fill="'+(sel?"var(--surface-muted)":"var(--surface)")+'" stroke="'+(sel?"var(--coral)":"var(--border)")+'" stroke-width="'+(sel?2.5:1.2)+'"/>';
+      out += '<rect x="'+x+'" y="'+yy+'" width="5" height="'+it.h+'" fill="'+it.c+'"/>';
+      out += '<text x="'+(x+w/2)+'" y="'+(yy + (it.s?20:it.h/2+5))+'" text-anchor="middle" class="t">'+it.t+'</text>';
+      if (it.s) out += '<text x="'+(x+w/2)+'" y="'+(yy+37)+'" text-anchor="middle" class="s">'+it.s+'</text>';
+      if (it.heads) {
+        for (var k = 0; k < 4; k++)
+          out += '<rect x="'+(x+38+k*36)+'" y="'+(yy+42)+'" width="30" height="10" rx="2" fill="var(--teal)" opacity="'+(0.35+k*0.18)+'"/>';
+      }
+      out += '<rect class="hit" x="'+x+'" y="'+yy+'" width="'+w+'" height="'+it.h+'" data-action="part" data-val="'+it.id+'"/>';
+    });
+    out += '</svg>';
+    document.getElementById("blueprint").innerHTML = out;
+    var note = S.variant === "modern"
+      ? "Reads top to bottom (the paper draws it bottom-up). Pre-norm, RoPE, SwiGLU, no biases — the Llama-style recipe."
+      : "The 2017 decoder half. The original also had an encoder stack and cross-attention between the two; modern chat models keep only this half.";
+    document.getElementById("partdetail").innerHTML =
+      "<b>"+PARTS[S.part][0]+"</b>"+PARTS[S.part][1]+'<span style="display:block;margin-top:8px;color:var(--muted);font-size:13.5px">'+note+"</span>";
+  }
+  function renderAttFlow() {
+    document.getElementById("attflow").innerHTML = ATTSTAGES.map(function (st, i) {
+      return (i ? '<span class="arrow">→</span>' : "")
+        + '<button data-action="attstage" data-val="'+i+'" class="'+(i===S.attstage?"on":"")+'"><b>'+st[0]+'</b><span>'+st[1]+'</span></button>';
+    }).join("");
+    document.getElementById("attflowdetail").innerHTML =
+      "<b>"+ATTSTAGES[S.attstage][0]+" — "+ATTSTAGES[S.attstage][1]+"</b>"+ATTSTAGES[S.attstage][2];
+  }
+  var MODELS = {
+    toy:{name:"Toy", d:512, h:8, layers:6, dff:2048, vocab:32000, mlp:"ReLU MLP, 4d"},
+    gpt2:{name:"GPT-2 small", d:768, h:12, layers:12, dff:3072, vocab:50257, mlp:"GELU MLP, 4d"},
+    llama7:{name:"Llama-2 7B", d:4096, h:32, layers:32, dff:11008, vocab:32000, mlp:"SwiGLU MLP, ≈8d/3"}
+  };
+  var TLENS = [10,128,1024,4096,32768];
+  function fmt(n){ return n.toLocaleString("en-US"); }
+  function renderShapes() {
+    document.querySelectorAll("#modelseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.model);
+    });
+    var m = MODELS[S.model], T = TLENS[S.tix], dh = m.d / m.h;
+    var ts = document.getElementById("tslider"); if (+ts.value !== S.tix) ts.value = S.tix;
+    document.getElementById("tlabel").textContent = "T = "+fmt(T);
+    function row(name, shape, note) {
+      return '<div class="row"><b>'+name+'</b><div><code>'+shape+'</code><span>'+note+'</span></div></div>';
+    }
+    document.getElementById("shapes").innerHTML =
+      row("Notes X","[B, "+fmt(T)+", "+fmt(m.d)+"]","batch × positions × width — the running note for every token")
+      + row("Q, K, V","[B, "+m.h+", "+fmt(T)+", "+dh+"]","split into "+m.h+" heads of width "+dh)
+      + row("Scores","[B, "+m.h+", "+fmt(T)+", "+fmt(T)+"]",fmt(m.h*T*T)+" scores per layer — this is the T² term")
+      + row("Attn out","[B, "+fmt(T)+", "+fmt(m.d)+"]","heads concatenated, projected back to width d")
+      + row("MLP hidden","[B, "+fmt(T)+", "+fmt(m.dff)+"]",m.mlp+" — widened, bent, projected back")
+      + row("Logits","[B, "+fmt(T)+", "+fmt(m.vocab)+"]","one score per vocabulary token, per position");
+    document.getElementById("shapecode").textContent =
+      "x: [B,T,"+m.d+"] → attn → [B,T,"+m.d+"] → mlp → [B,T,"+m.d+"]   (× "+m.layers+" layers)";
+    document.getElementById("shapenote").textContent =
+      m.name+": d="+fmt(m.d)+", "+m.h+" heads, "+m.layers+" layers. Drag T and watch only the scores row explode — everything else grows linearly. That asymmetry drives most of inference engineering.";
+  }
+  var HEADOPTS = [4,8,12,16,32];
+  function renderHeads() {
+    var h = HEADOPTS[S.headix], dh = 768 / h;
+    var hs = document.getElementById("headslider"); if (+hs.value !== S.headix) hs.value = S.headix;
+    document.getElementById("headlabel").textContent = "h = "+h+" · d_head = "+dh;
+    var boxes = "";
+    for (var i = 0; i < Math.min(h,16); i++)
+      boxes += '<div class="box" style="flex:1 1 34px;padding:9px 2px"><b style="color:var(--teal);font-size:12px">head</b><span>'+dh+' wide</span></div>';
+    document.getElementById("headboxes").innerHTML = boxes
+      + '<div class="arrow">→</div><div class="box" style="flex:1 1 90px"><b>concat</b><span>768 wide again</span></div>';
+    var at = document.getElementById("atttempslider");
+    if (Math.abs(+at.value - S.atttemp) > 0.001) at.value = S.atttemp;
+    document.getElementById("atttemplabel").textContent = "temperature "+(+S.atttemp).toFixed(1);
+    var base = ATTIT.meaning, scaled = base.map(function (p) { return Math.pow(p, 1/S.atttemp); });
+    var tot = scaled.reduce(function(a,b){return a+b;},0);
+    document.getElementById("attsharp").innerHTML = ATT.slice(0,8).map(function (t, i) {
+      return barHTML(t, scaled[i]/tot, t === "animal" ? "" : "amber");
+    }).join("");
+  }
+  function erf(x){ var s = x<0?-1:1; x = Math.abs(x);
+    var t = 1/(1+0.3275911*x);
+    var y = 1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+    return s*y; }
+  var ACTS = {
+    relu:{name:"ReLU", f:function(x){return Math.max(0,x);},
+      d:"<b>ReLU — max(0, x).</b> The 2017 choice: dead simple, exact zeros, sparse activations. A unit whose input stays negative stops learning entirely (“dead ReLU”), and the kink at 0 is abrupt."},
+    gelu:{name:"GELU", f:function(x){return x*0.5*(1+erf(x/Math.SQRT2));},
+      d:"<b>GELU — x·Φ(x).</b> BERT and GPT’s bend: smooth, lets a little negative signal through, weights the input by how likely it is to be positive. Slightly better behaved near zero than ReLU."},
+    silu:{name:"SiLU", f:function(x){return x/(1+Math.exp(-x));},
+      d:"<b>SiLU — x·σ(x).</b> Smooth like GELU with a deeper dip. On its own it is just a bend; its real job today is inside SwiGLU, gating one projection by another."}
+  };
+  function renderAct() {
+    document.querySelectorAll("#actseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.act);
+    });
+    var xs = document.getElementById("actxslider");
+    if (Math.abs(+xs.value - S.actx) > 0.001) xs.value = S.actx;
+    document.getElementById("actxlabel").textContent = "x = "+(+S.actx).toFixed(1);
+    var W=400,H=210,pad=34;
+    function X(v){ return pad + (v+3)/6*(W-2*pad); }
+    function Y(v){ return H-28 - (v+0.6)/3.6*(H-56); }
+    var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activation curves">';
+    out += '<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(W-pad)+'" y2="'+Y(0)+'" stroke="var(--border)"/>';
+    out += '<line x1="'+X(0)+'" y1="14" x2="'+X(0)+'" y2="'+(H-28)+'" stroke="var(--border)"/>';
+    [-3,-2,-1,0,1,2,3].forEach(function(v){
+      out += '<text x="'+X(v)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+v+'</text>'; });
+    Object.keys(ACTS).forEach(function (key) {
+      var sel = key === S.act, pts = [];
+      for (var v = -3; v <= 3.001; v += 0.1) pts.push(X(v).toFixed(1)+","+Y(ACTS[key].f(v)).toFixed(1));
+      out += '<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+(sel?"var(--coral)":"var(--muted)")+'" stroke-width="'+(sel?3:1.4)+'" opacity="'+(sel?1:0.45)+'"/>';
+    });
+    var fx = ACTS[S.act].f(S.actx);
+    out += '<circle cx="'+X(S.actx)+'" cy="'+Y(fx)+'" r="6" fill="var(--coral)" stroke="var(--surface)" stroke-width="2"/>';
+    out += '<text x="'+Math.min(X(S.actx)+12,W-86)+'" y="'+(Y(fx)-10)+'" font-size="13" font-weight="700" fill="var(--text)">'+ACTS[S.act].name+'('+ (+S.actx).toFixed(1) +') = '+fx.toFixed(2)+'</text>';
+    out += '</svg>';
+    document.getElementById("actplot").innerHTML = out;
+    document.getElementById("actdetail").innerHTML = ACTS[S.act].d;
+  }
+  var ARCHS = {
+    enc:{cap:"Rows ask, columns answer. Everything allowed: bidirectional.",
+      d:"<b>Encoder-only — BERT, RoBERTa.</b> Every token sees every other, both directions. Trained by hiding ~15% of tokens and reconstructing them (masked language modelling). Superb at understanding: classification, search, embeddings. It cannot generate left-to-right — there is no “next” in its world."},
+    dec:{cap:"The triangle again: each token sees itself and the past only.",
+      d:"<b>Decoder-only — GPT, Llama, Claude.</b> Causal mask, trained to predict the next token at every position. One objective, endless data, and generation falls out naturally. This is the family the tour describes, and the one that ate the field."},
+    encdec:{cap:"Cross-attention: decoder rows ask, encoder columns answer — all allowed.",
+      d:"<b>Encoder–decoder — T5, BART, the 2017 original.</b> Encoder reads the source bidirectionally; decoder generates the target causally, cross-attending to the encoder at every layer. Still excellent for translation and structured transformation, where input and output are genuinely different sequences."}
+  };
+  function renderArch() {
+    document.querySelectorAll("#archseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.arch);
+    });
+    var cells = "", n = 6;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      var on = S.arch === "enc" || S.arch === "encdec" || c <= r;
+      cells += '<span class="c'+(on ? (S.arch==="encdec" ? " cross" : " on") : "")+'">'+(on ? "●" : "×")+'</span>';
+    }
+    document.getElementById("maskgrid").innerHTML = cells;
+    document.getElementById("maskcap").textContent = ARCHS[S.arch].cap;
+    document.getElementById("archdetail").innerHTML = ARCHS[S.arch].d;
+  }
+  var KVTOKENS = ["The","cat","sat","on","the","mat","and","purred"];
+  var KVCTXS = [1024,4096,8192,32768,65536,131072];
+  function renderKV() {
+    var n = Math.min(S.kv, KVTOKENS.length);
+    document.getElementById("kvsentence").innerHTML =
+      KVTOKENS.slice(0,n).map(function(t,i){
+        return i === n-1 ? '<span style="color:var(--coral)">'+t+'</span>' : t;
+      }).join(" ") + (n < KVTOKENS.length ? ' <span class="blank">?</span>' : "");
+    var rows = '<div class="row"><span></span><span class="cell">Key</span><span class="cell">Value</span></div>';
+    for (var i = 0; i < n; i++) {
+      var fresh = i === n-1;
+      rows += '<div class="row"><span style="text-align:right;font-weight:650">'+KVTOKENS[i]+'</span>'
+        + '<span class="cell '+(fresh?"fresh":"cached")+'">'+(fresh?"computed now":"cached")+'</span>'
+        + '<span class="cell '+(fresh?"fresh":"cached")+'">'+(fresh?"computed now":"cached")+'</span></div>';
+    }
+    document.getElementById("kvtable").innerHTML = rows;
+    document.getElementById("kvnext").disabled = n >= KVTOKENS.length;
+    var naive = n*(n+1)/2;
+    document.getElementById("kvstats").innerHTML =
+      '<div><b>'+n+'</b><span>tokens so far, K/V stored per layer per head</span></div>'
+      + '<div><b>'+naive+'</b><span>position-computations without a cache (1+2+…+'+n+')</span></div>'
+      + '<div><b>'+n+'</b><span>with a cache — one new position per token</span></div>';
+    var ci = KVCTXS.indexOf(S.kvctx); if (ci < 0) ci = 3;
+    var cs = document.getElementById("kvctxslider"); if (+cs.value !== ci) cs.value = ci;
+    document.getElementById("kvctxlabel").textContent = fmt(S.kvctx)+" tokens";
+    document.querySelectorAll("#kvheadseg button").forEach(function (b) {
+      b.classList.toggle("on", +b.dataset.val === S.kvheads);
+    });
+    var bs = document.getElementById("batchslider"); if (+bs.value !== S.batch) bs.value = S.batch;
+    document.getElementById("batchlabel").textContent = "batch = "+S.batch;
+    function gb(kvheads){ return 2*32*kvheads*128*S.kvctx*S.batch*2/1e9; }
+    function fmtGB(v){ return v >= 100 ? Math.round(v)+" GB" : v >= 1 ? v.toFixed(1)+" GB" : Math.round(v*1000)+" MB"; }
+    document.getElementById("kvcost").innerHTML =
+      '<div><b>'+fmtGB(gb(S.kvheads))+'</b><span>cache at '+fmt(S.kvctx)+' tokens, batch '+S.batch+', '+S.kvheads+' KV heads</span></div>'
+      + '<div><b>'+fmtGB(gb(32))+'</b><span>same, with full MHA (32 KV heads)</span></div>'
+      + '<div><b>'+(gb(32)/gb(S.kvheads)).toFixed(0)+'×</b><span>smaller than MHA — the GQA/MQA saving</span></div>';
+  }
+  function renderDeep() {
+    renderAttFlow(); renderBlueprint(); renderShapes();
+    renderHeads(); renderAct(); renderArch(); renderKV();
+  }
+
   function render() {
     // nav + panels
     document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
-      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'">'+(i+1)+". "+n+'</button>';
+      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';
     }).join("");
     document.getElementById("progressbar").style.width = ((S.step+1)/6*100)+"%";
     var panels = document.querySelectorAll("section.panel");
@@ -509,6 +971,7 @@
       return barHTML(c[0], c[1]/tot, c[0] === S.sampled ? "coral" : "");
     }).join("");
     document.getElementById("sampled").textContent = S.sampled || "?";
+    renderDeep();
   }
 
   document.addEventListener("click", function (e) {
@@ -529,6 +992,15 @@
     else if (a === "head") save({ head:v });
     else if (a === "attview") save({ attview:v });
     else if (a === "mlp") save({ mlp:v });
+else if (a === "attstage") save({ attstage:+v });
+    else if (a === "variant") save({ variant:v });
+    else if (a === "part") save({ part:v });
+    else if (a === "model") save({ model:v });
+    else if (a === "act") save({ act:v });
+    else if (a === "arch") save({ arch:v });
+    else if (a === "kvheads") save({ kvheads:+v });
+    else if (a === "kvnext") save({ kv: Math.min(S.kv+1, KVTOKENS.length) });
+    else if (a === "kvreset") save({ kv: 1 });
     else if (a === "greedy") save({ sampled:"mat" });
     else if (a === "sample") {
       var scaled = TEMPBASE.map(function (c) { return [c[0], Math.pow(c[1], 1/S.temp)]; });
@@ -540,6 +1012,14 @@
     if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
   });
   document.getElementById("layerslider").addEventListener("input", function (e) { save({ layer:+e.target.value }); });
+[["tslider","tix"],["headslider","headix"],["kvctxslider",null],["batchslider","batch"]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", function (e) {
+      if (pair[1]) { var patch = {}; patch[pair[1]] = +e.target.value; save(patch); }
+      else save({ kvctx: KVCTXS[+e.target.value] });
+    });
+  });
+  document.getElementById("atttempslider").addEventListener("input", function (e) { save({ atttemp:+e.target.value }); });
+  document.getElementById("actxslider").addEventListener("input", function (e) { save({ actx:+e.target.value }); });
   document.getElementById("tempslider").addEventListener("input", function (e) { save({ temp:+e.target.value }); });
 
   render();
