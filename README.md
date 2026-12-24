@@ -30,8 +30,8 @@ phone-friendly, no math required, depth behind a tap.
    stepper, language costs, and a bill calculator; appendix on the BPE
    algorithm, vocabulary economics, tokenizer family, special tokens and
    chat templates, and glitch tokens.
-4. **Training** *(coming soon)*: how next-token prediction over trillions of
-   examples teaches grammar, facts and reasoning.
+4. **[Training](training/)**: guess, grade, nudge. Loss, gradients,
+   batches, epochs, learning-rate schedules and scaling laws.
 5. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
    sampling: from autocomplete to assistant.
 6. **Inference** *(coming soon)*: KV cache, context limits, temperature,
@@ -52,6 +52,14 @@ mechanism and labelled as such; appendix numbers use real model dimensions
 (GPT-2 small, Llama-2 7B). In a real model every vector, weight and
 probability is learned from data, and features are distributed rather than
 neatly labelled.
+
+## Companion notebook
+
+**[PyTorch intuition lab](notebooks/pytorch-intuition.ipynb)**: a runnable
+notebook in the Karpathy style (micrograd, makemore, nanoGPT): build it
+tiny, print the shapes, break it on purpose. Autograd, one neuron,
+training the ring, embeddings, attention in ten lines, and a tiny
+language model end to end. Also as a [page](notebooks/).
 
 ## Further reading
 

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch intuition lab · How LLMs Work</title>
+<meta name="description" content="A runnable PyTorch notebook companion to How LLMs Work, in the Karpathy style: build it tiny, print the shapes, break it on purpose.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:flex; gap:6px; margin:26px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflow-x:auto; font-size:13px; line-height:1.55; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Notebook</span></div>
+    <h1>Build it tiny, <em>in PyTorch.</em></h1>
+    <p class="sub">The chapters explain; this notebook makes your hands learn it. Style borrowed from Andrej Karpathy’s teaching repos, micrograd, makemore and nanoGPT: build from scratch, keep it tiny, print the shapes, break it on purpose.</p>
+    <p style="margin:18px 0 0"><a class="deeplink" href="pytorch-intuition.ipynb" download>Download the notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read it on GitHub →</a></p>
+    <p class="small" style="margin-top:12px">Runs on CPU in a minute or two: <code>pip install torch jupyter</code>, then open the notebook. Or paste cells into Colab.</p>
+  </header>
+
+  <div class="deep">
+    <p class="kicker">Inside</p>
+    <h2>Seven small builds</h2>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>1</b><div><code>Autograd</code><span>A tensor that remembers. Predict a gradient by hand, check PyTorch agrees.</span></div></div>
+      <div class="row"><b>2</b><div><code>One neuron</code><span>The rain neuron from Chapter 1, raw tensors, manual gradient step.</span></div></div>
+      <div class="row"><b>3</b><div><code>Train the ring</code><span>The Chapter 1 playground as real PyTorch. Vary hidden size, learning rate, batch size; break each in turn.</span></div></div>
+      <div class="row"><b>4</b><div><code>Loss is surprise</code><span>Cross-entropy and perplexity, computed, not asserted.</span></div></div>
+      <div class="row"><b>5</b><div><code>Embeddings</code><span>A lookup table whose rows are weights. V × d, counted.</span></div></div>
+      <div class="row"><b>6</b><div><code>Attention in ten lines</code><span>Q, K, V, the T×T score grid, the causal mask. Remove the mask and you have an encoder.</span></div></div>
+      <div class="row"><b>7</b><div><code>Tiny language model</code><span>Embeddings, positions, one attention block, MLP, Adam, generation. The whole series in one cell.</span></div></div>
+    </div></div>
+    <div class="takeaway">The pattern to steal from Karpathy: <b>if you cannot build it tiny, you do not understand it yet.</b></div>
+  </div>
+
+  <div class="deep">
+    <p class="kicker">A taste</p>
+    <h2>Attention, stripped to the bone</h2>
+    <div class="card">
+<pre>Q, K, V = Wq(x), Wk(x), Wv(x)          # (1, 5, 16) each
+scores = Q @ K.transpose(-2, -1) / d**0.5   # (1, 5, 5) every pair
+scores = scores.masked_fill(mask, float('-inf'))  # no future peeking
+weights = softmax(scores, dim=-1)      # rows sum to 1
+out = weights @ V                      # notes, rewritten</pre>
+      <p class="small">That is the mechanism Chapter 2 spends a tour on. In the notebook you run it, print every shape, and flip the mask off to feel the encoder-decoder difference.</p>
+    </div>
+  </div>
+
+  <p class="fineprint">Further building: Karpathy’s <a href="https://github.com/karpathy/micrograd" style="color:var(--coral)">micrograd</a>, <a href="https://github.com/karpathy/makemore" style="color:var(--coral)">makemore</a>, <a href="https://github.com/karpathy/nanoGPT" style="color:var(--coral)">nanoGPT</a> and <a href="https://github.com/karpathy/nn-zero-to-hero" style="color:var(--coral)">Neural Networks: Zero to Hero</a>.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+</div>
+</body>
+</html>

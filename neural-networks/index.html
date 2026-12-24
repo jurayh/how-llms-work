@@ -198,7 +198,7 @@
       <div class="m2"><small>II</small><b>Bend</b></div>
       <div class="m3"><small>III</small><b>Learn</b></div>
     </div>
-    <p style="margin:12px 0 0"><a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#history">History ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#network">The picture ↓</a> <a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#history">History ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -309,6 +309,31 @@
     <span class="where" id="where"></span>
     <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
   </footer>
+
+  <div class="deep" id="network">
+    <p class="kicker">The picture</p>
+    <h2>Layers of neurons, drawn honestly</h2>
+    <p class="intro">This is the classic picture, made live. Every circle is a neuron, every line is a weight: teal pushes up, coral pushes down, thicker counts more. Brightness is activation, how strongly the neuron fires for the current inputs. Change the shape of the network and watch what sizing does:</p>
+    <div class="card">
+      <div id="netviz"></div>
+      <div class="stats" id="netstats"></div>
+      <div class="sliderlab"><span>Hidden layers (depth)</span><span id="depthlabel"></span></div>
+      <input type="range" id="depthslider" min="1" max="4" step="1" aria-label="Hidden layers">
+      <div class="sliderlab"><span>Neurons per hidden layer (width)</span><span id="widthlabel"></span></div>
+      <input type="range" id="widthslider" min="0" max="4" step="1" aria-label="Width">
+      <div class="sliderlab"><span>Input strength</span><span id="inlabel"></span></div>
+      <input type="range" id="inslider" min="-2" max="2" step="0.1" aria-label="Input strength">
+      <div class="seg" id="nvactseg" style="margin-top:10px">
+        <button data-action="nvact" data-val="relu">ReLU</button>
+        <button data-action="nvact" data-val="tanh">Tanh</button>
+        <button data-action="nvact" data-val="sigmoid">Sigmoid</button>
+        <button data-action="nvact" data-val="none">No bend</button>
+      </div>
+      <p class="small" id="netnote"></p>
+      <p class="small"><b>Sizing intuition.</b> Width adds bends side by side; depth composes bends on bends, which is far more efficient per parameter for structured problems. But parameters grow as width squared between hidden layers, so doubling width roughly quadruples that layer’s weights and compute. A Transformer MLP is this picture with width 11008 and depth 1, repeated 32 times with attention in between.</p>
+      <p class="small"><b>Activation intuition.</b> ReLU neurons are either off or linear, so the network is a patchwork of flat pieces; count the dark neurons, they are the patch boundaries. Tanh and sigmoid saturate: push the input hard and activations pin at their limits, gradients vanish, learning stalls. No bend at all and the whole stack collapses to one weighted sum, however deep you draw it.</p>
+    </div>
+  </div>
 
   <div class="deep" id="playground">
     <p class="kicker">Playground</p>
@@ -429,7 +454,7 @@
 (function () {
   var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
-                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0 };
+                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -610,6 +635,7 @@
     renderDeep();
     renderPlayground();
     renderHistory();
+    renderNetViz();
     renderNeuronDiagram(z, out);
     renderNetDiagram(units);
   }
@@ -799,6 +825,85 @@
       + '<text x="137" y="16" text-anchor="middle" font-size="11.5" fill="var(--muted)">every line is a weight →</text>'
       + '</svg>';
   }
+
+  var NVWIDTHS = [2,4,6,8,12];
+  function nvRand(seed) { var s = seed; return function () { s = (s*1103515245+12345)%2147483648; return s/2147483648*2-1; }; }
+  function renderNetViz() {
+    var depth = S.depth, width = NVWIDTHS[S.width];
+    var layers = [3];
+    for (var i=0;i<depth;i++) layers.push(width);
+    layers.push(2);
+    var rnd = nvRand(4242);
+    var W = [], B = [];
+    for (var l=0;l<layers.length-1;l++) {
+      var mat = [], bias = [];
+      for (var j=0;j<layers[l+1];j++) {
+        var row = [];
+        for (var k=0;k<layers[l];k++) row.push(rnd()*1.4/Math.sqrt(layers[l]));
+        mat.push(row); bias.push(rnd()*0.4);
+      }
+      W.push(mat); B.push(bias);
+    }
+    var actFn = { relu:function(x){return Math.max(0,x);},
+                  tanh:function(x){return Math.tanh(x);},
+                  sigmoid:function(x){return 1/(1+Math.exp(-x));},
+                  none:function(x){return x;} }[S.nvact];
+    var acts = [[S.inx, S.inx*0.6, -S.inx*0.4]];
+    for (var l2=0;l2<W.length;l2++) {
+      var prev = acts[l2], next = [];
+      for (var j2=0;j2<W[l2].length;j2++) {
+        var z = B[l2][j2];
+        for (var k2=0;k2<prev.length;k2++) z += W[l2][j2][k2]*prev[k2];
+        next.push(l2 === W.length-1 ? z : actFn(z));
+      }
+      acts.push(next);
+    }
+    var VW=400, VH=300;
+    function lx(l){ return 52 + l*(VW-104)/(layers.length-1); }
+    function ly(l, j){ var n=layers[l]; return n===1 ? VH/2 : 34 + j*(VH-84)/(n-1); }
+    var out = '<svg viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="Neural network layers diagram" style="width:100%;height:auto;display:block">';
+    for (var l3=0;l3<W.length;l3++)
+      for (var j3=0;j3<layers[l3+1];j3++)
+        for (var k3=0;k3<layers[l3];k3++) {
+          var w = W[l3][j3][k3];
+          out += '<line x1="'+lx(l3)+'" y1="'+ly(l3,k3)+'" x2="'+lx(l3+1)+'" y2="'+ly(l3+1,j3)
+            +'" stroke="'+(w>=0?"var(--teal)":"var(--coral)")+'" stroke-width="'+(0.6+Math.abs(w)*2.6).toFixed(1)
+            +'" opacity="'+(0.14+Math.min(0.6,Math.abs(w)*0.55)).toFixed(2)+'"/>';
+        }
+    var dead = 0, totalHidden = 0;
+    layers.forEach(function (n, l4) {
+      for (var j4=0;j4<n;j4++) {
+        var a = acts[l4][j4];
+        var mag = Math.min(1, Math.abs(a)/1.6);
+        var fill = a >= 0 ? "rgba(20,102,92,"+(0.10+mag*0.85).toFixed(2)+")" : "rgba(201,79,46,"+(0.10+mag*0.85).toFixed(2)+")";
+        if (l4>0 && l4<layers.length-1) { totalHidden++; if (Math.abs(a)<0.02) dead++; }
+        out += '<circle cx="'+lx(l4)+'" cy="'+ly(l4,j4)+'" r="'+(n>8?9:13)+'" fill="'+fill+'" stroke="var(--surface)" stroke-width="2"/>';
+      }
+      out += '<text x="'+lx(l4)+'" y="'+(VH-8)+'" text-anchor="middle" font-size="11.5" fill="var(--muted)">'
+        + (l4===0?"inputs":l4===layers.length-1?"outputs":"hidden "+l4+" · "+n) + '</text>';
+    });
+    out += '</svg>';
+    document.getElementById("netviz").innerHTML = out;
+    var params = 0;
+    for (var l5=0;l5<layers.length-1;l5++) params += layers[l5]*layers[l5+1] + layers[l5+1];
+    document.getElementById("netstats").innerHTML =
+      '<div class="stat"><b>'+layers.join(" → ")+'</b><span>shape</span></div>'
+      + '<div class="stat"><b>'+params.toLocaleString()+'</b><span>parameters</span></div>'
+      + '<div class="stat"><b>'+dead+" / "+totalHidden+'</b><span>hidden neurons off</span></div>'
+      + '<div class="stat"><b>'+acts[acts.length-1].map(function(v){return v.toFixed(2);}).join(", ")+'</b><span>outputs</span></div>';
+    var ds=document.getElementById("depthslider"); if (+ds.value!==S.depth) ds.value=S.depth;
+    document.getElementById("depthlabel").textContent = depth+" hidden layer"+(depth>1?"s":"");
+    var ws=document.getElementById("widthslider"); if (+ws.value!==S.width) ws.value=S.width;
+    document.getElementById("widthlabel").textContent = width+" neurons";
+    var ins=document.getElementById("inslider"); if (Math.abs(+ins.value-S.inx)>0.001) ins.value=S.inx;
+    document.getElementById("inlabel").textContent = (+S.inx).toFixed(1);
+    document.querySelectorAll("#nvactseg button").forEach(function (b) { b.classList.toggle("on", b.dataset.val===S.nvact); });
+    document.getElementById("netnote").textContent =
+      S.nvact==="none" ? "No bend: however deep you draw it, this whole stack is one weighted sum. The picture lies; the maths collapses."
+      : S.nvact==="relu" ? "ReLU: "+dead+" of "+totalHidden+" hidden neurons are off for this input. That on-off pattern is the patch of function the network is using right now."
+      : (S.nvact==="tanh"||S.nvact==="sigmoid") && Math.abs(S.inx)>1.4 ? "Saturation: strong inputs pin activations at their limits. Bright, flat, and gradient-free. This is why deep sigmoid stacks would not train."
+      : "Weights are fixed random draws here, so the outputs mean nothing yet. Training is the process of turning this wiring into knowledge.";
+  }
   function renderDeep() {
     var ds = document.getElementById("driftslider"); if (+ds.value !== S.drift) ds.value = S.drift;
     var drift = DRIFTS[S.drift];
@@ -838,6 +943,7 @@
     else if (a === "bpnext") save({ bp: Math.min(S.bp+1, BPSTEPS.length-1) });
     else if (a === "bpreset") save({ bp:0 });
     else if (a === "emb") save({ emb:v });
+    else if (a === "nvact") save({ nvact:v });
     else if (a === "histnext") save({ hist: Math.min(S.hist+1, HISTORY.length-1) });
     else if (a === "histprev") save({ hist: Math.max(S.hist-1, 0) });
     else if (a === "histgoto") save({ hist:+v });
@@ -850,7 +956,7 @@
     if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
   });
   [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],
-   ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"]
+   ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"],["depthslider","depth"],["widthslider","width"],["inslider","inx"]
   ].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener("input", function (e) {
       var patch = {}; patch[pair[1]] = +e.target.value; save(patch);
