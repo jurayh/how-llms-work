@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4: Training · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 4: loss, gradients, backpropagation, batches, epochs, learning-rate schedules and scaling laws.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:flex; gap:6px; margin:26px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 04 · Training</span></div>
+    <h1>Guess, get graded, <em>adjust.</em></h1>
+    <p class="sub">Training is one loop repeated billions of times: predict the next token, measure how wrong you were, nudge every weight a little against the error. This chapter takes the loop apart: loss, gradients, batches, epochs, learning rates, and why scale works.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Guess</b></div>
+      <div class="m2"><small>II</small><b>Grade</b></div>
+      <div class="m3"><small>III</small><b>Nudge</b></div>
+    </div>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#history">History ↓</a> <a class="deeplink" href="#numbers">Numbers ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+  </header>
+
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="progress"><div id="progressbar"></div></div>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · The task</p>
+    <h2>One task, everywhere</h2>
+    <p class="lead">No labels, no annotators. Hide the next token, guess it, reveal it, grade the guess. Every position in every document is a training example, and the causal mask lets one pass grade all of them at once. Step through a sentence:</p>
+    <div class="card">
+      <div class="sentence" id="tasksentence"></div>
+      <div class="bars" id="taskbars"></div>
+      <p class="small" id="tasknote"></p>
+      <div class="btnrow">
+        <button class="btn primary" data-action="tasknext" id="tasknext">Reveal next token</button>
+        <button class="btn" data-action="taskreset">Reset</button>
+      </div>
+    </div>
+    <div class="takeaway">To guess well, the model must learn grammar, facts, style and reasoning as side effects. <b>The task is small; the competence it forces is not.</b></div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · Loss</p>
+    <h2>Loss: surprise, measured</h2>
+    <p class="lead">The grade is cross-entropy: minus the log of the probability given to the true token. Confident and right costs almost nothing. Confident and wrong costs a fortune. Drag the probability:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Probability given to the true token</span><span id="plabel"></span></div>
+      <input type="range" id="pslider" min="1" max="99" step="1" aria-label="Probability of true token">
+      <div class="actplot" id="lossplot"></div>
+      <div class="stats" id="lossstats"></div>
+      <p class="small">At the start, a model with a 32k vocabulary guesses uniformly: loss is ln(32000), about 10.4. A trained model sits near 2. Perplexity, e to the loss, reads as “choosing between about this many equally likely tokens”: loss 2 is perplexity 7.4.</p>
+    </div>
+    <div class="takeaway">Loss is average surprise in nats. <b>Training is the long project of being less surprised by text.</b></div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · Gradient &amp; backprop</p>
+    <h2>The gradient points uphill</h2>
+    <p class="lead">The gradient is a list with one entry per weight: how much the loss would rise if that weight grew a touch. Backpropagation computes the whole list in one backward sweep, reusing work layer by layer. Then descent steps the other way:</p>
+    <div class="card">
+      <div class="formula">weight ← weight − learning rate × gradient</div>
+      <div class="shapes">
+        <div class="row"><b>Forward</b><div><code>guess + loss</code><span>Run the network, keep every intermediate activation. They are needed on the way back, which is why training memory dwarfs inference memory.</span></div></div>
+        <div class="row"><b>Backward</b><div><code>blame, layer by layer</code><span>The chain rule, organised. Each layer hands gradients to the one before. Cost: about twice the forward pass.</span></div></div>
+        <div class="row"><b>Update</b><div><code>Adam turns gradients into steps</code><span>Per-weight step sizes from gradient history, plus momentum. Plain descent works; Adam works faster and forgives more.</span></div></div>
+      </div>
+      <p class="small">Chapter 1’s playground runs exactly this loop on 33 weights. A frontier run runs it on hundreds of billions, split across thousands of GPUs, for months.</p>
+    </div>
+    <div class="takeaway">Backprop is accounting, not magic: <b>every weight learns its share of the error, every step.</b></div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · Batches &amp; epochs</p>
+    <h2>Batches: grade in bulk</h2>
+    <p class="lead">One example gives a noisy gradient. Average over a batch and the direction steadies, and GPUs love the parallelism. An epoch is one full pass over the dataset. LLM training usually does about one epoch, because fresh text beats repetition:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Batch size (sequences of 4k tokens)</span><span id="batchlabel"></span></div>
+      <input type="range" id="batchslider" min="0" max="5" step="1" aria-label="Batch size">
+      <div class="stats" id="batchstats"></div>
+      <p class="small" id="batchnote"></p>
+    </div>
+    <div class="takeaway">Batch size trades noise for speed. <b>Too small wanders, too large wastes compute per step.</b> The sweet spot grows as training proceeds.</div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Learning rate</p>
+    <h2>The dial that decides everything</h2>
+    <p class="lead">The learning rate sizes each nudge. Schedules warm it up gently, hold it high while progress is fast, then cool it so the model settles. Pick a schedule and watch the loss:</p>
+    <div class="card">
+      <div class="seg" id="schedseg">
+        <button data-action="sched" data-val="cosine">Warmup + cosine</button>
+        <button data-action="sched" data-val="const">Constant, too high</button>
+        <button data-action="sched" data-val="tiny">Constant, too low</button>
+      </div>
+      <div class="actplot" id="schedplot"></div>
+      <p class="small" id="schednote"></p>
+    </div>
+    <div class="takeaway">Most training failures are learning-rate failures. <b>Warm up, decay, and watch the loss curve like a heartbeat.</b></div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · Scale</p>
+    <h2>Why bigger keeps working</h2>
+    <p class="lead">Loss falls as a smooth power law in parameters, data and compute. No cliff, no plateau in sight, just diminishing returns you can price in advance. Drag the compute:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Training compute</span><span id="flopslabel"></span></div>
+      <input type="range" id="flopsslider" min="0" max="6" step="1" aria-label="Training compute">
+      <div class="stats" id="flopsstats"></div>
+      <p class="small" id="flopsnote"></p>
+    </div>
+    <div class="takeaway">Scaling laws turned training into engineering: <b>choose a budget, read off the model size and data that spend it best.</b></div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>How training grew up</h2>
+    <p class="intro">The loop never changed. Everything around it did:</p>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>1986</b><div><code>Backprop popularised</code><span>Rumelhart, Hinton and Williams show hidden layers can be trained by blame assignment. The loop is born.</span></div></div>
+      <div class="row"><b>2012</b><div><code>GPUs + big data</code><span>AlexNet trains on gaming cards. Compute becomes the lever, and it has stayed the lever.</span></div></div>
+      <div class="row"><b>2014</b><div><code>Adam</code><span>Per-weight adaptive steps with momentum. Still the default optimizer a decade later, mostly unchanged.</span></div></div>
+      <div class="row"><b>2018</b><div><code>Pretrain, then fine-tune</code><span>Train once on raw text, adapt cheaply per task. The economics of the whole field flip.</span></div></div>
+      <div class="row"><b>2020</b><div><code>Scaling laws</code><span>Kaplan et al. show loss is predictable from compute. Training runs become planned investments, not experiments.</span></div></div>
+      <div class="row"><b>2022</b><div><code>Chinchilla</code><span>Most models were undertrained. About 20 tokens per parameter is compute-optimal, and everyone retrains smaller and longer.</span></div></div>
+      <div class="row"><b>Now</b><div><code>Data is the bottleneck</code><span>High-quality text is finite. Synthetic data, repeated epochs with care, and data curation are where the gains hide.</span></div></div>
+    </div></div>
+  </div>
+
+  <div class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope: training</h2>
+    <p class="intro">The estimates worth carrying:</p>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>Cost</b><div><code>about 6 · N · D FLOPs</code><span>7B params, 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilisation, roughly two to three weeks.</span></div></div>
+      <div class="row"><b>Memory</b><div><code>about 16 bytes per parameter</code><span>fp16 weights and gradients, fp32 master weights and two Adam moments. 7B parameters needs about 112 GB before activations. That is why training is sharded across GPUs.</span></div></div>
+      <div class="row"><b>Batch</b><div><code>0.5M to 4M tokens per step</code><span>Typical pretraining. At 2M tokens a step, 2T tokens is a million steps. Each step is one gradient, one update.</span></div></div>
+      <div class="row"><b>Loss anchors</b><div><code>10.4 → about 2</code><span>Random guessing over 32k vocab starts at 10.4 nats. Good models land near 1.8 to 2.2 on held-out text. Perplexity 6 to 9.</span></div></div>
+      <div class="row"><b>Data</b><div><code>about 20 tokens per parameter</code><span>Chinchilla-optimal. Modern small models train at 100+ tokens per parameter on purpose, trading training cost for cheap inference.</span></div></div>
+    </div></div>
+    <div class="takeaway">Price any run with <b>6ND FLOPs, 16 bytes per parameter, 20 tokens per parameter</b> and you will be within a factor of two.</div>
+  </div>
+
+  <div class="deep" id="deep">
+    <p class="kicker">Appendix</p>
+    <h2>The deep dive: running the loop at scale</h2>
+    <p class="intro">Mixed precision, parallelism, and the ways runs go wrong.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · Precision</p>
+      <h3>Fewer bits, same learning</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>bf16</b><div><code>16-bit floats for compute</code><span>Same exponent range as fp32, fewer mantissa bits. Matrix multiplies run twice as fast at half the memory, and training barely notices.</span></div></div>
+        <div class="row"><b>fp8</b><div><code>8-bit, carefully</code><span>Newer GPUs multiply in fp8. Scaling factors per tensor keep values in range. Frontier runs use it; the loss curve is the referee.</span></div></div>
+        <div class="row"><b>Master weights</b><div><code>fp32 copy for updates</code><span>Tiny nudges would vanish in 16-bit rounding, so the optimizer updates an fp32 copy and casts down for compute.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Parallelism</p>
+      <h3>Splitting one model across thousands of GPUs</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Data</b><div><code>same model, different batches</code><span>Each GPU grades its slice, gradients are averaged. Simple, and the first axis everyone uses.</span></div></div>
+        <div class="row"><b>Tensor</b><div><code>split each matrix</code><span>One layer’s multiply is shared across GPUs in a node. Fast links required, so it stays inside the box.</span></div></div>
+        <div class="row"><b>Pipeline</b><div><code>split the layers</code><span>GPU 1 runs layers 1 to 8, GPU 2 the next chunk. Micro-batches keep everyone busy, bubbles permitting.</span></div></div>
+        <div class="row"><b>Checkpointing</b><div><code>save everything, often</code><span>Weights plus optimizer state, terabytes at frontier scale. Hardware fails weekly; checkpoints turn disasters into delays.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Failure modes</p>
+      <h3>How runs die</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Loss spike</b><div><code>sudden jump, slow recovery</code><span>A bad batch or an unlucky gradient. Standard cure: roll back to a checkpoint, skip the data, lower the rate briefly.</span></div></div>
+        <div class="row"><b>Divergence</b><div><code>loss to NaN</code><span>Learning rate too high for the precision. The playground in Chapter 1 does this on demand.</span></div></div>
+        <div class="row"><b>Silent data bugs</b><div><code>loss looks fine, model is wrong</code><span>Duplicated documents, leaked test data, broken shuffling. The curve will not warn you; evals and data audits might.</span></div></div>
+      </div></div>
+      <div class="takeaway">Training at scale is mostly <b>keeping one loop healthy for months</b> while hardware, data and numerics try to kill it.</div>
+    </section>
+  </div>
+
+  <p class="fineprint">Numbers here are rules of thumb, labelled as such. Further reading: Kaplan et al., <i>Scaling Laws for Neural Language Models</i>; Hoffmann et al., <i>Training Compute-Optimal Large Language Models</i> (Chinchilla); Karpathy’s <i>Let’s reproduce GPT-2</i>.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Tokenization</a></p>
+</div>
+<script>
+(function () {
+  var defaults = { step:0, task:0, p:50, batch:3, sched:"cosine", flops:3 };
+  var S = Object.assign({}, defaults);
+  function save(patch) {
+    S = Object.assign({}, S, patch);
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      try { window.hatchWidget.setState(S); } catch (e) {}
+    }
+    render();
+  }
+  if (window.hatchWidget && window.hatchWidget.getState) {
+    try {
+      var got = window.hatchWidget.getState(defaults);
+      if (got && got.then) got.then(function (v) { if (v) { S = Object.assign({}, defaults, v); render(); } });
+      else if (got) S = Object.assign({}, defaults, got);
+    } catch (e) {}
+  }
+  window.addEventListener("hatch-widget-state", function (e) {
+    if (e.detail && e.detail.state) { S = Object.assign({}, defaults, e.detail.state); render(); }
+  });
+  var STEPNAMES = ["Task","Loss","Gradient","Batches","Rate","Scale"];
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function barHTML(word, p, cls, val) {
+    return '<div class="bar"><span class="word">'+esc(word)+'</span><span class="track"><span class="fill '+(cls||"")+'" style="display:block;width:'+Math.round(Math.min(1,Math.max(0,p))*100)+'%"></span></span><span class="pct">'+(val!==undefined?val:Math.round(p*100)+"%")+'</span></div>';
+  }
+  var TOKENS = ["The","cat","sat","on","the","mat","and","purred","."];
+  var GUESSES = [
+    [["The",.30],["A",.18],["It",.12]],
+    [["cat",.42],["dog",.20],["bird",.06]],
+    [["sat",.55],["slept",.14],["ran",.09]],
+    [["on",.71],["under",.10],["near",.07]],
+    [["the",.83],["a",.11],["its",.03]],
+    [["mat",.48],["floor",.22],["rug",.12]],
+    [["and",.44],[".",.30],["then",.10]],
+    [["purred",.36],["slept",.24],["meowed",.11]],
+    [[".",.88],["!",.07],["…",.02]]
+  ];
+  var BATCHES = [8,32,128,512,1024,4096];
+  var FLOPS = [1e19,1e20,1e21,1e22,1e23,1e24,1e25];
+  function fmtFlops(f){ return "1e"+Math.round(Math.log10(f))+" FLOPs"; }
+
+  function render() {
+    document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
+      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';
+    }).join("");
+    document.getElementById("progressbar").style.width = ((S.step+1)/6*100)+"%";
+    document.querySelectorAll("section.panel").forEach(function (p) {
+      p.classList.toggle("on", +p.dataset.panel === S.step);
+    });
+    document.getElementById("where").textContent = "Step "+(S.step+1)+" of 6";
+    document.getElementById("prevbtn").disabled = S.step === 0;
+    document.getElementById("nextbtn").textContent = S.step === 5 ? "Back to start ↺" : "Next →";
+
+    // 1 task
+    var t = Math.min(S.task, TOKENS.length-1);
+    document.getElementById("tasksentence").innerHTML = TOKENS.map(function (tok, i) {
+      if (i < t) return esc(tok);
+      if (i === t) return '<span class="blank">?</span>';
+      return '<span style="opacity:.25">'+esc(tok)+'</span>';
+    }).join(" ");
+    var g = GUESSES[t];
+    document.getElementById("taskbars").innerHTML = g.map(function (pair) {
+      return barHTML(pair[0], pair[1], pair[0]===TOKENS[t] ? "" : "coral");
+    }).join("");
+    var pTrue = 0.01;
+    g.forEach(function (pair){ if (pair[0]===TOKENS[t]) pTrue = pair[1]; });
+    document.getElementById("tasknote").textContent =
+      "Position "+(t+1)+" of "+TOKENS.length+": the model puts "+Math.round(pTrue*100)+"% on the true token “"+TOKENS[t]+"”. Loss here is −ln("+pTrue.toFixed(2)+") = "+(-Math.log(pTrue)).toFixed(2)+". One pass grades all "+TOKENS.length+" positions like this at once.";
+    document.getElementById("tasknext").disabled = t >= TOKENS.length-1;
+    document.getElementById("tasknext").textContent = t >= TOKENS.length-1 ? "Sentence graded" : "Reveal next token";
+
+    // 2 loss
+    var ps = document.getElementById("pslider");
+    if (+ps.value !== S.p) ps.value = S.p;
+    var p = S.p/100, loss = -Math.log(p);
+    document.getElementById("plabel").textContent = "p = "+p.toFixed(2);
+    var W=400,H=200,pad=34;
+    function X(v){ return pad + v*(W-2*pad); }
+    function Y(v){ return H-26 - Math.min(v,5)/5*(H-48); }
+    var pts=[];
+    for (var v=0.01; v<=1.001; v+=0.02) pts.push(X(v).toFixed(1)+","+Y(-Math.log(v)).toFixed(1));
+    document.getElementById("lossplot").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cross-entropy loss curve">'
+      + '<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(W-pad)+'" y2="'+Y(0)+'" stroke="var(--border)"/>'
+      + '<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--coral)" stroke-width="3"/>'
+      + '<circle cx="'+X(p)+'" cy="'+Y(loss)+'" r="6" fill="var(--coral)" stroke="var(--surface)" stroke-width="2"/>'
+      + '<text x="'+pad+'" y="18" font-size="12" fill="var(--muted)">loss = −ln(p)</text></svg>';
+    document.getElementById("lossstats").innerHTML =
+      '<div class="stat"><b>'+loss.toFixed(2)+'</b><span>loss (nats)</span></div>'
+      + '<div class="stat"><b>'+Math.exp(loss).toFixed(1)+'</b><span>perplexity</span></div>'
+      + '<div class="stat"><b>'+(p>0.9?"confident, right":p>0.4?"reasonable guess":p>0.1?"surprised":"very wrong")+'</b><span>reading</span></div>';
+
+    // 4 batches
+    var bs = document.getElementById("batchslider");
+    if (+bs.value !== S.batch) bs.value = S.batch;
+    var seqs = BATCHES[S.batch], toks = seqs*4096;
+    document.getElementById("batchlabel").textContent = seqs.toLocaleString()+" sequences";
+    document.getElementById("batchstats").innerHTML =
+      '<div class="stat"><b>'+(toks>=1e6?(toks/1e6).toFixed(1)+"M":Math.round(toks/1000)+"k")+'</b><span>tokens per step</span></div>'
+      + '<div class="stat"><b>'+Math.round(2e12/toks).toLocaleString()+'</b><span>steps for 2T tokens</span></div>'
+      + '<div class="stat"><b>'+(seqs<64?"noisy":seqs<1024?"healthy":"very smooth")+'</b><span>gradient</span></div>';
+    document.getElementById("batchnote").textContent =
+      seqs < 64 ? "Small batches: cheap steps, jittery direction. Fine for tiny models, wasteful for big ones."
+      : seqs < 1024 ? "The usual pretraining zone. Smooth enough to use a healthy learning rate, frequent enough updates to make progress."
+      : "Huge batches: each step is trustworthy but expensive, and updates come rarely. Past a point, more batch stops helping.";
+
+    // 5 schedule
+    document.querySelectorAll("#schedseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.sched);
+    });
+    function lossAt(x) {
+      if (S.sched === "cosine") return 2.0 + 8.4*Math.exp(-x*4.2) + (x<0.03? (0.03-x)*14 : 0);
+      if (S.sched === "const") return 2.9 + 7.5*Math.exp(-x*3) + Math.abs(Math.sin(x*46))*0.55*Math.exp(-x*0.7);
+      return 10.4 - x*2.6;
+    }
+    var sp=[];
+    for (var x2=0; x2<=1.001; x2+=0.02) sp.push((pad+x2*(W-2*pad)).toFixed(1)+","+(H-26-Math.min(lossAt(x2),11)/11*(H-48)).toFixed(1));
+    document.getElementById("schedplot").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Loss curve under schedule">'
+      + '<polyline points="'+sp.join(" ")+'" fill="none" stroke="var(--teal)" stroke-width="3"/>'
+      + '<text x="'+pad+'" y="18" font-size="12" fill="var(--muted)">loss over training</text>'
+      + '<text x="'+(W-pad)+'" y="'+(H-8)+'" text-anchor="end" font-size="12" fill="var(--muted)">steps →</text></svg>';
+    document.getElementById("schednote").textContent =
+      S.sched === "cosine" ? "Warmup avoids early blowups while Adam’s statistics settle. Cosine decay spends the end of training making finer and finer corrections. Final loss about 2.0."
+      : S.sched === "const" ? "Too hot throughout: fast early progress, then bouncing around a floor it cannot settle below. Final loss about 2.9, and spikes risk divergence."
+      : "Too cold: perfectly stable, barely learning. The run ends near loss 7.8, having wasted the compute budget.";
+
+    // 6 scale
+    var fs = document.getElementById("flopsslider");
+    if (+fs.value !== S.flops) fs.value = S.flops;
+    var C = FLOPS[S.flops];
+    document.getElementById("flopslabel").textContent = fmtFlops(C);
+    var N = Math.sqrt(C/(6*20));
+    var D = 20*N;
+    var estLoss = 1.69 + 406.4/Math.pow(N,0.34) + 410.7/Math.pow(D,0.28);
+    document.getElementById("flopsstats").innerHTML =
+      '<div class="stat"><b>'+(N>=1e9?(N/1e9).toFixed(1)+"B":Math.round(N/1e6)+"M")+'</b><span>params (Chinchilla)</span></div>'
+      + '<div class="stat"><b>'+(D>=1e12?(D/1e12).toFixed(1)+"T":Math.round(D/1e9)+"B")+'</b><span>tokens</span></div>'
+      + '<div class="stat"><b>'+estLoss.toFixed(2)+'</b><span>predicted loss</span></div>';
+    document.getElementById("flopsnote").textContent =
+      "Chinchilla split: parameters and tokens grow together, about 20 tokens per parameter. Ten times the compute buys a predictable, smaller loss improvement each time. That predictability is why labs can plan runs costing hundreds of millions.";
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var a = el.dataset.action, v = el.dataset.val;
+    if (a === "goto") save({ step:+v });
+    else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
+    else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
+    else if (a === "tasknext") save({ task: Math.min(S.task+1, TOKENS.length-1) });
+    else if (a === "taskreset") save({ task:0 });
+    else if (a === "sched") save({ sched:v });
+    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  [["pslider","p"],["batchslider","batch"],["flopsslider","flops"]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", function (e) {
+      var patch = {}; patch[pair[1]] = +e.target.value; save(patch);
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
