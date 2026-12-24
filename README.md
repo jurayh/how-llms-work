@@ -12,7 +12,7 @@ phone-friendly, no math required, depth behind a tap.
 1. **[The Transformer](transformer/)**: how a model turns a sentence into a
    prediction of the next token. *Communicate → Compute → Repeat.* Six
    tappable steps: predict, vectors, attention (arcs / bars / matrix, with
-   switchable heads), MLP, layers, answer. Plus a deep-dive appendix:
+   switchable heads), MLP, layers, answer. Plus an intuition lab (logit lens guess-sharpening, break-the-machine ablations, induction-head copying, two kinds of knowledge) and a deep-dive appendix:
    the full blueprint diagram (modern vs. 2017, tap any block), tensors
    and shapes with model presets and a context-length knob, multi-head
    attention and softmax sharpness, activation curves (ReLU / GELU / SiLU,

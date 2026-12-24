@@ -133,6 +133,10 @@
   footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
   footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
   .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:6px 10px; border:1px solid var(--border); border-radius:4px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
   .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
   .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
   .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
@@ -187,7 +191,7 @@
       <div class="m2"><small>II</small><b>Compute</b></div>
       <div class="m3"><small>III</small><b>Repeat</b></div>
     </div>
-    <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#lab">Intuition lab ↓</a> &nbsp;·&nbsp; <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -351,6 +355,75 @@
     <button class="btn primary" id="nextbtn" data-action="next">Next →</button>
   </footer>
   <!-- DEEP DIVE -->
+  <div class="deep" id="lab">
+    <p class="kicker">Intuition lab</p>
+    <h2>Why it works, in three experiments</h2>
+    <p class="intro">The tour named the parts. These three experiments show what the parts are for. Watch a guess sharpen layer by layer, break the machine one piece at a time, then see how the model learns from your prompt without any training.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Experiment 1 · The logit lens</p>
+      <h3>Watch the guess sharpen</h3>
+      <p class="lead">Pretend the model had to answer after each layer, using the note so far. Early layers guess mush. Later layers commit. Depth is rounds of improving the guess.</p>
+      <div class="card">
+        <p class="sentence" style="font-size:19px">The animal didn’t cross the street because it <span class="blank">?</span></p>
+        <div class="sliderlab"><span>Decode the note after…</span><span id="lenslabel"></span></div>
+        <input type="range" id="lensslider" min="0" max="5" step="1" aria-label="Layer">
+        <div class="bars" id="lensbars"></div>
+        <p class="small" id="lensnote"></p>
+      </div>
+      <div class="takeaway">No layer has the whole answer. <b>Each layer only has to make the note a little more useful than it found it.</b> That is why stacking simple rounds works so well.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Experiment 2 · Ablation</p>
+      <h3>Break the machine</h3>
+      <p class="lead">The fastest way to learn what a part does is to remove it. Switch pieces off and watch the same prediction fall apart, each time in its own way.</p>
+      <div class="card">
+        <div class="seg" id="breakseg">
+          <button data-action="break" data-val="attn">No attention</button>
+          <button data-action="break" data-val="mlp">No MLP</button>
+          <button data-action="break" data-val="residual">No residual</button>
+          <button data-action="break" data-val="position">No position</button>
+          <button data-action="break" data-val="mask">No mask</button>
+        </div>
+        <p class="sentence" style="font-size:19px">The animal didn’t cross the street because it <span class="blank" id="breakguess">?</span></p>
+        <div class="bars" id="breakbars"></div>
+        <div class="partdetail" id="breakdetail"></div>
+      </div>
+      <div class="takeaway">Every block exists because removing it breaks something specific. <b>The architecture is a set of fixes, not a pile of features.</b></div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Experiment 3 · Induction heads</p>
+      <h3>How it learns from your prompt</h3>
+      <p class="lead">No weights change when you chat. So how does the model pick up patterns from the conversation? One small circuit does a lot of the work: find where this token appeared before, and copy what came next.</p>
+      <div class="card">
+        <div class="seg teal" id="indseg">
+          <button data-action="indpat" data-val="cat">The cat sat</button>
+          <button data-action="indpat" data-val="name">A name to copy</button>
+          <button data-action="indpat" data-val="code">A variable name</button>
+        </div>
+        <div id="indview"></div>
+        <p class="small" id="indnote"></p>
+        <div class="btnrow">
+          <button class="btn primary" data-action="indnext" id="indnext">Next step</button>
+          <button class="btn" data-action="indreset">Reset</button>
+        </div>
+      </div>
+      <div class="takeaway">Two heads cooperating, one marking “previous token” and one searching for matches, give you <b>copying, completion and a first taste of in-context learning</b>.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">One more lens</p>
+      <h3>Two kinds of knowledge</h3>
+      <div class="grid2">
+        <div class="card"><h3 style="color:var(--teal)">From the context</h3><p class="small">Attention moves information from earlier tokens. Copying a name from your prompt, following your format, using a fact you just gave it: all attention.</p></div>
+        <div class="card"><h3 style="color:var(--coral)">From training</h3><p class="small">MLP weights store what was learned from data. Paris is in France, verbs agree with subjects, code usually closes its brackets: mostly weights.</p></div>
+      </div>
+      <p class="small" style="margin-top:12px">Keep this split in mind. It explains a lot later: why retrieval helps (more context to attend to), why fine-tuning changes behaviour (new weights), and why hallucinations happen (weights filling gaps the context left open).</p>
+    </section>
+  </div>
+
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2>The deep dive: same machine, closer up</h2>
@@ -502,7 +575,8 @@
                    layer:2, temp:0.8, sampled:"",
                    attstage:0, variant:"modern", part:"attn",
                    model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
-                   tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1 };
+                   tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1,
+                   lens:2, breaks:{}, ind:0, indpat:"cat" };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -830,7 +904,103 @@
       + '<div><b>'+fmtGB(gb(32))+'</b><span>same, with full MHA (32 KV heads)</span></div>'
       + '<div><b>'+(gb(32)/gb(S.kvheads)).toFixed(0)+'×</b><span>smaller than MHA, the GQA/MQA saving</span></div>';
   }
+  /* ---------- intuition lab ---------- */
+  var LENS = [
+    ["Embedding only", [["the",.18],["a",.14],["was",.06],["is",.05],["…other",.57]],
+     "Just the word “it” itself, with position. The guess is basically “common words follow pronouns”."],
+    ["Layer 2", [["was",.21],["is",.17],["had",.09],["the",.07],["…other",.46]],
+     "Grammar arrives first. The note now says: pronoun, subject of a clause, past tense likely."],
+    ["Layer 6", [["was",.34],["is",.12],["had",.10],["seemed",.05],["…other",.39]],
+     "Attention has linked “it” to “animal”. The guess tilts toward a verb about the animal."],
+    ["Layer 12", [["was",.52],["is",.08],["had",.07],["felt",.04],["…other",.29]],
+     "Meaning builds up: the animal, the street not crossed, a reason coming. “Was” pulls ahead."],
+    ["Layer 24", [["was",.71],["is",.04],["had",.04],["seemed",.03],["…other",.18]],
+     "The note is nearly complete. Remaining layers mostly sharpen and clean up."],
+    ["Final layer", [["was",.84],["is",.03],["had",.02],["seemed",.02],["…other",.09]],
+     "The model commits. Sample “was”, append it, and the whole stack runs again for the next token."]
+  ];
+  var BREAKS = {
+    attn:{name:"No attention", dist:[["was",.22],["is",.19],["the",.11],["had",.08],["…other",.40]],
+      d:"<b>Tokens never talk.</b> “It” cannot find “animal”, so the guess falls back on local grammar. Anything that needs context, from pronouns to copying a name, is gone."},
+    mlp:{name:"No MLP", dist:[["was",.38],["is",.14],["had",.09],["went",.06],["…other",.33]],
+      d:"<b>It can look, but it knows little.</b> Attention still routes information, yet the stored knowledge and per-token computation are missing. Fluent shape, thin content."},
+    residual:{name:"No residual", dist:[["the",.16],["was",.13],["a",.12],["is",.10],["…other",.49]],
+      d:"<b>Deep stacks fall apart.</b> Without the running note that every layer adds to, signal and gradients fade with depth. You could not train dozens of layers this way."},
+    position:{name:"No position", dist:[["was",.27],["street",.15],["is",.12],["animal",.09],["…other",.37]],
+      d:"<b>Order vanishes.</b> Attention sees a bag of tokens. “Animal didn’t cross street” and “street didn’t cross animal” look the same, and the guess drifts."},
+    mask:{name:"No mask", dist:[["was",.97],["is",.01],["had",.01],["…other",.01]],
+      d:"<b>It cheats.</b> With future tokens visible, training becomes copying the answer instead of predicting it. Perfect score, nothing learned. The mask is what makes the task honest."}
+  };
+  var INDPATS = {
+    cat:{ toks:["The","cat","sat",".","The","cat","?"], match:1, copy:2, cur:5, answer:"sat",
+      note:"“Cat” appeared before, followed by “sat”. The circuit proposes “sat” again." },
+    name:{ toks:["Ms","Okafor","smiled",".","Ms","Okafor","?"], match:1, copy:2, cur:5, answer:"smiled",
+      note:"A rare name, copied exactly. The model does not need to have memorised “Okafor” in training. The context carries it." },
+    code:{ toks:["user_count","=","0",";","user_count","+=","?"], match:0, copy:1, cur:4, answer:"=",
+      note:"Same trick in code: variable names, API calls and formats get copied from earlier in the file. Much of code completion starts here." }
+  };
+  function renderLab() {
+    var ls = document.getElementById("lensslider"); if (+ls.value !== S.lens) ls.value = S.lens;
+    document.getElementById("lenslabel").textContent = LENS[S.lens][0];
+    document.getElementById("lensbars").innerHTML = LENS[S.lens][1].map(function (c) {
+      return barHTML(c[0], c[1], c[0] === "was" ? "" : "amber");
+    }).join("");
+    document.getElementById("lensnote").textContent = LENS[S.lens][2];
+
+    document.querySelectorAll("#breakseg button").forEach(function (b) {
+      b.classList.toggle("on", !!S.breaks[b.dataset.val]);
+    });
+    var active = Object.keys(BREAKS).filter(function (k) { return S.breaks[k]; });
+    var dist, detail;
+    if (!active.length) {
+      dist = [["was",.84],["is",.03],["had",.02],["seemed",.02],["…other",.09]];
+      detail = "<b>All pieces working.</b> The guess is sharp: “was” at 84%. Now switch one piece off.";
+    } else if (active.length === 1) {
+      dist = BREAKS[active[0]].dist; detail = BREAKS[active[0]].d;
+    } else {
+      var worst = active.map(function (k) { return BREAKS[k]; })
+        .sort(function (a, b) { return a.dist[0][1] - b.dist[0][1]; })[0];
+      dist = worst.dist.map(function (c) { return [c[0], c[1] * 0.7]; });
+      dist.push(["…other", 0.3]);
+      detail = "<b>"+active.length+" pieces off.</b> Damage compounds. The worst single break here is “"+worst.name.toLowerCase()+"”, and the rest make it worse. Real ablations look like this: graceful for one, ugly for several.";
+    }
+    var tot = dist.reduce(function (a, c) { return a + c[1]; }, 0);
+    document.getElementById("breakbars").innerHTML = dist.map(function (c) {
+      return barHTML(c[0], c[1]/tot, c[0] === "was" ? "" : "coral");
+    }).join("");
+    document.getElementById("breakguess").textContent = dist[0][0];
+    document.getElementById("breakdetail").innerHTML = detail;
+
+    document.querySelectorAll("#indseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.indpat);
+    });
+    var pat = INDPATS[S.indpat], stage = Math.min(S.ind, 3);
+    var toks = pat.toks.map(function (t, i) {
+      var cls = "";
+      if (stage >= 1 && i === pat.copy) cls = "c2";
+      if (stage >= 2 && i === pat.match) cls = "c0";
+      if (stage >= 2 && i === pat.cur) cls = "c1";
+      if (stage >= 3 && t === "?") { t = pat.answer; cls = "c1"; }
+      return '<span class="tok '+cls+'">'+esc(t)+'</span>';
+    }).join("");
+    var arc = "";
+    if (stage >= 2) {
+      arc = '<svg viewBox="0 0 400 54" style="width:100%;max-width:460px;height:auto;display:block;margin:0 auto" role="img" aria-label="Induction arc">'
+        + '<path d="M330,46 C260,2 150,2 92,40" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>'
+        + '<text x="211" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">same token as before: look here</text></svg>';
+    }
+    document.getElementById("indview").innerHTML = arc + '<div class="tokrow">' + toks + '</div>';
+    document.getElementById("indnote").textContent = [
+      "A pattern repeats. The model is about to predict after the second “"+pat.toks[pat.cur]+"”.",
+      "Step 1: a previous-token head writes into each note what came just before it. The note at “"+pat.toks[pat.copy]+"” now carries “I followed "+pat.toks[pat.match]+"”.",
+      "Step 2: an induction head at the current position searches for notes that followed this same token. It finds the earlier one.",
+      "Step 3: it copies what came next there. " + pat.note
+    ][stage];
+    document.getElementById("indnext").disabled = stage >= 3;
+    document.getElementById("indnext").textContent = stage >= 3 ? "Copied" : "Next step";
+  }
   function renderDeep() {
+    renderLab();
     renderAttFlow(); renderBlueprint(); renderShapes();
     renderHeads(); renderAct(); renderArch(); renderKV();
   }
@@ -992,7 +1162,11 @@
     else if (a === "head") save({ head:v });
     else if (a === "attview") save({ attview:v });
     else if (a === "mlp") save({ mlp:v });
-else if (a === "attstage") save({ attstage:+v });
+else if (a === "break") { var br = Object.assign({}, S.breaks); br[v] = !br[v]; save({ breaks:br }); }
+    else if (a === "indpat") save({ indpat:v, ind:0 });
+    else if (a === "indnext") save({ ind: Math.min(S.ind+1, 3) });
+    else if (a === "indreset") save({ ind:0 });
+    else if (a === "attstage") save({ attstage:+v });
     else if (a === "variant") save({ variant:v });
     else if (a === "part") save({ part:v });
     else if (a === "model") save({ model:v });
@@ -1018,6 +1192,7 @@ else if (a === "attstage") save({ attstage:+v });
       else save({ kvctx: KVCTXS[+e.target.value] });
     });
   });
+document.getElementById("lensslider").addEventListener("input", function (e) { save({ lens:+e.target.value }); });
   document.getElementById("atttempslider").addEventListener("input", function (e) { save({ atttemp:+e.target.value }); });
   document.getElementById("actxslider").addEventListener("input", function (e) { save({ actx:+e.target.value }); });
   document.getElementById("tempslider").addEventListener("input", function (e) { save({ temp:+e.target.value }); });
