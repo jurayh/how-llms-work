@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 2: The Transformer · How LLMs Work</title>
-<meta name="description" content="How LLMs Work, Chapter 2: a visual, interactive explanation of how a Transformer language model works: communicate, compute, repeat.">
+<title>Chapter 3: The Transformer · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 3: a visual, interactive explanation of how a Transformer language model works: communicate, compute, repeat.">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -42,7 +42,7 @@
   .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
   .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
   .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
-  nav.steps { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
   nav.steps::-webkit-scrollbar { display:none; }
   nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
   nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
@@ -170,7 +170,7 @@
   .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
   .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
   @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
-  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
   .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
   .maskgrid .c.on { background:var(--teal); color:#fff; }
   .maskgrid .c.cross { background:var(--violet); color:#fff; }
@@ -189,7 +189,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -292,6 +292,95 @@
   .deep-explain ul { margin:0; padding-left:18px; }
   .deep-explain b { color:var(--text); }
   @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(7,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
 </style>
 </head>
 <body>
@@ -299,13 +388,14 @@
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
-  <a href="../transformer/" aria-current="page"><span class="nav-num">02</span>Transformer</a>
-  <a href="../tokenization/"><span class="nav-num">03</span>Tokens</a>
-  <a href="../training/"><span class="nav-num">04</span>Training</a>
+  <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+  <a href="../transformer/" aria-current="page"><span class="nav-num">03</span>Transformer</a>
+  <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
+  <a href="../training/"><span class="nav-num">05</span>Training</a>
   <a href="../notebooks/">Notebook</a>
   </nav>
   <header>
-    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 02 · The Transformer</span></div>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 03 · The Transformer</span></div>
     <h1>How a Transformer <em>thinks.</em></h1>
     <p class="sub">One idea, repeated many times. Tap through the tour first, then go deeper: tensors, activations, encoder vs. decoder, and the KV cache.</p>
     <div class="mantra">
@@ -316,7 +406,7 @@
   </header>
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 2 of 4</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 5</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then test why the design works, place it in history, learn the estimates, and use the appendix for the machinery.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: predict, vectors, attention, compute, repeat, answer</span></span><span class="route-arrow">↓</span></a>
@@ -565,7 +655,7 @@
     <p class="kicker">History</p>
     <h2>How we got the Transformer</h2>
     <p class="intro">Each step fixed a named problem with the previous design. That pattern is the whole chapter in miniature. For the longer arc, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
-<div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 4 and 5 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
+<div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 5 and 6 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
   </div>
 
   <div class="deep" id="numbers">
@@ -792,7 +882,7 @@
         <input type="range" id="batchslider" min="1" max="32" step="1" aria-label="Batch size">
         <div class="bigstats" id="kvcost"></div>
         <div class="formula">cache bytes = 2 · layers · KV heads · d<sub>head</sub> · T · batch · bytes/number</div>
-        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 6, Inference.</p>
+        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 7, Inference.</p>
       </div>
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
     <div class="deep-explain"><div class="panel"><h4>Cache trades memory for recomputation</h4><p>The KV cache stores past keys and values so decode only computes the new token. The saving is compute; the bill is memory that grows with layers, KV heads, context and batch.</p><p>At long context, serving becomes a memory allocation problem as much as a model problem.</p></div><div class="panel"><h4>Why GQA and MLA matter</h4><p>Query heads can stay numerous while KV heads shrink, because cache size follows KV storage, not query count. MLA goes further by caching a compressed latent.</p><p>Field marks above put real numbers on that trade.</p></div></div>
@@ -851,8 +941,8 @@
   </section>
 
   <nav class="chapter-pager" aria-label="Previous and next">
-    <a href="../neural-networks/"><small>Previous · Chapter 1</small><b>← Neural Networks</b></a>
-    <a class="pager-next" href="../tokenization/"><small>Next · Chapter 3</small><b>Tokenization →</b></a>
+    <a href="../embeddings/"><small>Previous · Chapter 2</small><b>← Embeddings</b></a>
+    <a class="pager-next" href="../tokenization/"><small>Next · Chapter 4</small><b>Tokenization →</b></a>
   </nav>
   <p class="fineprint">Tour numbers are hand-set illustrations. Architecture field marks use published model configurations, and the KV calculator shows logical payload under the assumptions stated beside it.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>

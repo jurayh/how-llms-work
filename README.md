@@ -15,10 +15,15 @@ filters.
 1. **[Neural Networks](neural-networks/)**: the machine under everything.
    *Weigh → Bend → Learn.* Neurons and weights with live knobs, feed-forward
    curve fitting, activations, gradient descent with a learning-rate dial,
-   backpropagation step by step, and embeddings. The train-it-yourself playground shows the decision boundary beside the actual network diagram, with live weights, biases and activations. Appendix: normalization,
+   backpropagation step by step, and the bridge to embeddings. The train-it-yourself playground shows the decision boundary beside the actual network diagram, with live weights, biases and activations. Appendix: normalization,
    initialization and optimizers, overfitting, and where each piece lives
    inside a Transformer.
-2. **[The Transformer](transformer/)**: how a model turns a sentence into a
+2. **[Embeddings](embeddings/)**: how symbols become places.
+   *Lookup → Locate → Contextualize.* Token ids, one-hot vectors, embedding
+   tables as the first learned layer, word2vec and negative sampling,
+   geometry and analogies, static versus contextual representations, tied
+   output heads, history, numbers, and a real tiny embedding-training lab.
+3. **[The Transformer](transformer/)**: how a model turns a sentence into a
    prediction of the next token. *Communicate → Compute → Repeat.* Six
    tappable steps: predict, vectors, attention (arcs / bars / matrix, with
    switchable heads), MLP, layers, answer. Plus an intuition lab (logit lens guess-sharpening, break-the-machine ablations, induction-head copying, two kinds of knowledge) and a deep-dive appendix:
@@ -30,19 +35,19 @@ filters.
    compare GPT-2 XL, Llama 3.1 8B, Qwen3 8B and DeepSeek V3 on the same
    axes, with a KV-cache-per-token calculator for context, batch, precision
    and GPU budget.
-3. **[Tokenization](tokenization/)**: why "unbelievable" is three pieces and
+4. **[Tokenization](tokenization/)**: why "unbelievable" is three pieces and
    "strawberry" is hard to spell. *Chop → Count → Pay.* Six steps with a
    try-your-own-text box, vocabulary-size dial, a runnable BPE merge
    stepper, language costs, and a bill calculator; appendix on the BPE
    algorithm, vocabulary economics, tokenizer family, special tokens and
    chat templates, and glitch tokens.
-4. **[Training](training/)**: guess, grade, nudge. Loss, gradients,
+5. **[Training](training/)**: guess, grade, nudge. Loss, gradients,
    batches, epochs, learning-rate schedules and scaling laws.
-5. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
+6. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
    sampling: from autocomplete to assistant.
-6. **Inference** *(coming soon)*: KV cache, context limits, temperature,
+7. **Inference** *(coming soon)*: KV cache, context limits, temperature,
    speculative decoding.
-7. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
+8. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
 ## Running it
@@ -97,7 +102,26 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2015**, [Batch Normalization: Accelerating Deep Network Training](https://arxiv.org/abs/1502.03167), Ioffe and Szegedy. Made deep optimization far more forgiving by controlling activation scale inside the network. *How to read it:* Read the method and learning-rate experiments; treat the original explanation critically.
 - **2015**, [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), He et al.. Residual connections let very deep networks learn corrections to an identity path. The Transformer residual stream inherits this idea. *How to read it:* Read the degradation problem, residual formulation and depth experiments.
 
-### Chapter 2: The Transformer
+### Chapter 2: Embeddings
+
+**Keep exploring**
+
+- [The Illustrated Word2vec](https://jalammar.github.io/illustrated-word2vec/) (Blog, Jay Alammar): Skip-gram, CBOW and negative sampling with clear diagrams.
+- [Embedding Projector](https://projector.tensorflow.org/) (Interactive, TensorFlow): Explore high-dimensional embeddings with PCA, t-SNE and UMAP.
+- [Vector Semantics and Embeddings](https://web.stanford.edu/~jurafsky/slp3/6.pdf) (Textbook, Jurafsky and Martin): Word vectors, similarity and evaluation.
+- [Word Embeddings](https://lena-voita.github.io/nlp_course/word_embeddings.html) (Course, Lena Voita): From one-hot vectors to contextual embeddings.
+
+**Landmark papers**
+
+- **2003**, [A Neural Probabilistic Language Model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), Bengio et al.. Learned embeddings inside a neural language model.
+- **2013**, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), Mikolov et al.. word2vec.
+- **2013**, [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546), Mikolov et al.. Negative sampling at scale.
+- **2014**, [GloVe: Global Vectors for Word Representation](https://aclanthology.org/D14-1162/), Pennington, Socher and Manning. Global co-occurrence geometry.
+- **2016**, [Enriching Word Vectors with Subword Information](https://arxiv.org/abs/1607.04606), Bojanowski et al.. FastText.
+- **2018**, [Deep Contextualized Word Representations](https://arxiv.org/abs/1802.05365), Peters et al.. ELMo.
+- **2018**, [BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805), Devlin et al.. Contextual Transformer representations.
+
+### Chapter 3: The Transformer
 
 **Keep exploring**
 
@@ -124,7 +148,7 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2022**, [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html), Olsson et al.. Identified a concrete two-head circuit behind copying and much of in-context learning. *How to read it:* Read the mechanism and phase-change evidence; this is interpretability at its clearest.
 - **2023**, [GQA: Training Generalized Multi-Query Transformer Models](https://arxiv.org/abs/2305.13245), Ainslie et al.. Grouped-query attention shrinks the KV cache while preserving most of multi-head quality. *How to read it:* Read the quality-versus-speed trade-off and uptraining method.
 
-### Chapter 3: Tokenization
+### Chapter 4: Tokenization
 
 **Keep exploring**
 
@@ -146,7 +170,7 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2021**, [ByT5: Towards a Token-Free Future](https://arxiv.org/abs/2105.13626), Xue et al.. The counterargument: model bytes directly and pay in sequence length instead of vocabulary bias. *How to read it:* Read the trade-off discussion and robustness results.
 - **2023**, [Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425), Petrov et al.. Measured how tokenizer design becomes unequal cost, context and quality across languages. *How to read it:* Read the metrics and language comparisons.
 
-### Chapter 4: Training
+### Chapter 5: Training
 
 **Keep exploring**
 

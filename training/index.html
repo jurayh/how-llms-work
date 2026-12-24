@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 4: Training · How LLMs Work</title>
-<meta name="description" content="How LLMs Work, Chapter 4: loss, gradients, backpropagation, batches, epochs, learning-rate schedules and scaling laws.">
+<title>Chapter 5: Training · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 5: loss, gradients, backpropagation, batches, epochs, learning-rate schedules and scaling laws.">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -42,7 +42,7 @@
   .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
   .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
   .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
-  nav.steps { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
   nav.steps::-webkit-scrollbar { display:none; }
   nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
   nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
@@ -170,7 +170,7 @@
   .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
   .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
   @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
-  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
   .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
   .maskgrid .c.on { background:var(--teal); color:#fff; }
   .maskgrid .c.cross { background:var(--violet); color:#fff; }
@@ -189,7 +189,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -254,6 +254,95 @@
   .deep-explain ul { margin:0; padding-left:18px; }
   .deep-explain b { color:var(--text); }
   @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(7,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
 </style>
 </head>
 <body>
@@ -261,13 +350,14 @@
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
-  <a href="../transformer/"><span class="nav-num">02</span>Transformer</a>
-  <a href="../tokenization/"><span class="nav-num">03</span>Tokens</a>
-  <a href="../training/" aria-current="page"><span class="nav-num">04</span>Training</a>
+  <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+  <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
+  <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
+  <a href="../training/" aria-current="page"><span class="nav-num">05</span>Training</a>
   <a href="../notebooks/">Notebook</a>
   </nav>
   <header>
-    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 04 · Training</span></div>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 05 · Training</span></div>
     <h1>Guess, get graded, <em>adjust.</em></h1>
     <p class="sub">Training is one loop repeated billions of times: predict the next token, measure how wrong you were, nudge every weight a little against the error. This chapter takes the loop apart: loss, gradients, batches, epochs, learning rates, and why scale works.</p>
     <div class="mantra">
@@ -278,7 +368,7 @@
   </header>
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 4 of 4</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 5 of 5</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then place training in history, learn the estimates, and use the appendix for scale and tradeoffs.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: task, loss, gradient, batches, learning rate, scale</span></span><span class="route-arrow">↓</span></a>
@@ -502,10 +592,10 @@
   </section>
 
   <nav class="chapter-pager" aria-label="Previous and next">
-    <a href="../tokenization/"><small>Previous · Chapter 3</small><b>← Tokenization</b></a>
+    <a href="../tokenization/"><small>Previous · Chapter 4</small><b>← Tokenization</b></a>
     <a class="pager-next" href="../notebooks/"><small>Companion</small><b>PyTorch notebook →</b></a>
   </nav>
-  <p class="fineprint">Numbers here are rules of thumb, labelled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Tokenization</a></p>
+  <p class="fineprint">Numbers here are rules of thumb, labelled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 4 · Tokenization</a></p>
 </div>
 <script>
 (function () {

@@ -59,7 +59,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -147,6 +147,95 @@
   .time-legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:12.5px; margin-top:12px; }
   .time-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
   @media (max-width:640px) { .time-card { padding:14px; } .time-track { min-width:720px; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(7,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
 </style>
 </head>
 <body>
@@ -154,9 +243,10 @@
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="./" aria-current="page">Home</a>
   <a href="neural-networks/"><span class="nav-num">01</span>Neural</a>
-  <a href="transformer/"><span class="nav-num">02</span>Transformer</a>
-  <a href="tokenization/"><span class="nav-num">03</span>Tokens</a>
-  <a href="training/"><span class="nav-num">04</span>Training</a>
+  <a href="embeddings/"><span class="nav-num">02</span>Embeddings</a>
+  <a href="transformer/"><span class="nav-num">03</span>Transformer</a>
+  <a href="tokenization/"><span class="nav-num">04</span>Tokens</a>
+  <a href="training/"><span class="nav-num">05</span>Training</a>
   <a href="notebooks/">Notebook</a>
   </nav>
   <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Vol. I · Foundations</span></div>
@@ -180,38 +270,44 @@
       <p>The machine under everything: neurons, weights, feed-forward layers, activations, loss, backpropagation, normalization and embeddings. Weigh → bend → learn.</p></span>
       <span class="status">Read →</span>
     </a>
-    <a class="chapter live" href="transformer/">
+    <a class="chapter live" href="embeddings/">
       <span class="num">02</span>
+      <span><h3>Embeddings</h3>
+      <p>How symbols become places: lookup tables, word2vec, geometry, static versus contextual meaning, and the input and output tables inside an LLM. Lookup → locate → contextualize.</p></span>
+      <span class="status">Read →</span>
+    </a>
+    <a class="chapter live" href="transformer/">
+      <span class="num">03</span>
       <span><h3>The Transformer</h3>
       <p>How a sentence becomes a prediction of the next token: attention, MLPs, and the loop that stacks them dozens of times. Communicate → compute → repeat. Intuition lab: watch the guess sharpen, break the machine, induction heads. Appendix: blueprint, tensors, activations, encoder vs. decoder, KV cache.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="tokenization/">
-      <span class="num">03</span>
+      <span class="num">04</span>
       <span><h3>Tokenization</h3>
       <p>Why the model sees “unbelievable” as three pieces, miscounts the letters in “strawberry”, and charges by the token. Chop → count → pay. Appendix: BPE precisely, vocabulary economics, special tokens, glitch tokens.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="training/">
-      <span class="num">04</span>
+      <span class="num">05</span>
       <span><h3>Training</h3>
       <p>Guess, grade, nudge: loss as surprise, gradients and backprop, batches and epochs, learning-rate schedules, and why scale keeps working.</p></span>
       <span class="status">Read →</span>
     </a>
     <div class="chapter soon">
-      <span class="num">05</span>
+      <span class="num">06</span>
       <span><h3>Post-training</h3>
       <p>How a raw autocomplete becomes an assistant that follows instructions: SFT, RLHF, RLVR and rejection sampling.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">06</span>
+      <span class="num">07</span>
       <span><h3>Inference</h3>
       <p>Why generating feels slow, what the KV cache is really caching, and what temperature and context limits actually do.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">07</span>
+      <span class="num">08</span>
       <span><h3>Agents</h3>
       <p>What changes when the model gets tools, memory and a loop with the world, and how we know if it is any good.</p></span>
       <span class="status">Coming soon</span>
@@ -268,9 +364,10 @@
     <p class="reading-intro">Each chapter ends with two shelves: <b>Keep exploring</b> for blogs, interactives, videos, slides and code, and <b>Landmark papers</b> for the primary sources, in historical order, with reading guidance.</p>
     <div class="resource-list">
       <a href="neural-networks/#further-reading"><span class="resource-type">Chapter 1</span><span><span class="resource-title">Neural Networks shelf →</span><span class="resource-why">TensorFlow Playground, 3Blue1Brown, Nielsen, CS231n, micrograd; papers from McCulloch and Pitts to ResNet.</span></span></a>
-      <a href="transformer/#further-reading"><span class="resource-type">Chapter 2</span><span><span class="resource-title">Transformer shelf →</span><span class="resource-why">Illustrated Transformer, live GPT-2, Annotated Transformer, CS224N slides; papers from attention to induction heads.</span></span></a>
-      <a href="tokenization/#further-reading"><span class="resource-type">Chapter 3</span><span><span class="resource-title">Tokenization shelf →</span><span class="resource-why">Karpathy, minbpe, Tiktokenizer and Hugging Face; papers from Shannon and Gage to tokenizer unfairness.</span></span></a>
-      <a href="training/#further-reading"><span class="resource-type">Chapter 4</span><span><span class="resource-title">Training shelf →</span><span class="resource-why">Karpathy, CS336 and Hugging Face playbooks; papers from Adam and Kaplan to Chinchilla and Llama 3.</span></span></a>
+      <a href="embeddings/#further-reading"><span class="resource-type">Chapter 2</span><span><span class="resource-title">Embeddings shelf →</span><span class="resource-why">Illustrated Word2vec, Embedding Projector, Jurafsky and Martin; papers from Bengio and Mikolov to ELMo and BERT.</span></span></a>
+      <a href="transformer/#further-reading"><span class="resource-type">Chapter 3</span><span><span class="resource-title">Transformer shelf →</span><span class="resource-why">Illustrated Transformer, live GPT-2, Annotated Transformer, CS224N slides; papers from attention to induction heads.</span></span></a>
+      <a href="tokenization/#further-reading"><span class="resource-type">Chapter 4</span><span><span class="resource-title">Tokenization shelf →</span><span class="resource-why">Karpathy, minbpe, Tiktokenizer and Hugging Face; papers from Shannon and Gage to tokenizer unfairness.</span></span></a>
+      <a href="training/#further-reading"><span class="resource-type">Chapter 5</span><span><span class="resource-title">Training shelf →</span><span class="resource-why">Karpathy, CS336 and Hugging Face playbooks; papers from Adam and Kaplan to Chinchilla and Llama 3.</span></span></a>
       <a href="https://sebastianraschka.com/start-here/" target="_blank" rel="noopener"><span class="resource-type">Learning path</span><span><span class="resource-title">A Learning Path for AI and LLMs ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">An ordered route from PyTorch fundamentals to building a GPT, modern architectures, post-training and reasoning models, with optional branches.</span></span></a>
       <a href="https://sebastianraschka.com/glossary/" target="_blank" rel="noopener"><span class="resource-type">Reference</span><span><span class="resource-title">LLM Glossary ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Short definitions grouped by architecture, attention efficiency, tokenization, training, reasoning, inference and systems.</span></span></a>
     </div>
@@ -290,7 +387,7 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–4 are live; the rest are on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–5 are live; the rest are on the way.</footer>
 </div>
 
 <script>
@@ -300,19 +397,20 @@
     {year:1958,cat:"networks",title:"The perceptron learns",short:"Rosenblatt",body:"Frank Rosenblatt makes the weights learnable from examples instead of setting them by hand.",why:"Learning enters the picture, but one layer has hard limits.",href:"neural-networks/#history",link:"Chapter 1 history"},
     {year:1969,cat:"networks",title:"The XOR winter",short:"Minsky and Papert",body:"Perceptrons shows what a single layer cannot represent, including XOR. Funding and enthusiasm cool for years.",why:"The missing ingredient is hidden layers that can actually be trained.",href:"neural-networks/#history",link:"Chapter 1 history"},
     {year:1986,cat:"networks",title:"Backpropagation",short:"Rumelhart, Hinton, Williams",body:"Error gradients flow backward through hidden layers, so internal representations can be learned rather than designed.",why:"This is still the learning engine under every chapter in the guide.",href:"neural-networks/#further-reading",link:"Landmark paper"},
-    {year:1997,cat:"networks",title:"LSTM memory",short:"Hochreiter and Schmidhuber",body:"Long short-term memory gives recurrent networks gates that protect information across many time steps.",why:"Sequence models get a usable memory, at the cost of serial computation.",href:"transformer/#history",link:"Chapter 2 history"},
+    {year:1997,cat:"networks",title:"LSTM memory",short:"Hochreiter and Schmidhuber",body:"Long short-term memory gives recurrent networks gates that protect information across many time steps.",why:"Sequence models get a usable memory, at the cost of serial computation.",href:"transformer/#history",link:"Chapter 3 history"},
     {year:1998,cat:"networks",title:"LeNet reads digits",short:"LeCun et al.",body:"Convolution, pooling and end-to-end gradient training recognize handwritten digits in a practical system.",why:"Learned features beat hand-designed features when data and compute arrive.",href:"neural-networks/#further-reading",link:"Landmark paper"},
     {year:2012,cat:"scale",title:"AlexNet and GPUs",short:"Krizhevsky, Sutskever, Hinton",body:"A deep convolutional network trained on GPUs wins ImageNet by a wide margin. ReLU, dropout and augmentation become defaults.",why:"The modern recipe appears: architecture plus data plus parallel hardware.",href:"neural-networks/#further-reading",link:"Landmark paper"},
     {year:2013,cat:"networks",title:"Word vectors",short:"Word2vec",body:"Mikolov and colleagues show that meaning can live in learned vector geometry. Similar words land near each other.",why:"Embeddings become the input language of neural NLP.",href:"neural-networks/#further-reading",link:"Landmark paper"},
-    {year:2014,cat:"attention",title:"Attention cracks the bottleneck",short:"Bahdanau et al.",body:"A translation decoder learns where to look in the source sentence instead of relying on one fixed-size vector.",why:"Soft lookup over positions is born. The Transformer later removes everything around it.",href:"transformer/#history",link:"Chapter 2 history"},
+    {year:2013,cat:"networks",title:"word2vec geometry",short:"Meaning becomes place",body:"Mikolov and colleagues train shallow context-prediction models and get word vectors whose neighbours and directions carry meaning.",why:"Embeddings become a practical representation layer, not just a lookup trick.",href:"embeddings/",link:"Chapter 2"},
+    {year:2014,cat:"attention",title:"Attention cracks the bottleneck",short:"Bahdanau et al.",body:"A translation decoder learns where to look in the source sentence instead of relying on one fixed-size vector.",why:"Soft lookup over positions is born. The Transformer later removes everything around it.",href:"transformer/#history",link:"Chapter 3 history"},
     {year:2015,cat:"networks",title:"Residuals and normalization",short:"ResNet and BatchNorm",body:"Residual connections and normalization make very deep networks trainable in practice.",why:"Depth stops being the enemy. The residual stream becomes central plumbing.",href:"neural-networks/#further-reading",link:"Landmark papers"},
-    {year:2017,cat:"attention",title:"Attention Is All You Need",short:"The Transformer",body:"Vaswani and colleagues drop recurrence and convolution. Attention plus feed-forward layers, stacked, trains in parallel across the sequence.",why:"The architecture of the LLM era arrives in one paper.",href:"transformer/",link:"Chapter 2"},
-    {year:2018,cat:"attention",title:"BERT and GPT split",short:"Encoder versus decoder",body:"BERT reads both ways for understanding. GPT predicts next tokens for generation. Same block, opposite bets.",why:"Pretraining becomes the platform, and generation eventually wins the product.",href:"transformer/#history",link:"Chapter 2 history"},
-    {year:2020,cat:"scale",title:"GPT-3 and scaling laws",short:"Scale becomes strategy",body:"A 175B next-token model performs tasks from examples in the prompt, while scaling laws make loss partly predictable.",why:"The objective stays simple. The budget becomes the research programme.",href:"training/",link:"Chapter 4"},
+    {year:2017,cat:"attention",title:"Attention Is All You Need",short:"The Transformer",body:"Vaswani and colleagues drop recurrence and convolution. Attention plus feed-forward layers, stacked, trains in parallel across the sequence.",why:"The architecture of the LLM era arrives in one paper.",href:"transformer/",link:"Chapter 3"},
+    {year:2018,cat:"attention",title:"BERT and GPT split",short:"Encoder versus decoder",body:"BERT reads both ways for understanding. GPT predicts next tokens for generation. Same block, opposite bets.",why:"Pretraining becomes the platform, and generation eventually wins the product.",href:"transformer/#history",link:"Chapter 3 history"},
+    {year:2020,cat:"scale",title:"GPT-3 and scaling laws",short:"Scale becomes strategy",body:"A 175B next-token model performs tasks from examples in the prompt, while scaling laws make loss partly predictable.",why:"The objective stays simple. The budget becomes the research programme.",href:"training/",link:"Chapter 5"},
     {year:2022,cat:"scale",title:"Chinchilla and ChatGPT",short:"Balance, then behaviour",body:"Chinchilla corrects the model-versus-data split. ChatGPT adds instruction tuning and RLHF, turning prediction into assistance.",why:"Training efficiency and post-training become first-class design choices.",href:"training/#further-reading",link:"Landmark paper"},
     {year:2023,cat:"attention",title:"Open decoders refine the block",short:"Llama and GQA",body:"RoPE, RMSNorm, SwiGLU and grouped-query attention settle into a widely copied open-model recipe.",why:"The 2017 skeleton gets better plumbing and a cheaper KV cache.",href:"transformer/#field-marks",link:"Field marks"},
     {year:2024,cat:"scale",title:"MoE and MLA at frontier scale",short:"DeepSeek V3",body:"DeepSeek V3 combines mixture-of-experts capacity with multi-head latent attention, caching a compressed latent instead of full keys and values.",why:"Total parameters, active compute and cache memory become separate budgets.",href:"transformer/#field-marks",link:"Field marks"},
-    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"training/",link:"Chapter 4"}
+    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"training/",link:"Chapter 5"}
   ];
   var RANGES = {story:[1943,2025],real:[1943,2025],roots:[1943,2012],attention:[2012,2020],scale:[2020,2025]};
   var state = {filter:"all",scale:"story",selected:10};
