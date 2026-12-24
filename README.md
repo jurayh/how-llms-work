@@ -65,6 +65,8 @@ language model end to end. Also as a [page](notebooks/).
 
 Each chapter page ends with the same two shelves. Links below are the curated set.
 
+For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Path for AI and LLMs](https://sebastianraschka.com/start-here/) and his [LLM Glossary](https://sebastianraschka.com/glossary/).
+
 ### Chapter 1: Neural Networks
 
 **Keep exploring**
@@ -99,6 +101,9 @@ Each chapter page ends with the same two shelves. Links below are the curated se
 - [Lecture 8: Self-Attention and Transformers](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1254/slides_w25/cs224n-2025-lecture08-transformers.pdf) (Slides, Stanford CS224N): A rigorous lecture build-up from recurrence limits to self-attention and variants.
 - [A Visual Guide to Attention Variants](https://magazine.sebastianraschka.com/p/visual-attention-variants) (Blog, Sebastian Raschka): What changed after 2017: grouped-query, multi-head latent and hybrid attention.
 - [Let's Build GPT](https://www.youtube.com/watch?v=kCc8FmEb1nY) (Video + code, Andrej Karpathy): Build a decoder-only Transformer from a bigram baseline to multi-head attention.
+- [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/) (Gallery, Sebastian Raschka): 149 open-weight architectures drawn on the same axes, with fact sheets, layer mixes and KV-cache cost per token.
+- [Understanding Positional Embeddings in Modern LLMs](https://magazine.sebastianraschka.com/p/understanding-positional-embeddings) (Blog, Sebastian Raschka): Learned, sinusoidal, RoPE and NoPE methods with worked numbers, code and current model choices.
+- [Understanding and Coding the KV Cache in LLMs from Scratch](https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms) (Blog + code, Sebastian Raschka): Implement the cache and measure which tensors grow with context.
 
 **Landmark papers**
 
@@ -143,6 +148,7 @@ Each chapter page ends with the same two shelves. Links below are the curated se
 - [The Smol Training Playbook](https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook) (Playbook, Hugging Face): An unusually honest account of ablations, data mixes, failures, restarts and infrastructure behind SmolLM3.
 - [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (Playbook, Hugging Face): Data, tensor, pipeline and sequence parallelism explained with practical training configurations.
 - [Optimization Algorithms](https://d2l.ai/chapter_optimization/index.html) (Book, Dive into Deep Learning): SGD, momentum, Adam and learning-rate schedules with derivations and code.
+- [Build a Large Language Model (From Scratch)](https://sebastianraschka.com/llms-from-scratch/) (Book + code, Sebastian Raschka): Chapter notebooks for tokenization, attention, GPT implementation, pretraining and finetuning.
 
 **Landmark papers**
 
