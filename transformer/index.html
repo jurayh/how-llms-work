@@ -42,9 +42,9 @@
   .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
   .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
   .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
-  nav.steps { display:flex; gap:6px; margin:26px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:26px 0 6px; }
   nav.steps::-webkit-scrollbar { display:none; }
-  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
   nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
   nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
   nav.steps button.on .no { color:var(--coral); }
@@ -215,6 +215,8 @@
   .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
   @media (max-width:640px) {
     [id] { scroll-margin-top:126px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
     .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
     .site-nav a { min-height:36px; font-size:12px; }
     .chapter-map { padding:17px; }
@@ -244,7 +246,6 @@
       <div class="m2"><small>II</small><b>Compute</b></div>
       <div class="m3"><small>III</small><b>Repeat</b></div>
     </div>
-    <p style="margin:12px 0 0"><a class="deeplink" href="#lab">Intuition lab ↓</a> &nbsp;·&nbsp; <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
 <nav class="chapter-map" aria-label="In this chapter">
