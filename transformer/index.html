@@ -243,6 +243,44 @@
     .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
     .resource-type, .paper-year { padding-top:0; }
   }
+
+  /* Architecture field marks and KV calculator */
+  .field-modelseg { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:14px 0; }
+  .field-modelseg button { font:inherit; border:1.5px solid var(--border); border-radius:12px; background:var(--surface-muted); color:var(--text); padding:11px 7px; cursor:pointer; }
+  .field-modelseg button b { display:block; font-size:14.5px; }
+  .field-modelseg button span { display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
+  .field-modelseg button.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); }
+  .field-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-top:6px; }
+  .field-head h3 { margin:0; }
+  .field-year { font-family:ui-monospace,Menlo,monospace; color:var(--coral); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+  .layer-strip { display:grid; grid-template-columns:repeat(61,1fr); gap:2px; margin:16px 0 6px; min-height:30px; align-items:end; }
+  .layer-strip span { display:block; height:30px; border-radius:3px 3px 1px 1px; background:var(--teal); opacity:.82; }
+  .layer-strip span.dense { background:var(--amber); }
+  .layer-strip span.moe { background:var(--violet); }
+  .layer-strip span.empty { background:var(--surface-muted); border:1px solid var(--border); height:12px; opacity:1; }
+  .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; margin-top:14px; border-top:1px solid var(--border); }
+  .field-row { display:grid; grid-template-columns:112px 1fr; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .field-row b { color:var(--muted); font-size:12px; letter-spacing:.04em; text-transform:uppercase; padding-top:2px; }
+  .field-row span { line-height:1.45; }
+  .kv-bars { display:grid; gap:9px; margin:14px 0; }
+  .kv-bar-row { display:grid; grid-template-columns:118px 1fr 86px; gap:10px; align-items:center; font-size:13px; }
+  .kv-bar-track { height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .kv-bar-fill { height:100%; border-radius:999px; background:var(--teal); }
+  .kv-bar-row.selected .kv-bar-fill { background:var(--coral); }
+  .kv-bar-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .budget-track { display:flex; height:24px; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface-muted); margin:12px 0 8px; }
+  .budget-weights { background:var(--violet); min-width:0; }
+  .budget-cache { background:var(--coral); min-width:0; }
+  .budget-legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:12.5px; }
+  .budget-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+  .field-warning { border-left:3px solid var(--amber); background:var(--surface-muted); border-radius:10px; padding:11px 14px; font-size:13.5px; line-height:1.5; margin-top:12px; }
+  @media (max-width:640px) {
+    .field-modelseg { grid-template-columns:1fr 1fr; }
+    .field-grid { grid-template-columns:1fr; }
+    .field-row { grid-template-columns:96px 1fr; }
+    .kv-bar-row { grid-template-columns:92px 1fr 76px; gap:7px; }
+    .layer-strip { gap:1px; }
+  }
 </style>
 </head>
 <body>
@@ -274,8 +312,9 @@
 <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Intuition lab</b><span>Watch the guess sharpen, break parts, see copying</span></span><span class="route-arrow">↓</span></a>
 <a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>From seq2seq and attention to modern decoders</span></span><span class="route-arrow">↓</span></a>
 <a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Parameters, attention cost, KV cache and decode speed</span></span><span class="route-arrow">↓</span></a>
-<a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Blueprint, tensors, heads, activations, masks, KV cache, position</span></span><span class="route-arrow">↓</span></a>
-      <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
+<a href="#field-marks" data-section="field-marks"><span class="route-num">05</span><span><b>Field marks</b><span>Compare real architectures and price the KV cache</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>Blueprint, tensors, heads, activations, masks, KV cache, position</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </div>
   </nav>
   <div id="tour"></div>
@@ -525,6 +564,57 @@
 <div class="card"><div class="shapes"><div class="row"><b>Params per layer</b><div><code>about 12 · d²</code><span>Attention is 4 matrices of d×d, the MLP about 8d² with a 4d hidden layer. d=4096, 32 layers: 12·4096²·32, about 6.4B, plus embeddings. That is a 7B model.</span></div></div><div class="row"><b>Where params live</b><div><code>MLP about 2/3</code><span>Feed-forward matrices hold roughly twice the weights of attention. When people say a model knows something, it mostly lives there.</span></div></div><div class="row"><b>Attention cost</b><div><code>T² scores per head</code><span>Context 4k means 16M scores per head per layer. Context 128k means 16B. That square is why long context is an engineering saga.</span></div></div><div class="row"><b>KV cache</b><div><code>2 · layers · KV heads · d_head · T</code><span>Bytes per token at fp16: a 7B GQA model is about 128 KB per token. A 32k context for one user is about 4 GB of cache. Batch 32 users, 128 GB. Serving is a memory problem.</span></div></div><div class="row"><b>Decode speed</b><div><code>bandwidth ÷ model bytes</code><span>Generating one token streams the whole model past the cores. 14 GB of weights on a 2 TB/s GPU caps you near 140 tokens per second, whatever the FLOPs say.</span></div></div></div></div><div class="takeaway">Architecture in one line: <b>12d² per layer, T² attention, memory-bound decoding.</b></div>
   </div>
 
+
+  <div class="deep" id="field-marks">
+    <p class="kicker">Architecture field marks</p>
+    <h2>Same skeleton, different plumbing</h2>
+    <p class="intro">Real models are easier to read when every one is described on the same axes. Pick a specimen. The marks below come from published configurations and technical reports, not from the hand-set tour.</p>
+    <div class="card">
+      <div class="field-modelseg" id="fieldmodelseg" aria-label="Choose a model">
+        <button data-action="fieldmodel" data-val="gpt2"><b>GPT-2 XL</b><span>2019 · 1.5B</span></button>
+        <button data-action="fieldmodel" data-val="llama"><b>Llama 3.1 8B</b><span>2024 · dense</span></button>
+        <button data-action="fieldmodel" data-val="qwen"><b>Qwen3 8B</b><span>2025 · dense</span></button>
+        <button data-action="fieldmodel" data-val="deepseek"><b>DeepSeek V3</b><span>2024 · MoE</span></button>
+      </div>
+      <div class="field-head"><h3 id="fieldname"></h3><span class="field-year" id="fieldyear"></span></div>
+      <p class="small" id="fieldmark"></p>
+      <div class="layer-strip" id="layerstrip" aria-label="Layer strip"></div>
+      <p class="hint" id="layercap"></p>
+      <div class="field-grid" id="fieldgrid"></div>
+      <p class="small" id="fieldsource" style="margin-top:12px"></p>
+    </div>
+
+    <div class="card">
+      <h3>KV-cache calculator: price one token, then the whole room</h3>
+      <p class="small">The useful normalized number is <b>cache bytes per token</b>. Multiply by context and batch to get the serving bill. Change the assumptions and watch which architecture choices actually move the total.</p>
+      <div class="sliderlab"><span>Context per sequence</span><span id="fieldctxlabel"></span></div>
+      <input type="range" id="fieldctxslider" min="0" max="6" step="1" aria-label="Field marks context length">
+      <div class="sliderlab"><span>Batch</span><span id="fieldbatchlabel"></span></div>
+      <input type="range" id="fieldbatchslider" min="0" max="5" step="1" aria-label="Field marks batch size">
+      <div class="seg teal" id="fieldprecseg" style="margin-top:10px">
+        <button data-action="fieldbytes" data-val="2">BF16 / FP16 · 2 bytes</button>
+        <button data-action="fieldbytes" data-val="1">FP8 / INT8 · 1 byte</button>
+        <button data-action="fieldbytes" data-val="0.5">INT4 payload · 0.5 byte</button>
+      </div>
+      <div class="seg" id="fieldbudgetseg" style="margin-top:8px">
+        <button data-action="fieldbudget" data-val="16">16 GiB GPU</button>
+        <button data-action="fieldbudget" data-val="24">24 GiB</button>
+        <button data-action="fieldbudget" data-val="40">40 GiB</button>
+        <button data-action="fieldbudget" data-val="80">80 GiB</button>
+      </div>
+      <div class="bigstats" id="fieldstats"></div>
+      <div class="formula" id="fieldformula"></div>
+      <h3 style="margin-top:20px">Cache per token, same assumptions</h3>
+      <div class="kv-bars" id="fieldbars"></div>
+      <h3 style="margin-top:20px">Weights plus cache against the GPU budget</h3>
+      <div class="budget-track" aria-label="Weights and KV cache against GPU budget"><div class="budget-weights" id="budgetweights"></div><div class="budget-cache" id="budgetcache"></div></div>
+      <div class="budget-legend"><span><i style="background:var(--violet)"></i>Resident weights</span><span><i style="background:var(--coral)"></i>KV cache</span><span id="budgetverdict"></span></div>
+      <div class="field-warning" id="fieldwarning"></div>
+      <p class="small" style="margin-top:12px"><b>Assumptions, stated plainly:</b> logical tensor payload only. Every sequence holds the full selected context. No allocator overhead, fragmentation, activation workspace, prefix sharing, sliding-window eviction, speculative-decoding cache, or multi-token-prediction cache. Quantized payloads also need scales and metadata in real systems. DeepSeek uses the compressed MLA cache; some implementations expand it. Compare with Sebastian Raschka’s <a href="https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/" target="_blank" rel="noopener" style="color:var(--coral)">LLM Memory Calculator</a> for a larger model catalogue.</p>
+    </div>
+    <div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
+  </div>
+
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2>The deep dive: same machine, closer up</h2>
@@ -746,7 +836,7 @@
     <a href="../neural-networks/"><small>Previous · Chapter 1</small><b>← Neural Networks</b></a>
     <a class="pager-next" href="../tokenization/"><small>Next · Chapter 3</small><b>Tokenization →</b></a>
   </nav>
-  <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+  <p class="fineprint">Tour numbers are hand-set illustrations. Architecture field marks use published model configurations, and the KV calculator shows logical payload under the assumptions stated beside it.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 
 <script>
@@ -757,7 +847,7 @@
                    attstage:0, variant:"modern", part:"attn",
                    model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
                    tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1,
-                   lens:2, breaks:{}, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7 };
+                   lens:2, breaks:{}, fieldmodel:"llama", fieldctxix:4, fieldbatchix:0, fieldbytes:2, fieldbudget:24, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7 };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -1325,7 +1415,9 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
   }
 
   function renderPos() {
-    var ps = document.getElementById("posslider"); if (+ps.value !== S.pos) ps.value = S.pos;
+    var ps = document.getElementById("fieldctxslider").addEventListener("input", function (e) { save({ fieldctxix:+e.target.value }); });
+  document.getElementById("fieldbatchslider").addEventListener("input", function (e) { save({ fieldbatchix:+e.target.value }); });
+  document.getElementById("posslider"); if (+ps.value !== S.pos) ps.value = S.pos;
     document.getElementById("poslabel").textContent = "position "+S.pos;
     var rows = "";
     for (var pair = 0; pair < 8; pair++) {
@@ -1344,12 +1436,69 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     document.getElementById("posnote").textContent =
       "Position "+S.pos+" and position "+(S.pos+1)+" share the slow-wave pattern and differ in the fast waves. That mix is the point: the model can tell neighbours apart and still sense rough distance across the whole sequence.";
   }
+
+  /* ---------- architecture field marks ---------- */
+  var FIELDMODELS = {
+    gpt2:{name:"GPT-2 XL",year:"2019 · OpenAI",params:1.558,active:"1.5B active",layers:48,width:1600,attention:"MHA · 25 query / 25 KV heads · head dim 64",position:"Learned absolute table",norm:"Pre-norm LayerNorm",ffn:"Dense GELU MLP · 6,400 wide",vocab:"50,257",context:1024,contextLabel:"1,024",cacheElems:153600,formula:"2 × 48 layers × 25 KV heads × 64 × bytes",mark:"The classic decoder: every query head keeps its own keys and values, and position is a learned table with a hard 1,024-token edge.",source:'Source: <a href="https://huggingface.co/openai-community/gpt2-xl/blob/main/config.json" target="_blank" rel="noopener" style="color:var(--coral)">published GPT-2 XL config</a>.'},
+    llama:{name:"Llama 3.1 8B",year:"2024 · Meta",params:8.03,active:"8.0B active",layers:32,width:4096,attention:"GQA · 32 query / 8 KV heads · head dim 128",position:"RoPE · θ 500,000, scaled for long context",norm:"Pre-norm RMSNorm",ffn:"Dense SwiGLU · 14,336 wide",vocab:"128,256",context:131072,contextLabel:"131,072",cacheElems:65536,formula:"2 × 32 layers × 8 KV heads × 128 × bytes",mark:"The modern dense template: RoPE, RMSNorm, SwiGLU, no biases, and GQA sharing each KV head across four query heads.",source:'Sources: Llama 3 technical report and published configuration, cross-checked in the <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener" style="color:var(--coral)">LLM Architecture Gallery</a>.'},
+    qwen:{name:"Qwen3 8B",year:"2025 · Alibaba",params:8.19,active:"8.2B active",layers:36,width:4096,attention:"GQA · 32 query / 8 KV heads · head dim 128 · QK-Norm",position:"RoPE · θ 1,000,000",norm:"Pre-norm RMSNorm",ffn:"Dense SwiGLU · 12,288 wide",vocab:"151,936",context:40960,contextLabel:"40,960 native",cacheElems:73728,formula:"2 × 36 layers × 8 KV heads × 128 × bytes",mark:"Close to Llama in shape, but deeper, with a larger vocabulary and QK-Norm to keep attention scores stable.",source:'Source: <a href="https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json" target="_blank" rel="noopener" style="color:var(--coral)">published Qwen3 8B config</a>.'},
+    deepseek:{name:"DeepSeek V3",year:"2024 · DeepSeek",params:671,active:"37B active per token",layers:61,width:7168,attention:"MLA · 128 query heads · caches 512 latent + 64 RoPE values per layer",position:"Decoupled RoPE inside MLA · YaRN to 128K",norm:"Pre-norm RMSNorm",ffn:"3 dense layers, then MoE: 1 shared + 8 of 256 routed experts",vocab:"129,280",context:131072,contextLabel:"131,072",cacheElems:35136,formula:"61 layers × (512 latent + 64 RoPE) × bytes",mark:"Capacity and cache are decoupled: 671B total weights, about 37B active, and a compressed latent instead of full keys and values.",source:'Source: <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener" style="color:var(--coral)">DeepSeek V3 technical report</a>.'}
+  };
+  var FIELDCTXS=[1024,4096,8192,16384,32768,65536,131072];
+  var FIELDBATCHES=[1,2,4,8,16,32];
+  function fmtGiB(v){ return v>=100 ? Math.round(v).toLocaleString("en-US")+" GiB" : v>=1 ? v.toFixed(1)+" GiB" : Math.round(v*1024)+" MiB"; }
+  function renderFieldMarks(){
+    var m=FIELDMODELS[S.fieldmodel] || FIELDMODELS.llama;
+    document.querySelectorAll("#fieldmodelseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.fieldmodel);});
+    document.getElementById("fieldname").textContent=m.name;
+    document.getElementById("fieldyear").textContent=m.year;
+    document.getElementById("fieldmark").textContent=m.mark;
+    var strip="";
+    for(var i=0;i<61;i++){
+      if(i>=m.layers) strip+='<span class="empty"></span>';
+      else if(S.fieldmodel==="deepseek") strip+='<span class="'+(i<3?"dense":"moe")+'" title="Layer '+(i+1)+'"></span>';
+      else strip+='<span title="Layer '+(i+1)+'"></span>';
+    }
+    document.getElementById("layerstrip").innerHTML=strip;
+    document.getElementById("layercap").textContent=S.fieldmodel==="deepseek" ? "61 layers: first 3 dense, remaining 58 mixture-of-experts. Strip scaled to the deepest model here." : m.layers+" identical decoder layers. Strip scaled to 61 layers, the deepest model here.";
+    var rows=[["Scale",m.params+"B total · "+m.active],["Depth × width",m.layers+" layers × "+m.width.toLocaleString("en-US")],["Attention",m.attention],["Position",m.position],["Normalization",m.norm],["Feed-forward",m.ffn],["Vocabulary",m.vocab],["Context",m.contextLabel]];
+    document.getElementById("fieldgrid").innerHTML=rows.map(function(r){return '<div class="field-row"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>';}).join("");
+    document.getElementById("fieldsource").innerHTML=m.source;
+    var ctx=FIELDCTXS[S.fieldctxix] || 32768, batch=FIELDBATCHES[S.fieldbatchix] || 1, bytes=+S.fieldbytes || 2, budget=+S.fieldbudget || 24;
+    var cs=document.getElementById("fieldctxslider"); if(+cs.value!==S.fieldctxix)cs.value=S.fieldctxix;
+    var bs=document.getElementById("fieldbatchslider"); if(+bs.value!==S.fieldbatchix)bs.value=S.fieldbatchix;
+    document.getElementById("fieldctxlabel").textContent=ctx.toLocaleString("en-US")+" tokens";
+    document.getElementById("fieldbatchlabel").textContent="batch = "+batch;
+    document.querySelectorAll("#fieldprecseg button").forEach(function(b){b.classList.toggle("on",+b.dataset.val===bytes);});
+    document.querySelectorAll("#fieldbudgetseg button").forEach(function(b){b.classList.toggle("on",+b.dataset.val===budget);});
+    var perTokenKiB=m.cacheElems*bytes/1024;
+    var cacheGiB=m.cacheElems*bytes*ctx*batch/Math.pow(2,30);
+    var weightsGiB=m.params*1e9*bytes/Math.pow(2,30);
+    var totalGiB=weightsGiB+cacheGiB;
+    document.getElementById("fieldstats").innerHTML='<div><b>'+perTokenKiB.toFixed(perTokenKiB<100?1:0)+' KiB</b><span>KV cache per token</span></div><div><b>'+fmtGiB(cacheGiB)+'</b><span>cache at '+ctx.toLocaleString("en-US")+' tokens × batch '+batch+'</span></div><div><b>'+fmtGiB(totalGiB)+'</b><span>weights plus cache payload</span></div>';
+    document.getElementById("fieldformula").textContent="per token = "+m.formula+" = "+perTokenKiB.toFixed(1)+" KiB";
+    var maxKiB=153600*bytes/1024;
+    document.getElementById("fieldbars").innerHTML=Object.keys(FIELDMODELS).map(function(key){
+      var x=FIELDMODELS[key], kib=x.cacheElems*bytes/1024;
+      return '<div class="kv-bar-row'+(key===S.fieldmodel?" selected":"")+'"><span>'+x.name+'</span><span class="kv-bar-track"><span class="kv-bar-fill" style="display:block;width:'+(100*kib/maxKiB).toFixed(1)+'%"></span></span><output>'+kib.toFixed(kib<100?1:0)+' KiB</output></div>';
+    }).join("");
+    var scale=Math.max(budget,totalGiB);
+    document.getElementById("budgetweights").style.width=(100*weightsGiB/scale)+"%";
+    document.getElementById("budgetcache").style.width=(100*cacheGiB/scale)+"%";
+    document.getElementById("budgetverdict").innerHTML=totalGiB<=budget ? "<b>Fits the "+budget+" GiB payload budget</b>, with "+fmtGiB(budget-totalGiB)+" left before runtime overhead." : "<b>Over the "+budget+" GiB payload budget</b> by "+fmtGiB(totalGiB-budget)+", before runtime overhead.";
+    var warn="";
+    if(ctx>m.context) warn="Context warning: "+ctx.toLocaleString("en-US")+" exceeds "+m.name+"’s published "+m.contextLabel+" context. The arithmetic still shows the cost, but the model would need context extension or a different checkpoint.";
+    else if(S.fieldmodel==="deepseek") warn="DeepSeek note: total resident weights drive the budget bar. The 37B active figure drives per-token compute, not how much must be stored.";
+    else if(bytes<2) warn="Precision note: this is the raw quantized payload. Real caches also carry scales, metadata and kernel constraints, and quality depends on the quantization method.";
+    else warn="Reading the result: cache grows linearly with context and batch. Weights do not. At long context or large batch, the cache becomes the serving constraint.";
+    document.getElementById("fieldwarning").textContent=warn;
+  }
   function renderDeep() {
     renderPos();
     renderTensor();
     renderLab();
     renderAttFlow(); renderBlueprint(); renderShapes();
-    renderHeads(); renderAct(); renderArch(); renderKV();
+    renderHeads(); renderAct(); renderArch(); renderKV(); renderFieldMarks();
   }
 
   function render() {
@@ -1524,6 +1673,9 @@ else if (a === "fullnext") save({ fullstep: Math.min(S.fullstep+1, FULLGUIDE.len
     else if (a === "act") save({ act:v });
     else if (a === "arch") save({ arch:v });
     else if (a === "kvheads") save({ kvheads:+v });
+    else if (a === "fieldmodel") save({ fieldmodel:v });
+    else if (a === "fieldbytes") save({ fieldbytes:+v });
+    else if (a === "fieldbudget") save({ fieldbudget:+v });
     else if (a === "kvnext") save({ kv: Math.min(S.kv+1, KVTOKENS.length) });
     else if (a === "kvreset") save({ kv: 1 });
     else if (a === "greedy") save({ sampled:"mat" });

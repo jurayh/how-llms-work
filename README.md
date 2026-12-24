@@ -23,7 +23,10 @@ phone-friendly, no math required, depth behind a tap.
    and shapes with model presets and a context-length knob, multi-head
    attention and softmax sharpness, activation curves (ReLU / GELU / SiLU,
    SwiGLU), encoder vs. decoder families, and a KV-cache stepper with a
-   cost calculator (context × KV heads × batch).
+   cost calculator (context × KV heads × batch). Architecture field marks
+   compare GPT-2 XL, Llama 3.1 8B, Qwen3 8B and DeepSeek V3 on the same
+   axes, with a KV-cache-per-token calculator for context, batch, precision
+   and GPU budget.
 3. **[Tokenization](tokenization/)**: why "unbelievable" is three pieces and
    "strawberry" is hard to spell. *Chop → Count → Pay.* Six steps with a
    try-your-own-text box, vocabulary-size dial, a runnable BPE merge
