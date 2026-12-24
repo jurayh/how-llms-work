@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2 · Tokenization — How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 2: why models read pieces, not letters — BPE, vocabulary trade-offs, languages, and the bill.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #f7f3ea);
+    --surface: var(--hatch-widget-surface, #fffdf8);
+    --surface-muted: var(--hatch-widget-surface-muted, #efe9dc);
+    --text: var(--hatch-widget-text, #1d2733);
+    --muted: var(--hatch-widget-muted, #5d6875);
+    --border: var(--hatch-widget-border, #ddd3c0);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:860px; margin:0 auto; padding:26px 20px 34px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text); padding-bottom:9px; margin-bottom:22px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:16.5px; line-height:1.55; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:24px 0 6px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:11px 12px 12px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.14em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:flex; gap:6px; margin:18px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:2px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:16.5px; line-height:1.55; color:var(--muted); margin:0 0 16px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:20px; }
+  .card + .card { margin-top:12px; }
+  .sentence { font-size:clamp(19px,4.4vw,26px); font-weight:700; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:13.5px; margin:8px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:4px; padding:9px 12px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:650; padding:9px 14px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:700; padding:8px 15px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14px; line-height:1.5; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:16px; border-left:3px solid var(--coral); padding:4px 0 4px 16px; font-family:Georgia,serif; font-size:17px; line-height:1.55; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:4px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:750; font-size:15px; padding:11px 20px; border-radius:4px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:12px; background:var(--surface-muted); border-radius:0; padding:13px 16px; border-left:3px solid var(--coral); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:56px; border-top:2px solid var(--text); padding-top:26px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:34px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  textarea { width:100%; font:inherit; font-size:15.5px; line-height:1.5; padding:12px 14px; border:1px solid var(--border); border-radius:4px; background:var(--bg); color:var(--text); resize:vertical; margin-top:12px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:6px 10px; border:1px solid var(--border); border-radius:4px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .bperow { display:flex; align-items:center; gap:12px; padding:5px 0; flex-wrap:wrap; }
+  .bperow .tokrow { justify-content:flex-start; padding:0; }
+  .bpecount { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); width:34px; text-align:right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 02 · Tokenization</span></div>
+    <h1>The model never sees <em>letters.</em></h1>
+    <p class="sub">Before a Transformer can think, text is chopped into pieces called tokens. That one design choice explains the strawberry problem, the bill, and why some languages cost more than others.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Chop</b></div>
+      <div class="m2"><small>II</small><b>Count</b></div>
+      <div class="m3"><small>III</small><b>Pay</b></div>
+    </div>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+  </header>
+
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="progress"><div id="progressbar"></div></div>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · Pieces</p>
+    <h2>Text arrives as pieces, not letters</h2>
+    <p class="lead">A token is a chunk of text — often a word, sometimes part of one, sometimes a few characters. The model’s whole world is a numbered list of these pieces. Flip the view:</p>
+    <div class="card">
+      <div class="seg teal" id="viewseg">
+        <button data-action="view" data-val="words">As you read it</button>
+        <button data-action="view" data-val="chars">As letters</button>
+        <button data-action="view" data-val="tokens">As the model sees it</button>
+      </div>
+      <div id="pieceview"></div>
+      <p class="hint" id="piecenote"></p>
+    </div>
+    <div class="card">
+      <h3>Try your own text</h3>
+      <p class="small">Type anything. This is a rough stand-in for a real tokenizer — same idea, simpler rules — but the piece sizes are about right for English.</p>
+      <textarea id="customtext" rows="3" aria-label="Your text">Tokenization is unbelievable — try strawberry!</textarea>
+      <div id="customview" style="margin-top:12px"></div>
+      <p class="hint" id="customnote"></p>
+    </div>
+    <div class="takeaway">Common words are one token. Rare words are assembled from pieces. <b>Nothing is ever a single letter unless it has to be.</b></div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · The trade-off</p>
+    <h2>Why not words? Why not letters?</h2>
+    <p class="lead">Both extremes fail. A vocabulary of whole words can’t spell anything new. Letters make every sequence absurdly long. Tokens are the negotiated middle — and the size of the vocabulary is the dial. Turn it:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Vocabulary size V</span><span id="vocablabel"></span></div>
+      <input type="range" id="vocabslider" min="0" max="7" step="1" aria-label="Vocabulary size">
+      <div class="bigstats" id="vocabstats"></div>
+      <div class="bars" id="vocabbars"></div>
+      <p class="small" id="vocabnote"></p>
+    </div>
+    <div class="takeaway">Bigger vocabulary: shorter sequences, but a bigger embedding table and rarer, less-trained pieces. <b>Most modern models land between 32k and 256k.</b></div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · BPE</p>
+    <h2>How the pieces are chosen: merge, repeat</h2>
+    <p class="lead">Byte-Pair Encoding starts with single characters and repeatedly merges the most frequent neighbouring pair. Frequent chunks earn their own token; rare ones stay assembled. Run it yourself on a tiny corpus:</p>
+    <div class="card">
+      <div id="bpecorpus"></div>
+      <p class="hint" id="bpenote"></p>
+      <div class="btnrow">
+        <button class="btn primary" data-action="bpemerge" id="bpemerge">Merge the most frequent pair</button>
+        <button class="btn" data-action="bpereset">Reset</button>
+      </div>
+    </div>
+    <div class="takeaway">No linguist designed the pieces. <b>Frequency did.</b> That is why “ the” is one token and your surname is probably four.</div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · Bytes &amp; languages</p>
+    <h2>Some text costs more tokens than other text</h2>
+    <p class="lead">Modern tokenizers start from raw bytes, so nothing is ever unrepresentable — but the merges were learned mostly from English. The same sentence, in different clothes:</p>
+    <div class="card">
+      <div class="bars" id="langbars"></div>
+      <p class="small">Approximate token counts for the same meaning, typical of a modern English-heavy tokenizer. Ukrainian and other Cyrillic text often needs 1.5–2× the tokens of English; code and JSON pay for every bracket and indent. Newer multilingual vocabularies (128k–256k) shrink this gap — one reason vocabularies keep growing.</p>
+    </div>
+    <div class="takeaway">Token count is not a property of the text alone. <b>It is a property of the text meeting a particular vocabulary.</b></div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Consequences</p>
+    <h2>Where the pieces bite</h2>
+    <p class="lead">Most “the model is dumb” moments at the character level are really “the model never saw the characters.” Tap a case:</p>
+    <div class="card">
+      <div class="seg" id="caseseg">
+        <button data-action="case" data-val="strawberry">Strawberry</button>
+        <button data-action="case" data-val="digits">Arithmetic</button>
+        <button data-action="case" data-val="spaces">Spaces &amp; case</button>
+        <button data-action="case" data-val="glitch">Glitch tokens</button>
+      </div>
+      <div id="caseview"></div>
+      <div class="partdetail" id="casedetail"></div>
+    </div>
+    <div class="card">
+      <h3>And the bill</h3>
+      <div class="sliderlab"><span>Prompt + reply length</span><span id="billtoklabel"></span></div>
+      <input type="range" id="billtokslider" min="0" max="5" step="1" aria-label="Token count">
+      <div class="sliderlab"><span>Price per million tokens</span><span id="billpricelabel"></span></div>
+      <input type="range" id="billpriceslider" min="0" max="4" step="1" aria-label="Price per million tokens">
+      <div class="bigstats" id="billstats"></div>
+    </div>
+    <div class="takeaway">Context windows, prices and speed are all denominated in tokens. <b>Chop, count, pay</b> is not a metaphor.</div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · Rules of thumb</p>
+    <h2>What to carry away</h2>
+    <p class="lead">Four rules cover most of daily life with tokens:</p>
+    <div class="card">
+      <div class="shapes">
+        <div class="row"><b>≈ 4 chars</b><div><code>1 token ≈ ¾ of an English word</code><span>100 tokens ≈ 75 words. A page of English ≈ 500 tokens.</span></div></div>
+        <div class="row"><b>Check, don’t guess</b><div><code>use the model’s own tokenizer</code><span>Counts differ by model. Budget context with the real counter, not characters.</span></div></div>
+        <div class="row"><b>Structure costs</b><div><code>JSON, code, tables &gt; prose</code><span>Indentation and punctuation are tokens too. Compact formats are cheaper.</span></div></div>
+        <div class="row"><b>Spelling is hard</b><div><code>ask for characters explicitly</code><span>Letter tasks need the text spelled out, or a tool. The pieces hide the letters.</span></div></div>
+      </div>
+    </div>
+    <div class="takeaway">Next chapter: those token ids become vectors, and training teaches the model to predict the next one. <b>That is where the pieces turn into knowledge.</b></div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <div class="deep" id="deep">
+    <p class="kicker">Appendix</p>
+    <h2>The deep dive: the tokenizer, closer up</h2>
+    <p class="intro">The algorithm in full, the economics of vocabulary size, how the major tokenizers differ, special tokens and chat templates, and the failure modes that only exist because of pieces.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · The algorithm</p>
+      <h3>BPE, precisely</h3>
+      <p class="lead">Training a tokenizer is a compression exercise run once, before the model exists:</p>
+      <div class="card">
+        <div class="formula" style="text-align:left;white-space:pre-wrap">1. Start: vocabulary = 256 byte values
+2. Count adjacent pairs in the corpus
+3. Merge the most frequent pair → new token
+4. Repeat until vocabulary reaches V
+5. Record merges in order (the “ranks”)
+
+Encoding new text: apply merges in rank order.</div>
+        <p class="small"><b>Byte-level</b> means the base alphabet is bytes, not characters: any Unicode string is representable, no “unknown token” ever. Before BPE, text is usually <b>pre-split</b> by a regex (letters, digits, punctuation, whitespace) so merges never cross certain boundaries — GPT-4’s pattern, for instance, caps digit runs at three, which is why numbers chunk the way they do. SentencePiece instead treats the space as a visible character (▁) and can learn BPE or unigram models directly on raw text.</p>
+        <p class="small">The tokenizer is frozen before model training and shipped with the model. Change the tokenizer and every embedding row means something else — they are a matched pair for life.</p>
+      </div>
+      <div class="takeaway">A tokenizer is a <b>learned compression scheme</b>, trained on frequency, then fixed forever.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Vocabulary economics</p>
+      <h3>What V really costs</h3>
+      <p class="lead">Every vocabulary entry is a row of the embedding matrix — and usually of the output head too. Turn both dials:</p>
+      <div class="card">
+        <div class="sliderlab"><span>Vocabulary V</span><span id="econVlabel"></span></div>
+        <input type="range" id="econVslider" min="0" max="7" step="1" aria-label="Vocabulary size">
+        <div class="sliderlab"><span>Model width d</span><span id="econDlabel"></span></div>
+        <input type="range" id="econDslider" min="0" max="4" step="1" aria-label="Model width">
+        <div class="bigstats" id="econstats"></div>
+        <p class="small">For a 7B model (d = 4096), moving V from 32k to 128k adds about 400M embedding parameters — real money — but shortens sequences, improves multilingual coverage, and speeds generation. Llama 3 made exactly that trade. Small models feel it most: GPT-2’s 50k×768 embedding is a large share of its 124M parameters.</p>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · The family</p>
+      <h3>Tokenizers you will actually meet</h3>
+      <div class="card">
+        <div class="shapes">
+          <div class="row"><b>GPT-2 · 50,257</b><div><code>byte-level BPE</code><span>The template most others copied. English-centric.</span></div></div>
+          <div class="row"><b>GPT-4 · ~100k</b><div><code>cl100k_base BPE</code><span>Better code and non-English coverage; digits capped at 3 per token.</span></div></div>
+          <div class="row"><b>Llama 2 · 32k</b><div><code>SentencePiece BPE</code><span>Small vocab, long sequences for Cyrillic/CJK text.</span></div></div>
+          <div class="row"><b>Llama 3 · 128k</b><div><code>tiktoken-style BPE</code><span>The jump that cut token counts ~15% on English, more elsewhere.</span></div></div>
+          <div class="row"><b>BERT · ~30k</b><div><code>WordPiece</code><span>Encoder era: likelihood-based merges, ## continuation markers.</span></div></div>
+          <div class="row"><b>T5 · 32k</b><div><code>SentencePiece unigram</code><span>Probabilistic: keeps the segmentation that maximises likelihood.</span></div></div>
+        </div>
+        <p class="small">Same text, different tokenizers, different counts — sometimes 2× apart. Any token budget, price quote or context claim is meaningless without naming the tokenizer.</p>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · Special tokens</p>
+      <h3>The tokens that aren’t text</h3>
+      <p class="lead">Reserved ids mark structure the model must never confuse with content: beginning/end of sequence, padding, and the role markers of a chat template. Assemble one:</p>
+      <div class="card">
+        <div class="seg teal" id="chatseg">
+          <button data-action="chat" data-val="system">+ system</button>
+          <button data-action="chat" data-val="tools">+ tools</button>
+          <button data-action="chat" data-val="history">+ earlier turns</button>
+        </div>
+        <div id="chatview"></div>
+        <p class="small">This is why “the model ignored my system prompt” and prompt-injection are token-level stories: if user text can emit the role markers, it can forge a turn. APIs therefore strip or escape special tokens in user input — the boundary is enforced at the tokenizer.</p>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 5 · Failure modes</p>
+      <h3>Glitches, healing, and other piece-shaped bugs</h3>
+      <div class="card">
+        <div class="shapes">
+          <div class="row"><b>Glitch tokens</b><div><code>SolidGoldMagikarp</code><span>Tokens in the vocabulary but nearly absent from training data get untrained embeddings; the model behaves strangely when they appear.</span></div></div>
+          <div class="row"><b>Token healing</b><div><code>prompt ends mid-token</code><span>If a prompt ends with “unbeliev”, generation must continue from an awkward boundary. Healing backs up and constrains the next token to complete it cleanly.</span></div></div>
+          <div class="row"><b>Prefix caching</b><div><code>boundaries must match</code><span>Cached prefixes reuse computation only when token sequences match exactly — one changed character early can invalidate everything after it.</span></div></div>
+          <div class="row"><b>Numbers</b><div><code>1234 → 123 + 4</code><span>Inconsistent digit chunking makes arithmetic harder; digit-by-digit tokenization measurably helps smaller models.</span></div></div>
+        </div>
+      </div>
+      <div class="takeaway">The tokenizer is the model’s <b>sensory organ</b>. Its quirks are not cosmetic — they shape what can be perceived, counted, cached and billed.</div>
+    </section>
+  </div>
+
+  <p class="fineprint">Token splits and counts here are illustrations in the style of modern BPE tokenizers, not output from a specific one; appendix figures use real vocabulary sizes. Further reading: Sennrich et al., <i>Neural Machine Translation of Rare Words with Subword Units</i> (2016); Karpathy’s <i>Let’s build the GPT Tokenizer</i>; OpenAI’s tiktoken; Hugging Face’s tokenizer course chapter.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 1 · The Transformer</a></p>
+</div>
+<script>
+(function () {
+  var defaults = { step:0, view:"tokens", vocabix:4, bpe:0, case:"strawberry",
+                   billtok:2, billprice:2, econV:5, econD:2,
+                   chat:{system:true, tools:false, history:false} };
+  var S = Object.assign({}, defaults);
+  function save(patch) {
+    S = Object.assign({}, S, patch);
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      try { window.hatchWidget.setState(S); } catch (e) {}
+    }
+    render();
+  }
+  if (window.hatchWidget && window.hatchWidget.getState) {
+    try {
+      var got = window.hatchWidget.getState(defaults);
+      if (got && got.then) got.then(function (v) { if (v) { S = Object.assign({}, defaults, v); render(); } });
+      else if (got) S = Object.assign({}, defaults, got);
+    } catch (e) {}
+  }
+  window.addEventListener("hatch-widget-state", function (e) {
+    if (e.detail && e.detail.state) { S = Object.assign({}, defaults, e.detail.state); render(); }
+  });
+
+  var STEPNAMES = ["Pieces","Trade-off","BPE","Languages","Consequences","Rules"];
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function fmt(n){ return n.toLocaleString("en-US"); }
+  function barHTML(word, p, cls, val) {
+    return '<div class="bar"><span class="word">'+esc(word)+'</span><span class="track"><span class="fill '+(cls||"")+'" style="display:block;width:'+Math.round(p*100)+'%"></span></span><span class="pct">'+(val!==undefined?val:Math.round(p*100)+"%")+'</span></div>';
+  }
+  function tokHTML(toks) {
+    return '<div class="tokrow">' + toks.map(function (t, i) {
+      return '<span class="tok c'+(i%4)+'">'+esc(t)+'</span>';
+    }).join("") + '</div>';
+  }
+  // rough stand-in tokenizer for the try-it box
+  function roughTokens(text) {
+    var parts = text.match(/\s+|[A-Za-zÀ-ɏЀ-ӿ]+|[0-9]+|[^\sA-Za-z0-9]/g) || [];
+    var out = [];
+    parts.forEach(function (p) {
+      if (/^\s+$/.test(p)) { if (out.length) out[out.length-1] += "␣"; return; }
+      if (/^[0-9]+$/.test(p)) {
+        for (var i = 0; i < p.length; i += 3) out.push(p.slice(i, i+3));
+        return;
+      }
+      if (p.length <= 5) { out.push(p); return; }
+      var rest = p;
+      while (rest.length > 5) { var n = rest.length > 8 ? 4 : 3; out.push(rest.slice(0,n)); rest = rest.slice(n); }
+      if (rest) out.push(rest);
+    });
+    return out;
+  }
+
+  var SENTENCE = "Tokenization is unbelievable";
+  var SENT_TOKENS = ["Token","ization"," is"," un","believ","able"];
+  var VOCABS = [256,1024,4096,16384,32768,65536,131072,262144];
+  function charsPerToken(v){ return 1 + 0.62*Math.log2(v/256); } // illustrative curve
+  // BPE corpus: word -> count (classic Sennrich-style toy)
+  var BPE_CORPUS = [["low",5],["lower",2],["newest",6],["widest",3]];
+  function bpeState(merges) {
+    var words = BPE_CORPUS.map(function (wc) {
+      return { toks: wc[0].split("").concat(["</w>"]), count: wc[1] };
+    });
+    var done = [];
+    for (var m = 0; m < merges; m++) {
+      var pairs = {}, best = null, bestN = 0;
+      words.forEach(function (w) {
+        for (var i = 0; i < w.toks.length-1; i++) {
+          var k = w.toks[i]+"|"+w.toks[i+1];
+          pairs[k] = (pairs[k]||0) + w.count;
+          if (pairs[k] > bestN) { bestN = pairs[k]; best = k; }
+        }
+      });
+      if (!best || bestN < 2) break;
+      var ab = best.split("|");
+      done.push([ab[0], ab[1], bestN]);
+      words.forEach(function (w) {
+        var out = [];
+        for (var i = 0; i < w.toks.length; i++) {
+          if (i < w.toks.length-1 && w.toks[i] === ab[0] && w.toks[i+1] === ab[1]) { out.push(ab[0]+ab[1]); i++; }
+          else out.push(w.toks[i]);
+        }
+        w.toks = out;
+      });
+    }
+    // next best pair, for the hint
+    var pairs2 = {}, nb = null, nbN = 0;
+    words.forEach(function (w) {
+      for (var i = 0; i < w.toks.length-1; i++) {
+        var k = w.toks[i]+"|"+w.toks[i+1];
+        pairs2[k] = (pairs2[k]||0) + w.count;
+        if (pairs2[k] > nbN) { nbN = pairs2[k]; nb = k; }
+      }
+    });
+    return { words:words, done:done, next: nb ? nb.split("|").concat([nbN]) : null };
+  }
+  var LANGS = [
+    ["English","The cat sits on the mat and watches the rain.",11],
+    ["Ukrainian","Кіт сидить на килимку і дивиться на дощ.",19],
+    ["Chinese","猫坐在垫子上看着雨。",10],
+    ["Code","if (cat.sits) { watch(rain); }",14],
+    ["JSON",'{"cat": "sits", "watching": "rain"}',16],
+    ["Emoji","🐱 sits 🧘 watching 🌧️",13]
+  ];
+  var CASES = {
+    strawberry:{ toks:["straw","berry"], q:"How many r’s in strawberry?",
+      d:"<b>The letters are inside the pieces.</b> The model receives two tokens, not ten letters, so counting r’s means recalling spelling from training rather than looking. Newer models often get this right by memorising the trick — ask about a rarer word and it breaks again." },
+    digits:{ toks:["123","4"," +"," 567","8"], q:"1234 + 5678 = ?",
+      d:"<b>Digits chunk unevenly.</b> 1234 may arrive as “123”+“4” while 5678 is “567”+“8”, so place value shifts between examples. Capping digit tokens at three (GPT-4) or one digit per token makes arithmetic measurably easier to learn." },
+    spaces:{ toks:["Hello"," hello"," HELLO","hello"], q:"Same word, four tokens?",
+      d:"<b>Case and leading space are part of the token.</b> “ hello” (with space) is usually one token; “hello” at the start of a line is another; “HELLO” may be several. The model must learn these are related — nothing tells it for free." },
+    glitch:{ toks:["Solid","Gold","Magikarp"], q:"What happens with rare tokens?",
+      d:"<b>Untrained pieces misbehave.</b> Some tokens exist in the vocabulary but barely appeared in training (usernames scraped into the tokenizer data, famously “SolidGoldMagikarp”). Their embeddings are near-random, and models respond to them bizarrely." }
+  };
+  var BILLTOKS = [500,2000,8000,32000,128000,1000000];
+  var BILLPRICES = [0.15,0.5,2,5,15];
+  var ECON_D = [768,2048,4096,8192,12288];
+
+  function render() {
+    document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
+      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';
+    }).join("");
+    document.getElementById("progressbar").style.width = ((S.step+1)/6*100)+"%";
+    document.querySelectorAll("section.panel").forEach(function (p) {
+      p.classList.toggle("on", +p.dataset.panel === S.step);
+    });
+    document.getElementById("where").textContent = "Step "+(S.step+1)+" of 6";
+    document.getElementById("prevbtn").disabled = S.step === 0;
+    document.getElementById("nextbtn").textContent = S.step === 5 ? "Back to start ↺" : "Next →";
+
+    // 1 pieces
+    document.querySelectorAll("#viewseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.view);
+    });
+    var pv = document.getElementById("pieceview"), pn = document.getElementById("piecenote");
+    if (S.view === "words") {
+      pv.innerHTML = '<p class="sentence">'+SENTENCE+'</p>';
+      pn.textContent = "Four words to you. The model has no word list — and no letters either.";
+    } else if (S.view === "chars") {
+      pv.innerHTML = tokHTML(SENTENCE.replace(/ /g,"␣").split(""));
+      pn.textContent = SENTENCE.length+" characters. Perfectly general, painfully long: attention cost grows with the square of length.";
+    } else {
+      pv.innerHTML = tokHTML(SENT_TOKENS)
+        + '<p class="hint" style="font-family:ui-monospace,Menlo,monospace">ids: [15682, 2065, 318, 403, 24107, 481]</p>';
+      pn.textContent = "6 tokens. “ is” includes its leading space; “unbelievable” is assembled from three frequent pieces. The ids are all the model ever receives.";
+    }
+    renderCustom();
+
+    // 2 vocab trade-off
+    var vs = document.getElementById("vocabslider"); if (+vs.value !== S.vocabix) vs.value = S.vocabix;
+    var V = VOCABS[S.vocabix], cpt = charsPerToken(V);
+    document.getElementById("vocablabel").textContent = "V = "+fmt(V);
+    document.getElementById("vocabstats").innerHTML =
+      '<div><b>'+cpt.toFixed(1)+'</b><span>characters per token (English, approx.)</span></div>'
+      + '<div><b>'+fmt(Math.round(100000/cpt))+'</b><span>tokens for a 100k-character document</span></div>'
+      + '<div><b>'+(V*4096/1e6).toFixed(0)+'M</b><span>embedding parameters at d = 4096</span></div>';
+    document.getElementById("vocabbars").innerHTML =
+      barHTML("Sequence length", Math.min(1, (100000/cpt)/100000), "", fmt(Math.round(100000/cpt)))
+      + barHTML("Embedding size", Math.min(1, V*4096/1.07e9), "coral", (V*4096/1e6).toFixed(0)+"M");
+    document.getElementById("vocabnote").textContent =
+      V <= 1024 ? "Byte/character territory: tiny table, enormous sequences. Attention pays quadratically."
+      : V <= 16384 ? "Small-vocab models: sequences still long, rare words shattered into pieces."
+      : V <= 65536 ? "The classic zone: GPT-2 (50k), Llama 2 (32k). Good English, weaker elsewhere."
+      : "Modern zone: GPT-4 (~100k), Llama 3 (128k). Shorter sequences, better multilingual coverage, bigger tables.";
+
+    // 3 BPE
+    var st = bpeState(S.bpe);
+    document.getElementById("bpecorpus").innerHTML = st.words.map(function (w) {
+      return '<div class="bperow"><span class="bpecount">×'+w.count+'</span>'+tokHTML(w.toks)+'</div>';
+    }).join("");
+    var last = st.done[st.done.length-1];
+    document.getElementById("bpenote").textContent =
+      (last ? "Merged “"+last[0]+"”+“"+last[1]+"” ("+last[2]+" occurrences). " : "Corpus: low×5, lower×2, newest×6, widest×3. ")
+      + (st.next && st.next[2] >= 2 ? "Next most frequent pair: “"+st.next[0]+"”+“"+st.next[1]+"” ("+st.next[2]+")."
+         : "No pair repeats enough to merge. Real tokenizers run this 30k–250k times.");
+    document.getElementById("bpemerge").disabled = !(st.next && st.next[2] >= 2);
+
+    // 4 languages
+    var maxTok = Math.max.apply(null, LANGS.map(function(l){return l[2];}));
+    document.getElementById("langbars").innerHTML = LANGS.map(function (l) {
+      return '<div class="bar" style="grid-template-columns:86px 1fr 52px"><span class="word">'+l[0]+'</span><span class="track"><span class="fill '+(l[0]==="English"?"":"coral")+'" style="display:block;width:'+Math.round(l[2]/maxTok*100)+'%"></span></span><span class="pct">'+l[2]+' tok</span></div>'
+        + '<p class="small" style="margin:0 0 4px 96px">'+esc(l[1])+'</p>';
+    }).join("");
+
+    // 5 cases + bill
+    document.querySelectorAll("#caseseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.case);
+    });
+    var cs = CASES[S.case];
+    document.getElementById("caseview").innerHTML =
+      '<p class="sentence" style="font-size:19px">'+esc(cs.q)+'</p>' + tokHTML(cs.toks);
+    document.getElementById("casedetail").innerHTML = cs.d;
+    var bt = document.getElementById("billtokslider"); if (+bt.value !== S.billtok) bt.value = S.billtok;
+    var bp = document.getElementById("billpriceslider"); if (+bp.value !== S.billprice) bp.value = S.billprice;
+    var toks = BILLTOKS[S.billtok], price = BILLPRICES[S.billprice];
+    document.getElementById("billtoklabel").textContent = fmt(toks)+" tokens";
+    document.getElementById("billpricelabel").textContent = "$"+price+" / 1M";
+    var cost = toks/1e6*price;
+    document.getElementById("billstats").innerHTML =
+      '<div><b>$'+(cost < 0.01 ? cost.toFixed(4) : cost.toFixed(2))+'</b><span>for this one exchange</span></div>'
+      + '<div><b>$'+fmt(Math.round(cost*10000))+'</b><span>at 10,000 exchanges a day</span></div>'
+      + '<div><b>'+Math.round(toks*0.75).toLocaleString("en-US")+'</b><span>English words, roughly</span></div>';
+
+    renderDeep();
+  }
+  function renderCustom() {
+    var ta = document.getElementById("customtext");
+    var toks = roughTokens(ta.value || "");
+    document.getElementById("customview").innerHTML = tokHTML(toks.slice(0,60));
+    document.getElementById("customnote").textContent =
+      toks.length+" tokens · "+(ta.value||"").length+" characters · "
+      + (toks.length ? ((ta.value||"").length/toks.length).toFixed(1) : "0")+" chars/token"
+      + (toks.length > 60 ? " (showing first 60)" : "");
+  }
+  function renderDeep() {
+    var ev = document.getElementById("econVslider"); if (+ev.value !== S.econV) ev.value = S.econV;
+    var ed = document.getElementById("econDslider"); if (+ed.value !== S.econD) ed.value = S.econD;
+    var V = VOCABS[S.econV], d = ECON_D[S.econD];
+    document.getElementById("econVlabel").textContent = "V = "+fmt(V);
+    document.getElementById("econDlabel").textContent = "d = "+fmt(d);
+    document.getElementById("econstats").innerHTML =
+      '<div><b>'+(V*d/1e6).toFixed(0)+'M</b><span>embedding parameters (V × d)</span></div>'
+      + '<div><b>'+(V*d*2/1e9).toFixed(2)+' GB</b><span>at fp16, embedding alone</span></div>'
+      + '<div><b>'+charsPerToken(V).toFixed(1)+'</b><span>chars/token at this V (approx.)</span></div>';
+    document.querySelectorAll("#chatseg button").forEach(function (b) {
+      b.classList.toggle("on", !!S.chat[b.dataset.val]);
+    });
+    var rows = [];
+    function srow(tok, txt, cls){ rows.push('<div class="bperow"><span class="tok '+(cls||"c1")+'">'+esc(tok)+'</span><span class="small" style="margin:0">'+esc(txt)+'</span></div>'); }
+    rows.push('<div class="bperow"><span class="tok c3">&lt;|begin_of_text|&gt;</span><span class="small" style="margin:0">BOS — sequence starts</span></div>');
+    if (S.chat.system) srow("<|system|>","You are a helpful assistant.","c2");
+    if (S.chat.tools) srow("<|tools|>","[ { name: \"search\", … } ]","c2");
+    if (S.chat.history) { srow("<|user|>","Hi! (earlier turn)","c0"); srow("<|assistant|>","Hello! How can I help?","c1"); }
+    srow("<|user|>","How many r’s in strawberry?","c0");
+    rows.push('<div class="bperow"><span class="tok c1">&lt;|assistant|&gt;</span><span class="small" style="margin:0">model generates from here…</span></div>');
+    rows.push('<div class="bperow"><span class="tok c3">&lt;|end_of_text|&gt;</span><span class="small" style="margin:0">EOS — generation stops</span></div>');
+    document.getElementById("chatview").innerHTML = rows.join("");
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var a = el.dataset.action, v = el.dataset.val;
+    if (a === "goto") save({ step:+v });
+    else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
+    else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
+    else if (a === "view") save({ view:v });
+    else if (a === "bpemerge") save({ bpe: S.bpe + 1 });
+    else if (a === "bpereset") save({ bpe: 0 });
+    else if (a === "case") save({ case:v });
+    else if (a === "chat") { var c = Object.assign({}, S.chat); c[v] = !c[v]; save({ chat:c }); }
+    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  [["vocabslider","vocabix"],["billtokslider","billtok"],["billpriceslider","billprice"],
+   ["econVslider","econV"],["econDslider","econD"]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", function (e) {
+      var patch = {}; patch[pair[1]] = +e.target.value; save(patch);
+    });
+  });
+  document.getElementById("customtext").addEventListener("input", renderCustom);
+
+  render();
+})();
+</script>
+</body>
+</html>

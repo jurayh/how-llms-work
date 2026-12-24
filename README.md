@@ -18,8 +18,12 @@ phone-friendly, no math required, depth behind a tap.
    attention and softmax sharpness, activation curves (ReLU / GELU / SiLU,
    SwiGLU), encoder vs. decoder families, and a KV-cache stepper with a
    cost calculator (context × KV heads × batch).
-2. **Tokenization** *(coming soon)* — why "unbelievable" is three pieces and
-   "strawberry" is hard to spell.
+2. **[Tokenization](tokenization/)** — why "unbelievable" is three pieces and
+   "strawberry" is hard to spell. *Chop → Count → Pay.* Six steps with a
+   try-your-own-text box, vocabulary-size dial, a runnable BPE merge
+   stepper, language costs, and a bill calculator; appendix on the BPE
+   algorithm, vocabulary economics, tokenizer family, special tokens and
+   chat templates, and glitch tokens.
 3. **Training** *(coming soon)* — how next-token prediction over trillions of
    examples teaches grammar, facts and reasoning.
 4. **Post-training** *(coming soon)* — SFT, RLHF, RLVR and rejection
