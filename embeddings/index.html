@@ -378,6 +378,31 @@
     .deep { margin-top:68px; }
     h1 { font-size:clamp(42px,13vw,58px); }
   }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
@@ -391,6 +416,7 @@
   <a href="../training/"><span class="nav-num">05</span>Training</a>
   <a href="../notebooks/">Notebook</a>
   </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 2</span><span class="sep">/</span><span class="here">Embeddings</span><span class="sep">·</span><a href="../transformer/">Next: Transformer →</a></nav>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 02 · Embeddings</span></div>
     <h1>Symbols become <em>places.</em></h1>
@@ -831,6 +857,21 @@
     });
   },{rootMargin:"-25% 0px -65% 0px"});
   links.forEach(function(a){var el=document.getElementById(a.dataset.section);if(el)observer.observe(el);});
+})();
+</script>
+
+<script>
+(function(){
+  var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+  function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}
+  window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=(e.target&&e.target.tagName)||"";
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+    if(e.key==="ArrowRight"){var n=document.getElementById("nextbtn");if(n&&!n.disabled)n.click();}
+    if(e.key==="ArrowLeft"){var p=document.getElementById("prevbtn");if(p&&!p.disabled)p.click();}
+  });
 })();
 </script>
 </body>
