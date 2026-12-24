@@ -185,10 +185,56 @@
   .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
   .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
   button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:126px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../">Home</a>
+  <a href="../neural-networks/" aria-current="page"><span class="nav-num">01</span>Neural</a>
+  <a href="../transformer/"><span class="nav-num">02</span>Transformer</a>
+  <a href="../tokenization/"><span class="nav-num">03</span>Tokens</a>
+  <a href="../training/"><span class="nav-num">04</span>Training</a>
+  <a href="../notebooks/">Notebook</a>
+  </nav>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · Neural Networks</span></div>
     <h1>Before the Transformer, <em>the network.</em></h1>
@@ -201,6 +247,18 @@
     <p style="margin:12px 0 0"><a class="deeplink" href="#network">The picture ↓</a> <a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#history">History ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
+<nav class="chapter-map" aria-label="In this chapter">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 1 of 4</span></div>
+    <p class="chapter-map-intro">Start with the six-step tour. Then see the whole network, train one yourself, place it in history, and use the appendix for machinery and numbers.</p>
+    <div class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: neuron, layers, bend, loss, backprop, embeddings</span></span><span class="route-arrow">↓</span></a>
+<a href="#network" data-section="network"><span class="route-num">02</span><span><b>See the network</b><span>Layers, connections, activation and sizing</span></span><span class="route-arrow">↓</span></a>
+<a href="#playground" data-section="playground"><span class="route-num">03</span><span><b>Train it yourself</b><span>A real network learning in your browser</span></span><span class="route-arrow">↓</span></a>
+<a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>Seventy years in eight moments</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Normalization, optimizers, overfitting, bridge and numbers</span></span><span class="route-arrow">↓</span></a>
+    </div>
+  </nav>
+  <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
   <div class="progress"><div id="progressbar"></div></div>
 
@@ -448,6 +506,10 @@
 <div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A 784→256 layer (MNIST pixels to hidden) is about 200k weights. A 4096→11008 Transformer MLP matrix is 45M. Count matrices, ignore biases, you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
     </section>
 
+<nav class="chapter-pager" aria-label="Previous and next">
+    <a href="../"><small>Home</small><b>All chapters</b></a>
+    <a class="pager-next" href="../transformer/"><small>Next · Chapter 2</small><b>The Transformer →</b></a>
+  </nav>
   <p class="fineprint">Numbers here are hand-set illustrations. Further reading: 3Blue1Brown’s <i>Neural Networks</i> series; Michael Nielsen’s <i>Neural Networks and Deep Learning</i>; Karpathy’s <i>micrograd</i> and <i>makemore</i> videos, which build backprop and embeddings from scratch.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer →</a></p>
 </div>
 <script>
@@ -974,6 +1036,26 @@
   });
   pgMakePoints(); pgInitWeights();
   render();
+})();
+</script>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".route a[data-section]"));
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  var byId = {};
+  links.forEach(function (link) { byId[link.getAttribute("data-section")] = link; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      links.forEach(function (link) { link.removeAttribute("aria-current"); });
+      if (byId[entry.target.id]) byId[entry.target.id].setAttribute("aria-current", "location");
+    });
+  }, { rootMargin: "-25% 0px -65% 0px" });
+  links.forEach(function (link) {
+    var target = document.getElementById(link.getAttribute("data-section"));
+    if (target) observer.observe(target);
+  });
 })();
 </script>
 </body>

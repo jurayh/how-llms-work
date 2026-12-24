@@ -183,10 +183,56 @@
   .bperow { display:flex; align-items:center; gap:12px; padding:5px 0; flex-wrap:wrap; }
   .bperow .tokrow { justify-content:flex-start; padding:0; }
   .bpecount { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); width:34px; text-align:right; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(6,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:126px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../">Home</a>
+  <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
+  <a href="../transformer/"><span class="nav-num">02</span>Transformer</a>
+  <a href="../tokenization/" aria-current="page"><span class="nav-num">03</span>Tokens</a>
+  <a href="../training/"><span class="nav-num">04</span>Training</a>
+  <a href="../notebooks/">Notebook</a>
+  </nav>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 03 · Tokenization</span></div>
     <h1>The model never sees <em>letters.</em></h1>
@@ -199,6 +245,17 @@
     <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
+<nav class="chapter-map" aria-label="In this chapter">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 4</span></div>
+    <p class="chapter-map-intro">Start with the six-step tour. Then place tokens in history, learn the conversions, and use the appendix for algorithms and failure modes.</p>
+    <div class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: pieces, trade-off, BPE, languages, consequences, rules</span></span><span class="route-arrow">↓</span></a>
+<a href="#history" data-section="history"><span class="route-num">02</span><span><b>History</b><span>From compression to modern vocabularies</span></span><span class="route-arrow">↓</span></a>
+<a href="#numbers" data-section="numbers"><span class="route-num">03</span><span><b>Numbers</b><span>Characters, words, embedding cost and bills</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep" data-section="deep"><span class="route-num">04</span><span><b>Appendix</b><span>BPE precisely, economics, families, special tokens, failures</span></span><span class="route-arrow">↓</span></a>
+    </div>
+  </nav>
+  <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
   <div class="progress"><div id="progressbar"></div></div>
 
@@ -311,6 +368,20 @@
     <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
   </footer>
 
+  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>How we got tokens</h2>
+    <p class="intro">Tokenization is older than neural networks. It is compression, borrowed:</p>
+<div class="card"><div class="shapes"><div class="row"><b>1994</b><div><code>Byte pair encoding</code><span>Philip Gage proposes BPE as a data compression trick: repeatedly replace the most frequent pair with a new symbol. Nobody is thinking about language models.</span></div></div><div class="row"><b>2016</b><div><code>BPE meets translation</code><span>Sennrich et al. apply BPE to neural machine translation and rare words stop being a wall. Subwords become the standard input unit.</span></div></div><div class="row"><b>2018</b><div><code>WordPiece and SentencePiece</code><span>BERT uses WordPiece, a likelihood-flavoured cousin. SentencePiece treats text as raw bytes with a space marker, no language-specific pre-splitting. Llama still uses it.</span></div></div><div class="row"><b>2019</b><div><code>Byte-level BPE</code><span>GPT-2 runs BPE over bytes, so any text at all can be encoded, emoji and typos included. Vocabulary 50,257. No unknown token, ever.</span></div></div><div class="row"><b>2023</b><div><code>Vocabularies grow up</code><span>GPT-4 around 100k, Llama 3 at 128k. Bigger vocabularies shorten sequences and help other languages, at the price of a fatter embedding table.</span></div></div></div></div>
+  </div>
+
+  <div class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope: tokens</h2>
+    <p class="intro">The conversions worth carrying:</p>
+<div class="card"><div class="shapes"><div class="row"><b>English</b><div><code>1 token ≈ 4 characters ≈ ¾ word</code><span>A page of text is about 500 tokens. A novel is roughly 100k to 150k. A 128k context holds about a novel.</span></div></div><div class="row"><b>Code and JSON</b><div><code>1 token ≈ 2 to 3 characters</code><span>Punctuation and indentation chop finely. Budget double the tokens for structured text.</span></div></div><div class="row"><b>Embedding cost</b><div><code>V × d parameters</code><span>128k vocab at d=4096 is 524M parameters, about 1 GB at fp16, before layer one. Vocabulary is not free.</span></div></div><div class="row"><b>The bill</b><div><code>tokens × price per token</code><span>At $2.50 per million input tokens, a 100k-token document costs 25 cents to read once. A million users doing that daily is $250k a day. Context is a budget line.</span></div></div><div class="row"><b>Training data</b><div><code>15T tokens ≈ 60 TB of text</code><span>At 4 characters per token. The whole training set fits on a shelf of drives; the compute to read it once is the expensive part.</span></div></div></div></div><div class="takeaway">Count in tokens, <b>budget in tokens</b>, and remember characters are not the unit the model pays in.</div>
+  </div>
+
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2>The deep dive: the tokenizer, closer up</h2>
@@ -395,20 +466,10 @@ Encoding new text: apply merges in rank order.</div>
   </div>
 
 
-  <div class="deep" id="history">
-    <p class="kicker">History</p>
-    <h2>How we got tokens</h2>
-    <p class="intro">Tokenization is older than neural networks. It is compression, borrowed:</p>
-<div class="card"><div class="shapes"><div class="row"><b>1994</b><div><code>Byte pair encoding</code><span>Philip Gage proposes BPE as a data compression trick: repeatedly replace the most frequent pair with a new symbol. Nobody is thinking about language models.</span></div></div><div class="row"><b>2016</b><div><code>BPE meets translation</code><span>Sennrich et al. apply BPE to neural machine translation and rare words stop being a wall. Subwords become the standard input unit.</span></div></div><div class="row"><b>2018</b><div><code>WordPiece and SentencePiece</code><span>BERT uses WordPiece, a likelihood-flavoured cousin. SentencePiece treats text as raw bytes with a space marker, no language-specific pre-splitting. Llama still uses it.</span></div></div><div class="row"><b>2019</b><div><code>Byte-level BPE</code><span>GPT-2 runs BPE over bytes, so any text at all can be encoded, emoji and typos included. Vocabulary 50,257. No unknown token, ever.</span></div></div><div class="row"><b>2023</b><div><code>Vocabularies grow up</code><span>GPT-4 around 100k, Llama 3 at 128k. Bigger vocabularies shorten sequences and help other languages, at the price of a fatter embedding table.</span></div></div></div></div>
-  </div>
-
-  <div class="deep" id="numbers">
-    <p class="kicker">Numbers</p>
-    <h2>Back of the envelope: tokens</h2>
-    <p class="intro">The conversions worth carrying:</p>
-<div class="card"><div class="shapes"><div class="row"><b>English</b><div><code>1 token ≈ 4 characters ≈ ¾ word</code><span>A page of text is about 500 tokens. A novel is roughly 100k to 150k. A 128k context holds about a novel.</span></div></div><div class="row"><b>Code and JSON</b><div><code>1 token ≈ 2 to 3 characters</code><span>Punctuation and indentation chop finely. Budget double the tokens for structured text.</span></div></div><div class="row"><b>Embedding cost</b><div><code>V × d parameters</code><span>128k vocab at d=4096 is 524M parameters, about 1 GB at fp16, before layer one. Vocabulary is not free.</span></div></div><div class="row"><b>The bill</b><div><code>tokens × price per token</code><span>At $2.50 per million input tokens, a 100k-token document costs 25 cents to read once. A million users doing that daily is $250k a day. Context is a budget line.</span></div></div><div class="row"><b>Training data</b><div><code>15T tokens ≈ 60 TB of text</code><span>At 4 characters per token. The whole training set fits on a shelf of drives; the compute to read it once is the expensive part.</span></div></div></div></div><div class="takeaway">Count in tokens, <b>budget in tokens</b>, and remember characters are not the unit the model pays in.</div>
-  </div>
-
+<nav class="chapter-pager" aria-label="Previous and next">
+    <a href="../transformer/"><small>Previous · Chapter 2</small><b>← The Transformer</b></a>
+    <a class="pager-next" href="../training/"><small>Next · Chapter 4</small><b>Training →</b></a>
+  </nav>
   <p class="fineprint">Token splits and counts here are illustrations in the style of modern BPE tokenizers, not output from a specific one; appendix figures use real vocabulary sizes. Further reading: Sennrich et al., <i>Neural Machine Translation of Rare Words with Subword Units</i> (2016); Karpathy’s <i>Let’s build the GPT Tokenizer</i>; OpenAI’s tiktoken; Hugging Face’s tokenizer course chapter.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer</a></p>
 </div>
 <script>
@@ -673,6 +734,26 @@ Encoding new text: apply merges in rank order.</div>
   document.getElementById("customtext").addEventListener("input", renderCustom);
 
   render();
+})();
+</script>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".route a[data-section]"));
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  var byId = {};
+  links.forEach(function (link) { byId[link.getAttribute("data-section")] = link; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      links.forEach(function (link) { link.removeAttribute("aria-current"); });
+      if (byId[entry.target.id]) byId[entry.target.id].setAttribute("aria-current", "location");
+    });
+  }, { rootMargin: "-25% 0px -65% 0px" });
+  links.forEach(function (link) {
+    var target = document.getElementById(link.getAttribute("data-section"));
+    if (target) observer.observe(target);
+  });
 })();
 </script>
 </body>
