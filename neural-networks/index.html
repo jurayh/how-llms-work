@@ -198,7 +198,7 @@
       <div class="m2"><small>II</small><b>Bend</b></div>
       <div class="m3"><small>III</small><b>Learn</b></div>
     </div>
-    <p style="margin:12px 0 0"><a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#playground">Playground · Train it yourself ↓</a> <a class="deeplink" href="#history">History ↓</a> <a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
   </header>
 
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -209,6 +209,7 @@
     <h2>A neuron is a weighted vote</h2>
     <p class="lead">Each input gets a weight: how much it counts, and in which direction. Add them up, add a bias, pass through a bend. That is the whole unit. Turn the knobs:</p>
     <div class="card">
+      <div id="neurondiagram"></div>
       <div class="sliderlab"><span>Input 1 (say, “sounds like rain”)</span><span id="nx1label"></span></div>
       <input type="range" id="nx1" min="-1" max="1" step="0.1" aria-label="Input 1">
       <div class="sliderlab"><span>Weight 1</span><span id="nw1label"></span></div>
@@ -231,6 +232,7 @@
     <div class="card">
       <div class="sliderlab"><span>Hidden units</span><span id="unitslabel"></span></div>
       <input type="range" id="unitsslider" min="0" max="5" step="1" aria-label="Hidden units">
+      <div id="netdiagram"></div>
       <div class="actplot" id="fitplot"></div>
       <p class="small" id="fitnote"></p>
     </div>
@@ -340,6 +342,19 @@
     </div>
   </div>
 
+  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>Seventy years in eight moments</h2>
+    <p class="intro">Neural networks were invented, celebrated, buried, and reinvented twice. Each era added one piece you have already met in this chapter. Tap through:</p>
+    <div class="card">
+      <div id="histview"></div>
+      <div class="btnrow">
+        <button class="btn" data-action="histprev" id="histprev">← Earlier</button>
+        <button class="btn primary" data-action="histnext" id="histnext">Next moment →</button>
+      </div>
+    </div>
+  </div>
+
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2>The deep dive: training machinery</h2>
@@ -406,7 +421,7 @@
 (function () {
   var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
-                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0 };
+                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0 };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -586,6 +601,9 @@
 
     renderDeep();
     renderPlayground();
+    renderHistory();
+    renderNeuronDiagram(z, out);
+    renderNetDiagram(units);
   }
 
   // ---------- Playground: a real network, trained live ----------
@@ -707,6 +725,72 @@
     document.getElementById("pglrlabel").textContent = "lr = "+PGLRS[S.pglr];
     pgDraw();
   }
+
+  var HISTORY = [
+    ["1943","A neuron on paper","McCulloch and Pitts show that simple threshold units, wired together, can compute logic. No learning yet, just the unit from Step 1, imagined as a brain cell. The name neural network sticks, for better and worse."],
+    ["1958","The perceptron learns","Frank Rosenblatt builds the perceptron: one layer of weighted votes that adjusts its own weights from mistakes. The press promises a machine that will walk and talk. The learning rule is gradient descent in embryo."],
+    ["1969","The XOR winter","Minsky and Papert prove one layer cannot learn XOR, the corners pattern in our playground. Funding dries up for a decade. The fix, hidden layers, was known; nobody could train them yet."],
+    ["1986","Backpropagation","Rumelhart, Hinton and Williams popularise backprop: blame assignment through hidden layers, exactly Step 5. Multilayer networks start learning real tasks, including reading handwritten digits."],
+    ["1998","LeNet reads cheques","Yann LeCun’s convolutional network reads handwritten digits for banks. Neural networks quietly do useful work for years while academia looks elsewhere."],
+    ["2012","AlexNet and the GPU era","A deep network trained on gaming graphics cards crushes the ImageNet image contest. Three ingredients meet: big data, GPUs (the tensor machines of Chapter 2), and ReLU. Deep learning begins."],
+    ["2017","Attention is all you need","The Transformer replaces recurrence with attention, keeping everything else from this chapter: embeddings, feed-forward blocks, norms, backprop. Chapter 2 tells that story."],
+    ["2020s","Scale becomes the story","The same recipe, trained on most of the written internet, starts writing essays and code. The surprise of the decade is not a new unit. It is that weigh, bend, learn keeps improving as you feed it more."]
+  ];
+  function renderHistory() {
+    var i = Math.min(S.hist, HISTORY.length-1);
+    var dots = HISTORY.map(function (h, j) {
+      return '<button data-action="histgoto" data-val="'+j+'" style="flex:1;background:none;border:none;cursor:pointer;padding:6px 0;font:inherit">'
+        + '<span style="display:block;height:4px;border-radius:99px;background:'+(j<=i?"var(--coral)":"var(--border)")+'"></span>'
+        + '<span style="display:block;margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:'+(j===i?"var(--coral)":"var(--muted)")+';font-weight:'+(j===i?"700":"400")+'">'+h[0]+'</span></button>';
+    }).join("");
+    document.getElementById("histview").innerHTML =
+      '<div style="display:flex;gap:4px;margin-bottom:18px">'+dots+'</div>'
+      + '<p class="kicker" style="margin:0">'+HISTORY[i][0]+'</p>'
+      + '<h3 style="margin:4px 0 10px">'+HISTORY[i][1]+'</h3>'
+      + '<p class="small" style="font-size:15.5px">'+HISTORY[i][2]+'</p>';
+    document.getElementById("histprev").disabled = i===0;
+    document.getElementById("histnext").disabled = i>=HISTORY.length-1;
+    document.getElementById("histnext").textContent = i>=HISTORY.length-1 ? "Present day" : "Next moment →";
+  }
+  function renderNeuronDiagram(z, out) {
+    function line(y, w, x) {
+      var col = w>=0 ? "var(--teal)" : "var(--coral)";
+      return '<line x1="118" y1="'+y+'" x2="252" y2="90" stroke="'+col+'" stroke-width="'+(1+Math.abs(w)*2.4).toFixed(1)+'" opacity="'+(0.25+Math.min(0.75,Math.abs(x)*0.8)).toFixed(2)+'"/>'
+        + '<text x="185" y="'+(y<90?y+26:y-16)+'" text-anchor="middle" font-size="12" fill="'+col+'" font-weight="700">w = '+w.toFixed(1)+'</text>';
+    }
+    document.getElementById("neurondiagram").innerHTML =
+      '<svg viewBox="0 0 400 180" role="img" aria-label="One neuron diagram" style="width:100%;height:auto;display:block">'
+      + line(48, S.nw1, S.nx1) + line(132, S.nw2, S.nx2)
+      + '<circle cx="90" cy="48" r="27" fill="var(--surface-muted)" stroke="var(--border)"/>'
+      + '<text x="90" y="44" text-anchor="middle" font-size="11" fill="var(--muted)">rain?</text>'
+      + '<text x="90" y="60" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">'+S.nx1.toFixed(1)+'</text>'
+      + '<circle cx="90" cy="132" r="27" fill="var(--surface-muted)" stroke="var(--border)"/>'
+      + '<text x="90" y="128" text-anchor="middle" font-size="11" fill="var(--muted)">clear?</text>'
+      + '<text x="90" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">'+S.nx2.toFixed(1)+'</text>'
+      + '<circle cx="282" cy="90" r="34" fill="'+(out>0?"rgba(20,102,92,.14)":"var(--surface-muted)")+'" stroke="'+(out>0?"var(--teal)":"var(--border)")+'" stroke-width="2"/>'
+      + '<text x="282" y="86" text-anchor="middle" font-size="11" fill="var(--muted)">Σ + bend</text>'
+      + '<text x="282" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">'+out.toFixed(2)+'</text>'
+      + '<line x1="316" y1="90" x2="352" y2="90" stroke="var(--muted)" stroke-width="2"/>'
+      + '<text x="356" y="86" font-size="20">'+(out>0.5?"☂":out>0?"🌦":"☀")+'</text>'
+      + '<text x="282" y="146" text-anchor="middle" font-size="11" fill="var(--muted)">bias −0.2 · ReLU</text>'
+      + '</svg>';
+  }
+  function renderNetDiagram(units) {
+    var H = Math.min(units, 8);
+    function ys(n) { var r=[]; for (var i=0;i<n;i++) r.push(n===1?100:26+i*(148/(n-1))); return r; }
+    var a=ys(3), b=ys(H), c=ys(2), out='';
+    a.forEach(function(y){ b.forEach(function(y2){ out+='<line x1="86" y1="'+y+'" x2="194" y2="'+y2+'" stroke="var(--teal)" stroke-width="1" opacity=".28"/>'; }); });
+    b.forEach(function(y){ c.forEach(function(y2){ out+='<line x1="206" y1="'+y+'" x2="314" y2="'+y2+'" stroke="var(--coral)" stroke-width="1" opacity=".28"/>'; }); });
+    function nodes(xs, arr, fill) { return arr.map(function(y){ return '<circle cx="'+xs+'" cy="'+y+'" r="11" fill="'+fill+'" stroke="var(--surface)" stroke-width="2"/>'; }).join(""); }
+    document.getElementById("netdiagram").innerHTML =
+      '<svg viewBox="0 0 400 200" role="img" aria-label="Feed-forward network diagram" style="width:100%;height:auto;display:block">'
+      + out + nodes(75,a,"var(--violet)") + nodes(200,b,"var(--teal)") + nodes(325,c,"var(--coral)")
+      + '<text x="75" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">inputs</text>'
+      + '<text x="200" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">hidden · '+units+' units'+(units>8?" (8 drawn)":"")+'</text>'
+      + '<text x="325" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">outputs</text>'
+      + '<text x="137" y="16" text-anchor="middle" font-size="11.5" fill="var(--muted)">every line is a weight →</text>'
+      + '</svg>';
+  }
   function renderDeep() {
     var ds = document.getElementById("driftslider"); if (+ds.value !== S.drift) ds.value = S.drift;
     var drift = DRIFTS[S.drift];
@@ -746,6 +830,9 @@
     else if (a === "bpnext") save({ bp: Math.min(S.bp+1, BPSTEPS.length-1) });
     else if (a === "bpreset") save({ bp:0 });
     else if (a === "emb") save({ emb:v });
+    else if (a === "histnext") save({ hist: Math.min(S.hist+1, HISTORY.length-1) });
+    else if (a === "histprev") save({ hist: Math.max(S.hist-1, 0) });
+    else if (a === "histgoto") save({ hist:+v });
     else if (a === "pgdata") { pg.training=false; save({ pgdata:v }); pgMakePoints(); pgInitWeights(); renderPlayground(); }
     else if (a === "pgclass") save({ pgclass:+v });
     else if (a === "pgtrain") { pg.training=!pg.training; if (pg.training) pgLoop(); else pgDraw(); }
