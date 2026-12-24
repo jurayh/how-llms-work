@@ -365,6 +365,22 @@
     </section>
   </div>
 
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · Tradeoffs</p>
+      <h3>The tradeoffs, in one place</h3>
+      <p class="lead">Epochs, batch size and learning rate are not independent dials. They trade against each other and against data and compute:</p>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Batch ↑</b><div><code>smoother gradient, fewer updates</code><span>Each step costs more compute but points truer. Past the critical batch size, extra batch buys almost nothing per token. It does buy GPU utilisation and parallelism.</span></div></div>
+        <div class="row"><b>Batch ↑ ⇒ LR ↑</b><div><code>scale the rate with the batch</code><span>A steadier gradient tolerates bigger steps. Rule of thumb: double the batch, raise the learning rate, roughly linearly for SGD and more gently for Adam. Change one without the other and you have changed the recipe.</span></div></div>
+        <div class="row"><b>LR ↑</b><div><code>faster progress, worse floor</code><span>Hot rates escape bad regions and train quickly, then bounce around the minimum. That is why schedules decay: speed early, precision late.</span></div></div>
+        <div class="row"><b>Epochs ↑</b><div><code>more learning per document, then memorisation</code><span>Second and third passes still help, with diminishing returns; by about four epochs on the same data, gains mostly stop. Fresh data beats repetition, which is why LLM pretraining is roughly one epoch and data quality is the bottleneck.</span></div></div>
+        <div class="row"><b>Model ↑ vs data ↑</b><div><code>Chinchilla: grow both together</code><span>At fixed compute, an oversized undertrained model and a small overtrained one both waste the budget. About 20 tokens per parameter balances them; train smaller models longer when inference cost dominates.</span></div></div>
+        <div class="row"><b>Steps vs tokens</b><div><code>tokens = steps × batch</code><span>The identity tying it together. Halve the batch and you double the updates for the same data, at noisier gradients. Every recipe is a point in this triangle: batch, rate, steps.</span></div></div>
+      </div></div>
+      <div class="takeaway">Tune them as a system: <b>batch sets the noise, learning rate sets the step, epochs set the repetition, compute sets the budget.</b></div>
+    </section>
+
   <p class="fineprint">Numbers here are rules of thumb, labelled as such. Further reading: Kaplan et al., <i>Scaling Laws for Neural Language Models</i>; Hoffmann et al., <i>Training Compute-Optimal Large Language Models</i> (Chinchilla); Karpathy’s <i>Let’s reproduce GPT-2</i>.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Tokenization</a></p>
 </div>
 <script>
