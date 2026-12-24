@@ -281,6 +281,17 @@
     .kv-bar-row { grid-template-columns:92px 1fr 76px; gap:7px; }
     .layer-strip { gap:1px; }
   }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
 </style>
 </head>
 <body>
@@ -650,6 +661,7 @@
         <p class="small" id="shapenote"></p>
       </div>
       <div class="takeaway">Read shapes left to right: <b>batch, position, feature</b>. Attention is the only operation that mixes the position axis; the MLP only ever touches the feature axis, one position at a time. That one sentence is the whole architecture.</div>
+    <div class="deep-explain"><div class="panel"><h4>Shapes are types for tensors</h4><p>A shape is not bookkeeping. It says what each axis means: batch, position, feature, head. Most implementation bugs are really meaning bugs, where two axes have compatible sizes but different roles.</p><p>When reading code, name every axis in words before trusting the algebra.</p></div><div class="panel"><h4>Why width is the main currency</h4><p>The residual stream width <b>d</b> is the size of each token’s note. Attention and MLP blocks read and write that note. Doubling d roughly quadruples dense matrix parameters, because matrices scale as d squared.</p><p>Depth adds rounds of revision. Width adds room in each note. They buy different things.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -675,6 +687,7 @@
         <p class="small"><b>The catch:</b> big multiplies also reuse each weight across many tokens, which is what GPUs love. Generating one token at a time reuses almost nothing: the whole model’s weights stream past to produce a single token. That is why generation feels slow, why batching many users together is nearly free, and why the KV cache from Deep dive 6 matters.</p>
       </div>
       <div class="takeaway">Tensors are not bookkeeping. <b>They are the reason the architecture fits the hardware:</b> one repeated multiply, independent cells, every axis parallel except depth and generation.</div>
+    <div class="deep-explain"><div class="panel"><h4>Parallelism comes from independence</h4><p>Matrix multiplication exposes thousands of independent dot products. GPUs win by doing them simultaneously and reusing weights across tokens and batch elements.</p><p>Training is parallel across positions because the correct prefix is known. Generation is serial across positions because each new token changes the next input.</p></div><div class="panel"><h4>Compute-bound versus memory-bound</h4><p>Prefill processes many tokens at once and can saturate arithmetic units. Decode processes one new token per sequence, so reading billions of weights dominates.</p><p>That is why batching helps serving so much: the same weight read can serve many users at once.</p></div></div>
     </section>
 
 
@@ -703,6 +716,7 @@
         <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
       </div>
       <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
+    <div class="deep-explain"><div class="panel"><h4>Q, K and V are roles</h4><p>The same token vector is projected three ways. Query says what I need, key says what I contain, value says what I will pass along if selected.</p><p>Separating key from value lets a token be easy to find for one reason and useful for another. That separation is a large part of attention’s expressive power.</p></div><div class="panel"><h4>Why scale by root d</h4><p>Dot products grow with dimension. Without scaling, softmax saturates into near one-hot choices and gradients vanish. Dividing by sqrt(d_head) keeps scores in a range where several positions can share weight and learning can still move them.</p><p>Temperature later plays a similar role at sampling time, but attention scaling is about trainability.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -727,6 +741,7 @@
         <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better, which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
       </div>
       <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div>
+    <div class="deep-explain"><div class="panel"><h4>The bend creates regions</h4><p>Each hidden unit divides input space with a boundary and contributes on one side. Many units create a patchwork of regions, each with its own local linear behaviour.</p><p>Depth composes those regions. That is how a stack of simple weighted sums becomes a flexible function approximator.</p></div><div class="panel"><h4>Why gated MLPs won</h4><p>SwiGLU lets one projection decide how much of another projection passes. The gate is input-dependent, so the MLP can route features conditionally instead of applying the same bend to everything.</p><p>The cost is three matrices instead of two, usually balanced by a narrower hidden width.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -749,6 +764,7 @@
         <p class="small" style="margin-top:12px"><b>Cross-attention</b> is the encoder–decoder’s extra sub-layer: queries come from the decoder, keys and values from the encoder’s output. It is the one place “self” stops applying, and the direct descendant of the 2014 attention that fixed translation’s bottleneck.</p>
       </div>
       <div class="takeaway">Encoder = <b>understand</b> (see everything). Decoder = <b>generate</b> (see only the past). Encoder–decoder = <b>transform</b> one sequence into another. Chat models are decoders because generation is the product.</div>
+    <div class="deep-explain"><div class="panel"><h4>The mask is the task definition</h4><p>Encoder, decoder and encoder-decoder models differ less in block design than in what information each position may see. The mask defines whether the job is understanding, generation, or conditional generation.</p><p>Change the mask and you change the learning problem, even if every matrix stays the same shape.</p></div><div class="panel"><h4>Why decoder-only took over</h4><p>One stack, one objective, and prompts can encode the task. That simplicity scales and serves well. Encoders still shine for classification and retrieval, where bidirectional context is valuable and generation is unnecessary.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -779,6 +795,7 @@
         <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 6, Inference.</p>
       </div>
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
+    <div class="deep-explain"><div class="panel"><h4>Cache trades memory for recomputation</h4><p>The KV cache stores past keys and values so decode only computes the new token. The saving is compute; the bill is memory that grows with layers, KV heads, context and batch.</p><p>At long context, serving becomes a memory allocation problem as much as a model problem.</p></div><div class="panel"><h4>Why GQA and MLA matter</h4><p>Query heads can stay numerous while KV heads shrink, because cache size follows KV storage, not query count. MLA goes further by caching a compressed latent.</p><p>Field marks above put real numbers on that trade.</p></div></div>
     </section>
   </div>
 
@@ -796,6 +813,7 @@
         <p class="small"><b>Learned alternative:</b> GPT-2 simply learned one embedding row per position, like a word embedding for “position 17”. Simple and effective up to the trained length, but it cannot extrapolate past it.</p>
       </div>
       <div class="takeaway">Positional encoding is the model’s sense of order: <b>a barcode per position, added to (or rotated into) every note</b>, so “dog bites man” and “man bites dog” stop looking the same.</div>
+    <div class="deep-explain"><div class="panel"><h4>Position is information, not decoration</h4><p>Without position, attention sees a bag of token vectors. Word order, distance and syntax must be injected somehow.</p><p>Learned tables memorize absolute slots. Sinusoids extrapolate by formula. RoPE rotates queries and keys so relative distance falls out of the dot product.</p></div><div class="panel"><h4>Why RoPE fits attention</h4><p>RoPE does not add a position vector to the token note. It changes the geometry of lookup itself, so the same content match scores differently at different distances.</p><p>That is elegant, but long-context behaviour still depends on training lengths and scaling tricks such as YaRN.</p></div></div>
     </section>
 
 

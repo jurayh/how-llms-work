@@ -252,6 +252,17 @@
   .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
   .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
   @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
 </style>
 </head>
 <body>
@@ -458,7 +469,7 @@
         <button class="btn" data-action="pgpoints">New points</button>
       </div>
       <p class="small" id="pgnote"></p>
-      <p class="small">How to read it: on the left, the background is the network’s belief at every spot. On the right is the network itself: x and y enter, each hidden neuron bends with tanh, and the output neuron turns the weighted vote into a probability. Thick lines are doing more work; when a line flips colour, its weight has crossed zero., teal for one class, coral for the other, pale where it is unsure. The boundary is where belief crosses 50%. Watch it bend around the data as epochs pass. Try the spiral with 2 units, then with 16. Try a huge learning rate and watch it explode. This is the same forward pass, backprop and descent from the tour, running for real.</p>
+      <p class="small">How to read it: on the left, the background is the network’s belief at every spot. On the right is the network itself: x and y enter, each hidden neuron bends with tanh, and the output neuron turns the weighted vote into a probability. Thick lines are doing more work; when a line flips colour, its weight has crossed zero. On the left, teal for one class, coral for the other, pale where it is unsure. The boundary is where belief crosses 50%. Watch it bend around the data as epochs pass. Try the spiral with 2 units, then with 16. Try a huge learning rate and watch it explode. This is the same forward pass, backprop and descent from the tour, running for real.</p>
     </div>
   </div>
 
@@ -492,6 +503,7 @@
         <p class="small"><b>LayerNorm</b> normalises each token’s vector to mean 0, variance 1, then applies a learned scale and shift. <b>RMSNorm</b>, the modern default, skips the mean and just rescales by root-mean-square: cheaper, works as well. <b>BatchNorm</b>, the older CNN-era cousin, normalises across the batch instead, which suits images better than sequences. In the Transformer figure, “Add &amp; Norm” is exactly this, after every sub-layer.</p>
       </div>
       <div class="takeaway">Normalization is plumbing, and plumbing decides whether depth trains at all.</div>
+    <div class="deep-explain"><div class="panel"><h4>Why drift compounds</h4><p>Each layer multiplies the signal by many weights. A harmless 10% growth repeated 50 times is not 50% growth. It is about <b>117 times</b> the original scale. Shrinkage compounds the same way toward zero.</p><p>That is why depth is an optimization problem before it is a representation problem. The network may have the right shape and still be untrainable because gradients arrive enormous, tiny, or wildly uneven.</p></div><div class="panel"><h4>What normalization really buys</h4><p>Normalization does not add knowledge. It makes the <b>geometry of learning</b> steadier, so one learning rate can work across layers and training steps.</p><p>Pre-norm modern decoders normalize before attention and MLP, leaving the residual stream as a comparatively clean highway. That small placement choice made very deep Transformers much easier to train.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -505,6 +517,7 @@
           <div class="row"><b>Weight decay</b><div><code>shrink weights slightly</code><span>A gentle pull toward zero each step. Keeps weights from growing without purpose; a regularizer in disguise.</span></div></div>
         </div>
       </div>
+    <div class="deep-explain"><div class="panel"><h4>Initialization is signal budgeting</h4><p>Think of each layer as passing a baton. Too small and the signal fades before the output. Too large and it saturates or explodes. Xavier and He initialization choose weight variance from fan-in and fan-out so activation variance stays roughly constant.</p><p>Randomness matters for a second reason: identical neurons receive identical gradients and remain clones forever. Symmetry must be broken before learning can specialize units.</p></div><div class="panel"><h4>Why Adam feels easier</h4><p>SGD uses one step size for every weight. Adam estimates each weight’s recent gradient scale and normalizes by it, so rare but important features can move while noisy frequent features are damped.</p><p>The price is memory and tuning: two optimizer states per parameter, plus warmup, decay, betas and weight decay. Adam is not magic. It is adaptive bookkeeping.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -518,6 +531,7 @@
         <p class="small" id="epochnote"></p>
         <p class="small">Defences: more data, dropout (randomly silencing units during training), weight decay, early stopping. Language models mostly use the first: so much text that one epoch already takes weeks, and memorisation is rarely the binding problem.</p>
       </div>
+    <div class="deep-explain"><div class="panel wide"><h4>The core distinction</h4><p><b>Training loss asks:</b> can the model fit examples it has already seen? <b>Validation loss asks:</b> did it learn a rule that transfers to examples it has not seen? Overfitting is the gap between those answers growing.</p><p>A model can memorize by using capacity to carve tiny exceptions around individual points. The boundary looks perfect on the training set and arbitrary everywhere else. Generalization is the opposite: the simplest pattern that still explains the data.</p></div><div class="panel"><h4>Three knobs, one tension</h4><ul><li><b>Capacity:</b> more units and depth can represent sharper boundaries.</li><li><b>Data:</b> more examples leave fewer places for exceptions to hide.</li><li><b>Training time:</b> early epochs usually learn broad structure; late epochs can polish noise.</li></ul><p>Underfitting is too little capacity or training. Overfitting is capacity spent on accidents of the sample.</p></div><div class="panel"><h4>Why each defence works</h4><ul><li><b>More data</b> makes memorization harder and the true pattern cheaper.</li><li><b>Dropout</b> prevents co-adaptation by forcing redundant pathways.</li><li><b>Weight decay</b> prefers smaller, smoother solutions unless data really demands large weights.</li><li><b>Early stopping</b> keeps the broad pattern before noise fitting dominates.</li></ul></div><div class="panel wide"><h4>The LLM version</h4><p>Frontier pretraining is usually data-limited in a different way: models may see most tokens once, so classic epoch overfitting is less central. The related risks are <b>memorization, contamination and distribution mismatch</b>. A benchmark score can rise because the model saw the test, memorized near-duplicates, or learned the benchmark style rather than the underlying skill.</p><p>That is why held-out data only counts if it is genuinely held out, and why fresh, private, behaviour-level evals matter.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -533,6 +547,7 @@
         </div>
       </div>
       <div class="takeaway">A Transformer is not a different species. <b>It is this chapter, arranged cleverly and scaled hard.</b></div>
+    <div class="deep-explain"><div class="panel"><h4>Read the Transformer as composition</h4><p>Attention is the only genuinely new mixing operation. Embeddings turn symbols into vectors, MLPs transform each vector, norms stabilize scale, residuals preserve information, and backprop trains the whole assembly.</p><p>If a Transformer component feels mysterious, ask which Chapter 1 job it is doing: <b>represent, mix, bend, stabilize, or learn</b>.</p></div><div class="panel"><h4>Where parameters and compute go</h4><p>Attention moves information between tokens, but MLP matrices usually hold most parameters. That is why feed-forward width is a major capacity dial, while attention variants often target memory and sequence cost.</p><p>The split matters for intuition: <b>attention decides what to look at; the MLP decides what to make of it</b>.</p></div></div>
     </section>
   </div>
 
@@ -542,6 +557,7 @@
       <h3>Back of the envelope: networks</h3>
       <p class="lead">Four estimates cover most arguments about neural networks. Each fits on a napkin:</p>
 <div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A 784→256 layer (MNIST pixels to hidden) is about 200k weights. A 4096→11008 Transformer MLP matrix is 45M. Count matrices, ignore biases, you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
+    <div class="deep-explain"><div class="panel"><h4>Why napkin math works</h4><p>Most architecture arguments reduce to counting matrix entries and matrix multiplies. Biases, norms and embeddings matter, but dense matrices dominate once width is large.</p><p>Use estimates to reject impossible claims quickly. If the bytes do not fit, the FLOPs do not fit, or the tokens are not there, no clever implementation detail rescues the plan.</p></div><div class="panel"><h4>The three budgets</h4><ul><li><b>Parameters</b> set storage and much of capacity.</li><li><b>Tokens</b> set how much evidence training can extract.</li><li><b>FLOPs</b> set how much of that evidence the hardware can process.</li></ul><p>Good scaling is balancing all three, not maximizing one.</p></div></div>
     </section>
 
 

@@ -241,6 +241,17 @@
     .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
     .resource-type, .paper-year { padding-top:0; }
   }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
 </style>
 </head>
 <body>
@@ -423,6 +434,7 @@ Encoding new text: apply merges in rank order.</div>
         <p class="small">The tokenizer is frozen before model training and shipped with the model. Change the tokenizer and every embedding row means something else. They are a matched pair for life.</p>
       </div>
       <div class="takeaway">A tokenizer is a <b>learned compression scheme</b>, trained on frequency, then fixed forever.</div>
+    <div class="deep-explain"><div class="panel"><h4>BPE is learned compression</h4><p>Frequent pairs become single symbols because they save sequence length. The vocabulary is therefore a fossil record of the training corpus: common words, code fragments and markup get short codes; rare strings stay expensive.</p><p>The tokenizer is trained before the model and then frozen, so its biases become part of the model’s world.</p></div><div class="panel"><h4>Merges are order, not just vocabulary</h4><p>Knowing the final pieces is not enough. Merge rank decides how a new string is segmented when several splits are possible.</p><p>That is why two tokenizers with similar vocabularies can produce different token counts and different failure modes.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -437,6 +449,7 @@ Encoding new text: apply merges in rank order.</div>
         <div class="bigstats" id="econstats"></div>
         <p class="small">For a 7B model (d = 4096), moving V from 32k to 128k adds about 400M embedding parameters. That is real money, but it shortens sequences, improves multilingual coverage, and speeds generation. Llama 3 made exactly that trade. Small models feel it most: GPT-2’s 50k×768 embedding is a large share of its 124M parameters.</p>
       </div>
+    <div class="deep-explain"><div class="panel"><h4>Bigger vocabulary, shorter sequences</h4><p>A larger vocabulary spends parameters on embedding and output rows to buy fewer tokens per document. Fewer tokens mean less attention and MLP work per character.</p><p>The optimum depends on width, data mix and serving cost. Vocabulary is an economic choice, not a purity contest.</p></div><div class="panel"><h4>The hidden tax</h4><p>Rare tokens get fewer training updates. A huge vocabulary can contain many undertrained rows, while a small vocabulary forces longer sequences and harder composition.</p><p>Good tokenizers balance compression against statistical support.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -453,6 +466,7 @@ Encoding new text: apply merges in rank order.</div>
         </div>
         <p class="small">Same text, different tokenizers, different counts, sometimes 2× apart. A token budget or price quote means little unless it names the tokenizer.</p>
       </div>
+    <div class="deep-explain"><div class="panel"><h4>Family resemblance</h4><p>Most modern tokenizers are byte-level BPE or close relatives. Differences in corpus mix show up as different strengths: code, multilingual text, numbers, whitespace and special formats.</p><p>Never compare token counts across models without naming the tokenizer.</p></div><div class="panel"><h4>What to check in practice</h4><ul><li>Tokens per word in your language and domain.</li><li>Digit chunking for arithmetic.</li><li>Whitespace and indentation handling for code.</li><li>Special-token and chat-template behaviour.</li></ul></div></div>
     </section>
 
     <section class="deepsec">
@@ -468,6 +482,7 @@ Encoding new text: apply merges in rank order.</div>
         <div id="chatview"></div>
         <p class="small">This is why “the model ignored my system prompt” and prompt-injection are token-level stories: if user text can emit the role markers, it can forge a turn. APIs therefore strip or escape special tokens in user input. The boundary is enforced at the tokenizer.</p>
       </div>
+    <div class="deep-explain"><div class="panel"><h4>Structure needs reserved symbols</h4><p>Role markers and end tokens are control signals. If ordinary user text could forge them freely, the model could not distinguish instruction from content.</p><p>Chat templates are therefore part of the model interface, not cosmetic formatting.</p></div><div class="panel"><h4>Why templates break models</h4><p>A model trained with one template may behave poorly with another because the special-token pattern is part of what it learned. Correct weights with the wrong wrapper can look like a much weaker model.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -482,6 +497,7 @@ Encoding new text: apply merges in rank order.</div>
         </div>
       </div>
       <div class="takeaway">The tokenizer is how the model senses text. Its quirks are not cosmetic. They shape what can be perceived, counted, cached and billed.</div>
+    <div class="deep-explain"><div class="panel"><h4>Pieces create blind spots</h4><p>The model does not naturally see letters inside a token. Spelling, reversal and character counting require it to infer sub-token structure from training.</p><p>Many apparent reasoning failures are representation failures at the input boundary.</p></div><div class="panel"><h4>Glitch tokens are data holes</h4><p>A token can exist in the vocabulary while almost never appearing in training. Its embedding stays near initialization, so the model has no stable meaning for it.</p><p>Vocabulary coverage is not the same as learned coverage.</p></div></div>
     </section>
   </div>
 

@@ -243,6 +243,17 @@
     .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
     .resource-type, .paper-year { padding-top:0; }
   }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
 </style>
 </head>
 <body>
@@ -417,6 +428,7 @@
         <div class="row"><b>fp8</b><div><code>8-bit, carefully</code><span>Newer GPUs multiply in fp8. Scaling factors per tensor keep values in range. Frontier runs use it; the loss curve is the referee.</span></div></div>
         <div class="row"><b>Master weights</b><div><code>fp32 copy for updates</code><span>Tiny nudges would vanish in 16-bit rounding, so the optimizer updates an fp32 copy and casts down for compute.</span></div></div>
       </div></div>
+    <div class="deep-explain"><div class="panel"><h4>Precision is an error budget</h4><p>bf16 keeps fp32-like range with fewer mantissa bits. Training tolerates that noise because gradients are already stochastic and weights update in small steps.</p><p>fp8 needs scaling because its range is narrow. The art is keeping values representable without losing the small updates that matter.</p></div><div class="panel"><h4>Master weights still matter</h4><p>Many mixed-precision setups keep fp32 master weights or optimizer state while computing in bf16. The visible matrix multiply is low precision; the bookkeeping often is not.</p><p>Memory estimates that count only bf16 weights understate training by a lot.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -428,6 +440,7 @@
         <div class="row"><b>Pipeline</b><div><code>split the layers</code><span>GPU 1 runs layers 1 to 8, GPU 2 the next chunk. Micro-batches keep everyone busy, bubbles permitting.</span></div></div>
         <div class="row"><b>Checkpointing</b><div><code>save everything, often</code><span>Weights plus optimizer state, terabytes at frontier scale. Hardware fails weekly; checkpoints turn disasters into delays.</span></div></div>
       </div></div>
+    <div class="deep-explain"><div class="panel"><h4>Each parallel axis cuts a different thing</h4><ul><li><b>Data parallel</b> cuts examples.</li><li><b>Tensor parallel</b> cuts matrices.</li><li><b>Pipeline parallel</b> cuts layers.</li><li><b>Sequence/context parallel</b> cuts positions.</li></ul><p>Real runs combine axes and pay communication at every boundary.</p></div><div class="panel"><h4>Communication is the tax</h4><p>Gradient averaging, activation transfers and attention exchanges can dominate if the cut is wrong. The best layout keeps fast links inside the node and slower links between nodes carrying less traffic.</p><p>Scaling is a networking problem wearing a math costume.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -439,6 +452,7 @@
         <div class="row"><b>Silent data bugs</b><div><code>loss looks fine, model is wrong</code><span>Duplicated documents, leaked test data, broken shuffling. The curve will not warn you; evals and data audits might.</span></div></div>
       </div></div>
       <div class="takeaway">Training at scale is mostly <b>keeping one loop healthy for months</b> while hardware, data and numerics try to kill it.</div>
+    <div class="deep-explain"><div class="panel"><h4>Spikes are information</h4><p>A loss spike can come from a bad batch, unstable precision, a learning rate that is too high for the current curvature, or data corruption. The shape of recovery tells you which.</p><p>Checkpoint rollback is not failure. It is part of operating a system too large to restart casually.</p></div><div class="panel"><h4>Silent failures are worse</h4><p>NaNs announce themselves. Wrong data order, duplicated shards, leaking eval data and broken masks can produce a healthy-looking loss curve and a worse model.</p><p>Training quality depends on data and eval hygiene as much as optimizer choice.</p></div></div>
     </section>
   </div>
 
@@ -456,6 +470,7 @@
         <div class="row"><b>Steps vs tokens</b><div><code>tokens = steps × batch</code><span>The identity tying it together. Halve the batch and you double the updates for the same data, at noisier gradients. Every recipe is a point in this triangle: batch, rate, steps.</span></div></div>
       </div></div>
       <div class="takeaway">Tune them as a system: <b>batch sets the noise, learning rate sets the step, epochs set the repetition, compute sets the budget.</b></div>
+    <div class="deep-explain"><div class="panel"><h4>One identity governs the dials</h4><p><b>Tokens = steps × batch tokens.</b> If compute is fixed, larger batches mean fewer optimizer updates. Smaller batches mean more updates with noisier gradients.</p><p>Learning rate decides how far each update moves. Epochs decide how often the same evidence is reused.</p></div><div class="panel"><h4>How to reason in practice</h4><ul><li>Loss noisy and unstable: batch up or learning rate down.</li><li>Loss smooth but slow: learning rate up, with warmup.</li><li>Validation worsening while training improves: repetition or memorization.</li><li>Both losses plateau high: capacity, data quality or objective mismatch.</li></ul></div></div>
     </section>
 
 
