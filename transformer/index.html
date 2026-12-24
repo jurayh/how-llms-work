@@ -1415,9 +1415,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
   }
 
   function renderPos() {
-    var ps = document.getElementById("fieldctxslider").addEventListener("input", function (e) { save({ fieldctxix:+e.target.value }); });
-  document.getElementById("fieldbatchslider").addEventListener("input", function (e) { save({ fieldbatchix:+e.target.value }); });
-  document.getElementById("posslider"); if (+ps.value !== S.pos) ps.value = S.pos;
+    var ps = document.getElementById("posslider"); if (+ps.value !== S.pos) ps.value = S.pos;
     document.getElementById("poslabel").textContent = "position "+S.pos;
     var rows = "";
     for (var pair = 0; pair < 8; pair++) {
@@ -1695,7 +1693,9 @@ else if (a === "fullnext") save({ fullstep: Math.min(S.fullstep+1, FULLGUIDE.len
       else save({ kvctx: KVCTXS[+e.target.value] });
     });
   });
-document.getElementById("posslider").addEventListener("input", function (e) { save({ pos:+e.target.value }); });
+document.getElementById("fieldctxslider").addEventListener("input", function (e) { save({ fieldctxix:+e.target.value }); });
+  document.getElementById("fieldbatchslider").addEventListener("input", function (e) { save({ fieldbatchix:+e.target.value }); });
+  document.getElementById("posslider").addEventListener("input", function (e) { save({ pos:+e.target.value }); });
   document.getElementById("parslider").addEventListener("input", function (e) { save({ parix:+e.target.value }); });
   document.getElementById("lensslider").addEventListener("input", function (e) { save({ lens:+e.target.value }); });
   document.getElementById("atttempslider").addEventListener("input", function (e) { save({ atttemp:+e.target.value }); });
