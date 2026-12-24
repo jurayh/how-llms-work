@@ -646,7 +646,14 @@
     else if (a === "tasknext") save({ task: Math.min(S.task+1, TOKENS.length-1) });
     else if (a === "taskreset") save({ task:0 });
     else if (a === "sched") save({ sched:v });
-    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+    if (a === "goto" || a === "next" || a === "prev") {
+      var tourNav = document.getElementById("stepnav");
+      if (tourNav && window.scrollTo) {
+        var offset = window.innerWidth <= 640 ? 132 : 92;
+        var target = tourNav.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top:Math.max(0,target), behavior:"smooth" });
+      }
+    }
   });
   [["pslider","p"],["batchslider","batch"],["flopsslider","flops"]].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener("input", function (e) {

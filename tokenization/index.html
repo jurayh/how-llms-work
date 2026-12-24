@@ -771,7 +771,14 @@ Encoding new text: apply merges in rank order.</div>
     else if (a === "bpereset") save({ bpe: 0 });
     else if (a === "case") save({ case:v });
     else if (a === "chat") { var c = Object.assign({}, S.chat); c[v] = !c[v]; save({ chat:c }); }
-    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+    if (a === "goto" || a === "next" || a === "prev") {
+      var tourNav = document.getElementById("stepnav");
+      if (tourNav && window.scrollTo) {
+        var offset = window.innerWidth <= 640 ? 132 : 92;
+        var target = tourNav.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top:Math.max(0,target), behavior:"smooth" });
+      }
+    }
   });
   [["vocabslider","vocabix"],["billtokslider","billtok"],["billpriceslider","billprice"],
    ["econVslider","econV"],["econDslider","econD"]].forEach(function (pair) {

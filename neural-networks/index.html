@@ -1123,7 +1123,14 @@
     else if (a === "pgstep") { for (var i=0;i<50;i++) pgEpoch(); pgEval(); pgDraw(); }
     else if (a === "pgreset") { pg.training=false; save({ pgseed:S.pgseed+1 }); pgInitWeights(); renderPlayground(); }
     else if (a === "pgpoints") { pg.training=false; save({ pgseed:S.pgseed+1 }); pgMakePoints(); pgInitWeights(); renderPlayground(); }
-    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+    if (a === "goto" || a === "next" || a === "prev") {
+      var tourNav = document.getElementById("stepnav");
+      if (tourNav && window.scrollTo) {
+        var offset = window.innerWidth <= 640 ? 132 : 92;
+        var target = tourNav.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top:Math.max(0,target), behavior:"smooth" });
+      }
+    }
   });
   [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],
    ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"],["depthslider","depth"],["widthslider","width"],["inslider","inx"]

@@ -1684,7 +1684,14 @@ else if (a === "fullnext") save({ fullstep: Math.min(S.fullstep+1, FULLGUIDE.len
       for (var i = 0; i < scaled.length; i++) { r -= scaled[i][1]; if (r <= 0) { pick = scaled[i][0]; break; } }
       save({ sampled: pick.charAt(0) === "…" ? "mat" : pick });
     }
-    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+    if (a === "goto" || a === "next" || a === "prev") {
+      var tourNav = document.getElementById("stepnav");
+      if (tourNav && window.scrollTo) {
+        var offset = window.innerWidth <= 640 ? 132 : 92;
+        var target = tourNav.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top:Math.max(0,target), behavior:"smooth" });
+      }
+    }
   });
   document.getElementById("layerslider").addEventListener("input", function (e) { save({ layer:+e.target.value }); });
 [["tslider","tix"],["headslider","headix"],["kvctxslider",null],["batchslider","batch"]].forEach(function (pair) {
