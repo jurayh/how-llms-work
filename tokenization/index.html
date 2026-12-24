@@ -394,6 +394,21 @@ Encoding new text: apply merges in rank order.</div>
     </section>
   </div>
 
+
+  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>How we got tokens</h2>
+    <p class="intro">Tokenization is older than neural networks. It is compression, borrowed:</p>
+<div class="card"><div class="shapes"><div class="row"><b>1994</b><div><code>Byte pair encoding</code><span>Philip Gage proposes BPE as a data compression trick: repeatedly replace the most frequent pair with a new symbol. Nobody is thinking about language models.</span></div></div><div class="row"><b>2016</b><div><code>BPE meets translation</code><span>Sennrich et al. apply BPE to neural machine translation and rare words stop being a wall. Subwords become the standard input unit.</span></div></div><div class="row"><b>2018</b><div><code>WordPiece and SentencePiece</code><span>BERT uses WordPiece, a likelihood-flavoured cousin. SentencePiece treats text as raw bytes with a space marker, no language-specific pre-splitting. Llama still uses it.</span></div></div><div class="row"><b>2019</b><div><code>Byte-level BPE</code><span>GPT-2 runs BPE over bytes, so any text at all can be encoded, emoji and typos included. Vocabulary 50,257. No unknown token, ever.</span></div></div><div class="row"><b>2023</b><div><code>Vocabularies grow up</code><span>GPT-4 around 100k, Llama 3 at 128k. Bigger vocabularies shorten sequences and help other languages, at the price of a fatter embedding table.</span></div></div></div></div>
+  </div>
+
+  <div class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope: tokens</h2>
+    <p class="intro">The conversions worth carrying:</p>
+<div class="card"><div class="shapes"><div class="row"><b>English</b><div><code>1 token ≈ 4 characters ≈ ¾ word</code><span>A page of text is about 500 tokens. A novel is roughly 100k to 150k. A 128k context holds about a novel.</span></div></div><div class="row"><b>Code and JSON</b><div><code>1 token ≈ 2 to 3 characters</code><span>Punctuation and indentation chop finely. Budget double the tokens for structured text.</span></div></div><div class="row"><b>Embedding cost</b><div><code>V × d parameters</code><span>128k vocab at d=4096 is 524M parameters, about 1 GB at fp16, before layer one. Vocabulary is not free.</span></div></div><div class="row"><b>The bill</b><div><code>tokens × price per token</code><span>At $2.50 per million input tokens, a 100k-token document costs 25 cents to read once. A million users doing that daily is $250k a day. Context is a budget line.</span></div></div><div class="row"><b>Training data</b><div><code>15T tokens ≈ 60 TB of text</code><span>At 4 characters per token. The whole training set fits on a shelf of drives; the compute to read it once is the expensive part.</span></div></div></div></div><div class="takeaway">Count in tokens, <b>budget in tokens</b>, and remember characters are not the unit the model pays in.</div>
+  </div>
+
   <p class="fineprint">Token splits and counts here are illustrations in the style of modern BPE tokenizers, not output from a specific one; appendix figures use real vocabulary sizes. Further reading: Sennrich et al., <i>Neural Machine Translation of Rare Words with Subword Units</i> (2016); Karpathy’s <i>Let’s build the GPT Tokenizer</i>; OpenAI’s tiktoken; Hugging Face’s tokenizer course chapter.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer</a></p>
 </div>
 <script>

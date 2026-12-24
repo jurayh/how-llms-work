@@ -616,6 +616,21 @@
       <div class="takeaway">Positional encoding is the model’s sense of order: <b>a barcode per position, added to (or rotated into) every note</b>, so “dog bites man” and “man bites dog” stop looking the same.</div>
     </section>
 
+
+  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>How we got the Transformer</h2>
+    <p class="intro">Each step fixed a named problem with the previous design. That pattern is the whole chapter in miniature:</p>
+<div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 4 and 5 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
+  </div>
+
+  <div class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope: Transformers</h2>
+    <p class="intro">The estimates worth carrying in your head:</p>
+<div class="card"><div class="shapes"><div class="row"><b>Params per layer</b><div><code>about 12 · d²</code><span>Attention is 4 matrices of d×d, the MLP about 8d² with a 4d hidden layer. d=4096, 32 layers: 12·4096²·32, about 6.4B, plus embeddings. That is a 7B model.</span></div></div><div class="row"><b>Where params live</b><div><code>MLP about 2/3</code><span>Feed-forward matrices hold roughly twice the weights of attention. When people say a model knows something, it mostly lives there.</span></div></div><div class="row"><b>Attention cost</b><div><code>T² scores per head</code><span>Context 4k means 16M scores per head per layer. Context 128k means 16B. That square is why long context is an engineering saga.</span></div></div><div class="row"><b>KV cache</b><div><code>2 · layers · KV heads · d_head · T</code><span>Bytes per token at fp16: a 7B GQA model is about 128 KB per token. A 32k context for one user is about 4 GB of cache. Batch 32 users, 128 GB. Serving is a memory problem.</span></div></div><div class="row"><b>Decode speed</b><div><code>bandwidth ÷ model bytes</code><span>Generating one token streams the whole model past the cores. 14 GB of weights on a 2 TB/s GPU caps you near 140 tokens per second, whatever the FLOPs say.</span></div></div></div></div><div class="takeaway">Architecture in one line: <b>12d² per layer, T² attention, memory-bound decoding.</b></div>
+  </div>
+
   <p class="fineprint">All numbers here are hand-set illustrations, chosen to show the shape of the mechanism. In a real model every vector, weight and probability is learned from data. Further reading: <i>Attention Is All You Need</i> (Vaswani et al., 2017), Jay Alammar’s <i>The Illustrated Transformer</i>, Stanford CS224N Lecture 8, Princeton COS 484 Lecture 9, CMU 11-711 on decoding, and MIT 6.5940 Lecture 12, the university decks this deep dive borrows its patterns from.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 

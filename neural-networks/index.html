@@ -415,6 +415,14 @@
     </section>
   </div>
 
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 5 · Numbers to carry</p>
+      <h3>Back of the envelope: networks</h3>
+      <p class="lead">Four estimates cover most arguments about neural networks. Each fits on a napkin:</p>
+<div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A 784→256 layer (MNIST pixels to hidden) is about 200k weights. A 4096→11008 Transformer MLP matrix is 45M. Count matrices, ignore biases, you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
+    </section>
+
   <p class="fineprint">Numbers here are hand-set illustrations. Further reading: 3Blue1Brown’s <i>Neural Networks</i> series; Michael Nielsen’s <i>Neural Networks and Deep Learning</i>; Karpathy’s <i>micrograd</i> and <i>makemore</i> videos, which build backprop and embeddings from scratch.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer →</a></p>
 </div>
 <script>
