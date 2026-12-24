@@ -80,6 +80,8 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/) (Course notes, Stanford CS231n): The chain rule as local gradients flowing through a computation graph, with worked examples.
 - [micrograd](https://github.com/karpathy/micrograd) (Code, Andrej Karpathy): Build a tiny autograd engine and a neural network library from scratch.
 - [Multilayer Perceptrons](https://d2l.ai/chapter_multilayer-perceptrons/index.html) (Book, Dive into Deep Learning): Activations, initialization, dropout and training, with runnable PyTorch code.
+- [Understanding Neural Network, Visually](https://visualrambling.space/neural-network/) (Interactive, Visual Rambling): A visual-first walk through neurons, layers and learning.
+- [Neural Networks: A Visual Introduction](https://mlu-explain.github.io/neural-networks/) (Interactive, MLU-Explain): Computational graphs, activations, step-by-step backpropagation and a trainable network.
 
 **Landmark papers**
 
