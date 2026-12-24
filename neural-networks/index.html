@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1: Neural Networks · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 1: neurons, weights, feed-forward layers, activations, loss, backpropagation, normalization and embeddings.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:flex; gap:6px; margin:26px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · Neural Networks</span></div>
+    <h1>Before the Transformer, <em>the network.</em></h1>
+    <p class="sub">Every part of a language model is built from one humble machine: numbers in, weighted sums, a bend, numbers out, and a way to learn from being wrong. Learn this chapter and the Transformer becomes an arrangement of familiar parts.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Weigh</b></div>
+      <div class="m2"><small>II</small><b>Bend</b></div>
+      <div class="m3"><small>III</small><b>Learn</b></div>
+    </div>
+    <p style="margin:12px 0 0"><a class="deeplink" href="#deep">Appendix · The deep dive ↓</a></p>
+  </header>
+
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="progress"><div id="progressbar"></div></div>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · One neuron</p>
+    <h2>A neuron is a weighted vote</h2>
+    <p class="lead">Each input gets a weight: how much it counts, and in which direction. Add them up, add a bias, pass through a bend. That is the whole unit. Turn the knobs:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Input 1 (say, “sounds like rain”)</span><span id="nx1label"></span></div>
+      <input type="range" id="nx1" min="-1" max="1" step="0.1" aria-label="Input 1">
+      <div class="sliderlab"><span>Weight 1</span><span id="nw1label"></span></div>
+      <input type="range" id="nw1" min="-2" max="2" step="0.1" aria-label="Weight 1">
+      <div class="sliderlab"><span>Input 2 (“sky is clear”)</span><span id="nx2label"></span></div>
+      <input type="range" id="nx2" min="-1" max="1" step="0.1" aria-label="Input 2">
+      <div class="sliderlab"><span>Weight 2</span><span id="nw2label"></span></div>
+      <input type="range" id="nw2" min="-2" max="2" step="0.1" aria-label="Weight 2">
+      <div class="formula" id="neuronformula"></div>
+      <div class="bars" id="neuronbars"></div>
+      <p class="small">Weights are the knowledge. Inputs change every example; weights are what training adjusts and what the model keeps. A big model is mostly a very large pile of these numbers.</p>
+    </div>
+    <div class="takeaway">One neuron draws one line through the input space: this side yes, that side no. <b>Everything else is composition.</b></div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · Feed forward</p>
+    <h2>Layers of votes, feeding forward</h2>
+    <p class="lead">Stack neurons into a layer, feed its outputs into the next layer, repeat. Information flows one way, input to output. That is a feed-forward network, and it is also the MLP inside every Transformer block. Add hidden units and watch it fit a curve:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Hidden units</span><span id="unitslabel"></span></div>
+      <input type="range" id="unitsslider" min="0" max="5" step="1" aria-label="Hidden units">
+      <div class="actplot" id="fitplot"></div>
+      <p class="small" id="fitnote"></p>
+    </div>
+    <div class="takeaway">Each hidden unit adds one bend to the function. Enough bends, arranged in layers, can approximate almost anything. <b>Width is bends per layer; depth is bends on bends.</b></div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · The bend</p>
+    <h2>Without a bend, depth is fake</h2>
+    <p class="lead">Weighted sums of weighted sums are still just a weighted sum. The activation function, the bend, is what makes layers worth stacking. Compare the classics:</p>
+    <div class="card">
+      <div class="seg" id="actseg">
+        <button data-action="act" data-val="relu">ReLU</button>
+        <button data-action="act" data-val="sigmoid">Sigmoid</button>
+        <button data-action="act" data-val="tanh">Tanh</button>
+        <button data-action="act" data-val="none">No bend</button>
+      </div>
+      <div class="actplot" id="actplot"></div>
+      <div class="sliderlab"><span>Input x</span><span id="actxlabel"></span></div>
+      <input type="range" id="actxslider" min="-3" max="3" step="0.1" aria-label="Activation input">
+      <div class="partdetail" id="actdetail"></div>
+    </div>
+    <div class="takeaway">ReLU won by being simple and keeping gradients alive. Its smooth cousins GELU and SiLU run the Transformer chapter.</div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · Loss &amp; descent</p>
+    <h2>Learning is rolling downhill</h2>
+    <p class="lead">The loss is one number: how wrong the model is. Training nudges every weight a little in the direction that reduces it. The learning rate is the step size. Too small crawls, too big bounces out:</p>
+    <div class="card">
+      <div class="sliderlab"><span>Learning rate</span><span id="lrlabel"></span></div>
+      <input type="range" id="lrslider" min="0" max="4" step="1" aria-label="Learning rate">
+      <div class="actplot" id="lossplot"></div>
+      <p class="small" id="lossnote"></p>
+      <div class="btnrow">
+        <button class="btn primary" data-action="gdstep">Take a step</button>
+        <button class="btn" data-action="gdreset">Reset</button>
+      </div>
+    </div>
+    <div class="takeaway">Gradient descent is the engine under all of it. <b>Every weight, every step, slightly less wrong.</b></div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Backpropagation</p>
+    <h2>Blame, assigned fairly</h2>
+    <p class="lead">To nudge millions of weights, you need to know how much each one contributed to the error. Backpropagation computes exactly that, reusing work layer by layer from the output back to the input. Walk it:</p>
+    <div class="card">
+      <div id="bpview"></div>
+      <p class="small" id="bpnote"></p>
+      <div class="btnrow">
+        <button class="btn primary" data-action="bpnext" id="bpnext">Next step</button>
+        <button class="btn" data-action="bpreset">Reset</button>
+      </div>
+    </div>
+    <div class="takeaway">Backprop is just the chain rule, organised. <b>Forward computes the guess; backward computes the blame; descent applies the fix.</b></div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · Embeddings</p>
+    <h2>Words become places</h2>
+    <p class="lead">An embedding is a lookup table: each token id picks a row of numbers, and those rows are weights too, trained like everything else. Similar words end up in similar places. Tap a word:</p>
+    <div class="card">
+      <div class="chips" id="embchips"></div>
+      <div class="map" id="embmap" style="margin-top:14px"></div>
+      <p class="small" id="embnote"></p>
+      <div class="formula">king − man + woman ≈ queen</div>
+      <p class="small">Directions carry meaning: the step from man to king is roughly the step from woman to queen. Embeddings live in this chapter, not their own, because they are simply the network’s input layer for symbols. Tokenization (Chapter 3) decides the pieces; embeddings give each piece its starting place.</p>
+    </div>
+    <div class="takeaway">Now the Transformer should look less alien: <b>embeddings in, feed-forward blocks, norms, attention as one more weighted vote, all trained by backprop.</b></div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <div class="deep" id="deep">
+    <p class="kicker">Appendix</p>
+    <h2>The deep dive: training machinery</h2>
+    <p class="intro">Normalization, initialization, optimizers, overfitting, and how each piece shows up inside a Transformer.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · Normalization</p>
+      <h3>Keep the numbers tame</h3>
+      <p class="lead">Deep stacks drift: activations grow or shrink layer by layer until training stalls. Normalization rescales them back to a sane range. Drag the drift:</p>
+      <div class="card">
+        <div class="sliderlab"><span>Scale drift per layer</span><span id="driftlabel"></span></div>
+        <input type="range" id="driftslider" min="0" max="4" step="1" aria-label="Scale drift">
+        <div class="bars" id="driftbars"></div>
+        <p class="small"><b>LayerNorm</b> normalises each token’s vector to mean 0, variance 1, then applies a learned scale and shift. <b>RMSNorm</b>, the modern default, skips the mean and just rescales by root-mean-square: cheaper, works as well. <b>BatchNorm</b>, the older CNN-era cousin, normalises across the batch instead, which suits images better than sequences. In the Transformer figure, “Add &amp; Norm” is exactly this, after every sub-layer.</p>
+      </div>
+      <div class="takeaway">Normalization is plumbing, and plumbing decides whether depth trains at all.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Initialization &amp; optimizers</p>
+      <h3>Start sane, step smart</h3>
+      <div class="card">
+        <div class="shapes">
+          <div class="row"><b>Init</b><div><code>small random weights</code><span>All zeros would make every neuron identical forever. Random breaks symmetry; scale is chosen so signals neither explode nor vanish (Xavier, He init).</span></div></div>
+          <div class="row"><b>SGD</b><div><code>w −= lr · gradient</code><span>The plain downhill step, usually with momentum: keep some velocity so noisy gradients average out.</span></div></div>
+          <div class="row"><b>Adam</b><div><code>per-weight step sizes</code><span>Tracks each weight’s gradient history and adapts its step. The default for Transformers, with warmup and decay schedules around it.</span></div></div>
+          <div class="row"><b>Weight decay</b><div><code>shrink weights slightly</code><span>A gentle pull toward zero each step. Keeps weights from growing without purpose; a regularizer in disguise.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Overfitting</p>
+      <h3>Memorising is not learning</h3>
+      <p class="lead">Train long enough on too little data and the network memorises the examples instead of the pattern. Drag the epochs:</p>
+      <div class="card">
+        <div class="sliderlab"><span>Training epochs</span><span id="epochlabel"></span></div>
+        <input type="range" id="epochslider" min="1" max="40" step="1" aria-label="Epochs">
+        <div class="bars" id="epochbars"></div>
+        <p class="small" id="epochnote"></p>
+        <p class="small">Defences: more data, dropout (randomly silencing units during training), weight decay, early stopping. Language models mostly use the first: so much text that one epoch already takes weeks, and memorisation is rarely the binding problem.</p>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · The bridge</p>
+      <h3>Where each piece lives in a Transformer</h3>
+      <div class="card">
+        <div class="shapes">
+          <div class="row"><b>Embeddings</b><div><code>input + output tables</code><span>Chapter 2 starts here. Positional encoding is added on top, explained in that chapter’s appendix.</span></div></div>
+          <div class="row"><b>Feed forward</b><div><code>the MLP block</code><span>Two or three weight matrices with a bend between, applied per token. Most of the parameters live here.</span></div></div>
+          <div class="row"><b>Attention</b><div><code>weighted votes, learned</code><span>Softmax weights over value vectors. A neuron’s vote, where the weights themselves depend on the input.</span></div></div>
+          <div class="row"><b>Normalization</b><div><code>Add &amp; Norm</code><span>RMSNorm before each sub-layer in modern models, keeping the residual stream tame.</span></div></div>
+          <div class="row"><b>Backprop</b><div><code>trains all of it</code><span>One loss, next-token prediction, gradients flowing through every matrix in this list.</span></div></div>
+        </div>
+      </div>
+      <div class="takeaway">A Transformer is not a different species. <b>It is this chapter, arranged cleverly and scaled hard.</b></div>
+    </section>
+  </div>
+
+  <p class="fineprint">Numbers here are hand-set illustrations. Further reading: 3Blue1Brown’s <i>Neural Networks</i> series; Michael Nielsen’s <i>Neural Networks and Deep Learning</i>; Karpathy’s <i>micrograd</i> and <i>makemore</i> videos, which build backprop and embeddings from scratch.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · The Transformer →</a></p>
+</div>
+<script>
+(function () {
+  var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
+                   act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
+                   drift:2, epochs:12 };
+  var S = Object.assign({}, defaults);
+  function save(patch) {
+    S = Object.assign({}, S, patch);
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      try { window.hatchWidget.setState(S); } catch (e) {}
+    }
+    render();
+  }
+  if (window.hatchWidget && window.hatchWidget.getState) {
+    try {
+      var got = window.hatchWidget.getState(defaults);
+      if (got && got.then) got.then(function (v) { if (v) { S = Object.assign({}, defaults, v); render(); } });
+      else if (got) S = Object.assign({}, defaults, got);
+    } catch (e) {}
+  }
+  window.addEventListener("hatch-widget-state", function (e) {
+    if (e.detail && e.detail.state) { S = Object.assign({}, defaults, e.detail.state); render(); }
+  });
+  var STEPNAMES = ["Neuron","Feed forward","Bend","Descent","Backprop","Embeddings"];
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function barHTML(word, p, cls, val) {
+    return '<div class="bar"><span class="word">'+esc(word)+'</span><span class="track"><span class="fill '+(cls||"")+'" style="display:block;width:'+Math.round(Math.min(1,Math.max(0,p))*100)+'%"></span></span><span class="pct">'+(val!==undefined?val:Math.round(p*100)+"%")+'</span></div>';
+  }
+  var UNITS = [1,2,4,8,16,64];
+  var ACTS = {
+    relu:{name:"ReLU", f:function(x){return Math.max(0,x);},
+      d:"<b>ReLU: max(0, x).</b> Off below zero, identity above. Cheap, sparse, and gradients flow undiminished on the active side. The default bend of the deep learning era."},
+    sigmoid:{name:"Sigmoid", f:function(x){return 1/(1+Math.exp(-x));},
+      d:"<b>Sigmoid: squashes to (0, 1).</b> Lovely for probabilities, painful in deep stacks: far from zero the curve is flat, gradients vanish, and early layers stop learning."},
+    tanh:{name:"Tanh", f:function(x){return Math.tanh(x);},
+      d:"<b>Tanh: squashes to (−1, 1).</b> Zero-centred sigmoid cousin. Ruled the RNN era, same vanishing-gradient problem at the extremes."},
+    none:{name:"No bend", f:function(x){return x;},
+      d:"<b>No bend at all.</b> A straight line. Stack a hundred of these layers and the whole network is still one weighted sum. Depth without nonlinearity is decoration."}
+  };
+  var LRS = [0.02,0.08,0.25,0.7,1.6];
+  function gdPath(lr, steps) {
+    var x = -2.4, pts = [x];
+    for (var i = 0; i < steps; i++) { x = x - lr * 2 * x; pts.push(x); if (Math.abs(x) > 4) break; }
+    return pts;
+  }
+  var BPSTEPS = [
+    "Forward pass first: inputs flow through weights and bends to a guess. Say the guess is 0.9, the truth is 0.1, loss is large.",
+    "Start at the loss. How much would a tiny change in the output change the loss? That ratio is the first gradient.",
+    "Walk backwards one layer: each weight’s gradient is the blame arriving at its neuron, times the input it saw. The chain rule, applied locally.",
+    "Keep walking. Every layer hands blame to the one before, splitting it along the same connections the forward pass used.",
+    "Done: every weight now knows its share of the error. Gradient descent nudges each one against its gradient. Repeat on the next batch, millions of times."
+  ];
+  var EMBPTS = [["cat",24,30],["dog",34,40],["kitten",15,19],["king",72,24],["queen",82,34],["man",66,44],["woman",76,54],["rain",30,76],["storm",42,84],["code",84,80]];
+  var EMBNEAR = {cat:["dog","kitten"],dog:["cat"],kitten:["cat"],king:["queen","man"],queen:["king","woman"],man:["king","woman"],woman:["queen","man"],rain:["storm"],storm:["rain"],code:[]};
+  var DRIFTS = [0.7,0.9,1.0,1.15,1.4];
+
+  function render() {
+    document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
+      return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';
+    }).join("");
+    document.getElementById("progressbar").style.width = ((S.step+1)/6*100)+"%";
+    document.querySelectorAll("section.panel").forEach(function (p) {
+      p.classList.toggle("on", +p.dataset.panel === S.step);
+    });
+    document.getElementById("where").textContent = "Step "+(S.step+1)+" of 6";
+    document.getElementById("prevbtn").disabled = S.step === 0;
+    document.getElementById("nextbtn").textContent = S.step === 5 ? "Back to start ↺" : "Next →";
+
+    // 1 neuron
+    [["nx1",S.nx1],["nw1",S.nw1],["nx2",S.nx2],["nw2",S.nw2]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (Math.abs(+el.value - pair[1]) > 0.001) el.value = pair[1];
+      document.getElementById(pair[0]+"label").textContent = (+pair[1]).toFixed(1);
+    });
+    var z = S.nx1*S.nw1 + S.nx2*S.nw2 - 0.2;
+    var out = Math.max(0, z);
+    document.getElementById("neuronformula").textContent =
+      "z = "+S.nx1.toFixed(1)+"·"+S.nw1.toFixed(1)+" + "+S.nx2.toFixed(1)+"·"+S.nw2.toFixed(1)+" − 0.2 = "+z.toFixed(2)
+      +"   →   ReLU(z) = "+out.toFixed(2);
+    document.getElementById("neuronbars").innerHTML =
+      barHTML("Rain vote", out/2, "", out.toFixed(2))
+      + '<p class="small">'+(out > 0.5 ? "The neuron fires: take an umbrella." : out > 0 ? "Weak signal. Probably dry, not sure." : "Silent. The clear-sky evidence won, or the weights say ignore both.")+'</p>';
+
+    // 2 feed forward fit
+    var us = document.getElementById("unitsslider"); if (+us.value !== S.units) us.value = S.units;
+    var units = UNITS[S.units];
+    document.getElementById("unitslabel").textContent = units+" hidden unit"+(units>1?"s":"");
+    var W=400,H=200,pad=30;
+    function X(v){ return pad + (v+3)/6*(W-2*pad); }
+    function Y(v){ return H-26 - (v+1.4)/2.8*(H-48); }
+    var target=[], fit=[];
+    for (var v=-3; v<=3.001; v+=0.12) {
+      target.push(X(v).toFixed(1)+","+Y(Math.sin(v*1.4)*0.9).toFixed(1));
+      var y=0;
+      for (var u=0;u<units;u++) {
+        var c=-2.6+5.2*(units===1?0.5:u/(units-1));
+        y += Math.sin(c*1.4)*0.9 * Math.exp(-Math.pow(v-c,2)/(2*Math.pow(2.4/Math.sqrt(units),2)));
+      }
+      fit.push(X(v).toFixed(1)+","+Y(y*(units===1?0.55:0.92)).toFixed(1));
+    }
+    document.getElementById("fitplot").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curve fitting with hidden units">'
+      + '<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(W-pad)+'" y2="'+Y(0)+'" stroke="var(--border)"/>'
+      + '<polyline points="'+target.join(" ")+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>'
+      + '<polyline points="'+fit.join(" ")+'" fill="none" stroke="var(--coral)" stroke-width="3"/>'
+      + '<text x="'+(W-pad)+'" y="20" text-anchor="end" font-size="12" fill="var(--muted)">target (dashed) vs network</text></svg>';
+    document.getElementById("fitnote").textContent =
+      units <= 2 ? "One or two bends cannot follow this curve. The network is too simple for the pattern, whatever the weights."
+      : units <= 8 ? "Getting closer. Each unit covers one stretch of the curve, like tiles on a roof."
+      : "Plenty of bends. Now the risk flips: with little data, extra units memorise noise instead of pattern. See the appendix on overfitting.";
+
+    // 3 activations
+    document.querySelectorAll("#actseg button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.val === S.act);
+    });
+    var xs = document.getElementById("actxslider");
+    if (Math.abs(+xs.value - S.actx) > 0.001) xs.value = S.actx;
+    document.getElementById("actxlabel").textContent = "x = "+(+S.actx).toFixed(1);
+    var pts=[];
+    for (var v2=-3; v2<=3.001; v2+=0.1) pts.push(X(v2).toFixed(1)+","+Y(Math.max(-1.35,Math.min(1.35,ACTS[S.act].f(v2)*0.45))).toFixed(1));
+    var fx = ACTS[S.act].f(S.actx);
+    document.getElementById("actplot").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activation curve">'
+      + '<line x1="'+pad+'" y1="'+Y(0)+'" x2="'+(W-pad)+'" y2="'+Y(0)+'" stroke="var(--border)"/>'
+      + '<line x1="'+X(0)+'" y1="12" x2="'+X(0)+'" y2="'+(H-26)+'" stroke="var(--border)"/>'
+      + '<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--coral)" stroke-width="3"/>'
+      + '<circle cx="'+X(S.actx)+'" cy="'+Y(Math.max(-1.35,Math.min(1.35,fx*0.45)))+'" r="6" fill="var(--coral)" stroke="var(--surface)" stroke-width="2"/>'
+      + '<text x="'+Math.min(X(S.actx)+12,W-120)+'" y="'+(Y(Math.max(-1.35,Math.min(1.35,fx*0.45)))-10)+'" font-size="13" font-weight="700" fill="var(--text)">'+ACTS[S.act].name+'('+ (+S.actx).toFixed(1) +') = '+fx.toFixed(2)+'</text></svg>';
+    document.getElementById("actdetail").innerHTML = ACTS[S.act].d;
+
+    // 4 gradient descent
+    var lr = LRS[S.lrix];
+    var lrs = document.getElementById("lrslider"); if (+lrs.value !== S.lrix) lrs.value = S.lrix;
+    document.getElementById("lrlabel").textContent = "lr = "+lr;
+    var path = gdPath(lr, S.gd);
+    var curve=[];
+    for (var v3=-3; v3<=3.001; v3+=0.12) curve.push(X(v3).toFixed(1)+","+Y(v3*v3/4-1.2).toFixed(1));
+    var dots = path.map(function (x, i) {
+      return '<circle cx="'+X(Math.max(-3,Math.min(3,x)))+'" cy="'+Y(Math.min(1.35,x*x/4-1.2))+'" r="'+(i===path.length-1?7:4)+'" fill="'+(i===path.length-1?"var(--coral)":"var(--teal)")+'" opacity="'+(0.35+0.65*i/Math.max(1,path.length-1))+'"/>';
+    }).join("");
+    document.getElementById("lossplot").innerHTML =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gradient descent on a loss curve">'
+      + '<polyline points="'+curve.join(" ")+'" fill="none" stroke="var(--muted)" stroke-width="2.5"/>'
+      + dots
+      + '<text x="'+X(0)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--muted)">best weights</text></svg>';
+    var lastX = path[path.length-1];
+    document.getElementById("lossnote").textContent =
+      S.gd === 0 ? "The ball sits on the loss hill. Each step moves against the gradient, sized by the learning rate."
+      : Math.abs(lastX) > 3 ? "Diverged. Steps so large the ball bounces out of the valley entirely. Real training runs die exactly like this."
+      : Math.abs(lastX) < 0.15 ? "Nearly home in "+S.gd+" steps. Loss is close to its floor."
+      : "Step "+S.gd+": still rolling. " + (lr < 0.1 ? "This learning rate will take forever." : lr > 0.5 ? "Big steps, watch the overshoot." : "A healthy pace.");
+
+    // 5 backprop
+    var stage = Math.min(S.bp, BPSTEPS.length-1);
+    var layers = ["Inputs","Hidden 1","Hidden 2","Guess","Loss"];
+    document.getElementById("bpview").innerHTML =
+      '<div class="flow">' + layers.map(function (name, i) {
+        var fwd = stage === 0;
+        var hot = fwd ? true : i >= layers.length-1-stage;
+        var col = fwd ? "var(--teal)" : "var(--coral)";
+        return (i ? '<span class="arrow">'+(fwd?"→":"←")+'</span>' : "")
+          + '<div class="box" style="flex:1 1 70px;'+(hot?"border-color:"+col+";box-shadow:inset 0 0 0 1.5px "+col:"opacity:.45")+'"><b>'+name+'</b><span>'+(fwd?"forward":(hot?"blame arrives":"waiting"))+'</span></div>';
+      }).join("") + '</div>';
+    document.getElementById("bpnote").textContent = BPSTEPS[stage];
+    document.getElementById("bpnext").disabled = stage >= BPSTEPS.length-1;
+    document.getElementById("bpnext").textContent = stage >= BPSTEPS.length-1 ? "Blame assigned" : "Next step";
+
+    // 6 embeddings
+    document.getElementById("embchips").innerHTML = EMBPTS.map(function (p) {
+      return '<button data-action="emb" data-val="'+p[0]+'" class="'+(p[0]===S.emb?"on":"")+'">'+p[0]+'</button>';
+    }).join("");
+    var near = EMBNEAR[S.emb] || [];
+    document.getElementById("embmap").innerHTML =
+      '<div class="axis" style="left:50%;top:0;width:1.5px;height:100%"></div><div class="axis" style="top:50%;left:0;height:1.5px;width:100%"></div>'
+      + EMBPTS.map(function (p) {
+          var cls = p[0] === S.emb ? "on" : (near.indexOf(p[0]) >= 0 ? "near" : "");
+          return '<span class="pt '+cls+'" style="left:'+p[1]+'%;top:'+p[2]+'%">'+p[0]+'</span>';
+        }).join("");
+    document.getElementById("embnote").textContent = near.length
+      ? "Squashed to 2 dimensions for display. “"+S.emb+"” sits near "+near.join(" and ")+". Nobody placed them there by hand. Training did, because similar words predict similar neighbours."
+      : "Squashed to 2 dimensions for display. “"+S.emb+"” keeps its own neighbourhood.";
+
+    renderDeep();
+  }
+  function renderDeep() {
+    var ds = document.getElementById("driftslider"); if (+ds.value !== S.drift) ds.value = S.drift;
+    var drift = DRIFTS[S.drift];
+    document.getElementById("driftlabel").textContent = "×"+drift+" per layer";
+    var bars = "";
+    for (var layer = 0; layer <= 12; layer += 3) {
+      var scale = Math.pow(drift, layer);
+      bars += barHTML("Layer "+layer, Math.min(1, scale/8), scale > 2 || scale < 0.4 ? "coral" : "", "×"+scale.toFixed(2));
+    }
+    document.getElementById("driftbars").innerHTML = bars
+      + '<p class="small">'+(drift === 1 ? "Perfectly tame. Real networks drift, which is why the norm exists."
+        : drift > 1 ? "Activations explode with depth. Gradients follow, and training blows up."
+        : "Activations vanish with depth. Early layers receive almost no gradient and stop learning.")+'</p>';
+    var es = document.getElementById("epochslider"); if (+es.value !== S.epochs) es.value = S.epochs;
+    document.getElementById("epochlabel").textContent = S.epochs+" epochs";
+    var train = Math.max(0.02, 0.9*Math.exp(-S.epochs/9));
+    var val = 0.18 + 0.55*Math.exp(-S.epochs/7) + Math.max(0, S.epochs-16)*0.012;
+    document.getElementById("epochbars").innerHTML =
+      barHTML("Training loss", train, "", train.toFixed(2))
+      + barHTML("Validation loss", Math.min(1,val), "coral", val.toFixed(2));
+    document.getElementById("epochnote").textContent =
+      S.epochs < 10 ? "Both losses fall together. The network is learning the pattern."
+      : S.epochs <= 18 ? "Validation bottoms out around here. This is where early stopping would quit."
+      : "Training loss keeps falling, validation rises. The gap is memorisation.";
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var a = el.dataset.action, v = el.dataset.val;
+    if (a === "goto") save({ step:+v });
+    else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
+    else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
+    else if (a === "act") save({ act:v });
+    else if (a === "gdstep") save({ gd: Math.min(S.gd+1, 30) });
+    else if (a === "gdreset") save({ gd:0 });
+    else if (a === "bpnext") save({ bp: Math.min(S.bp+1, BPSTEPS.length-1) });
+    else if (a === "bpreset") save({ bp:0 });
+    else if (a === "emb") save({ emb:v });
+    if (a === "goto" || a === "next" || a === "prev") window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],
+   ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"]
+  ].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("input", function (e) {
+      var patch = {}; patch[pair[1]] = +e.target.value; save(patch);
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

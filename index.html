@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How LLMs Work: A Field Guide</title>
-<meta name="description" content="Visual, interactive intuition for how large language models work, one chapter at a time. Chapter 1: the Transformer, with a deep-dive appendix.">
+<meta name="description" content="Visual, interactive intuition for how large language models work, one chapter at a time. Starting with neural networks, then the Transformer.">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -68,44 +68,50 @@
       <div class="m2"><small>Knobs</small><b>Poke it</b></div>
       <div class="m3"><small>Appendix</small><b>Go deep</b></div>
     </div>
-    <a class="start" href="transformer/">Start with Chapter 1 →</a>
+    <a class="start" href="neural-networks/">Start with Chapter 1 →</a>
     <p class="promise">~3 minutes a chapter · Phone-friendly · No math required · Depth behind a tap</p>
   </header>
 
   <h2>Contents</h2>
   <div class="index">
-    <a class="chapter live" href="transformer/">
+    <a class="chapter live" href="neural-networks/">
       <span class="num">01</span>
+      <span><h3>Neural Networks</h3>
+      <p>The machine under everything: neurons, weights, feed-forward layers, activations, loss, backpropagation, normalization and embeddings. Weigh → bend → learn.</p></span>
+      <span class="status">Read →</span>
+    </a>
+    <a class="chapter live" href="transformer/">
+      <span class="num">02</span>
       <span><h3>The Transformer</h3>
       <p>How a sentence becomes a prediction of the next token: attention, MLPs, and the loop that stacks them dozens of times. Communicate → compute → repeat. Intuition lab: watch the guess sharpen, break the machine, induction heads. Appendix: blueprint, tensors, activations, encoder vs. decoder, KV cache.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="tokenization/">
-      <span class="num">02</span>
+      <span class="num">03</span>
       <span><h3>Tokenization</h3>
       <p>Why the model sees “unbelievable” as three pieces, miscounts the letters in “strawberry”, and charges by the token. Chop → count → pay. Appendix: BPE precisely, vocabulary economics, special tokens, glitch tokens.</p></span>
       <span class="status">Read →</span>
     </a>
     <div class="chapter soon">
-      <span class="num">03</span>
+      <span class="num">04</span>
       <span><h3>Training</h3>
       <p>How guessing the next token over trillions of examples teaches grammar, facts and reasoning: loss, gradients, and scale.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">04</span>
+      <span class="num">05</span>
       <span><h3>Post-training</h3>
       <p>How a raw autocomplete becomes an assistant that follows instructions: SFT, RLHF, RLVR and rejection sampling.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">05</span>
+      <span class="num">06</span>
       <span><h3>Inference</h3>
       <p>Why generating feels slow, what the KV cache is really caching, and what temperature and context limits actually do.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">06</span>
+      <span class="num">07</span>
       <span><h3>Agents</h3>
       <p>What changes when the model gets tools, memory and a loop with the world, and how we know if it is any good.</p></span>
       <span class="status">Coming soon</span>
@@ -118,7 +124,7 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–2 are live; the rest are on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–3 are live; the rest are on the way.</footer>
 </div>
 </body>
 </html>

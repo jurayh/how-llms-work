@@ -9,7 +9,13 @@ phone-friendly, no math required, depth behind a tap.
 
 ## Chapters
 
-1. **[The Transformer](transformer/)**: how a model turns a sentence into a
+1. **[Neural Networks](neural-networks/)**: the machine under everything.
+   *Weigh → Bend → Learn.* Neurons and weights with live knobs, feed-forward
+   curve fitting, activations, gradient descent with a learning-rate dial,
+   backpropagation step by step, and embeddings. Appendix: normalization,
+   initialization and optimizers, overfitting, and where each piece lives
+   inside a Transformer.
+2. **[The Transformer](transformer/)**: how a model turns a sentence into a
    prediction of the next token. *Communicate → Compute → Repeat.* Six
    tappable steps: predict, vectors, attention (arcs / bars / matrix, with
    switchable heads), MLP, layers, answer. Plus an intuition lab (logit lens guess-sharpening, break-the-machine ablations, induction-head copying, two kinds of knowledge) and a deep-dive appendix:
@@ -18,19 +24,19 @@ phone-friendly, no math required, depth behind a tap.
    attention and softmax sharpness, activation curves (ReLU / GELU / SiLU,
    SwiGLU), encoder vs. decoder families, and a KV-cache stepper with a
    cost calculator (context × KV heads × batch).
-2. **[Tokenization](tokenization/)**: why "unbelievable" is three pieces and
+3. **[Tokenization](tokenization/)**: why "unbelievable" is three pieces and
    "strawberry" is hard to spell. *Chop → Count → Pay.* Six steps with a
    try-your-own-text box, vocabulary-size dial, a runnable BPE merge
    stepper, language costs, and a bill calculator; appendix on the BPE
    algorithm, vocabulary economics, tokenizer family, special tokens and
    chat templates, and glitch tokens.
-3. **Training** *(coming soon)*: how next-token prediction over trillions of
+4. **Training** *(coming soon)*: how next-token prediction over trillions of
    examples teaches grammar, facts and reasoning.
-4. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
+5. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
    sampling: from autocomplete to assistant.
-5. **Inference** *(coming soon)*: KV cache, context limits, temperature,
+6. **Inference** *(coming soon)*: KV cache, context limits, temperature,
    speculative decoding.
-6. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
+7. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
 ## Running it
