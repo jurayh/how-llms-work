@@ -263,6 +263,17 @@
   .deep-explain ul { margin:0; padding-left:18px; }
   .deep-explain b { color:var(--text); }
   @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
 </style>
 </head>
 <body>
@@ -502,8 +513,33 @@
         <div class="bars" id="driftbars"></div>
         <p class="small"><b>LayerNorm</b> normalises each token’s vector to mean 0, variance 1, then applies a learned scale and shift. <b>RMSNorm</b>, the modern default, skips the mean and just rescales by root-mean-square: cheaper, works as well. <b>BatchNorm</b>, the older CNN-era cousin, normalises across the batch instead, which suits images better than sequences. In the Transformer figure, “Add &amp; Norm” is exactly this, after every sub-layer.</p>
       </div>
+
+      <div class="card">
+        <h3>One token vector, normalized two ways</h3>
+        <p class="small">Normalization acts across the features of one token vector. Try shifting every value, scaling every value, or adding one outlier. Watch what each method removes and what it preserves.</p>
+        <div class="seg teal" id="normvecseg">
+          <button data-action="normvec" data-val="balanced">Balanced</button>
+          <button data-action="normvec" data-val="shifted">Shifted +10</button>
+          <button data-action="normvec" data-val="scaled">Scaled ×10</button>
+          <button data-action="normvec" data-val="outlier">One outlier</button>
+        </div>
+        <div id="normlab"></div>
+        <div class="norm-eq">
+          <div><b>LayerNorm</b><code>μ = mean(x)<br>σ² = mean((x − μ)²)<br>y = γ · (x − μ) / sqrt(σ² + ε) + β</code></div>
+          <div><b>RMSNorm</b><code>rms = sqrt(mean(x²))<br>y = γ · x / sqrt(rms² + ε)<br>no mean subtraction, usually no β</code></div>
+        </div>
+        <p class="small"><b>Read the experiment:</b> LayerNorm is invariant to adding a constant and to positive rescaling. RMSNorm is invariant to positive rescaling, but a constant shift changes the result because the mean is part of the signal it keeps. Neither method makes every coordinate small: an outlier can remain large while the rest are compressed.</p>
+      </div>
+      <div class="card">
+        <h3>Placement matters as much as formula</h3>
+        <div class="seg" id="normplaceseg">
+          <button data-action="normplace" data-val="pre">Pre-norm, modern</button>
+          <button data-action="normplace" data-val="post">Post-norm, 2017</button>
+        </div>
+        <div id="normplaceview"></div>
+      </div>
       <div class="takeaway">Normalization is plumbing, and plumbing decides whether depth trains at all.</div>
-    <div class="deep-explain"><div class="panel"><h4>Why drift compounds</h4><p>Each layer multiplies the signal by many weights. A harmless 10% growth repeated 50 times is not 50% growth. It is about <b>117 times</b> the original scale. Shrinkage compounds the same way toward zero.</p><p>That is why depth is an optimization problem before it is a representation problem. The network may have the right shape and still be untrainable because gradients arrive enormous, tiny, or wildly uneven.</p></div><div class="panel"><h4>What normalization really buys</h4><p>Normalization does not add knowledge. It makes the <b>geometry of learning</b> steadier, so one learning rate can work across layers and training steps.</p><p>Pre-norm modern decoders normalize before attention and MLP, leaving the residual stream as a comparatively clean highway. That small placement choice made very deep Transformers much easier to train.</p></div></div>
+    <div class="deep-explain"><div class="panel wide"><h4>What is being normalized, exactly?</h4><p>For one token, take its d-dimensional residual-stream vector. LayerNorm and RMSNorm compute statistics <b>across those d features</b>, then rescale the same vector. They do not normalize across tokens, across the batch, or across time. That independence is crucial for language models: one sequence, one token at generation time, and padding should not change another token’s representation.</p><p>BatchNorm makes the opposite choice. It normalizes each feature across examples in a batch. That can work beautifully for images, but it couples examples together, behaves differently in training and evaluation, and is awkward for variable-length sequences and single-token decoding.</p></div><div class="panel"><h4>γ and β are parameters</h4><p>After standardization, learned per-feature scale <b>γ</b> and shift <b>β</b> let the model undo or reshape the normalization where useful. RMSNorm usually keeps γ and drops β.</p><p>These are tiny compared with matrices: about d parameters per norm, versus d² in a projection. Small does not mean unimportant. They control the gain of every feature entering the next block.</p></div><div class="panel"><h4>Why training gets easier</h4><p>The original BatchNorm story was internal covariate shift. Later work showed the deeper benefit is a smoother optimization landscape: gradients become more predictable, larger learning rates are safer, and layers do not have to chase a moving scale.</p><p>Normalization also creates scale invariance. Multiply the incoming vector by a positive constant and the normalized output barely changes, so the optimizer can focus on direction rather than raw magnitude.</p></div><div class="panel"><h4>Pre-norm versus post-norm</h4><p><b>Post-norm:</b> x ← Norm(x + Sublayer(x)). Every residual addition is renormalized, so the stream is repeatedly compressed. Deep stacks can suffer weak gradients near initialization and often need careful warmup.</p><p><b>Pre-norm:</b> x ← x + Sublayer(Norm(x)). The residual path stays an identity highway, while each sublayer reads a stabilized copy. Gradients have a clean route through depth. This is a major reason modern decoders train deeper with less drama.</p></div><div class="panel"><h4>What normalization does not fix</h4><p>It controls overall scale, not semantic quality. A few outlier dimensions can dominate RMS, attention logits can still explode, and residual-stream magnitude can grow across layers in pre-norm models.</p><p>That is why newer architectures add ideas such as <b>QK-Norm</b>, final norm before the output head, careful residual scaling, and sometimes sandwich norms around sublayers.</p></div><div class="panel"><h4>Numerical details that matter</h4><p>ε prevents division by zero. Statistics are often computed in fp32 even when activations are bf16, because mean and variance reductions are sensitive. The operation is cheap beside matrix multiplies, but it touches every activation and can become memory-bandwidth visible in fused kernels.</p><p>Rule of thumb: norms are not where the knowledge lives. They are the gain control that lets the knowledge-bearing matrices train.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -556,7 +592,7 @@
       <p class="kicker">Deep dive 5 · Numbers to carry</p>
       <h3>Back of the envelope: networks</h3>
       <p class="lead">Four estimates cover most arguments about neural networks. Each fits on a napkin:</p>
-<div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A 784→256 layer (MNIST pixels to hidden) is about 200k weights. A 4096→11008 Transformer MLP matrix is 45M. Count matrices, ignore biases, you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
+<div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A parameter is any learned number. Most are weights in matrices, but biases, embedding entries and normalization gains also count. A 784→256 layer has about 200k weights plus 256 biases. A 4096→11008 Transformer MLP matrix is 45M. Count matrices first and you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
     <div class="deep-explain"><div class="panel"><h4>Why napkin math works</h4><p>Most architecture arguments reduce to counting matrix entries and matrix multiplies. Biases, norms and embeddings matter, but dense matrices dominate once width is large.</p><p>Use estimates to reject impossible claims quickly. If the bytes do not fit, the FLOPs do not fit, or the tokens are not there, no clever implementation detail rescues the plan.</p></div><div class="panel"><h4>The three budgets</h4><ul><li><b>Parameters</b> set storage and much of capacity.</li><li><b>Tokens</b> set how much evidence training can extract.</li><li><b>FLOPs</b> set how much of that evidence the hardware can process.</li></ul><p>Good scaling is balancing all three, not maximizing one.</p></div></div>
     </section>
 
@@ -600,7 +636,7 @@
 (function () {
   var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
-                   drift:2, epochs:12, pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
+                   drift:2, epochs:12, normvec:"balanced", normplace:"pre", pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -1091,6 +1127,29 @@
       : "Weights are fixed random draws here, so the outputs mean nothing yet. Training is the process of turning this wiring into knowledge.";
   }
   function renderDeep() {
+
+    var NORMVECS={balanced:[1,-1,2,-2],shifted:[11,9,12,8],scaled:[10,-10,20,-20],outlier:[1,1,1,20]};
+    var nv=NORMVECS[S.normvec]||NORMVECS.balanced;
+    document.querySelectorAll("#normvecseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.normvec);});
+    document.querySelectorAll("#normplaceseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.normplace);});
+    var mean=nv.reduce(function(a,b){return a+b;},0)/nv.length;
+    var variance=nv.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/nv.length;
+    var sd=Math.sqrt(variance), rms=Math.sqrt(nv.reduce(function(a,b){return a+b*b;},0)/nv.length);
+    function normRows(label,vals,maxAbs,color){
+      return vals.map(function(v,i){
+        var w=Math.min(50,Math.abs(v)/maxAbs*50), left=v>=0?50:50-w;
+        return '<div class="norm-row"><span>'+(i===0?label:"")+'</span><span class="norm-track"><span class="norm-fill" style="left:'+left+'%;width:'+w+'%;background:'+color+'"></span></span><output>'+v.toFixed(2)+'</output></div>';
+      }).join("");
+    }
+    var ln=nv.map(function(v){return (v-mean)/sd;}), rn=nv.map(function(v){return v/rms;});
+    document.getElementById("normlab").innerHTML=
+      '<p class="small">Input x = ['+nv.join(", ")+'] · mean '+mean.toFixed(2)+' · std '+sd.toFixed(2)+' · RMS '+rms.toFixed(2)+'</p>'
+      +'<div class="norm-vec">'+normRows("Input",nv,Math.max.apply(null,nv.map(Math.abs)),"var(--violet)")+'</div>'
+      +'<div class="norm-vec">'+normRows("LayerNorm",ln,2,"var(--teal)")+'</div>'
+      +'<div class="norm-vec">'+normRows("RMSNorm",rn,2,"var(--coral)")+'</div>';
+    document.getElementById("normplaceview").innerHTML=S.normplace==="pre"
+      ? '<div class="formula">x ← x + Attention(RMSNorm(x))<br>x ← x + MLP(RMSNorm(x))</div><p class="small"><b>Pre-norm:</b> the residual stream is never forced through the norm. Each sublayer reads a stabilized copy and writes an update back. The identity path keeps gradients flowing through many layers.</p>'
+      : '<div class="formula">x ← LayerNorm(x + Attention(x))<br>x ← LayerNorm(x + MLP(x))</div><p class="small"><b>Post-norm:</b> the original 2017 placement. The stream is renormalized after every update. It can work well, but deep stacks are more sensitive to initialization and learning-rate warmup.</p>';
     var ds = document.getElementById("driftslider"); if (+ds.value !== S.drift) ds.value = S.drift;
     var drift = DRIFTS[S.drift];
     document.getElementById("driftlabel").textContent = "×"+drift+" per layer";
@@ -1135,6 +1194,8 @@
     else if (a === "histgoto") save({ hist:+v });
     else if (a === "pgdata") { pg.training=false; save({ pgdata:v }); pgMakePoints(); pgInitWeights(); renderPlayground(); }
     else if (a === "pgclass") save({ pgclass:+v });
+    else if (a === "normvec") save({ normvec:v });
+    else if (a === "normplace") save({ normplace:v });
     else if (a === "pgtrain") { pg.training=!pg.training; if (pg.training) pgLoop(); else pgDraw(); }
     else if (a === "pgstep") { for (var i=0;i<50;i++) pgEpoch(); pgEval(); pgDraw(); }
     else if (a === "pgreset") { pg.training=false; save({ pgseed:S.pgseed+1 }); pgInitWeights(); renderPlayground(); }
