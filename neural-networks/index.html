@@ -473,13 +473,27 @@
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · Feed forward</p>
     <h2>Layers of votes, feeding forward</h2>
-    <p class="lead">Stack neurons into a layer, feed its outputs into the next layer, repeat. Information flows one way, input to output. That is a feed-forward network, and it is also the MLP inside every Transformer block. Add hidden units and watch it fit a curve:</p>
+    <p class="lead">Stack neurons into a layer, feed its outputs into the next layer, repeat. Information flows one way, input to output. That is a feed-forward network, and it is also the MLP inside every Transformer block. Change depth and width and watch it fit a curve:</p>
     <div class="card">
-      <div class="sliderlab"><span>Hidden units</span><span id="unitslabel"></span></div>
-      <input type="range" id="unitsslider" min="0" max="5" step="1" aria-label="Hidden units">
+      <div class="sliderlab"><span>Hidden layers (depth)</span><span id="fitlayerslabel"></span></div>
+      <input type="range" id="fitlayersslider" min="1" max="4" step="1" aria-label="Hidden layers">
+      <div class="sliderlab"><span>Units per hidden layer (width)</span><span id="unitslabel"></span></div>
+      <input type="range" id="unitsslider" min="0" max="5" step="1" aria-label="Hidden units per layer">
+      <div class="seg teal" style="margin:8px 0 4px">
+        <button data-action="archpreset" data-val="wide">Wide and shallow</button>
+        <button data-action="archpreset" data-val="balanced">Balanced</button>
+        <button data-action="archpreset" data-val="deep">Narrow and deep</button>
+      </div>
       <div id="netdiagram"></div>
+      <div class="stats" id="fitstats"></div>
       <div class="actplot" id="fitplot"></div>
       <p class="small" id="fitnote"></p>
+      <div class="deep-explain">
+        <div class="panel"><h4>Width: more features side by side</h4><p>A wider layer can notice more patterns at once. In curve fitting, each unit can cover another stretch. In language, width is room for more features in the residual stream and MLP.</p><p>The cost is steep: connections between two wide layers grow roughly as <b>width squared</b>.</p></div>
+        <div class="panel"><h4>Depth: features built from features</h4><p>A deeper network reuses earlier bends to make later ones. That composition can represent structured functions with far fewer units than one giant layer.</p><p>The price is optimization: gradients must travel farther, so residuals, normalization and initialization become crucial.</p></div>
+        <div class="panel"><h4>Same parameters, different shape</h4><p>Try the presets. Wide and shallow spends parameters on parallel coverage. Narrow and deep spends them on reuse and hierarchy. Balanced often trains easiest.</p><p>There is no universal winner. The right shape depends on the structure of the problem and the data.</p></div>
+        <div class="panel"><h4>Transformer translation</h4><p>A Transformer is deep because blocks repeat, and wide because each token vector and MLP are broad. Depth gives stages of computation. Width gives each stage room to represent many features.</p><p>Attention adds communication between tokens; the MLP is the feed-forward part from this demo.</p></div>
+      </div>
     </div>
     <div class="takeaway">Each hidden unit adds one bend to the function. Enough bends, arranged in layers, can approximate almost anything. <b>Width is bends per layer; depth is bends on bends.</b></div>
   </section>
@@ -733,6 +747,39 @@
     </section>
 
 
+
+    <section class="deepsec" id="complexity">
+      <p class="kicker">Deep dive 6 · Complexity</p>
+      <h3>Memory and time: what actually scales</h3>
+      <p class="lead">Big-O hides the constants that decide whether a model fits, trains or answers quickly. Count four things separately: parameters, activations, optimizer state and data movement.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Model size</span><span id="compparamslabel"></span></div>
+        <input type="range" id="compparamsslider" min="0" max="3" step="1" aria-label="Model size">
+        <div class="sliderlab"><span>Context per sequence</span><span id="compctxlabel"></span></div>
+        <input type="range" id="compctxslider" min="0" max="4" step="1" aria-label="Context length">
+        <div class="sliderlab"><span>Sequences in batch</span><span id="compbatchlabel"></span></div>
+        <input type="range" id="compbatchslider" min="0" max="3" step="1" aria-label="Batch sequences">
+        <div class="stats" id="compstats" style="margin-top:14px"></div>
+        <p class="small" id="compnote"></p>
+      </div>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>One dense layer</b><div><code>time O(B · in · out), weights O(in · out)</code><span>Batch B multiplies work and activations, not weights. Doubling width on both sides roughly quadruples parameters and matrix FLOPs.</span></div></div>
+        <div class="row"><b>Depth</b><div><code>work adds, latency stacks</code><span>Layers run in sequence. More depth means more serial stages, even when each stage parallelizes beautifully across units and batch.</span></div></div>
+        <div class="row"><b>Forward inference</b><div><code>about 2P FLOPs per token</code><span>P is active parameters. For one-token decoding, reading weights from memory often dominates, so bandwidth can matter more than peak FLOPs.</span></div></div>
+        <div class="row"><b>Training step</b><div><code>about 6P FLOPs per token</code><span>Forward about 2P, backward about 4P. Optimizer and communication add time that FLOPs alone do not capture.</span></div></div>
+        <div class="row"><b>Training memory</b><div><code>weights + gradients + optimizer + activations</code><span>Mixed-precision Adam is often near 16 bytes per parameter before activations: bf16 weights, fp32 master copy, gradients and two moments, depending on implementation.</span></div></div>
+        <div class="row"><b>Activation memory</b><div><code>O(batch · sequence · width · layers)</code><span>Training saves intermediates for backprop. Gradient checkpointing trades extra compute for much less activation memory.</span></div></div>
+        <div class="row"><b>Attention</b><div><code>scores O(T²), KV cache O(T)</code><span>Prefill compares many positions. Cached decoding reads a growing KV cache for each new token, so long context taxes memory bandwidth.</span></div></div>
+        <div class="row"><b>Throughput vs latency</b><div><code>batching helps one, hurts the other</code><span>Larger batches reuse weights and fill GPUs, raising tokens per second. Each individual request may wait longer and need more KV memory.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Width versus depth, in cost</h4><p>Width is parallel room: more units can compute at once, but dense matrices grow as width squared. Depth is serial composition: more stages, more chances to refine representation, and a longer critical path for gradients and latency.</p></div>
+        <div class="panel"><h4>Why inference feels different</h4><p>Training processes many tokens in parallel and is usually compute-hungry. Decoding generates one token at a time per sequence, repeatedly streaming weights and KV cache. That is why quantization and batching can speed serving so much.</p></div>
+        <div class="panel"><h4>Memory is not one number</h4><p>A model that “fits” by weights may not train, serve long context, or batch. Always ask: weights at what precision, optimizer state, activations, KV cache, fragmentation and workspace?</p></div>
+        <div class="panel"><h4>Rule of thumb</h4><p>Estimate <b>parameters for capacity, bytes for fit, FLOPs for training time, bandwidth for decoding, and sequence length for attention pain</b>.</p></div>
+      </div>
+    </section>
+
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
@@ -770,7 +817,7 @@
 </div>
 <script>
 (function () {
-  var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2,
+  var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2, fitlayers:1, compparams:1, compctx:2, compbatch:1,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
                    drift:2, epochs:12, normvec:"balanced", normplace:"pre", pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
   var S = Object.assign({}, defaults);
@@ -853,8 +900,17 @@
 
     // 2 feed forward fit
     var us = document.getElementById("unitsslider"); if (+us.value !== S.units) us.value = S.units;
-    var units = UNITS[S.units];
-    document.getElementById("unitslabel").textContent = units+" hidden unit"+(units>1?"s":"");
+    var fl = document.getElementById("fitlayersslider"); if (+fl.value !== S.fitlayers) fl.value = S.fitlayers;
+    var units = UNITS[S.units], fitLayers = S.fitlayers;
+    document.getElementById("unitslabel").textContent = units+" per layer";
+    document.getElementById("fitlayerslabel").textContent = fitLayers+" hidden layer"+(fitLayers>1?"s":"");
+    document.querySelectorAll("[data-action='archpreset']").forEach(function(b){
+      var on=(b.dataset.val==="wide"&&fitLayers===1&&units===16)||(b.dataset.val==="balanced"&&fitLayers===2&&units===8)||(b.dataset.val==="deep"&&fitLayers===4&&units===4);
+      b.classList.toggle("on",on);
+    });
+    var fitParams=(3*units+units)+(fitLayers-1)*(units*units+units)+(units*2+2);
+    var effectiveBends=Math.round(units*(1+0.65*(fitLayers-1)));
+    document.getElementById("fitstats").innerHTML='<div class="stat"><b>'+fitLayers+' × '+units+'</b><span>depth × width</span></div><div class="stat"><b>'+fitParams.toLocaleString()+'</b><span>parameters in diagram</span></div><div class="stat"><b>'+effectiveBends+'</b><span>effective bends, illustrative</span></div><div class="stat"><b>'+(fitLayers===1?"parallel":fitLayers>=4?"compositional":"balanced")+'</b><span>shape character</span></div>';
     var W=400,H=200,pad=30;
     function X(v){ return pad + (v+3)/6*(W-2*pad); }
     function Y(v){ return H-26 - (v+1.4)/2.8*(H-48); }
@@ -862,11 +918,11 @@
     for (var v=-3; v<=3.001; v+=0.12) {
       target.push(X(v).toFixed(1)+","+Y(Math.sin(v*1.4)*0.9).toFixed(1));
       var y=0;
-      for (var u=0;u<units;u++) {
-        var c=-2.6+5.2*(units===1?0.5:u/(units-1));
-        y += Math.sin(c*1.4)*0.9 * Math.exp(-Math.pow(v-c,2)/(2*Math.pow(2.4/Math.sqrt(units),2)));
+      for (var u=0;u<effectiveBends;u++) {
+        var c=-2.6+5.2*(effectiveBends===1?0.5:u/(effectiveBends-1));
+        y += Math.sin(c*1.4)*0.9 * Math.exp(-Math.pow(v-c,2)/(2*Math.pow(2.4/Math.sqrt(effectiveBends),2)));
       }
-      fit.push(X(v).toFixed(1)+","+Y(y*(units===1?0.55:0.92)).toFixed(1));
+      fit.push(X(v).toFixed(1)+","+Y(y*(effectiveBends===1?0.55:0.92)).toFixed(1));
     }
     document.getElementById("fitplot").innerHTML =
       '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curve fitting with hidden units">'
@@ -875,9 +931,11 @@
       + '<polyline points="'+fit.join(" ")+'" fill="none" stroke="var(--coral)" stroke-width="3"/>'
       + '<text x="'+(W-pad)+'" y="20" text-anchor="end" font-size="12" fill="var(--muted)">target (dashed) vs network</text></svg>';
     document.getElementById("fitnote").textContent =
-      units <= 2 ? "One or two bends cannot follow this curve. The network is too simple for the pattern, whatever the weights."
-      : units <= 8 ? "Getting closer. Each unit covers one stretch of the curve, like tiles on a roof."
-      : "Plenty of bends. Now the risk flips: with little data, extra units memorise noise instead of pattern. See the appendix on overfitting.";
+      effectiveBends <= 2 ? "Too few bends, however arranged. Depth cannot rescue a network with almost no width."
+      : fitLayers===1 && units>=16 ? "Wide and shallow: many parallel tiles cover the curve. Simple to train, expensive in parameters."
+      : fitLayers>=4 && units<=4 ? "Narrow and deep: fewer units per layer, but bends compose on bends. Parameter-efficient for structured patterns, harder to optimize."
+      : fitLayers>=2 && units>=8 ? "Balanced shape: enough width to represent features and enough depth to compose them."
+      : "Getting closer. Width adds coverage; depth lets later units reuse earlier bends.";
 
     // 3 activations
     document.querySelectorAll("#actseg button").forEach(function (b) {
@@ -955,7 +1013,7 @@
     renderHistory();
     renderNetViz();
     renderNeuronDiagram(z, out);
-    renderNetDiagram(units);
+    renderNetDiagram(units, fitLayers); renderComplexity();
   }
 
   // ---------- Playground: a real network, trained live ----------
@@ -1167,21 +1225,42 @@
       + '<text x="282" y="146" text-anchor="middle" font-size="11" fill="var(--muted)">bias −0.2 · ReLU</text>'
       + '</svg>';
   }
-  function renderNetDiagram(units) {
+
+  function renderComplexity(){
+    var sizes=[1e9,7e9,8e9,70e9],ctxs=[1024,4096,8192,32768,131072],batches=[1,4,16,64];
+    var P=sizes[S.compparams],T=ctxs[S.compctx],B=batches[S.compbatch];
+    [["compparamsslider",S.compparams],["compctxslider",S.compctx],["compbatchslider",S.compbatch]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&+el.value!==pair[1])el.value=pair[1];});
+    document.getElementById("compparamslabel").textContent=(P/1e9)+"B parameters";
+    document.getElementById("compctxlabel").textContent=T.toLocaleString()+" tokens";
+    document.getElementById("compbatchlabel").textContent=B+" sequence"+(B>1?"s":"");
+    var weights=P*2/1e9,trainState=P*16/1e9,kv=B*T*128/1024/1024;
+    var act=B*T*32*4096*2*10/1e9;
+    document.getElementById("compstats").innerHTML=
+      '<div class="stat"><b>'+weights.toFixed(0)+' GB</b><span>bf16 weights</span></div>'
+      +'<div class="stat"><b>'+trainState.toFixed(0)+' GB</b><span>training state, approx</span></div>'
+      +'<div class="stat"><b>'+kv.toFixed(1)+' GB</b><span>KV cache, Llama-like</span></div>'
+      +'<div class="stat"><b>'+act.toFixed(0)+' GB</b><span>saved activations, rough</span></div>'
+      +'<div class="stat"><b>'+(2*P/1e9).toFixed(0)+' GFLOP</b><span>inference per token</span></div>'
+      +'<div class="stat"><b>'+(6*P/1e9).toFixed(0)+' GFLOP</b><span>training per token</span></div>';
+    document.getElementById("compnote").textContent="Illustrative constants: bf16 weights, mixed-precision Adam near 16 bytes per parameter, 128 KiB KV per token, and a rough 32-layer width-4096 activation estimate. Real systems vary with precision, checkpointing, parallelism and kernel workspace.";
+  }
+  function renderNetDiagram(units, fitLayers) {
     var H = Math.min(units, 8);
     function ys(n) { var r=[]; for (var i=0;i<n;i++) r.push(n===1?100:26+i*(148/(n-1))); return r; }
-    var a=ys(3), b=ys(H), c=ys(2), out='';
-    a.forEach(function(y){ b.forEach(function(y2){ out+='<line x1="86" y1="'+y+'" x2="194" y2="'+y2+'" stroke="var(--teal)" stroke-width="1" opacity=".28"/>'; }); });
-    b.forEach(function(y){ c.forEach(function(y2){ out+='<line x1="206" y1="'+y+'" x2="314" y2="'+y2+'" stroke="var(--coral)" stroke-width="1" opacity=".28"/>'; }); });
-    function nodes(xs, arr, fill) { return arr.map(function(y){ return '<circle cx="'+xs+'" cy="'+y+'" r="11" fill="'+fill+'" stroke="var(--surface)" stroke-width="2"/>'; }).join(""); }
-    document.getElementById("netdiagram").innerHTML =
-      '<svg viewBox="0 0 400 200" role="img" aria-label="Feed-forward network diagram" style="width:100%;height:auto;display:block">'
-      + out + nodes(75,a,"var(--violet)") + nodes(200,b,"var(--teal)") + nodes(325,c,"var(--coral)")
-      + '<text x="75" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">inputs</text>'
-      + '<text x="200" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">hidden · '+units+' units'+(units>8?" (8 drawn)":"")+'</text>'
-      + '<text x="325" y="192" text-anchor="middle" font-size="11.5" fill="var(--muted)">outputs</text>'
-      + '<text x="137" y="16" text-anchor="middle" font-size="11.5" fill="var(--muted)">every line is a weight →</text>'
-      + '</svg>';
+    var cols=[{x:55,n:3,label:"inputs",fill:"var(--violet)"}];
+    for(var li=0;li<fitLayers;li++)cols.push({x:120+li*(190/Math.max(1,fitLayers-1||1))*(fitLayers===1?0.5:1),n:H,label:"hidden "+(li+1),fill:"var(--teal)"});
+    if(fitLayers===1)cols[1].x=200;
+    cols.push({x:345,n:2,label:"outputs",fill:"var(--coral)"});
+    var out='';
+    for(var ci=0;ci<cols.length-1;ci++){
+      var a=ys(cols[ci].n),b=ys(cols[ci+1].n);
+      a.forEach(function(y){b.forEach(function(y2){out+='<line x1="'+(cols[ci].x+11)+'" y1="'+y+'" x2="'+(cols[ci+1].x-11)+'" y2="'+y2+'" stroke="'+(ci===cols.length-2?"var(--coral)":"var(--teal)")+'" stroke-width="1" opacity=".22"/>';});});
+    }
+    cols.forEach(function(col){
+      ys(col.n).forEach(function(y){out+='<circle cx="'+col.x+'" cy="'+y+'" r="11" fill="'+col.fill+'" stroke="var(--surface)" stroke-width="2"/>';});
+      out+='<text x="'+col.x+'" y="192" text-anchor="middle" font-size="11" fill="var(--muted)">'+col.label+'</text>';
+    });
+    document.getElementById("netdiagram").innerHTML='<svg viewBox="0 0 400 200" role="img" aria-label="Feed-forward network diagram" style="width:100%;height:auto;display:block">'+out+'<text x="200" y="16" text-anchor="middle" font-size="11.5" fill="var(--muted)">'+fitLayers+' hidden layer'+(fitLayers>1?'s':'')+' · '+units+' units each'+(units>8?' (8 drawn)':'')+'</text></svg>';
   }
 
   var NVWIDTHS = [2,4,6,8,12];
@@ -1315,6 +1394,7 @@
     var el = e.target.closest("[data-action]");
     if (!el) return;
     var a = el.dataset.action, v = el.dataset.val;
+    if(a==="archpreset"){if(v==="wide")save({fitlayers:1,units:4});else if(v==="balanced")save({fitlayers:2,units:3});else save({fitlayers:4,units:2});return;}
     if (a === "goto") save({ step:+v });
     else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
     else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
@@ -1345,7 +1425,7 @@
       }
     }
   });
-  [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],
+  [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],["fitlayersslider","fitlayers"],["compparamsslider","compparams"],["compctxslider","compctx"],["compbatchslider","compbatch"],
    ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"],["depthslider","depth"],["widthslider","width"],["inslider","inx"]
   ].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener("input", function (e) {
