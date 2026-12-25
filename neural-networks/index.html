@@ -388,6 +388,19 @@
   .search-results span { color:var(--muted); font-size:13.5px; }
   .search-empty { color:var(--muted); padding:12px 4px; }
   @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
 </style>
 </head>
 <body>
