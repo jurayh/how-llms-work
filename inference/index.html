@@ -470,17 +470,17 @@
   .tl-legend .sw-prefill { background:var(--teal); }
   .tl-legend .sw-decode { background:var(--coral); }
   @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
-.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
   /* Visualization upgrade: telemetry, focus, challenge */
   .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
   .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
   .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-  .telemetry b{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+  .telemetry b{display:flex;flex-wrap:wrap;gap:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:nowrap}.telemetry .tele-sep{color:var(--muted);margin-right:6px}
   .telemetry .focus-labels b{color:var(--coral)}
   .tele-actions{display:flex;gap:6px}
   .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
-  .tele-actions button.on{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
   .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
   .tour-caption.on{display:block}
   section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
@@ -491,7 +491,7 @@
   .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
   .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
   .challenge .verdict{font-weight:700;margin-top:10px}
-  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 </style>
 
 <body>
@@ -540,7 +540,7 @@
     <div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
     <div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
     <div class="tele"><small>Model state</small><b id="telestate"></b></div>
-    <div class="tele-actions"><button data-action="listen" id="listenbtn">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
+    <div class="tele-actions"><button data-action="listen" id="listenbtn" aria-pressed="false">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
   </div>
   <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
 
@@ -956,6 +956,19 @@
     "Step 5. Batching shares one weight stream across sequences. Total throughput rises while each user slows a little.",
     "Step 6. Speculation, quantization, structured output and disaggregation trade latency, throughput, memory and quality."
   ];
+  function setTele(id,text){
+    document.getElementById(id).innerHTML=String(text).split(" \u00b7 ").map(function(part,i){
+      return '<span class="tele-part">'+(i?'<span class="tele-sep" aria-hidden="true">\u00b7</span>':'')+part+'</span>';
+    }).join("");
+  }
+  var speaking=false;
+  function setListenState(on){
+    speaking=!!on;
+    var lb=document.getElementById("listenbtn");
+    lb.classList.toggle("on",speaking);
+    lb.setAttribute("aria-pressed",speaking?"true":"false");
+    lb.textContent=speaking?"Stop":"Listen";
+  }
   function renderTelemetry(){
     var readout="",state="";
     if(S.step===0){readout=LIFE[S.life][0];state=LIFE[S.life][1];}
@@ -964,9 +977,9 @@
     else if(S.step===3){readout=CACHES[S.cache].title.split(":")[0];state=CACHES[S.cache].stat;}
     else if(S.step===4){var B=BATCHES[S.batchix],ms=decodeStepMs(8,2,B);readout="B = "+B+" · "+fmt(B/(ms/1000))+" tok/s total";state=fmt(1000/ms)+" tok/s each";}
     else {readout=TRICKS[S.trick].title.split(":")[0];state=TRICKS[S.trick].stat;}
-    document.getElementById("focuslabels").textContent=TOURFOCUS[S.step].join(" · ");
-    document.getElementById("telereadout").textContent=readout;
-    document.getElementById("telestate").textContent=state;
+    setTele("focuslabels",TOURFOCUS[S.step].join(" · "));
+    setTele("telereadout",readout);
+    setTele("telestate",state);
     var cap=document.getElementById("tourcaption");cap.textContent=TOURCAPTIONS[S.step];cap.classList.toggle("on",!!S.captions);
     var cb=document.getElementById("captionbtn");cb.classList.toggle("on",!!S.captions);cb.setAttribute("aria-pressed",S.captions?"true":"false");
     document.querySelectorAll("section.panel").forEach(function(panel){
@@ -1202,8 +1215,16 @@
 
     else if(a==="captions")save({captions:!S.captions});
     else if(a==="listen"){
-      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]);window.speechSynthesis.speak(u);}
-      save({captions:true});
+      if(speaking){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);}
+      else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+        window.speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]);
+        u.onend=function(){setListenState(false);};
+        u.onerror=function(){setListenState(false);};
+        setListenState(true);
+        window.speechSynthesis.speak(u);
+        save({captions:true});
+      } else save({captions:true});
     }
     else if(a==="workvariant"){
       if(v==="prefill")save({workvariant:v,workpromptix:4,workoutix:0,workbatchix:0,workpick:"",workchecked:false});
@@ -1212,7 +1233,7 @@
     }
     else if(a==="workpick")save({workpick:v,workchecked:false});
     else if(a==="workcheck")save({workchecked:true});
-    if(a==="goto"||a==="next"||a==="prev"){ if(window.speechSynthesis)window.speechSynthesis.cancel();
+    if(a==="goto"||a==="next"||a==="prev"){ if(window.speechSynthesis)window.speechSynthesis.cancel(); setListenState(false);
       var tourNav=document.getElementById("stepnav");
       if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
     }

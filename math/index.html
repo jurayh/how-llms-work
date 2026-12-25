@@ -12,7 +12,7 @@
 html{scroll-behavior:smooth}[id]{scroll-margin-top:96px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 520px at 15% -10%,rgba(198,80,47,.08),transparent 62%),radial-gradient(820px 520px at 95% 0%,rgba(18,102,92,.08),transparent 60%),var(--bg);color:var(--text);font-size:16.5px;line-height:1.65}
 .wrap{max-width:880px;margin:0 auto;padding:34px 24px 72px}
-.site-nav{position:sticky;top:10px;z-index:60;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:6px;margin:-14px 0 28px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.site-nav{position:sticky;top:10px;z-index:60;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:6px;margin:-14px 0 28px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
 .site-nav a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 4px;border-radius:14px;color:var(--muted);font-size:12.5px;font-weight:650;text-align:center;text-decoration:none}
 .site-nav a:hover{background:var(--surface-muted);color:var(--text)}
 .site-nav a[aria-current="page"]{background:var(--coral);color:#fff}
@@ -56,7 +56,7 @@ h2.sec{font-family:Georgia,serif;font-weight:500;font-size:clamp(26px,5vw,36px);
 p.small{color:var(--muted);font-size:14.5px;line-height:1.65}
 .bars{display:grid;gap:8px;margin-top:14px}
 .bar{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:10px;font-size:15px}
-.bar .word{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .word{font-weight:700;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 .bar .pct{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .track{height:14px;border-radius:99px;background:var(--surface-muted);overflow:hidden}
 .fill{height:100%;border-radius:99px;background:var(--teal);transition:width .35s}
@@ -123,17 +123,17 @@ a.inline{color:var(--coral);font-weight:700}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media(max-width:640px){
  [id]{scroll-margin-top:150px}.wrap{padding:26px 17px 58px}
- .site-nav{grid-template-columns:repeat(5,1fr)}
- .site-nav a{min-height:36px;font-size:10.5px;padding:4px 1px}
- .nav-num{margin-right:2px}
+ .site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}
+ .site-nav a{min-width:0;min-height:36px;font-size:10px;padding:4px 2px;white-space:nowrap}
+ .nav-num{font-size:8.5px;margin-right:2px}
  nav.steps{grid-template-columns:repeat(3,1fr)}
  .card,.chapter-map{padding:19px;border-radius:20px}
- .stats{grid-template-columns:repeat(2,1fr)}
+ .stats{grid-template-columns:repeat(2,1fr)} .stats .stat:last-child:nth-child(odd){grid-column:1/-1}
  .deep-explain{grid-template-columns:1fr}.deep-explain .wide{grid-column:auto}
  .chapter-pager{grid-template-columns:1fr}.chapter-pager .pager-next{text-align:left}
  .resource-list a,.paper-list a{grid-template-columns:1fr;gap:4px}
  h1{font-size:clamp(42px,13vw,58px)}
- .bar{grid-template-columns:78px 1fr 56px}
+ .bar{grid-template-columns:86px 1fr 56px}
  .scroll-hint{display:block;margin:0 0 6px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700}
  .table-frame::after{content:"";position:absolute;top:22px;right:0;bottom:8px;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--surface))}
  table{min-width:580px;font-size:13px}
@@ -530,7 +530,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="ArrowLeft")$("prevbtn").click();
 });
 /* Categorical bars */
-var cat=[["mat",0.52],["rug",0.21],["floor",0.12],["sofa",0.07],["moon",0.03],["everything else",0.05]];
+var cat=[["mat",0.52],["rug",0.21],["floor",0.12],["sofa",0.07],["moon",0.03],["all else",0.05]];
 $("catbars").innerHTML=cat.map(function(c,i){
   var cls=["","coral","amber","violet","coral","amber"][i];
   return '<div class="bar"><span class="word">'+c[0]+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+(c[1]*100)+'%"></span></span><span class="pct">'+pct(c[1])+'</span></div>';
