@@ -187,7 +187,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -212,7 +212,7 @@
   .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
   .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
   @media (max-width:640px) {
-    [id] { scroll-margin-top:126px; }
+    [id] { scroll-margin-top:170px; }
     nav.steps { grid-template-columns:repeat(3,1fr); }
     nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
     .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
@@ -300,7 +300,7 @@
     line-height:1.6;
   }
   .site-nav {
-    grid-template-columns:repeat(8,1fr);
+    grid-template-columns:repeat(9,1fr);
     top:10px;
     padding:6px;
     border-radius:20px;
@@ -335,7 +335,7 @@
   }
   @media (max-width:640px) {
     .wrap { padding:26px 17px 58px; }
-    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
     .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
     .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
     .deep { margin-top:68px; }
@@ -398,6 +398,7 @@
   <a href="../tokenization/" aria-current="page"><span class="nav-num">04</span>Tokens</a>
   <a href="../training/"><span class="nav-num">05</span>Training</a>
   <a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
+  <a href="../inference/"><span class="nav-num">08</span>Inference</a>
   <a href="../notebooks/">Notebook</a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 4</span><span class="sep">/</span><span class="here">Tokenization</span><span class="sep">·</span><a href="../training/">Next: Training →</a></nav>
@@ -413,7 +414,7 @@
   </header>
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 4 of 6</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 4 of 9</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then place tokens in history, learn the conversions, and use the appendix for algorithms and failure modes.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: pieces, trade-off, BPE, languages, consequences, rules</span></span><span class="route-arrow">↓</span></a>

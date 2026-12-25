@@ -59,7 +59,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -84,7 +84,7 @@
   .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
   .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
   @media (max-width:640px) {
-    [id] { scroll-margin-top:126px; }
+    [id] { scroll-margin-top:170px; }
     .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
     .site-nav a { min-height:36px; font-size:12px; }
     .chapter-map { padding:17px; }
@@ -195,7 +195,7 @@
     line-height:1.6;
   }
   .site-nav {
-    grid-template-columns:repeat(8,1fr);
+    grid-template-columns:repeat(9,1fr);
     top:10px;
     padding:6px;
     border-radius:20px;
@@ -230,7 +230,7 @@
   }
   @media (max-width:640px) {
     .wrap { padding:26px 17px 58px; }
-    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
     .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
     .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
     .deep { margin-top:68px; }
@@ -293,6 +293,7 @@
   <a href="tokenization/"><span class="nav-num">04</span>Tokens</a>
   <a href="training/"><span class="nav-num">05</span>Training</a>
   <a href="multimodal/"><span class="nav-num">06</span>Multimodal</a>
+  <a href="inference/"><span class="nav-num">08</span>Inference</a>
   <a href="notebooks/">Notebook</a>
   </nav>
   <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Vol. I · Foundations</span></div>
@@ -310,7 +311,7 @@
 
 
   <nav class="route-chooser" aria-label="Choose a reading route">
-    <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training, multimodal. The full story in order.</span></a>
+    <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training, multimodal, then inference. Chapter 7, Post-training, is still coming.</span></a>
     <a class="route-choice" href="transformer/"><small>Know the basics?</small><b>Transformer route</b><span>Jump to attention and the block, then use field marks and the appendix for depth.</span></a>
     <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
     <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
@@ -372,12 +373,12 @@
       <p>How a raw autocomplete becomes an assistant that follows instructions: SFT, RLHF, RLVR and rejection sampling.</p></span>
       <span class="status">Coming soon</span>
     </div>
-    <div class="chapter soon">
+    <a class="chapter live" href="inference/">
       <span class="num">08</span>
       <span><h3>Inference</h3>
-      <p>Why generating feels slow, what the KV cache is really caching, and what temperature and context limits actually do.</p></span>
-      <span class="status">Coming soon</span>
-    </div>
+      <p>Reading is fast, writing is serial: prefill and TTFT, decode bandwidth, KV and prefix caching, continuous batching, speculative decoding, quantization and cost per million tokens. Prefill → cache → decode. Chapter 7, Post-training, is still coming; this reads fine after Chapter 6.</p></span>
+      <span class="status">Read →</span>
+    </a>
     <div class="chapter soon">
       <span class="num">09</span>
       <span><h3>Agents</h3>
@@ -441,8 +442,9 @@
       <a href="tokenization/#further-reading"><span class="resource-type">Chapter 4</span><span><span class="resource-title">Tokenization shelf →</span><span class="resource-why">Karpathy, minbpe, Tiktokenizer and Hugging Face; papers from Shannon and Gage to tokenizer unfairness.</span></span></a>
       <a href="training/#further-reading"><span class="resource-type">Chapter 5</span><span><span class="resource-title">Training shelf →</span><span class="resource-why">Karpathy, CS336 and Hugging Face playbooks; papers from Adam and Kaplan to Chinchilla and Llama 3.</span></span></a>
       <a href="multimodal/#further-reading"><span class="resource-type">Chapter 6</span><span><span class="resource-title">Multimodal shelf →</span><span class="resource-why">CLIP, Whisper, LLaVA and diffusion explainers; papers from LeNet and ViT to Flamingo and Chameleon.</span></span></a>
+      <a href="inference/#further-reading"><span class="resource-type">Chapter 8</span><span><span class="resource-title">Inference shelf →</span><span class="resource-why">vLLM and SGLang docs, Raschka KV cache, Huyen and Kamath; papers from FlashAttention and Orca to PagedAttention and Mooncake.</span></span></a>
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Seed for coming Post-training, RAG and Evals chapters. A 2024 lifecycle map; update agents and reasoning from newer sources.</span></span></a>
-      <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Seed for coming Evals and Inference chapters: evaluation, RAG, dataset engineering, latency and cost. Print ISBN 9781098166304.</span></span></a>
+      <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Seed for the coming Evals chapter and companion to Chapter 8 Inference: evaluation, RAG, dataset engineering, latency and cost. Print ISBN 9781098166304.</span></span></a>
       <a href="https://sebastianraschka.com/start-here/" target="_blank" rel="noopener"><span class="resource-type">Learning path</span><span><span class="resource-title">A Learning Path for AI and LLMs ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">An ordered route from PyTorch fundamentals to building a GPT, modern architectures, post-training and reasoning models, with optional branches.</span></span></a>
       <a href="https://sebastianraschka.com/glossary/" target="_blank" rel="noopener"><span class="resource-type">Reference</span><span><span class="resource-title">LLM Glossary ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Short definitions grouped by architecture, attention efficiency, tokenization, training, reasoning, inference and systems.</span></span></a>
     </div>
@@ -462,7 +464,7 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–6 are live; the rest are on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–6 and 8 are live; Post-training (7) and Agents (9) are on the way.</footer>
 </div>
 
 <script>
@@ -485,8 +487,9 @@
     {year:2021,cat:"networks",title:"CLIP aligns the senses",short:"Images meet captions",body:"CLIP trains image and text encoders contrastively on web pairs, so matching pictures and captions land near each other in one geometry.",why:"Alignment becomes the bridge from perception to language models.",href:"multimodal/",link:"Chapter 6"},
     {year:2022,cat:"scale",title:"Chinchilla and ChatGPT",short:"Balance, then behaviour",body:"Chinchilla corrects the model-versus-data split. ChatGPT adds instruction tuning and RLHF, turning prediction into assistance.",why:"Training efficiency and post-training become first-class design choices.",href:"training/#further-reading",link:"Landmark paper"},
     {year:2023,cat:"attention",title:"Open decoders refine the block",short:"Llama and GQA",body:"RoPE, RMSNorm, SwiGLU and grouped-query attention settle into a widely copied open-model recipe.",why:"The 2017 skeleton gets better plumbing and a cheaper KV cache.",href:"transformer/#field-marks",link:"Field marks"},
+    {year:2023,cat:"scale",title:"PagedAttention and continuous batching",short:"vLLM serving",body:"Orca-style iteration scheduling plus vLLM paging turn the KV cache into allocatable memory. Serving many users from one GPU becomes an engineering discipline of its own.",why:"Inference physics, prefill versus decode, starts deciding product cost and latency.",href:"inference/",link:"Chapter 8"},
     {year:2024,cat:"scale",title:"MoE and MLA at frontier scale",short:"DeepSeek V3",body:"DeepSeek V3 combines mixture-of-experts capacity with multi-head latent attention, caching a compressed latent instead of full keys and values.",why:"Total parameters, active compute and cache memory become separate budgets.",href:"transformer/#field-marks",link:"Field marks"},
-    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"multimodal/",link:"Chapter 6"}
+    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"Reasoning traces make inference compute a budget you spend per answer. See Chapter 8.",href:"inference/",link:"Chapter 8"}
   ];
   var RANGES = {story:[1943,2025],real:[1943,2025],roots:[1943,2012],attention:[2012,2020],scale:[2020,2025]};
   var state = {filter:"all",scale:"story",selected:10};
@@ -558,6 +561,11 @@
     ["Notation","Chapter 3","transformer/#notation","B T d d_model L h h_kv d_head V P N D shapes complexity"],
     ["Sampling filters","Chapter 5 appendix","training/#sampling","temperature top-k top-p repetition penalty entropy decoding"],
     ["Generational scoreboard","Chapter 5 appendix","training/#scoreboard","perplexity n-gram RNN Transformer evaluation"],
+    ["Inference","Chapter 8","inference/","prefill decode TTFT TPOT serving latency throughput"],
+    ["Prefix caching","Chapter 8","inference/#deep","prompt cache radix tree shared prefix SGLang invalidation privacy"],
+    ["Continuous batching","Chapter 8","inference/#lab","batch scheduling Orca throughput latency admission preemption"],
+    ["Speculative decoding","Chapter 8","inference/#lab","draft verify acceptance Medusa EAGLE speedup"],
+    ["PagedAttention","Chapter 8 appendix","inference/#deep","vLLM KV cache paging blocks eviction fragmentation"],
     ["PyTorch lab follow-through","Companion","notebooks/lab/","hands-on predict run checkpoint RMSNorm residuals KV cache sampling BPE CLIP"]
   ];
   var input=document.getElementById("guidesearch"),out=document.getElementById("searchresults");

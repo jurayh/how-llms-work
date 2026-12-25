@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8: Inference · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 8: prefill, KV and prefix caching, decode bandwidth, continuous batching, speculative decoding, quantization and serving cost.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../">Home</a>
+  <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
+  <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+  <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
+  <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
+  <a href="../training/"><span class="nav-num">05</span>Training</a>
+  <a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
+  <a href="./" aria-current="page"><span class="nav-num">08</span>Inference</a>
+  <a href="../notebooks/">Notebook</a>
+  </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 8</span><span class="sep">/</span><span class="here">Inference</span><span class="sep">·</span><span>Chapter 7, Post-training, is still coming; this chapter reads fine after Chapter 6</span></nav>
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 08 · Inference</span></div>
+    <h1>Reading is fast. <em>Writing is serial.</em></h1>
+    <p class="sub">Training built the model. Inference is running it for a user: read the prompt once, remember what mattered, then write one token at a time while many strangers share the same GPU. Almost every serving trick in this chapter exists because those two phases have opposite physics.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Prefill</b></div>
+      <div class="m2"><small>II</small><b>Cache</b></div>
+      <div class="m3"><small>III</small><b>Decode</b></div>
+    </div>
+  </header>
+
+  <section class="chapter-map" aria-label="Chapter map">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 9</span></div>
+    <p class="chapter-map-intro">Reading order note: Chapter 7, Post-training, is not written yet, so this chapter jumps ahead. It only assumes Chapters 3 and 5: the Transformer block, the KV cache, and sampling. Tour first, then the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
+    <nav class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: lifecycle, prefill, decode, cache, batching, tricks</span></span><span class="route-arrow">↓</span></a>
+      <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Inference lab</b><span>Timeline, prefix cache, batching, speculation and memory-fit calculators</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>FasterTransformer to disaggregated serving</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Bandwidth caps, FLOPs, KV rent and cost per million tokens</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Paging, prefix trees, scheduling, grammar masks, speculation, quantization</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Docs, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
+    </nav>
+  </section>
+
+  <div id="tour"></div>
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · The lifecycle</p>
+    <h2>One request, five jobs</h2>
+    <p class="lead">A chat request is not one forward pass. It is a small pipeline, and each stage waits on a different resource. Tap the stages:</p>
+    <div class="card">
+      <div class="stageflow" id="lifecycle"></div>
+      <div class="partdetail" id="lifedetail"></div>
+      <p class="small">Notation, kept concrete: <b>B</b> is how many sequences travel together, <b>T</b> is tokens in one sequence, <b>d</b> is how many numbers describe each token. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
+    </div>
+    <div class="takeaway">Two clocks run the whole chapter. <b>Time to first token (TTFT)</b> is how long you stare at a blank screen. <b>Time per output token (TPOT)</b> is how fast the answer then streams.</div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · Prefill</p>
+    <h2>Reading the prompt is a compute job</h2>
+    <p class="lead">Prefill runs the whole prompt through the model in parallel, the way training does. Every prompt token gets keys and values stored in the KV cache, and the last position produces the first output token. Long prompt, long wait. Pick a prompt size for an 8B model:</p>
+    <div class="card">
+      <div class="seg teal" id="prefillseg">
+        <button data-action="prefill" data-val="0">Short chat</button>
+        <button data-action="prefill" data-val="1">Document</button>
+        <button data-action="prefill" data-val="2">Codebase</button>
+        <button data-action="prefill" data-val="3">Book</button>
+      </div>
+      <div id="prefillview"></div>
+      <p class="small">Arithmetic: prefill costs about 2P FLOPs per prompt token, where P is parameter count. For 8B that is about 16 GFLOPs per token. The times above assume a GPU delivering about 200 useful TFLOPs per second, a stated assumption, not a measurement. Attention adds a T² term that matters at very long context.</p>
+    </div>
+    <div class="takeaway">Prefill is <b>compute-bound</b>: the GPU math units are the bottleneck, so bigger prompts scale linearly in time until attention makes it worse.</div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · Decode</p>
+    <h2>Writing is a memory job</h2>
+    <p class="lead">Decode generates one token, feeds it back, generates the next. Each step must stream essentially all the weights from GPU memory past the cores, to do a tiny amount of math for one token. The cap is bandwidth divided by weight bytes:</p>
+    <div class="card">
+      <div class="seg" id="decodeseg">
+        <button data-action="decode" data-val="0">8B · bf16</button>
+        <button data-action="decode" data-val="1">8B · int4</button>
+        <button data-action="decode" data-val="2">70B · bf16</button>
+        <button data-action="decode" data-val="3">70B · fp8</button>
+      </div>
+      <div id="decodeview"></div>
+      <p class="small">Assumes 2 TB/s of memory bandwidth, roughly an H100-class GPU, one sequence, no batching. Real systems lose some to kernel overhead and KV reads, and gain some from batching, which is Step 5.</p>
+    </div>
+    <div class="takeaway">Decode is <b>memory-bandwidth-bound</b>. That is why quantization speeds up generation almost in proportion to bytes saved, and why a model that fits in fast memory feels alive.</div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · The cache</p>
+    <h2>Remember, do not recompute</h2>
+    <p class="lead">Chapter 3 introduced the KV cache: keys and values for past tokens, stored so each new token only computes its own. Serving adds a second cache on top: reuse across requests that share a prompt prefix, like a system prompt or a retrieved document. Compare:</p>
+    <div class="card">
+      <div class="seg teal" id="cacheseg">
+        <button data-action="cache" data-val="none">No KV cache</button>
+        <button data-action="cache" data-val="kv">KV cache</button>
+        <button data-action="cache" data-val="prefix">Prefix cache</button>
+      </div>
+      <div id="cacheview"></div>
+      <p class="small">KV size per token by model is priced in <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">Chapter 3 field marks</a>: about 128 KiB per token for a Llama-3.1-8B shape at bf16, far less for DeepSeek-style latent attention.</p>
+    </div>
+    <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Batching</p>
+    <h2>Share the weight stream</h2>
+    <p class="lead">If decode streams all weights for one token, stream them once for many users at the same time. Batch B sequences together and each step produces B tokens for barely more time, until compute or KV memory catches up. Pick a batch size:</p>
+    <div class="card">
+      <div class="seg" id="batchseg">
+        <button data-action="batch" data-val="0">B = 1</button>
+        <button data-action="batch" data-val="1">B = 8</button>
+        <button data-action="batch" data-val="2">B = 32</button>
+        <button data-action="batch" data-val="3">B = 128</button>
+      </div>
+      <div id="batchview"></div>
+      <p class="small">Illustrative model, stated plainly: an 8B bf16 model, step time 8 ms at B = 1 growing as 8 × (1 + B/48) ms as KV reads and compute add up. The shape is the lesson: total throughput climbs steeply, per-user speed sags gently, then both bend.</p>
+    </div>
+    <div class="takeaway"><b>Continuous batching</b> admits and retires sequences every step instead of waiting for a whole batch to finish. It is the single biggest reason LLM serving is economical.</div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · The tricks</p>
+    <h2>Cheat the serial loop, legally</h2>
+    <p class="lead">Three families of tricks attack the decode bottleneck from different sides. Tap each:</p>
+    <div class="card">
+      <div class="seg teal" id="trickseg">
+        <button data-action="trick" data-val="spec">Speculative</button>
+        <button data-action="trick" data-val="quant">Quantize</button>
+        <button data-action="trick" data-val="struct">Structured</button>
+        <button data-action="trick" data-val="disagg">Disaggregate</button>
+      </div>
+      <div id="trickview"></div>
+      <p class="small">Sampling itself, temperature and top-k and top-p, is covered in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>. Here it matters as a cost: every sampled token is one full trip through the weights.</p>
+    </div>
+    <div class="takeaway">Serving is a stack of trades between <b>latency, throughput, memory and quality</b>. The lab below lets you move each knob and watch the other three complain.</div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <section class="deep" id="lab">
+    <p class="kicker">Hands on</p>
+    <h2>Inference lab</h2>
+    <p class="intro">Five calculators, all real arithmetic under stated assumptions. One imaginary GPU throughout: about 200 useful TFLOPs per second for prefill, 2 TB/s memory bandwidth for decode, 80 GiB of memory. Change the knobs and watch which clock complains.</p>
+
+    <div class="deepsec">
+      <h3>1 · The request timeline</h3>
+      <p class="lead">Prompt length sets the wait for the first token. Output length and batch size set the stream after it. Pick a model, then move the sliders.</p>
+      <div class="card">
+        <div class="seg" id="tlmodelseg">
+          <button data-action="tlmodel" data-val="8">8B model</button>
+          <button data-action="tlmodel" data-val="70">70B model</button>
+        </div>
+        <div class="sliderlab"><span>Prompt tokens (T in)</span><span id="tlpromptlabel"></span></div>
+        <input type="range" id="tlprompt" min="0" max="4" step="1" aria-label="Prompt tokens">
+        <div class="sliderlab"><span>Output tokens</span><span id="tloutlabel"></span></div>
+        <input type="range" id="tlout" min="0" max="3" step="1" aria-label="Output tokens">
+        <div class="sliderlab"><span>Batch B (sequences together)</span><span id="tlbatchlabel"></span></div>
+        <input type="range" id="tlbatch" min="0" max="3" step="1" aria-label="Batch size">
+        <div class="timeline" id="tltimeline" aria-label="Prefill versus decode time"></div>
+        <div class="stats" id="tlstats"></div>
+        <p class="small" id="tlnote"></p>
+        <p class="small">Assumptions: prefill at 2P FLOPs per prompt token against 200 TFLOPs; decode step streams bf16 weights at 2 TB/s, step time growing as (1 + B/48) for KV reads and compute; no queueing. A 70B model at bf16 does not fit one 80 GiB GPU, so read its numbers as a small cluster acting as one fast device. Real schedulers also interleave other requests, which is the next calculators' business.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>2 · Prefix-cache hit calculator</h3>
+      <p class="lead">If many requests share the same opening tokens, a system prompt or a retrieved document, prefill for that prefix can be done once and reused. The match must be exact, token for token. How much work does the hit save?</p>
+      <div class="card">
+        <div class="sliderlab"><span>Total prompt tokens</span><span id="pfpromptlabel"></span></div>
+        <input type="range" id="pfprompt" min="0" max="4" step="1" aria-label="Total prompt tokens">
+        <div class="sliderlab"><span>Shared prefix share</span><span id="pfsharelabel"></span></div>
+        <input type="range" id="pfshare" min="0" max="4" step="1" aria-label="Shared prefix share">
+        <div class="sliderlab"><span>Requests reusing it</span><span id="pfreqlabel"></span></div>
+        <input type="range" id="pfreq" min="0" max="4" step="1" aria-label="Requests reusing prefix">
+        <div class="stats" id="pfstats"></div>
+        <p class="small" id="pfnote"></p>
+        <p class="small">Assumptions: 8B model, prefill rate from calculator 1, cache lookup free, prefix KV stays resident. One changed token early in the prefix breaks the match from that point on, which is why prompt templates put stable text first and user text last.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>3 · Batching: throughput versus latency</h3>
+      <p class="lead">The serving tradeoff in one slider. Bigger batches amortize the weight stream, so the GPU produces far more tokens per second in total, while each individual user waits a little longer per token.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Batch B</span><span id="btlabel"></span></div>
+        <input type="range" id="btslider" min="0" max="7" step="1" aria-label="Batch size">
+        <div class="bars" id="btbars"></div>
+        <div class="stats" id="btstats"></div>
+        <p class="small">Same illustrative step-time model as the tour: 8 ms at B = 1 for an 8B bf16 model, growing as 8 × (1 + B/48) ms. Notice the knee: early batching is nearly free throughput, late batching mostly buys latency and KV memory pressure.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>4 · Speculative decoding knob</h3>
+      <p class="lead">A small draft model guesses the next k tokens. The big model checks all k in one parallel pass and accepts the longest correct prefix. Acceptance rate is everything: predictable text accepts often, surprising text rarely.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Acceptance rate per draft token</span><span id="spacclabel"></span></div>
+        <input type="range" id="spacc" min="0" max="6" step="1" aria-label="Acceptance rate">
+        <div class="sliderlab"><span>Draft length k</span><span id="spklabel"></span></div>
+        <input type="range" id="spk" min="0" max="4" step="1" aria-label="Draft length">
+        <div class="stats" id="spstats"></div>
+        <p class="small" id="spnote"></p>
+        <p class="small">Math: expected tokens per verification round is (1 − α^(k+1)) / (1 − α), counting the bonus token the verifier always produces. Cost model: one verification pass costs 1.1 plain decode steps, each draft token 0.1. Output distribution is unchanged when acceptance uses the proper rejection-sampling rule, so this is speed without quality loss, when it works.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>5 · Memory fit calculator</h3>
+      <p class="lead">Weights plus KV cache must fit in GPU memory, with room left to work. Precision shrinks weights. Context and batch grow the cache. See what fits on 80 GiB cards.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Model size</span><span id="mfmodellabel"></span></div>
+        <input type="range" id="mfmodel" min="0" max="3" step="1" aria-label="Model size">
+        <div class="sliderlab"><span>Weight precision</span><span id="mfpreclabel"></span></div>
+        <input type="range" id="mfprec" min="0" max="2" step="1" aria-label="Weight precision">
+        <div class="sliderlab"><span>Context per sequence</span><span id="mfctxlabel"></span></div>
+        <input type="range" id="mfctx" min="0" max="2" step="1" aria-label="Context length">
+        <div class="sliderlab"><span>Batch B</span><span id="mfbatchlabel"></span></div>
+        <input type="range" id="mfbatch" min="0" max="2" step="1" aria-label="Batch size">
+        <div class="stats" id="mfstats"></div>
+        <p class="small" id="mfnote"></p>
+        <p class="small">Assumptions: KV per token at bf16 from published shapes, 128 KiB for 8B, 256 KiB for 32B, 320 KiB for 70B, 504 KiB for 405B, following 2 · L · h_kv · d_head · bytes from Chapter 3. Add 10 percent for activations, fragmentation and runtime. Quantized KV would shrink the cache further; weight quantization here does not shrink KV.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>From batch jobs to token streams</h2>
+    <p class="intro">Serving used to mean classifying a batch of images. Generative models broke that: outputs have unknown length, state grows per token, and users watch the answer arrive. The full line lives on the <a href="../#timescale" style="color:var(--coral);font-weight:700">home-page timescale</a>.</p>
+    <div class="card">
+      <div id="histview"></div>
+      <div class="btnrow">
+        <button class="btn" data-action="histprev" id="histprev">← Earlier</button>
+        <button class="btn" data-action="histnext" id="histnext">Later →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope, serving edition</h2>
+    <p class="intro">Five formulas price almost every inference decision. P is parameter count, B sequences together, T tokens per sequence, d numbers per token.</p>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>Decode cap</b><div><code>tokens/s ≤ bandwidth / weight bytes</code><span>8B at bf16 is 16 GB of weights. At 2 TB/s that caps one sequence near 125 tokens/s before overhead. Int4 weights, 4 GB, cap near 500. Batching shares the stream across users.</span></div></div>
+      <div class="row"><b>Prefill cost</b><div><code>about 2P FLOPs per prompt token</code><span>An 8k prompt into an 8B model is about 131 TFLOPs, roughly 0.65 s at 200 useful TFLOPs. Attention adds a term growing with T², small at chat lengths, serious at book lengths.</span></div></div>
+      <div class="row"><b>Decode cost</b><div><code>about 2P FLOPs per token, mostly wasted</code><span>Same FLOPs as one prefill token, but for B = 1 the GPU math units idle while weights stream. Arithmetic intensity, FLOPs per byte moved, is near 1 in decode and near T in prefill. That one ratio explains the chapter.</span></div></div>
+      <div class="row"><b>KV rent</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>Llama-3.1-8B shape: 128 KiB per token. One 128k sequence holds about 16 GiB of cache, as much as the bf16 weights. GQA and MLA exist to cut this line. See <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">field marks</a>.</span></div></div>
+      <div class="row"><b>Cost per million</b><div><code>GPU $/hour ÷ (tokens/s × 3600) × 1,000,000</code><span>A $2/hour GPU sustaining 4,000 output tokens/s across its batch makes 14.4M tokens an hour, about $0.14 per million output tokens, before idle time, input tokens and margin. Utilization is the silent multiplier in every price list.</span></div></div>
+      <div class="row"><b>The Pareto</b><div><code>latency, throughput, memory, quality: pick a point</code><span>Small batches for snappy chat, large batches for cheap bulk generation, quantization for fit and speed at some quality risk, speculation for latency at extra compute. There is no free corner, only chosen ones.</span></div></div>
+    </div></div>
+    <div class="takeaway">If you remember one ratio: <b>prefill moves bytes once for T tokens of math, decode moves all the bytes for one token of math.</b> Everything else is engineering around that asymmetry.</div>
+  </section>
+
+  <section class="deep" id="deep">
+    <p class="kicker">Appendix · The deep dive</p>
+    <h2>How serving actually works</h2>
+    <p class="intro">Six deep dives: paging the KV cache, prefix trees, scheduling, structured output, speculation in detail, and quantization with kernels and parallelism.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · KV cache management</p>
+      <h3>Paging, eviction and smaller caches</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>The waste</b><div><code>reserve max length, use a fraction</code><span>Early systems reserved KV space for the maximum sequence length per request. Most sequences are short, so most reserved memory sat empty while new requests queued.</span></div></div>
+        <div class="row"><b>PagedAttention</b><div><code>fixed blocks, block table per sequence</code><span>vLLM borrows virtual memory: KV lives in fixed-size blocks, allocated on demand, mapped through a per-sequence block table. Fragmentation nearly vanishes, and blocks can be shared between sequences with a common prefix.</span></div></div>
+        <div class="row"><b>Eviction</b><div><code>recompute, swap, or drop</code><span>When memory runs out mid-generation, a sequence can be preempted: its KV is swapped to CPU memory or discarded and recomputed later. Recompute is often cheaper than the transfer.</span></div></div>
+        <div class="row"><b>Smaller KV</b><div><code>GQA, MLA, KV quantization, sliding window</code><span>Architecture cuts the cache at the source: fewer KV heads (GQA), a compressed latent (MLA), fp8 or int8 cache values, or a sliding window that forgets old tokens by design. Each trades a little quality or recall for a lot of room.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Why paging unlocked batching</h4><p>Continuous batching needs memory to flex as sequences grow and finish. Paging turns KV into an allocatable pool, so the scheduler can admit work until the pool is genuinely full instead of guessing lengths up front.</p></div>
+        <div class="panel"><h4>Cache is state, state is liability</h4><p>KV blocks pin a request to a GPU, complicate failover, and hold user content in memory. Serving systems treat them like database pages: reference-counted, evictable, and never shared across trust boundaries by accident.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Prefix caching</p>
+      <h3>The radix tree of shared beginnings</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Exact match</b><div><code>same tokens, same positions, same KV</code><span>KV for a token depends only on the tokens before it. Two requests with identical opening tokens have identical KV for that span, so it can be computed once and shared read-only.</span></div></div>
+        <div class="row"><b>Radix tree</b><div><code>trie over token sequences</code><span>SGLang stores cached prefixes in a radix tree keyed by tokens, with LRU eviction. Longest-prefix lookup finds reusable work for system prompts, few-shot examples, retrieved documents and multi-turn chat history.</span></div></div>
+        <div class="row"><b>Invalidation</b><div><code>one early token changes, suffix dies</code><span>A timestamp, a user name or a shuffled document list near the top breaks reuse for everything after it. Prompt design becomes cache design: stable text first, volatile text last.</span></div></div>
+        <div class="row"><b>Privacy</b><div><code>hits can leak presence</code><span>A fast first token can reveal that someone else cached the same prefix. Serious deployments isolate caches per tenant or accept and document the timing channel.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Where the win is biggest</h4><p>Agents and RAG repeat huge stable contexts: instructions, tools, documents. Prefix hits can cut most of prefill, which is why cached-input pricing exists and why it is cheaper.</p></div>
+        <div class="panel"><h4>Hit arithmetic</h4><p>Saving is prefix tokens times prefill cost per token, minus lookup and memory rent. Calculator 2 in the lab puts numbers on it. A cache that evicts before reuse is just expensive decoration.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Scheduling</p>
+      <h3>Continuous batching and its queues</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Static batching</b><div><code>wait for the slowest</code><span>Group requests, run until all finish. Short answers wait for long ones, slots idle, latency suffers. Fine for offline jobs, poor for chat.</span></div></div>
+        <div class="row"><b>Continuous batching</b><div><code>admit and retire every step</code><span>Orca's iteration-level scheduling: the batch is rebuilt each decode step. Finished sequences leave, waiting ones join, the GPU stays fed. Throughput multiplies at the same latency.</span></div></div>
+        <div class="row"><b>Chunked prefill</b><div><code>slice long prompts</code><span>A 32k prefill monopolizes the GPU and stalls everyone's stream. Chunking splits it across steps, mixing prefill chunks with decode tokens to protect TPOT.</span></div></div>
+        <div class="row"><b>Admission</b><div><code>KV budget is the real queue</code><span>Requests wait not for compute but for cache room. Schedulers reserve blocks, estimate output length, preempt low-priority work, and shed load before latency collapses for everyone.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Latency is a percentile</h4><p>Users feel p95 TTFT, not the mean. One giant prompt or a burst of arrivals wrecks the tail unless scheduling, chunking and admission control defend it. Serving SLOs are queueing theory with GPUs.</p></div>
+        <div class="panel"><h4>Fairness versus efficiency</h4><p>Long-context requests consume cache that could serve dozens of chats. Pricing, quotas and priority lanes are scheduling decisions wearing a business costume.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · Sampling and structured output</p>
+      <h3>Choosing tokens, constraining tokens</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Sampling</b><div><code>temperature, top-k, top-p, penalties</code><span>Chapter 5's filter stack, applied once per decode step. Greedy decoding is deterministic and dull; sampling trades reproducibility for variety. Seeds make sampled runs repeatable on the same stack.</span></div></div>
+        <div class="row"><b>Grammar masks</b><div><code>forbid tokens that break the schema</code><span>For JSON or code-shaped output, a grammar or regex compiles to a state machine. At each step, tokens that would make the output invalid get probability zero before sampling. Validity becomes structural, not hoped for.</span></div></div>
+        <div class="row"><b>Cost of constraint</b><div><code>mask compute, token healing</code><span>Masks must be computed fast, ideally on GPU beside the logits. Token healing fixes the awkward case where the prompt ends mid-token and the constraint fights the tokenizer.</span></div></div>
+        <div class="row"><b>Stop rules</b><div><code>EOS, stop strings, max tokens</code><span>Generation ends by model choice, caller rule or budget. Every wasted token after the answer is a full weight stream, so stop discipline is cost discipline.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Constraint is not correctness</h4><p>A grammar guarantees parseable JSON, not true values. Schema-valid hallucination is still hallucination, now with better manners. Validate semantics downstream.</p></div>
+        <div class="panel"><h4>Bridge</h4><p>Sampling choices live in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>; here they are also a serving cost and a product surface: temperature is a latency-neutral quality knob, output length is not.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 5 · Speculative decoding</p>
+      <h3>Draft cheap, verify in parallel</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Draft</b><div><code>small model or extra heads</code><span>A tiny model, extra prediction heads (Medusa), or a feature-level drafter (EAGLE) proposes k tokens quickly. Drafts can branch into a tree of candidates.</span></div></div>
+        <div class="row"><b>Verify</b><div><code>one parallel pass, rejection sampling</code><span>The target model scores all drafted positions at once, prefill-style. Accepted tokens keep the target distribution exactly; the first rejection is resampled correctly. Same output distribution, fewer serial steps.</span></div></div>
+        <div class="row"><b>When it wins</b><div><code>high acceptance, spare compute</code><span>Code, boilerplate and predictable prose accept often. At large batch sizes the GPU is already compute-busy, so speculation's free lunch shrinks. It is mainly a latency tool for small batches.</span></div></div>
+        <div class="row"><b>Self-speculation</b><div><code>early exit, layer skipping</code><span>The same model drafts with fewer layers, then verifies with all of them. No second model to host, at the cost of trickier acceptance.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>The asymmetry it exploits</h4><p>Verifying k tokens costs little more than generating one, because verification is prefill-shaped: parallel, compute-bound, weight stream shared. Speculation converts serial decode steps into parallel checks.</p></div>
+        <div class="panel"><h4>Try the knob</h4><p>Calculator 4 shows the cliff: below about 50 percent acceptance, longer drafts waste work. Draft quality, not draft length, is the lever.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 6 · Quantization, kernels, parallelism</p>
+      <h3>Fewer bytes, fused math, more GPUs</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Weight quantization</b><div><code>bf16 → fp8 → int4</code><span>Fewer bytes to stream means faster decode and smaller fit. Group-wise scales protect quality; int4 usually needs calibration data and careful kernels. Activations and KV can quantize separately.</span></div></div>
+        <div class="row"><b>Kernels</b><div><code>FlashAttention, fusion, CUDA graphs</code><span>FlashAttention tiles attention to avoid materializing T² scores in slow memory. Kernel fusion cuts launch and memory round-trips. CUDA graphs replay a whole step with one launch. torch.compile generates much of this automatically.</span></div></div>
+        <div class="row"><b>Parallelism</b><div><code>tensor, pipeline, expert, data</code><span>Tensor parallelism splits each layer across GPUs, pipeline splits layers, expert parallelism routes MoE tokens, data parallelism just runs more replicas. Communication speed decides which split pays.</span></div></div>
+        <div class="row"><b>Disaggregation</b><div><code>prefill fleet, decode fleet</code><span>Prefill wants compute, decode wants bandwidth and memory. Splitting them onto different GPUs, shipping KV between pools, lets each scale and schedule independently. DistServe and Mooncake made the case.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Quality accounting</h4><p>Every byte saved should be billed against evals: perplexity drift, task scores, worst-case prompts. Quantization that wins benchmarks on average can still break rare formats. Measure on your traffic shape.</p></div>
+        <div class="panel"><h4>The systems horizon</h4><p>Roofline models, memory hierarchies and interconnects decide these trades. That is the proposed Systems chapter; this chapter is its applied preview.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> for docs, code and books. <b>Landmark papers</b> for the primary sources, in historical order.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener"><span class="resource-type">Docs</span><span><span class="resource-title">vLLM documentation ↗</span><span class="resource-source">vLLM project</span><span class="resource-why">PagedAttention in production: serving flags, prefix caching, chunked prefill, quantization and metrics, with the knobs named.</span></span></a>
+      <a href="https://docs.sglang.ai/" target="_blank" rel="noopener"><span class="resource-type">Docs</span><span><span class="resource-title">SGLang documentation ↗</span><span class="resource-source">SGLang project</span><span class="resource-why">RadixAttention prefix reuse and structured generation, documented as a serving system you can run.</span></span></a>
+      <a href="https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms" target="_blank" rel="noopener"><span class="resource-type">Blog + code</span><span><span class="resource-title">Understanding and Coding the KV Cache in LLMs from Scratch ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Implement the cache yourself and measure exactly which tensors grow with context.</span></span></a>
+      <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O'Reilly</span><span class="resource-why">The inference-optimization chapter is the book-length version of this chapter: TTFT, TPOT, batching, caching and cost. Print ISBN 9781098166304.</span></span></a>
+      <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Production chapter: model choice as a latency, cost and security decision. Examples date to 2024; mechanisms hold.</span></span></a>
+      <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">vLLM ↗</span><span class="resource-source">vLLM project</span><span class="resource-why">Read a real scheduler and block manager. The appendix of this chapter, as running code.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <div class="paper-list">
+      <a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness ↗</span><span class="paper-authors">Dao et al.</span><span class="paper-why">Tiled attention around the memory hierarchy instead of materializing T² scores. Exact results, far fewer slow-memory trips.</span><span class="paper-read"><b>How to read it:</b> Read the IO-complexity argument and the tiling diagram.</span></span></a>
+      <a href="https://www.usenix.org/conference/osdi22/presentation/yu" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Orca: A Distributed Serving System for Transformer-Based Generative Models ↗</span><span class="paper-authors">Yu et al.</span><span class="paper-why">Iteration-level scheduling, the continuous batching idea: rebuild the batch every decode step.</span><span class="paper-read"><b>How to read it:</b> Read the scheduling design and the latency-throughput results.</span></span></a>
+      <a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Fast Inference from Transformers via Speculative Decoding ↗</span><span class="paper-authors">Leviathan, Kalman and Matias</span><span class="paper-why">Draft with a small model, verify in parallel, keep the exact output distribution.</span><span class="paper-read"><b>How to read it:</b> Read the algorithm and the acceptance-rate analysis.</span></span></a>
+      <a href="https://arxiv.org/abs/2302.01318" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Accelerating Large Language Model Decoding with Speculative Sampling ↗</span><span class="paper-authors">Chen et al.</span><span class="paper-why">The same idea from DeepMind, with the rejection-sampling correctness proof made explicit.</span><span class="paper-read"><b>How to read it:</b> Read the sampling rule; it is why speculation is lossless.</span></span></a>
+      <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Efficient Memory Management for Large Language Model Serving with PagedAttention ↗</span><span class="paper-authors">Kwon et al.</span><span class="paper-why">vLLM: virtual-memory paging for the KV cache, near-zero fragmentation, shared prefix blocks.</span><span class="paper-read"><b>How to read it:</b> Read the block table design and memory-waste measurements.</span></span></a>
+      <a href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">SGLang: Efficient Execution of Structured Language Model Programs ↗</span><span class="paper-authors">Zheng et al.</span><span class="paper-why">RadixAttention reuses KV across calls sharing prefixes; structured programs become a runtime concern.</span><span class="paper-read"><b>How to read it:</b> Read the radix tree design and cache-aware scheduling.</span></span></a>
+      <a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">DistServe: Disaggregating Prefill and Decoding for Goodput-Optimized LLM Serving ↗</span><span class="paper-authors">Zhong et al.</span><span class="paper-why">Prefill and decode interfere; separate fleets tune each phase against its own SLO.</span><span class="paper-read"><b>How to read it:</b> Read the interference analysis first, then placement.</span></span></a>
+      <a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">Mooncake: A KVCache-Centric Disaggregated Architecture for LLM Serving ↗</span><span class="paper-authors">Qin et al.</span><span class="paper-why">Production disaggregation at Kimi scale, with the KV cache as the central schedulable resource.</span><span class="paper-read"><b>How to read it:</b> Read the architecture and the cache-transfer design.</span></span></a>
+      <a href="https://arxiv.org/abs/2401.15077" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty ↗</span><span class="paper-authors">Li et al.</span><span class="paper-why">Drafting at the feature level beats drafting tokens, raising acceptance and speedup.</span><span class="paper-read"><b>How to read it:</b> Read why feature uncertainty matters, then the tree draft.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Chapter navigation">
+    <a href="../multimodal/"><small>Previous live · Chapter 6</small><b>← Multimodal</b></a>
+    <a class="pager-next" href="../notebooks/"><small>Companion · Chapter 9 Agents coming</small><b>PyTorch notebook →</b></a>
+  </nav>
+  <p class="fineprint">Tour and lab numbers are computed live from the stated assumptions beside each calculator: one imaginary GPU, 200 useful TFLOPs, 2 TB/s bandwidth, bf16 unless labelled. They teach shape and scale, not a benchmark of any real system. KV-per-token figures follow published model shapes from Chapter 3 field marks.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Field marks</a> · <a href="../training/#sampling" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 5 · Sampling</a></p>
+</div>
+<script>
+(function () {
+  var defaults = { step:0, life:2, prefillix:1, decodeix:0, cache:"kv", batchix:2, trick:"spec",
+    tlmodel:8, tlpromptix:2, tloutix:2, tlbatchix:1, pfpromptix:2, pfshareix:3, pfreqix:2,
+    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4 };
+  var S = Object.assign({}, defaults);
+  function save(patch){ S=Object.assign({},S,patch); if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}} render(); }
+  if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults); if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}}); else if(got)S=Object.assign({},defaults,got);}catch(e){}}
+  window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state){S=Object.assign({},defaults,e.detail.state);render();}});
+  var STEPNAMES=["Lifecycle","Prefill","Decode","Cache","Batching","Tricks"];
+  function fmt(n){return Math.round(n).toLocaleString("en-US");}
+  function secs(s){ if(s<0.001) return (s*1000).toFixed(1)+" ms"; if(s<1) return Math.round(s*1000)+" ms"; if(s<60) return s.toFixed(2)+" s"; return (s/60).toFixed(1)+" min"; }
+  var TFLOPS=200e12, BW=2e12;
+  function prefillRate(paramsB){ return TFLOPS/(2*paramsB*1e9); }
+  function decodeStepMs(paramsB,bytesPerParam,B){ return (paramsB*1e9*bytesPerParam/BW)*1000*(1+B/48); }
+
+  var LIFE=[
+    ["Tokenize","text to ids","The prompt is chopped into token ids (Chapter 4). Cheap CPU work, but the token count T decided here prices everything downstream."],
+    ["Queue","admission","The scheduler checks KV memory room and priority. Under load this wait, not math, dominates time to first token."],
+    ["Prefill","read in parallel","All prompt tokens run through the model at once, filling the KV cache. Compute-bound. Produces the first output token."],
+    ["Decode","write serially","One token per step per sequence, each step streaming the weights. Memory-bandwidth-bound. This is the streaming you watch."],
+    ["Sample + stream","choose, send, stop","Each step samples from the distribution (Chapter 5), sends the token, and checks stop rules. Output length is a cost decision."]
+  ];
+  var PREFILLS=[[256,"Short chat prompt"],[4096,"A document pasted in"],[32768,"A small codebase"],[131072,"A book-length context"]];
+  var DECODES=[[8,2,"8B bf16","16 GB weights"],[8,0.5,"8B int4","4 GB weights"],[70,2,"70B bf16","140 GB weights"],[70,1,"70B fp8","70 GB weights"]];
+  var CACHES={
+    none:{title:"No KV cache: recompute everything, every token",body:"Generating token 1,000 means re-running attention over 999 past tokens to rebuild their keys and values. Work per token grows with T, total work with T². This is why naive generation demos crawl.",stat:"cost per token grows with T"},
+    kv:{title:"KV cache: store keys and values once",body:"Each token computes its own keys and values once and stores them per layer. New tokens attend over the stored cache. Cost per token becomes roughly constant in compute, paid instead in memory: about 128 KiB per token for an 8B shape.",stat:"memory for recompute, per request"},
+    prefix:{title:"Prefix cache: share the shared beginning",body:"System prompts, tool definitions and retrieved documents repeat across requests. Their KV blocks are computed once, kept in a radix tree, and reused on exact token match. Prefill shrinks to only the new suffix.",stat:"memory for recompute, across requests"}
+  };
+  var BATCHES=[1,8,32,128];
+  var TRICKS={
+    spec:{title:"Speculative decoding: guess, then verify",body:"A small draft model proposes several tokens; the big model verifies them in one parallel pass. Accepted tokens are exact, distribution included. Wins when text is predictable and the batch is small.",stat:"latency trick, extra compute"},
+    quant:{title:"Quantization: fewer bytes to stream",body:"Decode speed is capped by weight bytes. Fp8 halves them, int4 quarters them. Quality cost depends on calibration and format; the speed gain is close to arithmetic.",stat:"latency and fit trick, quality risk"},
+    struct:{title:"Structured output: constrain the choices",body:"Grammar masks zero out tokens that would break a JSON schema or regex before sampling. Validity becomes structural. It does not make values true, only parseable.",stat:"reliability trick, small overhead"},
+    disagg:{title:"Disaggregation: separate fleets per phase",body:"Prefill wants compute, decode wants bandwidth and memory. Run them on different GPU pools and ship KV between them, tuning each against its own latency target.",stat:"scale trick, systems complexity"}
+  };
+  var HIST=[
+    [2019,"FasterTransformer and static batching","NVIDIA's kernels make Transformer inference fast on GPUs. Serving still means fixed batches: group requests, wait for the slowest. Generative workloads fit this badly, since output lengths vary wildly."],
+    [2022,"FlashAttention","Attention stops materializing the T² score matrix in slow memory. Tiling around the memory hierarchy speeds prefill and long context everywhere, in training and serving alike."],
+    [2022,"Orca: continuous batching","Iteration-level scheduling rebuilds the batch every decode step. Finished sequences leave, new ones join. Throughput at the same latency jumps several-fold, and every modern server copies the idea."],
+    [2022,"Speculative decoding","Draft small, verify in parallel, keep the exact distribution. Serial decode steps turn into parallel checks wherever acceptance is high."],
+    [2023,"vLLM and PagedAttention","KV cache gets virtual memory: fixed blocks, a block table per sequence, sharing for common prefixes. Fragmentation collapses and batches grow until memory is genuinely full."],
+    [2024,"SGLang and RadixAttention","Prefix reuse becomes systematic: a radix tree over token sequences caches shared beginnings across requests, with cache-aware scheduling. Agent and RAG workloads, which repeat huge contexts, get much cheaper."],
+    [2024,"Disaggregated serving","DistServe and Mooncake split prefill and decode fleets, treating the KV cache as the central schedulable resource. Phase interference stops taxing both clocks."],
+    [2025,"Chunked prefill and friends","Long prefills are sliced and interleaved with decode to protect streaming latency, speculation moves into feature-level drafters like EAGLE, and fp8 serving becomes ordinary. The stack keeps trading the same four currencies."]
+  ];
+
+  function statHTML(items){ return items.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join(""); }
+  function segOn(id,attr,val){ document.querySelectorAll("#"+id+" button").forEach(function(b){b.classList.toggle("on",String(b.dataset[attr])===String(val));}); }
+
+  function renderTour(){
+    document.getElementById("stepnav").innerHTML=STEPNAMES.map(function(n,i){return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';}).join("");
+    document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("on",+p.dataset.panel===S.step);});
+    document.getElementById("where").textContent="Step "+(S.step+1)+" of 6 · "+STEPNAMES[S.step];
+    document.getElementById("prevbtn").disabled=S.step===0;
+    document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
+
+    document.getElementById("lifecycle").innerHTML=LIFE.map(function(x,i){
+      return '<button data-action="life" data-val="'+i+'" class="'+(i===S.life?"on":"")+'"><b>'+x[0]+'</b><span>'+x[1]+'</span></button>'+(i<LIFE.length-1?'<span class="arrow">→</span>':"");
+    }).join("");
+    var life=LIFE[S.life];
+    document.getElementById("lifedetail").innerHTML="<b>"+life[0]+" · "+life[1]+"</b>"+life[2];
+
+    segOn("prefillseg","val",S.prefillix);
+    var pf=PREFILLS[S.prefillix], rate=prefillRate(8), ttft=pf[0]/rate;
+    document.getElementById("prefillview").innerHTML='<div class="stats">'+statHTML([
+      [fmt(pf[0]),"prompt tokens · "+pf[1]],
+      [fmt(pf[0]*16/1000)+" TFLOPs","prefill math at 2P per token"],
+      [secs(ttft),"time to first token, assumed GPU"],
+      [fmt(rate),"prompt tokens per second"]
+    ])+"</div>";
+
+    segOn("decodeseg","val",S.decodeix);
+    var dc=DECODES[S.decodeix], cap=BW/(dc[0]*1e9*dc[1]);
+    document.getElementById("decodeview").innerHTML='<div class="stats">'+statHTML([
+      [dc[3],dc[2]],
+      [fmt(cap)+" tok/s","bandwidth cap, one sequence"],
+      [secs(1/cap),"per output token at the cap"],
+      ["2 TB/s","assumed memory bandwidth"]
+    ])+"</div>";
+
+    segOn("cacheseg","val",S.cache);
+    var ca=CACHES[S.cache];
+    document.getElementById("cacheview").innerHTML='<div class="partdetail" style="margin-top:0"><b>'+ca.title+'</b>'+ca.body+'<p class="small" style="margin-top:8px"><b>'+ca.stat+'</b></p></div>';
+
+    segOn("batchseg","val",S.batchix);
+    var B=BATCHES[S.batchix], stepMs=decodeStepMs(8,2,B), total=B/(stepMs/1000), perUser=1000/stepMs;
+    document.getElementById("batchview").innerHTML='<div class="bars">'+
+      '<div class="bar"><span class="word">Total</span><div class="track"><div class="fill" style="width:'+Math.min(100,total/40)+'%"></div></div><span class="pct">'+fmt(total)+' tok/s</span></div>'+
+      '<div class="bar"><span class="word">Per user</span><div class="track"><div class="fill coral" style="width:'+Math.min(100,perUser/1.3)+'%"></div></div><span class="pct">'+fmt(perUser)+' tok/s</span></div>'+
+      '</div><div class="stats">'+statHTML([[stepMs.toFixed(1)+" ms","per decode step"],["B = "+B,"sequences together"],[fmt(total),"total tokens/s"],[fmt(perUser),"tokens/s each"]])+"</div>";
+
+    segOn("trickseg","val",S.trick);
+    var tr=TRICKS[S.trick];
+    document.getElementById("trickview").innerHTML='<div class="partdetail" style="margin-top:0"><b>'+tr.title+'</b>'+tr.body+'<p class="small" style="margin-top:8px"><b>'+tr.stat+'</b></p></div>';
+  }
+
+  var TL_PROMPT=[128,512,2048,8192,32768], TL_OUT=[16,64,256,1024], TL_BATCH=[1,4,16,64];
+  var PF_PROMPT=[512,2048,8192,32768,131072], PF_SHARE=[0,0.25,0.5,0.75,0.9], PF_REQ=[1,10,100,1000,10000];
+  var BT=[1,2,4,8,16,32,64,128];
+  var SP_ACC=[0.3,0.45,0.6,0.7,0.8,0.9,0.95], SP_K=[1,2,4,6,8];
+  var MF_MODEL=[[8,128],[32,256],[70,320],[405,504]], MF_PREC=[[2,"bf16 · 2 bytes"],[1,"fp8 · 1 byte"],[0.5,"int4 · 0.5 byte"]], MF_CTX=[4096,32768,131072], MF_BATCH=[1,8,32];
+
+  function setSlider(id,ix){ var el=document.getElementById(id); if(el&&+el.value!==ix)el.value=ix; }
+
+  function renderLab(){
+    segOn("tlmodelseg","val",S.tlmodel);
+    setSlider("tlprompt",S.tlpromptix); setSlider("tlout",S.tloutix); setSlider("tlbatch",S.tlbatchix);
+    var prompt=TL_PROMPT[S.tlpromptix], out=TL_OUT[S.tloutix], B=TL_BATCH[S.tlbatchix], P=S.tlmodel;
+    document.getElementById("tlpromptlabel").textContent=fmt(prompt)+" tokens";
+    document.getElementById("tloutlabel").textContent=fmt(out)+" tokens";
+    document.getElementById("tlbatchlabel").textContent="B = "+B;
+    var ttft=prompt/prefillRate(P), stepMs=decodeStepMs(P,2,B), decodeS=out*stepMs/1000, totalS=ttft+decodeS;
+    var pfPct=Math.max(2,Math.min(98,100*ttft/totalS));
+    document.getElementById("tltimeline").innerHTML=
+      '<div class="tl-prefill" style="width:'+pfPct+'%"><span>Prefill '+secs(ttft)+'</span></div>'+
+      '<div class="tl-decode" style="width:'+(100-pfPct)+'%"><span>Decode '+secs(decodeS)+'</span></div>';
+    document.getElementById("tlstats").innerHTML=statHTML([
+      [secs(ttft),"TTFT · first token wait"],
+      [stepMs.toFixed(1)+" ms","TPOT · per output token"],
+      [secs(totalS),"total for one request"],
+      [fmt(B/(stepMs/1000)),"total output tok/s at B = "+B]
+    ]);
+    document.getElementById("tlnote").textContent = ttft>decodeS
+      ? "What to notice: prefill dominates. Long prompts, short answers: prefix caching and chunked prefill are your levers."
+      : "What to notice: decode dominates. Long answers are a bandwidth bill; batching, quantization and speculation are your levers.";
+
+    setSlider("pfprompt",S.pfpromptix); setSlider("pfshare",S.pfshareix); setSlider("pfreq",S.pfreqix);
+    var pp=PF_PROMPT[S.pfpromptix], share=PF_SHARE[S.pfshareix], req=PF_REQ[S.pfreqix];
+    var prefixTok=Math.round(pp*share), savedPerReq=prefixTok/prefillRate(8), savedTotal=savedPerReq*Math.max(0,req-1);
+    document.getElementById("pfpromptlabel").textContent=fmt(pp)+" tokens";
+    document.getElementById("pfsharelabel").textContent=Math.round(share*100)+"% shared";
+    document.getElementById("pfreqlabel").textContent=fmt(req)+" requests";
+    document.getElementById("pfstats").innerHTML=statHTML([
+      [fmt(prefixTok),"prefix tokens reused"],
+      [secs(savedPerReq),"TTFT saved per hit"],
+      [secs(savedTotal),"prefill time saved in total"],
+      [Math.round(share*100)+"%","of prefill work avoided"]
+    ]);
+    document.getElementById("pfnote").textContent = share===0
+      ? "What to notice: no shared prefix, no saving. Cache design starts with prompt design: stable text first."
+      : "What to notice: the first request pays full prefill; every later hit skips the shared span. Reuse count is what turns memory rent into profit.";
+
+    setSlider("btslider",S.btix);
+    var bB=BT[S.btix], bStep=decodeStepMs(8,2,bB), bTotal=bB/(bStep/1000), bPer=1000/bStep;
+    document.getElementById("btlabel").textContent="B = "+bB;
+    document.getElementById("btbars").innerHTML=
+      '<div class="bar"><span class="word">Total</span><div class="track"><div class="fill" style="width:'+Math.min(100,bTotal/40)+'%"></div></div><span class="pct">'+fmt(bTotal)+' tok/s</span></div>'+
+      '<div class="bar"><span class="word">Per user</span><div class="track"><div class="fill coral" style="width:'+Math.min(100,bPer/1.3)+'%"></div></div><span class="pct">'+fmt(bPer)+' tok/s</span></div>';
+    document.getElementById("btstats").innerHTML=statHTML([
+      [bStep.toFixed(1)+" ms","TPOT at B = "+bB],
+      [fmt(bTotal),"total tokens/s"],
+      [fmt(bPer),"tokens/s per user"],
+      [(bTotal/125).toFixed(1)+"×","throughput vs B = 1 cap"]
+    ]);
+
+    setSlider("spacc",S.spaccix); setSlider("spk",S.spkix);
+    var alpha=SP_ACC[S.spaccix], k=SP_K[S.spkix];
+    var expected=(1-Math.pow(alpha,k+1))/(1-alpha), cost=1.1+0.1*k, speedup=expected/cost;
+    document.getElementById("spacclabel").textContent=Math.round(alpha*100)+"% accepted";
+    document.getElementById("spklabel").textContent="k = "+k+" draft tokens";
+    document.getElementById("spstats").innerHTML=statHTML([
+      [expected.toFixed(2),"tokens per verify round"],
+      [cost.toFixed(2)+" steps","cost per round, assumed"],
+      [speedup.toFixed(2)+"×","decode speedup"],
+      [Math.round(100*Math.pow(alpha,k))+"%","rounds accepting all k"]
+    ]);
+    document.getElementById("spnote").textContent = speedup<1
+      ? "What to notice: speculation loses here. Acceptance is too low for this draft length; shorten k or improve the drafter."
+      : "What to notice: speedup comes from acceptance, not draft length alone. Past the knee, extra draft tokens mostly get rejected.";
+
+    setSlider("mfmodel",S.mfmodelix); setSlider("mfprec",S.mfprecix); setSlider("mfctx",S.mfctxix); setSlider("mfbatch",S.mfbatchix);
+    var mm=MF_MODEL[S.mfmodelix], prec=MF_PREC[S.mfprecix], ctx=MF_CTX[S.mfctxix], mB=MF_BATCH[S.mfbatchix];
+    var weightsGB=mm[0]*prec[0], kvGB=mm[1]*1024*ctx*mB/1e9, totalGB=(weightsGB+kvGB)*1.1, gpus=Math.max(1,Math.ceil(totalGB/80));
+    document.getElementById("mfmodellabel").textContent=mm[0]+"B parameters";
+    document.getElementById("mfpreclabel").textContent=prec[1];
+    document.getElementById("mfctxlabel").textContent=fmt(ctx)+" tokens";
+    document.getElementById("mfbatchlabel").textContent="B = "+mB;
+    document.getElementById("mfstats").innerHTML=statHTML([
+      [weightsGB.toFixed(0)+" GB","weights at "+prec[1].split(" ·")[0]],
+      [kvGB.toFixed(1)+" GB","KV cache, B × context"],
+      [totalGB.toFixed(0)+" GB","total with 10% overhead"],
+      [gpus+(gpus===1?" GPU":" GPUs"),"80 GiB cards needed"]
+    ]);
+    document.getElementById("mfnote").textContent = kvGB>weightsGB
+      ? "What to notice: the cache outweighs the model. Long context at batch is a memory product; GQA, MLA and KV quantization attack exactly this line."
+      : "What to notice: weights dominate. Quantization is the lever that changes fit and decode speed together.";
+  }
+
+  function renderHistory(){
+    var i=Math.max(0,Math.min(HIST.length-1,S.hist)), h=HIST[i];
+    document.getElementById("histview").innerHTML='<p class="kicker">'+h[0]+' · '+(i+1)+' of '+HIST.length+'</p><h3 style="font-family:Georgia,serif;font-weight:600;font-size:22px;margin:0 0 8px">'+h[1]+'</h3><p class="small" style="font-size:15.5px">'+h[2]+'</p>';
+    document.getElementById("histprev").disabled=i===0;
+    document.getElementById("histnext").disabled=i===HIST.length-1;
+  }
+
+  function render(){ renderTour(); renderLab(); renderHistory(); }
+
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("[data-action]"):null; if(!t)return;
+    var a=t.dataset.action, v=t.dataset.val;
+    if(a==="goto")save({step:+v});
+    else if(a==="prev")save({step:Math.max(0,S.step-1)});
+    else if(a==="next"){ if(S.step<5)save({step:S.step+1}); else {var lab=document.getElementById("lab"); if(lab)lab.scrollIntoView({behavior:"smooth"}); return;} }
+    else if(a==="life")save({life:+v});
+    else if(a==="prefill")save({prefillix:+v});
+    else if(a==="decode")save({decodeix:+v});
+    else if(a==="cache")save({cache:v});
+    else if(a==="batch")save({batchix:+v});
+    else if(a==="trick")save({trick:v});
+    else if(a==="tlmodel")save({tlmodel:+v});
+    else if(a==="histprev")save({hist:Math.max(0,S.hist-1)});
+    else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
+    if(a==="goto"||a==="next"||a==="prev"){
+      var tourNav=document.getElementById("stepnav");
+      if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
+    }
+  });
+  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={};patch[pair[1]]=+e.target.value;save(patch);});
+  });
+  render();
+})();
+</script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll(".route a[data-section]"));
+  if(!("IntersectionObserver" in window))return;
+  var byId={};links.forEach(function(a){byId[a.dataset.section]=a;});
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        links.forEach(function(a){a.removeAttribute("aria-current");});
+        if(byId[entry.target.id])byId[entry.target.id].setAttribute("aria-current","location");
+      }
+    });
+  },{rootMargin:"-25% 0px -65% 0px"});
+  links.forEach(function(a){var el=document.getElementById(a.dataset.section);if(el)observer.observe(el);});
+})();
+</script>
+<script>
+(function(){
+  var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+  function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}
+  window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=(e.target&&e.target.tagName)||"";
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+    if(e.key==="ArrowRight"){var n=document.getElementById("nextbtn");if(n&&!n.disabled)n.click();}
+    if(e.key==="ArrowLeft"){var p=document.getElementById("prevbtn");if(p&&!p.disabled)p.click();}
+  });
+})();
+</script>
+</body>
+</html>

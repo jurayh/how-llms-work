@@ -52,8 +52,14 @@ filters.
    modality token-budget calculator.
 7. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
    sampling: from autocomplete to assistant.
-8. **Inference** *(coming soon)*: KV cache, context limits, temperature,
-   speculative decoding.
+8. **[Inference](inference/)**: reading is fast, writing is serial.
+   *Prefill → Cache → Decode.* Request lifecycle, prefill and TTFT, decode
+   bandwidth, KV paging and prefix caching, continuous batching, sampling
+   and structured output, speculative decoding, quantization, kernels,
+   parallelism, disaggregation and cost per million tokens, with timeline,
+   prefix-cache, batching, speculation and memory-fit calculators.
+   (Chapter 7, Post-training, is still coming; Inference reads fine after
+   Chapter 6.)
 9. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
@@ -205,7 +211,7 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Build a Large Language Model (From Scratch)](https://sebastianraschka.com/llms-from-scratch/) (Book + code, Sebastian Raschka): Chapter notebooks for tokenization, attention, GPT implementation, pretraining and finetuning.
 - [Build a Large Language Model (From Scratch), Manning edition](https://www.manning.com/books/build-a-large-language-model-from-scratch) (Book, Sebastian Raschka): The publisher page for the same build-it-yourself path.
 - [Large Language Models: A Deep Dive](https://link.springer.com/book/10.1007/978-3-031-65647-7) (Book, Kamath et al., Springer): Seed for the coming Post-training chapter: SFT, LoRA, alignment and RAG in one lifecycle map. Model examples are dated.
-- [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/) (Book, Chip Huyen, O'Reilly; print ISBN 9781098166304): Seed for the coming Evals and Inference chapters: evaluation first, then serving numbers. Frontier examples date to late 2024.
+- [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/) (Book, Chip Huyen, O'Reilly; print ISBN 9781098166304): Seed for the coming Evals chapter and companion to Chapter 8 Inference: evaluation first, then serving numbers. Frontier examples date to late 2024.
 
 **Landmark papers**
 
