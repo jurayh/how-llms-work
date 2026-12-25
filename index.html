@@ -244,7 +244,7 @@
   .breadcrumb a:hover { color:var(--coral); }
   .breadcrumb .here { color:var(--text); font-weight:750; }
   .breadcrumb .sep { opacity:.55; }
-  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-chooser { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:28px 0 8px; }
   .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
   .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
   .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
@@ -311,6 +311,7 @@
   <nav class="route-chooser" aria-label="Choose a reading route">
     <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training. The full story in order.</span></a>
     <a class="route-choice" href="transformer/"><small>Know the basics?</small><b>Transformer route</b><span>Jump to attention and the block, then use field marks and the appendix for depth.</span></a>
+    <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
     <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
   </nav>
   <section class="guide-search" aria-label="Search the guide">
@@ -529,6 +530,7 @@
     ["Tokenization","Chapter 4","tokenization/","BPE pieces vocabulary strawberry token bill"],
     ["Training","Chapter 5","training/","loss batches epochs learning rate scaling laws Chinchilla"],
     ["Timescale","Home","#timescale","history 1943 perceptron backprop AlexNet Transformer ChatGPT"],
+    ["Principles Atlas","Interlude","principles/","representation composition inductive bias optimization generalization scale uncertainty holistic"],
     ["PyTorch notebook","Companion","notebooks/","Karpathy autograd attention tiny language model code"]
   ];
   var input=document.getElementById("guidesearch"),out=document.getElementById("searchresults");

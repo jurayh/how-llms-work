@@ -1,0 +1,536 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Principles Atlas · How LLMs Work</title><meta name="description" content="Seven principles that connect neural networks, embeddings, Transformers, tokenization and training.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:126px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(4,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(7,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  .principle-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin:22px 0; }
+  .principle-grid button { font:inherit; cursor:pointer; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); padding:13px 7px; font-size:12.5px; font-weight:700; }
+  .principle-grid button small { display:block; font-family:ui-monospace,Menlo,monospace; color:var(--coral); margin-bottom:4px; }
+  .principle-grid button.on { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface-muted); }
+  .costume-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .costume { border:1px solid var(--border); border-radius:18px; background:var(--surface-muted); padding:17px; }
+  .costume small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); }
+  .costume b { display:block; font-family:Georgia,serif; font-size:19px; margin:5px 0; }
+  .costume p { margin:0; color:var(--muted); font-size:14.5px; }
+  .chain { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; margin:18px 0; }
+  .chain div { border:1px solid var(--border); border-radius:15px; padding:13px 8px; text-align:center; background:var(--surface-muted); font-size:12.5px; font-weight:700; }
+  .chain div span { display:block; color:var(--muted); font-weight:400; margin-top:4px; }
+  @media (max-width:720px){.principle-grid{grid-template-columns:repeat(2,1fr)}.costume-grid{grid-template-columns:1fr}.chain{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<nav class="site-nav" aria-label="How LLMs Work chapters"><a href="../">Home</a><a href="../neural-networks/"><span class="nav-num">01</span>Neural</a><a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a><a href="../transformer/"><span class="nav-num">03</span>Transformer</a><a href="../tokenization/"><span class="nav-num">04</span>Tokens</a><a href="../training/"><span class="nav-num">05</span>Training</a><a href="../notebooks/">Notebook</a></nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Interlude</span><span class="sep">/</span><span class="here">Principles Atlas</span></nav>
+<header><div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Interlude · Principles Atlas</span></div>
+<h1>Seven principles, <em>one machine.</em></h1>
+<p class="sub">Chapters explain mechanisms. This atlas explains what keeps recurring underneath them: representation, composition, bias, optimization, generalization, scale and uncertainty. Pick a principle and see it in four costumes.</p>
+<div class="mantra"><div class="m1"><small>I</small><b>Represent</b></div><div class="m2"><small>II</small><b>Compose</b></div><div class="m3"><small>III</small><b>Generalize</b></div></div></header>
+
+<section class="chapter-map"><div class="chapter-map-head"><h2>How this atlas is ordered</h2><span class="chapter-position">Interlude</span></div>
+<p class="chapter-map-intro">Start with the seven principles. Then follow the causal chain, compare architectural biases, visit failures, and climb the scale ladder.</p>
+<nav class="route">
+<a href="#principles" data-section="principles"><span class="route-num">01</span><span><b>Seven principles</b><span>One idea across networks, embeddings, Transformers and training</span></span><span class="route-arrow">↓</span></a>
+<a href="#chain" data-section="chain"><span class="route-num">02</span><span><b>Causal chain</b><span>Data to behaviour, with no magic step</span></span><span class="route-arrow">↓</span></a>
+<a href="#bias" data-section="bias"><span class="route-num">03</span><span><b>Architectural bias</b><span>What each family assumes about the world</span></span><span class="route-arrow">↓</span></a>
+<a href="#failures" data-section="failures"><span class="route-num">04</span><span><b>Failure museum</b><span>What breaks, what it teaches, what fixed it</span></span><span class="route-arrow">↓</span></a>
+<a href="#scale" data-section="scale"><span class="route-num">05</span><span><b>Scale ladder</b><span>Neuron to frontier system</span></span><span class="route-arrow">↓</span></a>
+<a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Books, essays and landmark papers</span></span><span class="route-arrow">↓</span></a>
+</nav></section>
+
+<div class="deep" id="principles"><p class="kicker">The atlas</p><h2>Same idea, four costumes</h2>
+<p class="intro">A principle is useful only if it survives changing the example. Each card below shows the same force in a neural network, an embedding space, a Transformer and training.</p>
+<div class="principle-grid" id="principlegrid"></div>
+<div class="card" id="principledetail"></div></div>
+
+<div class="deep" id="chain"><p class="kicker">Causal chain</p><h2>Data becomes behaviour</h2>
+<p class="intro">There is no step where understanding is inserted. Each stage transforms constraints into structure.</p>
+<div class="card"><div class="chain">
+<div>Data<span>what examples exist</span></div><div>Objective<span>what counts as error</span></div><div>Architecture<span>what functions are easy</span></div><div>Optimization<span>which function is found</span></div><div>Representation<span>what geometry forms</span></div><div>Decoding<span>how probability becomes text</span></div><div>Behaviour<span>what users observe</span></div>
+</div><p class="small">Change any link and behaviour changes. Better data with a bad objective still teaches the wrong thing. A strong architecture with weak optimization underperforms. A good distribution with greedy decoding can sound dull; with high temperature it can sound reckless.</p></div></div>
+
+<div class="deep" id="bias"><p class="kicker">Architectural bias</p><h2>Every architecture is a prior</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>MLP</b><div><code>everything can interact</code><span>Flexible, but must learn locality and order from data.</span></div></div>
+<div class="row"><b>CNN</b><div><code>nearby things matter</code><span>Local filters and translation sharing suit images and signals.</span></div></div>
+<div class="row"><b>RNN / LSTM</b><div><code>the past compresses into state</code><span>Natural sequence bias, serial computation and fading memory.</span></div></div>
+<div class="row"><b>Transformer</b><div><code>relevance is learned</code><span>Any token can look at any earlier token; position and data supply order.</span></div></div>
+<div class="row"><b>MoE</b><div><code>not every parameter for every token</code><span>Capacity grows faster than per-token compute, at routing and systems cost.</span></div></div>
+<div class="row"><b>SSM</b><div><code>state evolves efficiently</code><span>Long sequences with linear-time recurrence-like computation and selective state.</span></div></div>
+</div></div>
+<div class="deep-explain"><div class="panel"><h4>Bias is not a flaw</h4><p>Without bias, learning must search too large a space. Good bias makes the right functions easy to find with finite data and compute.</p></div><div class="panel"><h4>Bias becomes a ceiling</h4><p>The same assumption that helps in distribution can hurt outside it. Architecture choice is a bet about which regularities will recur.</p></div></div></div>
+
+<div class="deep" id="failures"><p class="kicker">Failure museum</p><h2>Breakage is a teacher</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>XOR</b><div><code>one layer cannot bend enough</code><span>Hidden layers and nonlinearities turn impossible boundaries into composition.</span></div></div>
+<div class="row"><b>Vanishing gradients</b><div><code>deep credit fades</code><span>Residuals, normalization, better initialization and gating protect signal.</span></div></div>
+<div class="row"><b>Dead ReLU</b><div><code>a unit stops participating</code><span>Initialization, learning rate and activation choice decide who survives.</span></div></div>
+<div class="row"><b>Overfitting</b><div><code>memory masquerades as learning</code><span>Validation, regularization, data diversity and early stopping expose the gap.</span></div></div>
+<div class="row"><b>Glitch tokens</b><div><code>rare rows stay undertrained</code><span>Tokenization and sparse embedding updates create strange attractors.</span></div></div>
+<div class="row"><b>Hallucination</b><div><code>plausible continuation, weak grounding</code><span>Next-token probability is not a truth oracle. Retrieval, tools, evals and calibration matter.</span></div></div>
+</div></div></div>
+
+<div class="deep" id="scale"><p class="kicker">Scale ladder</p><h2>What changes as systems grow</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>1 neuron</b><div><code>a weighted vote</code><span>One boundary, one bend, complete interpretability.</span></div></div>
+<div class="row"><b>MLP</b><div><code>features compose</code><span>Hidden units carve space into regions.</span></div></div>
+<div class="row"><b>word2vec</b><div><code>meaning becomes geometry</code><span>Context prediction creates reusable vectors.</span></div></div>
+<div class="row"><b>GPT-2</b><div><code>context rewrites tokens</code><span>Transformer layers turn embeddings into predictions.</span></div></div>
+<div class="row"><b>8B LLM</b><div><code>capability from balance</code><span>Data, width, depth, context and serving cost all matter.</span></div></div>
+<div class="row"><b>Frontier MoE</b><div><code>systems become architecture</code><span>Routing, memory, bandwidth and synchronization shape the model.</span></div></div>
+</div></div>
+<div class="takeaway">Scale does not repeal principles. <b>It makes their tradeoffs impossible to ignore.</b></div></div>
+
+<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2>Where to go next</h2>
+<p class="reading-intro">Two shelves: intuition first, then primary sources.</p><h3>Keep exploring</h3>
+<div class="resource-list">
+<a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Deep Learning ↗</span><span class="resource-source">Goodfellow, Bengio and Courville</span><span class="resource-why">Representation, optimization, regularization and architecture in one frame.</span></span></a>
+<a href="https://d2l.ai/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Dive into Deep Learning ↗</span><span class="resource-source">Zhang et al.</span><span class="resource-why">Runnable chapters from linear models to Transformers.</span></span></a>
+<a href="https://distill.pub/" target="_blank" rel="noopener"><span class="resource-type">Journal</span><span><span class="resource-title">Distill ↗</span><span class="resource-source">Distill</span><span class="resource-why">Visual essays on features, circuits, optimization and interpretability.</span></span></a>
+</div><h3>Landmark papers</h3><div class="paper-list">
+<a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Scaling Laws for Neural Language Models ↗</span><span class="paper-authors">Kaplan et al.</span><span class="paper-why">Loss follows smooth power laws in model, data and compute.</span><span class="paper-read"><b>How to read it:</b> Read the scaling plots and allocation implications.</span></span></a>
+<a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Training Compute-Optimal Large Language Models ↗</span><span class="paper-authors">Hoffmann et al.</span><span class="paper-why">Chinchilla reframed scale as balance between parameters and tokens.</span><span class="paper-read"><b>How to read it:</b> Read the compute-optimal frontier.</span></span></a>
+<a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Deep Residual Learning for Image Recognition ↗</span><span class="paper-authors">He et al.</span><span class="paper-why">Residual identity paths made very deep optimization practical.</span><span class="paper-read"><b>How to read it:</b> Read why identity is easier to learn than a full mapping.</span></span></a>
+</div></section>
+
+<nav class="chapter-pager" aria-label="Atlas navigation"><a href="../training/"><small>Previous · Chapter 5</small><b>← Training</b></a><a class="pager-next" href="../"><small>Home</small><b>All chapters →</b></a></nav>
+<p class="fineprint">The atlas is an interlude, not a replacement for chapters. Follow each principle back into the mechanism that earns it.</p>
+</div>
+<script>
+(function(){
+var P=[
+{name:"Representation",thesis:"Intelligence begins by choosing coordinates where useful similarity becomes geometry.",question:"What should be near what, and along which directions?",costumes:[["Neural network","Hidden activations","A ring becomes separable after hidden units bend the plane."],["Embeddings","Token places","Cat, dog and kitten cluster because their contexts rhyme."],["Transformer","Residual stream","Each token carries a evolving note that layers read and amend."],["Training","Loss geometry","Parameters live in a landscape where direction means improvement or damage."]],failure:"Bad coordinates make simple patterns look complicated.",number:"A 4,096-dimensional vector can separate far more directions than intuition suggests; high-dimensional geometry is roomy and strange."},
+{name:"Composition",thesis:"Simple operations, repeated, create features nobody explicitly programmed.",question:"What can be built by applying the same move again?",costumes:[["Neural network","Layers","Edges become parts, parts become objects, regions become decisions."],["Embeddings","Directions","Royalty and gender directions can combine, imperfectly, into analogy."],["Transformer","Blocks","Attention mixes, MLP transforms, residual preserves; repeat dozens of times."],["Training","Updates","Millions of small nudges compose into a function no step intended alone."]],failure:"Composition also compounds error, bias and opacity.",number:"Depth multiplies expressive power faster than width alone, but optimization must survive the stack."},
+{name:"Inductive bias",thesis:"Architecture is a prior about which regularities the world will repeat.",question:"What should the model find easy before seeing data?",costumes:[["Neural network","Connectivity","Fully connected layers assume any input may matter to any unit."],["Embeddings","Shared rows","Similar tokens can share statistical strength through nearby vectors."],["Transformer","Attention","Relevance is learned pairwise instead of fixed by distance."],["Training","Regularization","Weight decay and dropout bias toward simpler, sturdier functions."]],failure:"A helpful prior becomes a ceiling outside its home distribution.",number:"Parameter sharing can cut sample needs dramatically when the symmetry is real."},
+{name:"Optimization",thesis:"Learning is movement through a landscape shaped by data, architecture and the optimizer.",question:"Can gradient descent actually find the function the architecture allows?",costumes:[["Neural network","Backprop","Credit flows backward through every bend and weight."],["Embeddings","Sparse row updates","Only tokens present move, so frequency shapes quality."],["Transformer","Residual highways","Identity paths keep gradients alive through depth."],["Training","Schedules","Learning rate, batch and decay decide speed, noise and final floor."]],failure:"Expressive models can still be untrainable.",number:"Training compute is roughly 6ND FLOPs; optimization quality decides how much becomes capability."},
+{name:"Generalization",thesis:"The goal is not fitting examples. It is compressing regularities that survive new examples.",question:"What remains true when the exact example changes?",costumes:[["Neural network","Decision boundary","A smooth boundary can classify points never seen."],["Embeddings","Neighbourhoods","Unseen combinations inherit structure from similar tokens."],["Transformer","In-context learning","Patterns in the prompt become temporary programs."],["Training","Validation","Held-out loss exposes memorization and contamination."]],failure:"Benchmarks can reward leakage instead of understanding.",number:"Fresh data usually beats another epoch once repetition starts memorizing."},
+{name:"Scale",thesis:"Capability comes from balance among data, parameters, compute, memory and time.",question:"Which resource is the bottleneck now?",costumes:[["Neural network","Width and depth","More units carve finer regions at quadratic parameter cost."],["Embeddings","Vocabulary × width","The table can rival the blocks in smaller models."],["Transformer","Context and KV cache","Longer memory costs quadratically in attention scores and linearly in cache."],["Training","Chinchilla balance","Parameters and tokens should grow together for a fixed compute budget."]],failure:"Scaling one dial while starving another wastes the budget.",number:"About 20 tokens per parameter is the classic compute-optimal starting point, not a law of nature."},
+{name:"Uncertainty",thesis:"Outputs are probabilities under a learned distribution, not direct access to truth.",question:"How confident should the model be, and about what?",costumes:[["Neural network","Softmax","Scores become a distribution over answers."],["Embeddings","Similarity","Nearest neighbours are evidence, not definitions."],["Transformer","Next-token logits","Fluency and truth correlate, but they are not the same objective."],["Training","Cross-entropy","Loss rewards calibrated probability, not just the argmax."]],failure:"Confident text can hide weak grounding.",number:"Perplexity is exp(loss): small loss differences compound into large probability differences."}
+];
+var cur=0;
+function render(){
+ document.getElementById("principlegrid").innerHTML=P.map(function(p,i){return '<button data-i="'+i+'" class="'+(i===cur?"on":"")+'"><small>0'+(i+1)+'</small>'+p.name+'</button>';}).join("");
+ var p=P[cur];
+ document.getElementById("principledetail").innerHTML='<p class="kicker">Principle 0'+(cur+1)+'</p><h3 style="font-family:Georgia,serif;font-size:30px;margin:4px 0 8px">'+p.name+'</h3><p class="lead">'+p.thesis+'</p><p class="small"><b>Ask:</b> '+p.question+'</p><div class="costume-grid">'+p.costumes.map(function(c){return '<div class="costume"><small>'+c[0]+'</small><b>'+c[1]+'</b><p>'+c[2]+'</p></div>';}).join("")+'</div><div class="deep-explain"><div class="panel"><h4>Failure mode</h4><p>'+p.failure+'</p></div><div class="panel"><h4>Number to carry</h4><p>'+p.number+'</p></div></div>';
+ document.querySelectorAll("#principlegrid button").forEach(function(b){b.onclick=function(){cur=+b.dataset.i;render();};});
+}
+render();
+})();
+</script>
+<script>
+(function(){var bar=document.createElement("div");bar.className="reading-progress";document.body.appendChild(bar);function u(){var m=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(m>0?Math.min(100,window.scrollY/m*100):0)+"%";}window.addEventListener("scroll",u,{passive:true});u();})();
+</script>
+</body></html>

@@ -50,6 +50,12 @@ filters.
 8. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
+**Interlude: [Principles Atlas](principles/)**: seven principles across the
+whole guide: representation, composition, inductive bias, optimization,
+generalization, scale and uncertainty, each shown in neural networks,
+embeddings, Transformers and training, plus causal chain, architectural
+bias, failure museum and scale ladder.
+
 ## Running it
 
 Every chapter is a single self-contained HTML file with no dependencies.
