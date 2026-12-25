@@ -458,12 +458,14 @@
   .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
   .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
   @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
-</head>
+
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
+  <a href="../math/"><span class="nav-num">00</span>Math</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
   <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>

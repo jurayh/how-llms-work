@@ -429,12 +429,14 @@
     .stats { grid-template-columns:repeat(2,1fr); }
   }
 .cmp{border-collapse:collapse;font-size:13px;min-width:760px}.cmp th,.cmp td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.cmp th{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
-</head>
+
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
+  <a href="../math/"><span class="nav-num">00</span>Math</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
   <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="../transformer/" aria-current="page"><span class="nav-num">03</span>Transformer</a>
@@ -550,7 +552,7 @@
     <div class="takeaway">Attention is a <b>soft lookup</b>: instead of picking one token, it blends many, weighted by relevance. Dozens of heads do this in parallel, each tracking a different kind of relationship. And a token may only look <b>backwards</b>. The future is masked out, because predicting it is the whole job.</div>
     <details><summary>The one formula</summary>
       <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d) · V</div>
-      <p>Match every query against every key (QKᵀ), turn matches into weights that sum to 1 (softmax), then take the weighted blend of values (· V). That really is all of it. Everything else is learned tables that produce Q, K and V from each token’s vector.</p>
+      <p>Match every query against every key (QKᵀ), turn matches into weights that sum to 1 (softmax), then take the weighted blend of values (· V). That really is all of it. Everything else is learned tables that produce Q, K and V from each token’s vector. <a href="../math/#tour" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 explains softmax, logits and temperature →</a></p>
     </details>
   </section>
 

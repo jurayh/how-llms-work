@@ -390,12 +390,14 @@
     .flow .arrow { transform:rotate(90deg); justify-self:center; }
     .stats { grid-template-columns:repeat(2,1fr); }
   }
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
-</head>
+
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
+  <a href="../math/"><span class="nav-num">00</span>Math</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
   <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
@@ -457,7 +459,7 @@
       <input type="range" id="pslider" min="1" max="99" step="1" aria-label="Probability of true token">
       <div class="actplot" id="lossplot"></div>
       <div class="stats" id="lossstats"></div>
-      <p class="small">At the start, a model with a 32k vocabulary guesses uniformly: loss is ln(32000), about 10.4. A trained model sits near 2. Perplexity, e to the loss, reads as “choosing between about this many equally likely tokens”: loss 2 is perplexity 7.4.</p>
+      <p class="small">At the start, a model with a 32k vocabulary guesses uniformly: loss is ln(32000), about 10.4. A trained model sits near 2. Perplexity, e to the loss, reads as “choosing between about this many equally likely tokens”: loss 2 is perplexity 7.4. <a href="../math/#tour" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 derives loss, bits and perplexity from scratch →</a></p>
     </div>
     <div class="takeaway">Loss is average surprise in nats. <b>Training is the long project of being less surprised by text.</b></div>
   </section>

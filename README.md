@@ -5,13 +5,22 @@
 A field guide to large language models: visual, interactive intuition, one
 chapter at a time. A short tour first, then a deep-dive appendix. Every
 knob on every page is yours to turn. About three minutes a chapter,
-phone-friendly, no math required, depth behind a tap. The home page also
+phone-friendly, math when it earns its place, depth behind a tap. The home page also
 has an interactive timescale from 1943 threshold neurons to modern
 reasoning models, with story spacing, real time, era zooms and thread
 filters.
 
 ## Chapters
 
+0. **[Math Foundations](math/)**: chance, counted honestly.
+   *Count → Weigh → Surprise.* Probability distributions (categorical,
+   Bernoulli, binomial, uniform, normal, log-normal, exponential, Poisson,
+   Beta, Dirichlet), PMF versus PDF versus CDF, sampling methods, Bayes and
+   the chain rule, log probability, logits and softmax, temperature,
+   cross-entropy in bits and nats, perplexity, entropy, KL and mutual
+   information, vectors and cosine, gradients and curvature, estimation
+   noise and confidence intervals. Lab: distribution explorer with
+   sample-many histograms, entropy/KL explorer, eval-noise simulator.
 1. **[Neural Networks](neural-networks/)**: the machine under everything.
    *Weigh → Bend → Learn.* Neurons and weights with live knobs, feed-forward
    curve fitting, activations, gradient descent with a learning-rate dial,
@@ -89,7 +98,10 @@ neatly labelled.
 notebook in the Karpathy style (micrograd, makemore, nanoGPT): build it
 tiny, print the shapes, break it on purpose. Part 0 is a PyTorch primer:
 tensors, broadcasting, autograd, modules, the training loop, DataLoader,
-saving, seeds, devices and debugging. Then fourteen builds: autograd,
+saving, seeds, devices and debugging. Math steps cover
+torch.distributions sampling and log_prob, empirical versus true means,
+ancestral sampling, temperature, cross-entropy, perplexity, KL and
+reparameterized versus score-function gradients. Then fourteen builds: autograd,
 one neuron, training the ring, loss, embeddings, attention and multi-head
 shapes, a tiny language model, RMSNorm, residuals, depth versus width,
 KV cache equivalence, sampling, BPE merges, image patches and CLIP-style
@@ -102,6 +114,24 @@ alignment. Executed end to end on CPU with outputs saved. Also as a
 Each chapter page ends with the same two shelves. Links below are the curated set.
 
 For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Path for AI and LLMs](https://sebastianraschka.com/start-here/) and his [LLM Glossary](https://sebastianraschka.com/glossary/).
+
+### Chapter 0: Math Foundations
+
+**Keep exploring**
+
+- [Seeing Theory](https://seeing-theory.brown.edu/) (Interactive, Brown University): Visual probability and statistics, from distributions to Bayesian inference. Archived but working.
+- [Bayes theorem, the geometry of changing beliefs](https://www.3blue1brown.com/lessons/bayes-theorem/) (Video, 3Blue1Brown): Priors, evidence and posteriors as geometry.
+- [Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/mackay/itila/book.html) (Book, David MacKay, free online): Entropy, compression, Bayesian inference and neural networks as one subject.
+- [torch.distributions](https://docs.pytorch.org/docs/stable/distributions.html) (Docs, PyTorch): Categorical, Bernoulli, Normal, Beta and Dirichlet with sample, rsample, log_prob and entropy.
+- [makemore](https://github.com/karpathy/makemore) (Code, Andrej Karpathy): Character language models with negative log likelihood made concrete.
+
+**Landmark papers**
+
+- **1948**, [A Mathematical Theory of Communication](http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf), Claude Shannon. Entropy, bits, redundancy and capacity. *How to read it:* Introduction and the entropy sections, then the n-gram examples.
+- **1951**, [On Information and Sufficiency](https://doi.org/10.1214/aoms/1177729694), Kullback and Leibler. The divergence pricing a wrong belief. *How to read it:* Definition and discrimination interpretation.
+- **1957**, [Information Theory and Statistical Mechanics](https://doi.org/10.1103/PhysRev.106.620), E. T. Jaynes. Maximum entropy and why softmax has its shape. *How to read it:* Opening argument and partition function.
+- **2014**, [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114), Kingma and Welling. Reparameterization made Gaussian sampling differentiable. *How to read it:* Section 2 estimator derivation.
+- **2015**, [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531), Hinton, Vinyals and Dean. Temperature-softened teacher distributions. *How to read it:* Sections 1 to 2.
 
 ### Chapter 1: Neural Networks
 

@@ -281,12 +281,14 @@
     .flow .arrow { transform:rotate(90deg); justify-self:center; }
     .stats { grid-template-columns:repeat(2,1fr); }
   }
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="./" aria-current="page">Home</a>
+  <a href="math/"><span class="nav-num">00</span>Math</a>
   <a href="neural-networks/"><span class="nav-num">01</span>Neural</a>
   <a href="embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="transformer/"><span class="nav-num">03</span>Transformer</a>
@@ -305,13 +307,13 @@
       <div class="m2"><small>Knobs</small><b>Poke it</b></div>
       <div class="m3"><small>Appendix</small><b>Go deep</b></div>
     </div>
-    <a class="start" href="neural-networks/">Start with Chapter 1 →</a>
-    <p class="promise">~3 minutes a chapter · Phone-friendly · No math required · Depth behind a tap</p>
+    <a class="start" href="math/">Start with Chapter 0 →</a>
+    <p class="promise">~3 minutes a chapter · Phone-friendly · Math when it earns its place · Depth behind a tap</p>
   </header>
 
 
   <nav class="route-chooser" aria-label="Choose a reading route">
-    <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training, multimodal, then inference. Chapter 7, Post-training, is still coming.</span></a>
+    <a class="route-choice" href="math/"><small>Start here</small><b>Foundations route</b><span>Math foundations, neural networks, embeddings, Transformer, tokens, training, multimodal, then inference. Chapter 7, Post-training, is still coming.</span></a>
     <a class="route-choice" href="transformer/"><small>Know the basics?</small><b>Transformer route</b><span>Jump to attention and the block, then use field marks and the appendix for depth.</span></a>
     <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
     <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
@@ -325,6 +327,12 @@
 
   <h2>Contents</h2>
   <div class="index">
+    <a class="chapter live" href="math/">
+      <span class="num">00</span>
+      <span><h3>Math Foundations</h3>
+      <p>Chance, counted honestly: probability distributions and sampling, log probability, softmax and temperature, cross-entropy, perplexity, entropy, KL, vectors, gradients and estimation noise. Count → weigh → surprise.</p></span>
+      <span class="status">Read →</span>
+    </a>
     <a class="chapter live" href="neural-networks/">
       <span class="num">01</span>
       <span><h3>Neural Networks</h3>
@@ -436,6 +444,7 @@
     <h2>Further reading</h2>
     <p class="reading-intro">Each chapter ends with two shelves: <b>Keep exploring</b> for blogs, interactives, videos, slides and code, and <b>Landmark papers</b> for the primary sources, in historical order, with reading guidance.</p>
     <div class="resource-list">
+      <a href="math/#further-reading"><span class="resource-type">Chapter 0</span><span><span class="resource-title">Math Foundations shelf →</span><span class="resource-why">Seeing Theory, 3Blue1Brown Bayes, MacKay, torch.distributions; papers from Shannon and KL to Jaynes and reparameterization.</span></span></a>
       <a href="neural-networks/#further-reading"><span class="resource-type">Chapter 1</span><span><span class="resource-title">Neural Networks shelf →</span><span class="resource-why">TensorFlow Playground, 3Blue1Brown, Nielsen, CS231n, micrograd; papers from McCulloch and Pitts to ResNet.</span></span></a>
       <a href="embeddings/#further-reading"><span class="resource-type">Chapter 2</span><span><span class="resource-title">Embeddings shelf →</span><span class="resource-why">Illustrated Word2vec, Embedding Projector, Jurafsky and Martin; papers from Bengio and Mikolov to ELMo and BERT.</span></span></a>
       <a href="transformer/#further-reading"><span class="resource-type">Chapter 3</span><span><span class="resource-title">Transformer shelf →</span><span class="resource-why">Illustrated Transformer, live GPT-2, Annotated Transformer, CS224N slides; papers from attention to induction heads.</span></span></a>
@@ -464,13 +473,14 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–6 and 8 are live; Post-training (7) and Agents (9) are on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 0–6 and 8 are live; Post-training (7) and Agents (9) are on the way.</footer>
 </div>
 
 <script>
 (function () {
   var EVENTS = [
     {year:1943,cat:"networks",title:"Threshold neurons",short:"McCulloch and Pitts",body:"McCulloch and Pitts turn the neuron into a mathematical threshold unit. Networks of simple switches can implement logic and memory.",why:"The first clear bridge from brains to computation.",href:"neural-networks/#history",link:"Chapter 1 history"},
+    {year:1948,cat:"scale",title:"Shannon prices information",short:"Entropy and bits",body:"Claude Shannon defines entropy and the bit, and treats language as a stochastic source whose redundancy can be measured and compressed.",why:"Loss, perplexity and cross-entropy all descend from this pricing of surprise.",href:"math/#history",link:"Chapter 0 history"},
     {year:1958,cat:"networks",title:"The perceptron learns",short:"Rosenblatt",body:"Frank Rosenblatt makes the weights learnable from examples instead of setting them by hand.",why:"Learning enters the picture, but one layer has hard limits.",href:"neural-networks/#history",link:"Chapter 1 history"},
     {year:1969,cat:"networks",title:"The XOR winter",short:"Minsky and Papert",body:"Perceptrons shows what a single layer cannot represent, including XOR. Funding and enthusiasm cool for years.",why:"The missing ingredient is hidden layers that can actually be trained.",href:"neural-networks/#history",link:"Chapter 1 history"},
     {year:1986,cat:"networks",title:"Backpropagation",short:"Rumelhart, Hinton, Williams",body:"Error gradients flow backward through hidden layers, so internal representations can be learned rather than designed.",why:"This is still the learning engine under every chapter in the guide.",href:"neural-networks/#further-reading",link:"Landmark paper"},
@@ -535,6 +545,12 @@
 <script>
 (function(){
   var INDEX=[
+    ["Math Foundations","Chapter 0","math/","probability distributions sampling log probability softmax temperature cross-entropy perplexity entropy KL Bayes vectors gradients"],
+    ["Probability distributions","Chapter 0 lab","math/#lab","categorical Bernoulli binomial uniform normal Gaussian exponential Poisson Beta Dirichlet PMF PDF CDF histogram"],
+    ["Perplexity and log prob","Chapter 0","math/#tour","log probability sequence score underflow loss bits nats effective branching"],
+    ["Entropy and KL divergence","Chapter 0 lab","math/#lab","cross-entropy mutual information Shannon surprise divergence"],
+    ["Sampling methods","Chapter 0 appendix","math/#sampling","inverse CDF rejection reparameterization score function REINFORCE ancestral Monte Carlo"],
+    ["Estimation noise","Chapter 0 lab","math/#lab","standard error confidence interval eval wobble central limit theorem law of large numbers"],
     ["Neural Networks","Chapter 1","neural-networks/","neurons weights activations backprop loss gradient descent"],
     ["Train it yourself","Chapter 1 lab","neural-networks/#playground","playground decision boundary live network weights biases"],
     ["Normalization","Chapter 1 appendix","neural-networks/#deep","LayerNorm RMSNorm BatchNorm pre-norm post-norm gamma beta"],

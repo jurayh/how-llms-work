@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 0: Math Foundations · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 0: probability distributions, sampling, log probability, softmax, cross-entropy, perplexity, entropy, KL, vectors, gradients and estimation noise.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f7f5f0;--surface:#fffefa;--surface-muted:#f0ece3;--text:#20242b;--muted:#68707c;--border:#e3ddd0;--coral:#c6502f;--teal:#12665c;--violet:#5b5f97;--amber:#b7791f;--shadow:0 8px 28px rgba(54,48,38,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#15181d;--surface:#1e232b;--surface-muted:#262d37;--text:#f0f2f5;--muted:#a7b0bc;--border:#343d49;--coral:#ff9a7a;--teal:#4cc9b8;--violet:#b3a6ff;--amber:#e8b34b}}
+html{scroll-behavior:smooth}[id]{scroll-margin-top:96px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 520px at 15% -10%,rgba(198,80,47,.08),transparent 62%),radial-gradient(820px 520px at 95% 0%,rgba(18,102,92,.08),transparent 60%),var(--bg);color:var(--text);font-size:16.5px;line-height:1.65}
+.wrap{max-width:880px;margin:0 auto;padding:34px 24px 72px}
+.site-nav{position:sticky;top:10px;z-index:60;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:6px;margin:-14px 0 28px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.site-nav a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 4px;border-radius:14px;color:var(--muted);font-size:12.5px;font-weight:650;text-align:center;text-decoration:none}
+.site-nav a:hover{background:var(--surface-muted);color:var(--text)}
+.site-nav a[aria-current="page"]{background:var(--coral);color:#fff}
+.nav-num{font-family:ui-monospace,Menlo,monospace;font-size:10px;opacity:.78;margin-right:4px}
+.breadcrumb{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px;color:var(--muted);font-size:13px}
+.breadcrumb a{color:var(--muted);text-decoration:none;font-weight:650}.breadcrumb .here{color:var(--text);font-weight:750}
+.folio{display:flex;justify-content:space-between;gap:12px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:38px}
+.folio b{color:var(--coral)}
+h1{font-family:Georgia,"Iowan Old Style",serif;font-weight:500;font-size:clamp(46px,8vw,74px);line-height:.98;letter-spacing:-.025em;margin:0 0 20px}
+h1 em{color:var(--coral)}
+.sub{color:var(--muted);font-size:17.5px;line-height:1.72;max-width:640px;margin:0}
+.mantra{display:grid;grid-template-columns:1fr 1fr 1fr;margin:36px 0 10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.mantra div{padding:18px 16px 19px 0}.mantra div+div{border-left:1px solid var(--border);padding-left:12px}
+.mantra small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.09em;color:var(--muted);margin-bottom:3px}
+.mantra b{font-family:Georgia,serif;font-size:17px}.m1 b{color:var(--teal)}.m2 b{color:var(--coral)}.m3 b{color:var(--violet)}
+.chapter-map{margin:34px 0 42px;padding:24px;border:1px solid var(--border);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
+.chapter-map-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.chapter-map-head h2{margin:0;font-family:Georgia,serif;font-size:22px}
+.chapter-position{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);white-space:nowrap}
+.chapter-map-intro{color:var(--muted);font-size:14.5px}
+.route{border-top:1px solid var(--border)}
+.route a{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:15px 6px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;border-radius:12px}
+.route a:hover{background:var(--surface-muted)}
+.route-num{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;color:var(--coral)}
+.route b{display:block;font-size:15px}.route span span{display:block;color:var(--muted);font-size:13.5px}
+.route-arrow{color:var(--coral);font-weight:700}
+nav.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 8px}
+nav.steps button{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 6px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;text-align:center}
+nav.steps button .no{font-family:ui-monospace,Menlo,monospace;font-size:10px;display:block}
+nav.steps button.on{border-color:var(--coral);color:var(--text);box-shadow:inset 0 0 0 1px var(--coral)}
+nav.steps button.on .no{color:var(--coral)}
+.progress{height:3px;border-radius:99px;background:var(--surface-muted);overflow:hidden;margin:0 0 22px}
+.progress div{height:100%;background:var(--coral);transition:width .35s}
+section.panel{display:none}section.panel.on{display:block}
+.kicker{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--coral);margin:0 0 6px}
+h2.sec{font-family:Georgia,serif;font-weight:500;font-size:clamp(26px,5vw,36px);margin:0 0 10px;line-height:1.12}
+.lead{font-size:17px;line-height:1.65;color:var(--muted);margin:0 0 20px}
+.lead b{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--shadow);margin-top:18px}
+.card h3{margin:0 0 6px;font-family:Georgia,serif;font-size:19px}
+p.small{color:var(--muted);font-size:14.5px;line-height:1.65}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:10px;font-size:15px}
+.bar .word{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .pct{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:99px;background:var(--surface-muted);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--teal);transition:width .35s}
+.fill.coral{background:var(--coral)}.fill.amber{background:var(--amber)}.fill.violet{background:var(--violet)}
+.seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.seg button{font:inherit;font-size:14px;font-weight:650;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button.on{color:#fff;background:var(--coral);border-color:var(--coral)}
+.seg.teal button.on{background:var(--teal);border-color:var(--teal)}
+.formula{font-family:ui-monospace,Menlo,monospace;background:var(--surface-muted);border:1px solid var(--border);border-radius:16px;padding:15px 16px;text-align:center;font-size:15px;margin:12px 0;overflow-wrap:anywhere}
+.takeaway{margin-top:20px;border-left:3px solid var(--coral);background:rgba(198,80,47,.05);border-radius:18px;padding:18px 20px;font-family:Georgia,serif;font-size:17.5px;line-height:1.6}
+input[type=range]{width:100%;accent-color:var(--coral);height:38px;cursor:pointer}
+.sliderlab{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:650;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;text-align:center}
+.stat{background:var(--surface-muted);border:1px solid var(--border);border-radius:14px;padding:12px 8px}
+.stat b{display:block;font-size:19px;margin-bottom:2px}.stat span{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.btnrow{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--text);color:var(--bg)}.btn:disabled{opacity:.4}
+footer.nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:20px}
+footer.nav .where{text-align:center;color:var(--muted);font-size:13.5px;font-weight:650}
+.deep{margin-top:88px;border-top:1px solid var(--border);padding-top:42px}
+.deepsec{margin-top:58px}
+.deepsec h3{font-family:Georgia,serif;font-weight:500;font-size:clamp(22px,4.4vw,30px);margin:0 0 8px}
+.deep-explain{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.deep-explain .panel{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:18px 19px}
+.deep-explain .wide{grid-column:1/-1}
+.deep-explain h4{margin:0 0 6px;font-family:Georgia,serif;font-size:17px}
+.deep-explain p,.deep-explain li{color:var(--muted);font-size:14px;line-height:1.6}
+.deep-explain p{margin:0}.deep-explain ul{margin:0;padding-left:18px}
+.tablewrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral)}
+td{color:var(--muted)}td b{color:var(--text)}
+.hist{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:16px;border-bottom:2px solid var(--border);padding:0 2px}
+.hist .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.hist .emp{background:var(--teal);border-radius:4px 4px 0 0;min-height:1px;transition:height .3s}
+.hist .tru{position:absolute;left:-2px;right:-2px;height:3px;background:var(--coral);border-radius:2px}
+.histlab{display:flex;gap:3px;margin-top:6px}
+.histlab span{flex:1;text-align:center;font-size:10px;color:var(--muted);overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.reading{margin-top:56px}.reading h3{font-family:Georgia,serif;font-size:24px;margin:34px 0 6px}
+.resource-list,.paper-list{border-top:1px solid var(--border)}
+.resource-list a,.paper-list a{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:19px 6px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;border-radius:12px}
+.resource-list a:hover,.paper-list a:hover{background:var(--surface-muted)}
+.resource-type,.paper-year{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--coral);padding-top:4px}
+.resource-title,.paper-title{display:block;font-family:Georgia,serif;font-size:18px;font-weight:600}
+.resource-source,.paper-authors{display:block;color:var(--muted);font-size:12.5px}
+.resource-why,.paper-why{display:block;color:var(--muted);font-size:14px;line-height:1.55;margin-top:5px}
+.paper-read{display:block;font-size:13.5px;margin-top:5px}.paper-read b{color:var(--teal)}
+.chapter-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:58px}
+.chapter-pager a{display:block;padding:21px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow)}
+.chapter-pager .pager-next{text-align:right}
+.chapter-pager small{display:block;margin-bottom:5px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.chapter-pager b{font-family:Georgia,serif;font-size:19px}
+.fineprint{border-top:1px solid var(--border);padding-top:14px;color:var(--muted);font-size:12.5px;margin-top:18px}
+a.inline{color:var(--coral);font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media(max-width:640px){
+ [id]{scroll-margin-top:150px}.wrap{padding:26px 17px 58px}
+ .site-nav{grid-template-columns:repeat(5,1fr)}
+ .site-nav a{min-height:36px;font-size:10.5px;padding:4px 1px}
+ .nav-num{margin-right:2px}
+ nav.steps{grid-template-columns:repeat(3,1fr)}
+ .card,.chapter-map{padding:19px;border-radius:20px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .deep-explain{grid-template-columns:1fr}.deep-explain .wide{grid-column:auto}
+ .chapter-pager{grid-template-columns:1fr}.chapter-pager .pager-next{text-align:left}
+ .resource-list a,.paper-list a{grid-template-columns:1fr;gap:4px}
+ h1{font-size:clamp(42px,13vw,58px)}
+ .bar{grid-template-columns:78px 1fr 56px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="site-nav" aria-label="How LLMs Work chapters">
+<a href="../">Home</a>
+<a href="./" aria-current="page"><span class="nav-num">00</span>Math</a>
+<a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
+<a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+<a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
+<a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
+<a href="../training/"><span class="nav-num">05</span>Training</a>
+<a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
+<a href="../inference/"><span class="nav-num">08</span>Inference</a>
+<a href="../notebooks/">Notebook</a>
+</nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Chapter 0</span><span>/</span><span class="here">Math Foundations</span></nav>
+<header>
+<div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 00 · Math Foundations</span></div>
+<h1>Chance, counted <em>honestly.</em></h1>
+<p class="sub">An LLM is a machine that turns context into a probability distribution over the next token, then learns by being graded on its surprise. This chapter is the small math toolkit underneath every later chapter: distributions, sampling, log probability, softmax, entropy, perplexity, vectors, gradients and noise.</p>
+<div class="mantra">
+<div class="m1"><small>I</small><b>Count</b></div>
+<div class="m2"><small>II</small><b>Weigh</b></div>
+<div class="m3"><small>III</small><b>Surprise</b></div>
+</div>
+</header>
+
+<section class="chapter-map" aria-label="Chapter map">
+<div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 0 · Start anywhere</span></div>
+<p class="chapter-map-intro">Read it first for the full toolkit, or dip in when a later chapter says softmax, perplexity or KL and you want the ground under the word. Tour first, then a hands-on lab, history, numbers, and an appendix catalogue.</p>
+<nav class="route">
+<a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Distributions, conditioning, log prob, softmax, surprise, geometry</span></span><span class="route-arrow">↓</span></a>
+<a href="#lab"><span class="route-num">02</span><span><b>Math lab</b><span>Distribution explorer, sampling histograms, entropy and KL, eval noise</span></span><span class="route-arrow">↓</span></a>
+<a href="#history"><span class="route-num">03</span><span><b>History</b><span>Bayes to Shannon to reparameterization</span></span><span class="route-arrow">↓</span></a>
+<a href="#numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Loss, perplexity, bits and standard errors to carry</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep"><span class="route-num">05</span><span><b>Appendix</b><span>Distribution catalogue, sampling methods, information, calculus, estimation</span></span><span class="route-arrow">↓</span></a>
+<a href="#further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Interactive books, docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
+</nav>
+</section>
+
+<div id="tour"></div>
+<nav class="steps" id="stepnav" aria-label="Steps"></nav>
+<div class="progress"><div id="progressbar"></div></div>
+
+<section class="panel" data-panel="0">
+<p class="kicker">Step 01 · Distributions</p>
+<h2 class="sec">A distribution is a priced list of futures</h2>
+<p class="lead">A <b>probability distribution</b> assigns a number to every possible outcome, all numbers at least 0, summing or integrating to 1. The set of outcomes with nonzero chance is the <b>support</b>. Knobs that set the shape are <b>parameters</b>. An LLM next-token head outputs one distribution, a <b>categorical</b> over the vocabulary:</p>
+<div class="card">
+<p class="small" style="text-align:center;font-family:Georgia,serif;font-size:20px;color:var(--text)">The cat sat on the ___</p>
+<div class="bars" id="catbars"></div>
+<p class="small">Hand-set illustration. Discrete outcomes use a <b>PMF</b> (probability mass function): each bar is a probability. Continuous outcomes use a <b>PDF</b> (probability density function): probability is area under the curve, and any exact point has probability 0. The <b>CDF</b> accumulates: F(x) = P(outcome at most x). Mean is the probability-weighted average. Variance is the weighted average squared distance from the mean, and its square root, standard deviation, is back in the original units.</p>
+<div class="formula">mean E[X] = Σ p(x)·x &nbsp;&nbsp;·&nbsp;&nbsp; variance Var(X) = E[(X − E[X])²]</div>
+</div>
+<div class="takeaway">Every chapter after this one is distribution plumbing. <b>Embeddings</b> locate tokens, <b>attention</b> mixes with weights that sum to 1, <b>training</b> raises the probability of the true next token, <b>sampling</b> draws from the list.</div>
+</section>
+
+<section class="panel" data-panel="1">
+<p class="kicker">Step 02 · Conditioning</p>
+<h2 class="sec">Context is conditioning</h2>
+<p class="lead">P(next token | context) reads: probability of the next token <b>given</b> the context. The vertical bar means restrict attention to worlds where the context happened, then renormalize. A whole sequence factors by the <b>chain rule</b>, one conditional at a time. That factorization is the entire training objective:</p>
+<div class="card">
+<div class="formula">P(w₁…w_T) = P(w₁) · P(w₂|w₁) · P(w₃|w₁w₂) · … · P(w_T|w₁…w_{T−1})</div>
+<p class="small"><b>Bayes rule</b> flips a conditional: P(A|B) = P(B|A)·P(A) / P(B). Prior P(A) is belief before evidence, likelihood P(B|A) is how well A predicts the evidence, posterior P(A|B) is belief after. Base rates live in the prior, which is why a positive test for a rare disease is usually a false alarm. In LLMs, Bayes hides inside classification heads, retrieval scoring, and any place a model must weigh how common an answer was before the prompt arrived.</p>
+<div class="formula">posterior ∝ likelihood × prior</div>
+</div>
+<div class="takeaway">Generation is <b>ancestral sampling</b>: sample token 1, append it, sample token 2 given token 1, repeat. The chain rule is why that procedure samples whole sequences from the model distribution.</div>
+</section>
+
+<section class="panel" data-panel="2">
+<p class="kicker">Step 03 · Log probability</p>
+<h2 class="sec">Logs turn products into sums</h2>
+<p class="lead">Sequence probabilities are products of many numbers below 1, so they underflow to 0 in floating point within a few hundred tokens. The <b>log probability</b> fixes the arithmetic and the intuition: log turns multiplication into addition, and each token contributes a negative score. Closer to 0 is more likely.</p>
+<div class="card">
+<div class="sliderlab"><span>Probability the model gave each true token</span><span id="seqpval"></span></div>
+<input type="range" id="seqp" min="5" max="99" value="50">
+<div class="sliderlab"><span>Sequence length in tokens</span><span id="seqlenval"></span></div>
+<input type="range" id="seqlen" min="1" max="1000" value="100">
+<div class="stats" id="seqstats"></div>
+<p class="small">Real arithmetic on your slider values. Watch the raw probability vanish while the log probability stays a calm, comparable number. Scoring, beam search, RLHF rewards and eval loglikelihoods all live in log space for this reason.</p>
+</div>
+<div class="takeaway">Rule of thumb: <b>average log prob per token</b> is the fair comparison across lengths. Its negative is the loss in Step 5.</div>
+</section>
+
+<section class="panel" data-panel="3">
+<p class="kicker">Step 04 · Softmax</p>
+<h2 class="sec">Logits in, probabilities out</h2>
+<p class="lead">The model computes raw scores called <b>logits</b>, any real numbers. <b>Softmax</b> exponentiates and normalizes them into a categorical distribution. Adding the same constant to every logit changes nothing, which is the numerical trick: subtract the max before exponentiating. <b>Temperature</b> divides logits first. Below 1 sharpens, above 1 flattens.</p>
+<div class="card">
+<div class="sliderlab"><span>Temperature</span><span id="tempval"></span></div>
+<input type="range" id="temp" min="10" max="300" value="100">
+<div class="bars" id="softbars"></div>
+<p class="small">Hand-set logits for mat, rug, floor, moon. Bars, entropy and effective choices are computed live. <b>Log-softmax</b> computes log probabilities directly without forming tiny probabilities first, and it is what training code actually calls.</p>
+<div class="stats" id="softstats"></div>
+</div>
+<div class="takeaway">Temperature does not add knowledge. It <b>reshapes the categorical</b> you sample from, trading the model best guess against variety.</div>
+</section>
+
+<section class="panel" data-panel="4">
+<p class="kicker">Step 05 · Surprise</p>
+<h2 class="sec">Loss is average surprise</h2>
+<p class="lead"><b>Cross-entropy loss</b> is the average negative log probability of the true token. In nats when the log is natural, in bits when log base 2. Divide nats by ln 2 to get bits. <b>Perplexity</b> exponentiates the loss back: the effective number of equally likely choices the model is torn between at each token.</p>
+<div class="card">
+<div class="sliderlab"><span>Cross-entropy loss, nats per token</span><span id="lossval"></span></div>
+<input type="range" id="loss" min="0" max="400" value="160">
+<div class="stats" id="lossstats"></div>
+<p class="small">Loss 0 means certainty and perplexity 1. Loss ln(128000), about 11.76 nats, is uniform guessing over a 128k vocabulary. Perplexity comparisons only make sense with the same tokenizer: smaller tokens are easier to predict, so a model can look better by chopping text finer. Chapter 4 prices that tradeoff.</p>
+</div>
+<div class="takeaway"><b>Entropy</b> is the floor: the average surprise of the true distribution itself. Training pushes cross-entropy toward entropy, and the gap is KL divergence, priced in the lab.</div>
+</section>
+
+<section class="panel" data-panel="5">
+<p class="kicker">Step 06 · Geometry and gradients</p>
+<h2 class="sec">Dots measure agreement, gradients point uphill</h2>
+<p class="lead">A <b>vector</b> is a list of numbers, a point or an arrow. The <b>dot product</b> multiplies matching entries and sums: large when vectors point the same way. Divide by both lengths, the <b>norms</b>, and you get <b>cosine similarity</b>, pure angle between −1 and 1. Attention scores, embedding neighbours and the output head are all dot products.</p>
+<div class="card">
+<div class="sliderlab"><span>Angle between two unit vectors, degrees</span><span id="angval"></span></div>
+<input type="range" id="angle" min="0" max="180" value="35">
+<div class="stats" id="angstats"></div>
+<p class="small">A <b>matrix</b> is a stack of dot products, a linear transformation that rotates, stretches and projects. The <b>gradient</b> of a loss is the vector of partial derivatives, pointing uphill fastest. The <b>Jacobian</b> generalizes it to vector outputs, the <b>Hessian</b> to curvature, second derivatives that say how sharply the valley bends. Chapter 1 builds descent and backprop on exactly these objects.</p>
+</div>
+<div class="takeaway">Mean, variance and RMS from Step 1 return as <b>normalization</b>: RMSNorm divides a vector by its root mean square, resetting its scale while keeping its direction.</div>
+</section>
+
+<footer class="nav">
+<button class="btn" id="prevbtn">← Back</button>
+<span class="where" id="where"></span>
+<button class="btn primary" id="nextbtn">Next →</button>
+</footer>
+
+<section class="deep" id="lab">
+<p class="kicker">Hands on</p>
+<h2 class="sec">Math lab</h2>
+<p class="lead">Four instruments. Every number is computed in your browser from the formulas on the page. Sampling uses real random draws, so histograms wobble, then settle. That settling is the lesson.</p>
+
+<div class="card">
+<h3>1 · Distribution explorer and sample-many histogram</h3>
+<p class="small">Pick a distribution family, turn its parameter, then sample. Teal bars are empirical frequencies from your draws. Coral ticks are the true probabilities, or true bin masses for continuous families. Watch the histogram converge as draws accumulate: the <b>law of large numbers</b> in action.</p>
+<div class="seg teal" id="distseg">
+<button data-dist="categorical">Categorical</button>
+<button data-dist="bernoulli">Bernoulli</button>
+<button data-dist="binomial">Binomial</button>
+<button data-dist="uniform">Uniform</button>
+<button data-dist="normal">Normal</button>
+<button data-dist="exponential">Exponential</button>
+<button data-dist="poisson">Poisson</button>
+<button data-dist="beta">Beta</button>
+</div>
+<div class="sliderlab"><span id="distparamlab"></span><span id="distparamval"></span></div>
+<input type="range" id="distparam" min="0" max="100" value="50">
+<div class="hist" id="disthist"></div>
+<div class="histlab" id="distlab"></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Empirical frequency</span><span><i style="background:var(--coral)"></i>True probability</span></div>
+<div class="stats" id="diststats"></div>
+<p class="small" id="distnote"></p>
+<div class="btnrow">
+<button class="btn" id="sample100">Sample 100</button>
+<button class="btn" id="sample5000">Sample 5,000</button>
+<button class="btn" id="samplereset">Reset draws</button>
+</div>
+</div>
+
+<div class="card">
+<h3>2 · Entropy, cross-entropy and KL</h3>
+<p class="small">Two coin distributions. P is reality, Q is the model. <b>Entropy</b> H(P) is reality average surprise. <b>Cross-entropy</b> H(P,Q) is surprise when you believed Q. The difference is <b>KL divergence</b> KL(P‖Q), the extra cost of the wrong belief. KL is not symmetric: swapping P and Q prices a different mistake.</p>
+<div class="sliderlab"><span>P(heads), reality</span><span id="pval"></span></div>
+<input type="range" id="pcoin" min="1" max="99" value="70">
+<div class="sliderlab"><span>Q(heads), model belief</span><span id="qval"></span></div>
+<input type="range" id="qcoin" min="1" max="99" value="50">
+<div class="stats" id="klstats"></div>
+<p class="small"><b>Mutual information</b> is the same idea between variables: I(X;Y) = H(X) − H(X|Y), how much knowing Y reduces uncertainty about X. Attention, retrieval and representation learning all chase versions of it. Training minimizes cross-entropy, which is entropy plus KL, and entropy of the data does not depend on the model, so training is KL minimization in disguise.</p>
+</div>
+
+<div class="card">
+<h3>3 · Sampling noise and eval wobble</h3>
+<p class="small">An eval score is a sample mean. For a pass rate p measured on n independent items, the <b>standard error</b> is sqrt(p(1−p)/n), and a rough 95% <b>confidence interval</b> is plus or minus two standard errors. Simulate 400 evals of the same model and watch the scores spread.</p>
+<div class="sliderlab"><span>True pass rate</span><span id="evalpval"></span></div>
+<input type="range" id="evalp" min="5" max="95" value="60">
+<div class="sliderlab"><span>Eval items, n</span><span id="evalnval"></span></div>
+<input type="range" id="evaln" min="0" max="100" value="40">
+<div class="hist" id="evalhist"></div>
+<div class="histlab" id="evallab"></div>
+<div class="stats" id="evalstats"></div>
+<div class="btnrow"><button class="btn primary" id="evalrun">Simulate 400 evals</button></div>
+<p class="small">Real arithmetic plus real binomial draws. The <b>central limit theorem</b> is why the histogram is bell-shaped even though each item is a coin flip: averages of many independent pieces trend normal. Quadrupling n only halves the wobble, which is why small evals cannot settle small differences.</p>
+</div>
+
+<div class="card">
+<h3>4 · Monte Carlo expectation</h3>
+<p class="small">An <b>expectation</b> E[f(X)] is a probability-weighted average. When the sum or integral is hard, <b>Monte Carlo</b> estimates it by sampling: draw many X, average f(X). Error shrinks like 1/sqrt(n). The explorer above is Monte Carlo for frequencies. RLHF reward estimates, dropout at train time, and self-consistency voting all spend samples to buy down this error.</p>
+<div class="formula">E[f(X)] ≈ (1/n) Σ f(xᵢ), &nbsp; xᵢ sampled from the distribution</div>
+</div>
+</section>
+
+<section class="deep" id="history">
+<p class="kicker">History</p>
+<h2 class="sec">Three centuries of honest counting</h2>
+<div class="card">
+<div class="seg" id="histseg"></div>
+<div id="histview"></div>
+<div class="btnrow">
+<button class="btn" id="histprev">← Earlier</button>
+<button class="btn" id="histnext">Later →</button>
+</div>
+</div>
+</section>
+
+<section class="deep" id="numbers">
+<p class="kicker">Numbers</p>
+<h2 class="sec">Magnitudes to carry</h2>
+<div class="card">
+<div class="tablewrap"><table>
+<tr><th>Quantity</th><th>Typical value</th><th>Reading</th></tr>
+<tr><td><b>Uniform loss, 128k vocab</b></td><td>ln 128000 ≈ 11.76 nats</td><td>Perplexity 128,000. The starting line before any learning.</td></tr>
+<tr><td><b>Trained LM loss</b></td><td>About 1.5 to 2.5 nats per token</td><td>Perplexity roughly 4.5 to 12, tokenizer dependent. Lower on code and repetitive text, higher on open chat.</td></tr>
+<tr><td><b>Bits conversion</b></td><td>1 nat = 1.4427 bits</td><td>Divide nats by ln 2. A 2 nat loss is about 2.89 bits per token of compression.</td></tr>
+<tr><td><b>Entropy, fair coin</b></td><td>1 bit, 0.693 nats</td><td>Maximum for two outcomes. A 90/10 coin is about 0.47 bits.</td></tr>
+<tr><td><b>Normal tails</b></td><td>68 / 95 / 99.7 percent</td><td>Within 1, 2, 3 standard deviations. Beyond 4 sigma is rare under a true normal, common in real data with fat tails.</td></tr>
+<tr><td><b>Eval standard error</b></td><td>p=0.6, n=100: about 4.9 points</td><td>95% interval near plus or minus 10 points. At n=10,000 it is about 1 point.</td></tr>
+<tr><td><b>Monte Carlo error</b></td><td>Scales as 1/sqrt(n)</td><td>100x the samples for 10x the precision. The universal tax on sampling.</td></tr>
+<tr><td><b>Sequence log prob</b></td><td>100 tokens at p=0.5: −69.3</td><td>Raw probability about 8e−31. Log space or nothing.</td></tr>
+</table></div>
+<p class="small">Loss ranges are order-of-magnitude orientation across public models and corpora, not measurements of one model. Always ask which tokenizer and which text.</p>
+</div>
+</section>
+
+<section class="deep" id="deep">
+<p class="kicker">Appendix</p>
+<h2 class="sec">The catalogue, and how sampling actually works</h2>
+
+<div class="deepsec" id="distributions">
+<h3>Deep dive 1 · Distribution catalogue</h3>
+<p class="lead">Each family answers a shape of question. Support says what can happen, parameters set the shape, tails say how surprised to be by extremes.</p>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Family</th><th>Support and parameters</th><th>Mean and variance</th><th>Where LLMs meet it</th></tr>
+<tr><td><b>Categorical</b></td><td>One of K labels. Probabilities p₁…p_K summing to 1.</td><td>Mean needs numeric labels. Entropy is the summary.</td><td>The next-token distribution. Also router choices in mixture-of-experts, classification heads.</td></tr>
+<tr><td><b>Bernoulli</b></td><td>0 or 1. One parameter p.</td><td>Mean p, variance p(1−p).</td><td>Dropout masks, pass or fail eval items, binary rewards, Gumbel tricks.</td></tr>
+<tr><td><b>Binomial</b></td><td>Count of successes in n trials. Parameters n, p.</td><td>Mean np, variance np(1−p).</td><td>Eval pass counts, majority votes in self-consistency, A/B tests.</td></tr>
+<tr><td><b>Uniform</b></td><td>Any value in [a,b], flat density.</td><td>Mean midpoint, variance (b−a)²/12.</td><td>The dart every sampler throws first. Random initialization, shuffling, temperature at the limit.</td></tr>
+<tr><td><b>Normal / Gaussian</b></td><td>Any real number. Mean μ, standard deviation σ. Density, area is probability.</td><td>Mean μ, variance σ². Thin tails.</td><td>Weight initialization, activation statistics, latent variables, noise in diffusion, CLT approximations everywhere.</td></tr>
+<tr><td><b>Log-normal</b></td><td>Positive values whose log is normal.</td><td>Median e^μ, mean pulled above it by σ.</td><td>Latencies, token counts, file sizes, anything multiplicative. Serving tails live here.</td></tr>
+<tr><td><b>Exponential</b></td><td>Positive waiting times. Rate λ.</td><td>Mean 1/λ, variance 1/λ². Memoryless.</td><td>Time between requests, survival and hazard intuition, Gumbel sampling uses related transforms.</td></tr>
+<tr><td><b>Poisson</b></td><td>Counts 0,1,2,… Rate λ per interval.</td><td>Mean λ, variance λ.</td><td>Requests per second, rare token occurrences, count data with no fixed trial count.</td></tr>
+<tr><td><b>Beta</b></td><td>Probabilities in [0,1]. Shape α, β.</td><td>Mean α/(α+β). Concentration α+β is confidence.</td><td>Uncertainty over a pass rate. Posterior after successes and failures. Thompson sampling for bandits.</td></tr>
+<tr><td><b>Dirichlet</b></td><td>Probability vectors over K outcomes. Concentrations α₁…α_K.</td><td>Mean αᵢ/Σα. Larger total, tighter around the mean.</td><td>Uncertainty over a whole categorical: topic proportions, prior over next-token beliefs, smoothing counts.</td></tr>
+</table></div>
+<p class="small">Beta and Dirichlet are distributions <b>over probabilities</b>. That second level is the Bayesian move: instead of one guessed p, keep a priced list of plausible p values, then update it with counts. Add successes to α, failures to β, and the posterior sharpens.</p></div>
+</div>
+
+<div class="deepsec" id="sampling">
+<h3>Deep dive 2 · Sampling methods</h3>
+<div class="deep-explain">
+<div class="panel"><h4>Categorical: cumulative bars and a dart</h4><p>Lay the probabilities end to end as segments of [0,1]. Throw a uniform dart. The segment it lands in is the sample. That is inverse CDF sampling for discrete outcomes, and it is what multinomial sampling does under the hood, with faster data structures at vocabulary scale.</p></div>
+<div class="panel"><h4>Inverse CDF</h4><p>For any distribution with CDF F, if U is uniform on [0,1], then F⁻¹(U) has that distribution. Exponential sampling is one line: −ln(1−U)/λ. The CDF is the bridge between one fair dart and every shape.</p></div>
+<div class="panel"><h4>Rejection sampling</h4><p>When you can evaluate an unnormalized density but not sample it, propose from an easy envelope distribution and accept with probability proportional to the ratio. Wasteful when the envelope fits badly, exact when it works. MCMC generalizes the idea for posteriors too complex to normalize.</p></div>
+<div class="panel"><h4>Reparameterization trick</h4><p>Write a Gaussian sample as μ + σ·ε with ε standard normal. Randomness moves into ε, which has no parameters, so gradients flow through μ and σ. This made variational autoencoders trainable and is why <b>rsample</b> exists in PyTorch.</p></div>
+<div class="panel"><h4>Score function, the categorical cousin</h4><p>A sampled token is discrete, so no pathwise gradient exists. The score-function estimator, REINFORCE, uses gradient of log probability times reward: raise log prob of actions that paid off. Higher variance than reparameterization, which is why RLHF needs baselines and careful variance reduction.</p></div>
+<div class="panel"><h4>Temperature and truncation</h4><p>Temperature reshapes the categorical before the dart. Top-k and top-p cut the tail and renormalize. All three change which distribution you sample from, never the model beliefs themselves. Chapter 5 has the filter stack, Chapter 8 the serving cost.</p></div>
+</div>
+</div>
+
+<div class="deepsec" id="information">
+<h3>Deep dive 3 · Entropy, KL and mutual information</h3>
+<div class="deep-explain">
+<div class="panel"><h4>Entropy is a compression floor</h4><p>Shannon source coding: no lossless code beats entropy bits per symbol on average, and good codes approach it. A language model loss in bits per token is therefore a compression claim about text.</p></div>
+<div class="panel"><h4>KL direction matters</h4><p>KL(P‖Q) punishes Q for assigning near-zero where P has mass. KL(Q‖P) punishes Q for spreading where P has none, so it prefers mode-seeking approximations. Distillation, RLHF penalties and variational inference each pick a direction on purpose.</p></div>
+<div class="panel wide"><h4>Cross-entropy decomposes</h4><p>H(P,Q) = H(P) + KL(P‖Q). Data entropy is fixed, so minimizing cross-entropy and minimizing KL to the data distribution are the same optimization. When a teacher distribution replaces hard labels, cross-entropy also carries the teacher uncertainty, which is the extra signal in distillation.</p></div>
+</div>
+</div>
+
+<div class="deepsec" id="calculus">
+<h3>Deep dive 4 · Vectors, matrices, gradients, curvature</h3>
+<div class="deep-explain">
+<div class="panel"><h4>Matrices transform, then bend</h4><p>A linear map sends vectors to vectors and preserves straight lines through the origin. Neural layers alternate matrix multiplies with elementwise bends, activations, because stacked linear maps collapse into one. Rank, the number of independent directions a matrix can express, is why low-rank adapters like LoRA can work.</p></div>
+<div class="panel"><h4>Jacobian and Hessian</h4><p>The Jacobian stacks gradients of every output with respect to every input. Backprop multiplies Jacobians efficiently without forming them. The Hessian stacks second derivatives and describes curvature: sharp valleys demand small steps, flat directions tolerate large ones. Optimizers from momentum to Adam are curvature coping strategies.</p></div>
+<div class="panel"><h4>Mean, variance, RMS</h4><p>Mean centers, variance spreads, RMS measures typical magnitude including the mean. LayerNorm subtracts mean and divides by standard deviation. RMSNorm skips centering and divides by root mean square. Both reset scale so depth does not amplify or erase signal.</p></div>
+<div class="panel"><h4>Expectation over batches</h4><p>A minibatch gradient is a Monte Carlo estimate of the full-data gradient. Batch size trades estimate noise against step count, exactly the 1/sqrt(n) law from the lab, wearing training clothes.</p></div>
+</div>
+</div>
+
+<div class="deepsec" id="estimation">
+<h3>Deep dive 5 · Estimation noise, honestly</h3>
+<div class="deep-explain">
+<div class="panel"><h4>Standard error is not standard deviation</h4><p>Standard deviation describes spread of individual items. Standard error describes spread of the mean estimate, smaller by sqrt(n). Confusing them makes every eval look more certain than it is.</p></div>
+<div class="panel"><h4>Intervals and comparisons</h4><p>Overlapping confidence intervals do not prove two models tie, and non-overlap is stronger than needed. Paired comparisons on the same items cancel item difficulty and detect smaller real differences. Multiple comparisons inflate false wins: test twenty variants, expect one lucky.</p></div>
+<div class="panel wide"><h4>Where the wobble hides in LLM work</h4><p>Eval pass rates, human preference win rates, A/B product metrics, RL reward estimates, and benchmark leaderboards are all sample means. Report n, report the interval, and distrust differences inside the noise. The coming Evals material builds on this panel.</p></div>
+</div>
+</div>
+</section>
+
+<section class="reading" id="further-reading">
+<p class="kicker">Further reading</p>
+<h2 class="sec">Keep exploring, then the landmarks</h2>
+<h3>Keep exploring</h3>
+<div class="resource-list">
+<a href="https://seeing-theory.brown.edu/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Seeing Theory ↗</span><span class="resource-source">Brown University</span><span class="resource-why">Visual probability and statistics: distributions, CLT, Bayesian inference, all manipulable. Archived but fully working.</span></span></a>
+<a href="https://www.3blue1brown.com/lessons/bayes-theorem/" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Bayes theorem, the geometry of changing beliefs ↗</span><span class="resource-source">3Blue1Brown</span><span class="resource-why">The clearest visual account of priors, evidence and posteriors.</span></span></a>
+<a href="https://www.inference.org.uk/mackay/itila/book.html" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Information Theory, Inference, and Learning Algorithms ↗</span><span class="resource-source">David MacKay, free online</span><span class="resource-why">Entropy, compression, Bayesian inference and neural networks as one subject. Start with Chapters 1 to 4.</span></span></a>
+<a href="https://docs.pytorch.org/docs/stable/distributions.html" target="_blank" rel="noopener"><span class="resource-type">Docs</span><span><span class="resource-title">torch.distributions ↗</span><span class="resource-source">PyTorch</span><span class="resource-why">Categorical, Bernoulli, Normal, Beta, Dirichlet with sample, rsample, log_prob and entropy. The notebook math steps use exactly this API.</span></span></a>
+<a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">makemore ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">Character language models from counts to Transformers, with negative log likelihood made concrete.</span></span></a>
+<a href="../notebooks/lab/"><span class="resource-type">Hands on</span><span><span class="resource-title">PyTorch lab, math steps →</span><span class="resource-source">This guide</span><span class="resource-why">Sample categorical and normal distributions, compare empirical and true means, ancestral sampling, temperature, KL and reparameterized gradients in code.</span></span></a>
+</div>
+<h3>Landmark papers</h3>
+<div class="paper-list">
+<a href="http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf" target="_blank" rel="noopener"><span class="paper-year">1948</span><span><span class="paper-title">A Mathematical Theory of Communication ↗</span><span class="paper-authors">Claude Shannon</span><span class="paper-why">Entropy, bits, redundancy and channel capacity. The source of every surprise measure in this chapter.</span><span class="paper-read"><b>How to read it:</b> Introduction and Sections 6 to 7 for entropy, then the n-gram language examples.</span></span></a>
+<a href="https://doi.org/10.1214/aoms/1177729694" target="_blank" rel="noopener"><span class="paper-year">1951</span><span><span class="paper-title">On Information and Sufficiency ↗</span><span class="paper-authors">Kullback and Leibler</span><span class="paper-why">Introduced the divergence that prices believing Q when reality is P.</span><span class="paper-read"><b>How to read it:</b> Short and dense. Read the definition and discrimination interpretation.</span></span></a>
+<a href="https://doi.org/10.1103/PhysRev.106.620" target="_blank" rel="noopener"><span class="paper-year">1957</span><span><span class="paper-title">Information Theory and Statistical Mechanics ↗</span><span class="paper-authors">E. T. Jaynes</span><span class="paper-why">Maximum entropy: choose the least committal distribution consistent with what you know. Softmax has this shape for a reason.</span><span class="paper-read"><b>How to read it:</b> The opening argument, then the partition function derivation.</span></span></a>
+<a href="https://arxiv.org/abs/1312.6114" target="_blank" rel="noopener"><span class="paper-year">2014</span><span><span class="paper-title">Auto-Encoding Variational Bayes ↗</span><span class="paper-authors">Kingma and Welling</span><span class="paper-why">The reparameterization trick made sampling from learned Gaussians differentiable at scale.</span><span class="paper-read"><b>How to read it:</b> Section 2, especially the estimator derivation.</span></span></a>
+<a href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Distilling the Knowledge in a Neural Network ↗</span><span class="paper-authors">Hinton, Vinyals and Dean</span><span class="paper-why">Temperature-softened distributions carry dark knowledge between models. Cross-entropy to a teacher, not just labels.</span><span class="paper-read"><b>How to read it:</b> Sections 1 to 2 for temperature and soft targets.</span></span></a>
+</div>
+</section>
+
+<nav class="chapter-pager" aria-label="Chapter pager">
+<a href="../"><small>Previous · Contents</small><b>← All chapters</b></a>
+<a class="pager-next" href="../neural-networks/"><small>Next · Chapter 1</small><b>Neural Networks →</b></a>
+</nav>
+<p class="fineprint">Tour distributions are hand-set illustrations, labelled as such. Lab histograms are real random draws computed in your browser. Formulas are exact. Loss magnitudes are orientation ranges, not single-model measurements.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function fmt(x,d){return x.toFixed(d===undefined?2:d);}
+function pct(x){return fmt(x*100,1)+"%";}
+/* Tour */
+var steps=["Distributions","Conditioning","Log prob","Softmax","Surprise","Geometry"];
+var cur=0;
+var nav=$("stepnav");
+steps.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.innerHTML='<span class="no">0'+(i+1)+'</span>'+s;
+  b.addEventListener("click",function(){go(i);});
+  nav.appendChild(b);
+});
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  document.querySelectorAll("section.panel").forEach(function(p,j){p.classList.toggle("on",j===cur);});
+  nav.querySelectorAll("button").forEach(function(b,j){b.classList.toggle("on",j===cur);});
+  $("progressbar").style.width=((cur+1)/steps.length*100)+"%";
+  $("where").textContent="Step "+(cur+1)+" of "+steps.length+" · "+steps[cur];
+  $("prevbtn").disabled=cur===0;
+  $("nextbtn").textContent=cur===steps.length-1?"To the lab ↓":"Next →";
+}
+$("prevbtn").addEventListener("click",function(){go(cur-1);scrollStep();});
+$("nextbtn").addEventListener("click",function(){
+  if(cur===steps.length-1){$("lab").scrollIntoView({behavior:"smooth"});return;}
+  go(cur+1);scrollStep();
+});
+function scrollStep(){
+  var y=$("stepnav").getBoundingClientRect().top+window.scrollY-150;
+  window.scrollTo({top:y,behavior:"smooth"});
+}
+document.addEventListener("keydown",function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  var t=(e.target&&e.target.tagName)||"";
+  if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+  if(e.key==="ArrowRight")$("nextbtn").click();
+  if(e.key==="ArrowLeft")$("prevbtn").click();
+});
+/* Categorical bars */
+var cat=[["mat",0.52],["rug",0.21],["floor",0.12],["sofa",0.07],["moon",0.03],["everything else",0.05]];
+$("catbars").innerHTML=cat.map(function(c,i){
+  var cls=["","coral","amber","violet","coral","amber"][i];
+  return '<div class="bar"><span class="word">'+c[0]+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+(c[1]*100)+'%"></span></span><span class="pct">'+pct(c[1])+'</span></div>';
+}).join("");
+/* Sequence log prob */
+function seqRender(){
+  var p=+$("seqp").value/100, n=+$("seqlen").value;
+  $("seqpval").textContent=pct(p); $("seqlenval").textContent=n+" tokens";
+  var logp=n*Math.log(p), prob=Math.exp(logp);
+  var probTxt=prob===0?"0 (underflow)":(prob<0.001?prob.toExponential(2):fmt(prob,4));
+  $("seqstats").innerHTML=
+    '<div class="stat"><b>'+probTxt+'</b><span>raw sequence probability</span></div>'+
+    '<div class="stat"><b>'+fmt(logp,1)+'</b><span>total log probability, nats</span></div>'+
+    '<div class="stat"><b>'+fmt(-Math.log(p),3)+'</b><span>loss per token, nats</span></div>'+
+    '<div class="stat"><b>'+fmt(1/p,2)+'</b><span>perplexity</span></div>';
+}
+$("seqp").addEventListener("input",seqRender);
+$("seqlen").addEventListener("input",seqRender);
+/* Softmax temperature */
+var logits=[["mat",2.2],["rug",1.1],["floor",0.4],["moon",-0.8]];
+function softRender(){
+  var T=+$("temp").value/100;
+  $("tempval").textContent="T = "+fmt(T,2);
+  var scaled=logits.map(function(l){return l[1]/T;});
+  var m=Math.max.apply(null,scaled);
+  var ex=scaled.map(function(s){return Math.exp(s-m);});
+  var sum=ex.reduce(function(a,b){return a+b;},0);
+  var probs=ex.map(function(e){return e/sum;});
+  $("softbars").innerHTML=logits.map(function(l,i){
+    var cls=["","coral","amber","violet"][i];
+    return '<div class="bar"><span class="word">'+l[0]+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+(probs[i]*100)+'%"></span></span><span class="pct">'+pct(probs[i])+'</span></div>';
+  }).join("");
+  var H=-probs.reduce(function(a,p){return a+(p>0?p*Math.log(p):0);},0);
+  $("softstats").innerHTML=
+    '<div class="stat"><b>'+fmt(H,3)+'</b><span>entropy, nats</span></div>'+
+    '<div class="stat"><b>'+fmt(Math.exp(H),2)+'</b><span>effective choices, exp(H)</span></div>'+
+    '<div class="stat"><b>'+pct(probs[0])+'</b><span>top token probability</span></div>'+
+    '<div class="stat"><b>'+fmt(H/Math.LN2,3)+'</b><span>entropy, bits</span></div>';
+}
+$("temp").addEventListener("input",softRender);
+/* Loss converter */
+function lossRender(){
+  var L=+$("loss").value/100;
+  $("lossval").textContent=fmt(L,2)+" nats";
+  $("lossstats").innerHTML=
+    '<div class="stat"><b>'+fmt(Math.exp(L),2)+'</b><span>perplexity, exp(loss)</span></div>'+
+    '<div class="stat"><b>'+fmt(L/Math.LN2,3)+'</b><span>bits per token</span></div>'+
+    '<div class="stat"><b>'+pct(Math.exp(-L))+'</b><span>geometric mean true-token prob</span></div>'+
+    '<div class="stat"><b>'+fmt(-L,2)+'</b><span>average log prob</span></div>';
+}
+$("loss").addEventListener("input",lossRender);
+/* Angle */
+function angRender(){
+  var deg=+$("angle").value, rad=deg*Math.PI/180, cos=Math.cos(rad);
+  $("angval").textContent=deg+"°";
+  var read=deg<20?"nearly same direction":deg<70?"related":deg<110?"nearly unrelated":deg<160?"opposing":"opposite";
+  $("angstats").innerHTML=
+    '<div class="stat"><b>'+fmt(cos,3)+'</b><span>cosine similarity</span></div>'+
+    '<div class="stat"><b>'+fmt(cos,3)+'</b><span>dot product, unit vectors</span></div>'+
+    '<div class="stat"><b>'+fmt(Math.sqrt(2-2*cos),3)+'</b><span>distance between tips</span></div>'+
+    '<div class="stat"><b>'+read+'</b><span>reading</span></div>';
+}
+$("angle").addEventListener("input",angRender);
+/* Distribution explorer */
+function randn(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function gammaSample(k){ /* Marsaglia-Tsang */
+  if(k<1){var u=Math.random();return gammaSample(k+1)*Math.pow(u,1/k);}
+  var d=k-1/3,c=1/Math.sqrt(9*d);
+  while(true){var x=randn(),v=Math.pow(1+c*x,3);if(v<=0)continue;var u=Math.random();
+    if(u<1-0.0331*Math.pow(x,4))return d*v;
+    if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;}
+}
+function betaSample(a,b){var x=gammaSample(a),y=gammaSample(b);return x/(x+y);}
+function binomPmf(n,p,k){var c=1;for(var i=0;i<k;i++)c=c*(n-i)/(i+1);return c*Math.pow(p,k)*Math.pow(1-p,n-k);}
+function poisPmf(l,k){var f=1;for(var i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f;}
+function normCdf(x){return 0.5*(1+erf(x/Math.SQRT2));}
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);
+  var y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function betaCdfApprox(x,a,b){ /* numeric integration, fine for display */
+  if(x<=0)return 0;if(x>=1)return 1;var n=200,h=x/n,s=0;
+  function pdf(t){return Math.pow(t,a-1)*Math.pow(1-t,b-1);}
+  for(var i=0;i<=n;i++){var w=(i===0||i===n)?1:(i%2?4:2);s+=w*pdf(i*h);}
+  var tot=0,N=400,H=1/N;
+  for(var j=0;j<=N;j++){var w2=(j===0||j===N)?1:(j%2?4:2);tot+=w2*pdf(j*H);}
+  return (s*h/3)/(tot*H/3);
+}
+var DISTS={
+ categorical:{label:"Sharpness of next-token beliefs",param:function(v){return 0.3+v/100*2.7;},ptext:function(s){return "temperature-like scale "+fmt(s,2);},
+  bins:function(s){var base=[0.52,0.21,0.12,0.07,0.05,0.03];var w=base.map(function(p){return Math.pow(p,1/s);});var t=w.reduce(function(a,b){return a+b;},0);
+   return {labels:["mat","rug","floor","sofa","else","moon"],trueP:w.map(function(x){return x/t;})};},
+  sample:function(s,b){var u=Math.random(),acc=0;for(var i=0;i<b.trueP.length;i++){acc+=b.trueP[i];if(u<acc)return i;}return b.trueP.length-1;},
+  stats:function(s,b){var H=-b.trueP.reduce(function(a,p){return a+p*Math.log(p);},0);return [["6 tokens","support"],["categorical","PMF"],[""+fmt(H,2)+" nats","entropy"],[""+fmt(Math.exp(H),2),"effective choices"]];},
+  note:"LLM relevance: this is the output distribution at every generation step. The scale knob mimics temperature. Sampling is a uniform dart into cumulative bars."},
+ bernoulli:{label:"Probability of success p",param:function(v){return 0.02+v/100*0.96;},ptext:function(p){return "p = "+fmt(p,2);},
+  bins:function(p){return{labels:["0 fail","1 pass"],trueP:[1-p,p]};},
+  sample:function(p){return Math.random()<p?1:0;},
+  stats:function(p){return [[fmt(p,2),"mean"],[fmt(p*(1-p),3),"variance"],[fmt(Math.sqrt(p*(1-p)),3),"std dev"],["{0,1}","support"]];},
+  note:"LLM relevance: dropout masks, pass or fail on one eval item, binary reward. Variance is largest at p = 0.5, the point of maximum uncertainty."},
+ binomial:{label:"Per-trial probability p, n = 20 trials",param:function(v){return 0.02+v/100*0.96;},ptext:function(p){return "p = "+fmt(p,2)+", n = 20";},
+  bins:function(p){var labels=[],tp=[];for(var k=0;k<=20;k++){labels.push(k%5===0?String(k):"");tp.push(binomPmf(20,p,k));}return{labels:labels,trueP:tp};},
+  sample:function(p){var s=0;for(var i=0;i<20;i++)if(Math.random()<p)s++;return s;},
+  stats:function(p){return [[fmt(20*p,1),"mean count"],[fmt(20*p*(1-p),2),"variance"],[fmt(Math.sqrt(20*p*(1-p)),2),"std dev"],["0 to 20","support"]];},
+  note:"LLM relevance: pass counts on an eval, votes in self-consistency. As n grows the bell sharpens around np and the normal approximation takes over."},
+ uniform:{label:"Width of interval, centered at 0.5",param:function(v){return 0.2+v/100*1.6;},ptext:function(w){return "width "+fmt(w,2);},
+  bins:function(w){var labels=[],tp=[],a=0.5-w/2,b=0.5+w/2;
+   for(var i=0;i<16;i++){var lo=-0.5+i/16,hi=lo+1/16;labels.push(i%4===0?fmt(lo,1):"");
+    tp.push(Math.max(0,Math.min(hi,b)-Math.max(lo,a))/w);}
+   return{labels:labels,trueP:tp,edges:[-0.5,1.5]};},
+  sample:function(w,b){var x=0.5-w/2+Math.random()*w;return Math.max(0,Math.min(15,Math.floor((x+0.5)*16)));},
+  stats:function(w){return [["0.50","mean"],[fmt(w*w/12,3),"variance"],[fmt(1/w,2),"density height"],["bounded","support"]];},
+  note:"LLM relevance: the uniform dart inside every sampler, plus random initialization ranges. Density can exceed 1 when width is below 1. Area is probability, height is not."},
+ normal:{label:"Standard deviation sigma, mean 0",param:function(v){return 0.3+v/100*2.2;},ptext:function(s){return "sigma = "+fmt(s,2);},
+  bins:function(s){var labels=[],tp=[];
+   for(var i=0;i<20;i++){var lo=-4+i*0.4,hi=lo+0.4;labels.push(i%5===0?fmt(lo,0):"");
+    tp.push(normCdf(hi/s)-normCdf(lo/s));}
+   return{labels:labels,trueP:tp};},
+  sample:function(s){var x=randn()*s;return Math.max(0,Math.min(19,Math.floor((x+4)/0.4)));},
+  stats:function(s){return [["0","mean"],[fmt(s*s,2),"variance"],[fmt(s,2),"std dev"],["all reals","support"]];},
+  note:"LLM relevance: initialization, latent noise, diffusion. PDF height at the center is 1/(sigma sqrt(2 pi)). Tails thin fast, so real outliers usually mean the model of the data is wrong, not that luck was extreme."},
+ exponential:{label:"Rate lambda, events per unit time",param:function(v){return 0.2+v/100*2.8;},ptext:function(l){return "lambda = "+fmt(l,2);},
+  bins:function(l){var labels=[],tp=[];
+   for(var i=0;i<16;i++){var lo=i*0.25,hi=lo+0.25;labels.push(i%4===0?fmt(lo,0):"");
+    tp.push(Math.exp(-l*lo)-Math.exp(-l*hi));}
+   return{labels:labels,trueP:tp};},
+  sample:function(l){var x=-Math.log(1-Math.random())/l;return Math.max(0,Math.min(15,Math.floor(x/0.25)));},
+  stats:function(l){return [[fmt(1/l,2),"mean wait"],[fmt(1/(l*l),2),"variance"],[fmt(Math.log(2)/l,2),"median"],["positive","support"]];},
+  note:"LLM relevance: waiting time between requests. Memoryless: having waited already does not change the remaining wait distribution. Sampling is inverse CDF in one line."},
+ poisson:{label:"Rate lambda, expected count",param:function(v){return 0.5+v/100*11.5;},ptext:function(l){return "lambda = "+fmt(l,1);},
+  bins:function(l){var labels=[],tp=[];for(var k=0;k<=20;k++){labels.push(k%5===0?String(k):"");tp.push(poisPmf(l,k));}return{labels:labels,trueP:tp};},
+  sample:function(l){var L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return Math.min(20,k-1);},
+  stats:function(l){return [[fmt(l,1),"mean"],[fmt(l,1),"variance"],[fmt(Math.sqrt(l),2),"std dev"],["counts","support"]];},
+  note:"LLM relevance: requests per second, rare events in a window. Mean equals variance, a fingerprint. Large lambda looks normal with sigma sqrt(lambda)."},
+ beta:{label:"Concentration, mean held near 0.65",param:function(v){return 2+v/100*98;},ptext:function(c){return "alpha+beta = "+fmt(c,0);},
+  bins:function(c){var a=0.65*c,b=0.35*c,labels=[],tp=[];
+   for(var i=0;i<16;i++){var lo=i/16,hi=lo+1/16;labels.push(i%4===0?fmt(lo,1):"");
+    tp.push(betaCdfApprox(hi,a,b)-betaCdfApprox(lo,a,b));}
+   return{labels:labels,trueP:tp};},
+  sample:function(c){var x=betaSample(0.65*c,0.35*c);return Math.max(0,Math.min(15,Math.floor(x*16)));},
+  stats:function(c){var a=0.65*c,b=0.35*c;return [["0.65","mean"],[fmt(a*b/((a+b)*(a+b)*(a+b+1)),4),"variance"],[fmt(c,0),"pseudo-counts"],["[0,1]","support"]];},
+  note:"LLM relevance: uncertainty over a pass rate. Concentration acts like prior pseudo-observations. Observe s successes and f failures, update to Beta(alpha+s, beta+f). Dirichlet is this idea over a whole categorical."}
+};
+var distName="categorical",counts=[],draws=0,curBins=null,curParam=0;
+function distRender(reset){
+  var d=DISTS[distName];
+  curParam=d.param(+$("distparam").value);
+  curBins=d.bins(curParam);
+  if(reset||counts.length!==curBins.trueP.length){counts=curBins.trueP.map(function(){return 0;});draws=0;}
+  $("distparamlab").textContent=d.label;
+  $("distparamval").textContent=d.ptext(curParam);
+  document.querySelectorAll("#distseg button").forEach(function(b){b.classList.toggle("on",b.dataset.dist===distName);});
+  var maxV=Math.max.apply(null,curBins.trueP.concat(counts.map(function(c){return draws?c/draws:0;})))*1.15||1;
+  $("disthist").innerHTML=curBins.trueP.map(function(tp,i){
+    var emp=draws?counts[i]/draws:0;
+    return '<div class="col"><span class="tru" style="bottom:'+(tp/maxV*100)+'%"></span><div class="emp" style="height:'+(emp/maxV*100)+'%"></div></div>';
+  }).join("");
+  $("distlab").innerHTML=curBins.labels.map(function(l){return "<span>"+l+"</span>";}).join("");
+  var empMean="-";
+  if(draws&&(distName==="bernoulli"||distName==="binomial"||distName==="poisson")){
+    empMean=fmt(counts.reduce(function(a,c,i){return a+c*i;},0)/draws,2);
+  }
+  $("diststats").innerHTML=d.stats(curParam,curBins).map(function(s){
+    return '<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';
+  }).join("")+'<div class="stat"><b>'+draws.toLocaleString()+'</b><span>draws so far</span></div>'+
+  (empMean!=="-"?'<div class="stat"><b>'+empMean+'</b><span>empirical mean</span></div>':"");
+  $("distnote").textContent=d.note;
+}
+document.querySelectorAll("#distseg button").forEach(function(b){
+  b.addEventListener("click",function(){distName=b.dataset.dist;distRender(true);});
+});
+$("distparam").addEventListener("input",function(){distRender(true);});
+function sampleMany(n){
+  var d=DISTS[distName];
+  for(var i=0;i<n;i++){counts[d.sample(curParam,curBins)]++;draws++;}
+  distRender(false);
+}
+$("sample100").addEventListener("click",function(){sampleMany(100);});
+$("sample5000").addEventListener("click",function(){sampleMany(5000);});
+$("samplereset").addEventListener("click",function(){distRender(true);});
+/* Entropy KL */
+function klRender(){
+  var p=+$("pcoin").value/100,q=+$("qcoin").value/100;
+  $("pval").textContent="P = "+fmt(p,2);$("qval").textContent="Q = "+fmt(q,2);
+  function H(a){return -(a*Math.log(a)+(1-a)*Math.log(1-a));}
+  function CE(a,b){return -(a*Math.log(b)+(1-a)*Math.log(1-b));}
+  $("klstats").innerHTML=
+    '<div class="stat"><b>'+fmt(H(p),3)+'</b><span>entropy H(P), nats</span></div>'+
+    '<div class="stat"><b>'+fmt(CE(p,q),3)+'</b><span>cross-entropy H(P,Q)</span></div>'+
+    '<div class="stat"><b>'+fmt(CE(p,q)-H(p),3)+'</b><span>KL(P‖Q)</span></div>'+
+    '<div class="stat"><b>'+fmt(CE(q,p)-H(q),3)+'</b><span>KL(Q‖P), swapped</span></div>';
+}
+$("pcoin").addEventListener("input",klRender);
+$("qcoin").addEventListener("input",klRender);
+/* Eval noise */
+function evalParams(){
+  var p=+$("evalp").value/100;
+  var n=Math.round(Math.exp(Math.log(20)+(+$("evaln").value/100)*(Math.log(20000)-Math.log(20))));
+  return{p:p,n:n};
+}
+function evalRender(sim){
+  var e=evalParams();
+  $("evalpval").textContent=pct(e.p);
+  $("evalnval").textContent="n = "+e.n.toLocaleString();
+  var se=Math.sqrt(e.p*(1-e.p)/e.n);
+  $("evalstats").innerHTML=
+    '<div class="stat"><b>'+fmt(se*100,2)+' pts</b><span>standard error</span></div>'+
+    '<div class="stat"><b>±'+fmt(2*se*100,2)+' pts</b><span>rough 95% interval</span></div>'+
+    '<div class="stat"><b>'+pct(Math.max(0,e.p-2*se))+' to '+pct(Math.min(1,e.p+2*se))+'</b><span>interval for the score</span></div>'+
+    '<div class="stat"><b>'+(sim?sim:"not run")+'</b><span>simulated evals</span></div>';
+}
+$("evalp").addEventListener("input",function(){evalRender(0);});
+$("evaln").addEventListener("input",function(){evalRender(0);});
+$("evalrun").addEventListener("click",function(){
+  var e=evalParams(),bins=new Array(20).fill(0),trials=400;
+  var lo=Math.max(0,e.p-4*Math.sqrt(e.p*(1-e.p)/e.n)),hi=Math.min(1,e.p+4*Math.sqrt(e.p*(1-e.p)/e.n));
+  for(var t=0;t<trials;t++){
+    var s=0;
+    if(e.n<=2000){for(var i=0;i<e.n;i++)if(Math.random()<e.p)s++;}
+    else{s=Math.round(e.n*e.p+randn()*Math.sqrt(e.n*e.p*(1-e.p)));}
+    var score=s/e.n;
+    var idx=Math.max(0,Math.min(19,Math.floor((score-lo)/(hi-lo)*20)));
+    bins[idx]++;
+  }
+  var maxB=Math.max.apply(null,bins)||1;
+  $("evalhist").innerHTML=bins.map(function(c){
+    return '<div class="col"><div class="emp" style="height:'+(c/maxB*100)+'%"></div></div>';
+  }).join("");
+  $("evallab").innerHTML=bins.map(function(_,i){
+    return "<span>"+(i%5===0?pct(lo+(hi-lo)*i/20):"")+"</span>";
+  }).join("");
+  evalRender(trials);
+});
+/* History */
+var HIST=[
+ [1713,"Bernoulli counts the trials","Jacob Bernoulli Ars Conjectandi proves a law of large numbers and grounds binomial counting.","Eval pass counts and sampling histograms still obey his theorem."],
+ [1763,"Bayes and conditional belief","Thomas Bayes essay, published posthumously, shows how evidence updates a prior. Laplace soon makes it a working method.","Every posterior, retrieval score and base-rate correction in this guide descends from this flip of a conditional."],
+ [1809,"Gauss and the normal curve","Gauss derives the bell curve from error theory. Laplace connects it to sums of many small effects, the central limit theorem.","Initialization, latent noise and CLT approximations all borrow this shape."],
+ [1933,"Kolmogorov axiomatizes chance","Probability becomes measure theory: sample spaces, events, random variables, expectation, all rigorous.","The formal floor under every distribution in the catalogue."],
+ [1948,"Shannon prices information","Entropy, bits, redundancy and capacity. Language gets treated as a stochastic source with n-gram statistics.","Loss in bits per token is a compression rate. Perplexity is Shannon wearing LLM clothes."],
+ [1951,"Kullback and Leibler","A directed divergence between distributions, born in discrimination problems.","Training, distillation and RLHF penalties are KL bookkeeping."],
+ [1957,"Jaynes and maximum entropy","Choose the least committal distribution matching known constraints. The exponential family, softmax included, falls out.","Why exp of scores over a normalizer is the natural shape for beliefs."],
+ [2014,"Reparameterization goes deep","Kingma and Welling make Gaussian sampling differentiable, and variational autoencoders train end to end.","Pathwise gradients for continuous latents, score-function gradients for discrete tokens. The notebook math steps code both."]
+];
+var histIdx=4;
+function histRender(){
+  $("histseg").innerHTML=HIST.map(function(h,i){
+    return '<button data-hist="'+i+'" class="'+(i===histIdx?"on":"")+'">'+h[0]+'</button>';
+  }).join("");
+  document.querySelectorAll("[data-hist]").forEach(function(b){
+    b.addEventListener("click",function(){histIdx=+b.dataset.hist;histRender();});
+  });
+  var h=HIST[histIdx];
+  $("histview").innerHTML='<p class="kicker">'+h[0]+' · '+(histIdx+1)+' of '+HIST.length+'</p><h3 style="font-family:Georgia,serif;font-size:24px;margin:0 0 8px">'+h[1]+'</h3><p class="small">'+h[2]+'</p><p class="small"><b style="color:var(--text)">Why it matters here:</b> '+h[3]+'</p>';
+  $("histprev").disabled=histIdx===0;
+  $("histnext").disabled=histIdx===HIST.length-1;
+}
+$("histprev").addEventListener("click",function(){if(histIdx>0){histIdx--;histRender();}});
+$("histnext").addEventListener("click",function(){if(histIdx<HIST.length-1){histIdx++;histRender();}});
+/* Init */
+go(0);seqRender();softRender();lossRender();angRender();
+distRender(true);sampleMany(500);klRender();evalRender(0);histRender();
+})();
+</script>
+</body>
+</html>

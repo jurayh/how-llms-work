@@ -470,12 +470,14 @@
   .tl-legend .sw-prefill { background:var(--teal); }
   .tl-legend .sw-decode { background:var(--coral); }
   @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
-</head>
+
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
+  <a href="../math/"><span class="nav-num">00</span>Math</a>
   <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
   <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
@@ -604,7 +606,7 @@
         <button data-action="trick" data-val="disagg">Disaggregate</button>
       </div>
       <div id="trickview"></div>
-      <p class="small">Sampling itself, temperature and top-k and top-p, is covered in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>. Here it matters as a cost: every sampled token is one full trip through the weights.</p>
+      <p class="small">Sampling itself, temperature and top-k and top-p, is covered in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>, and the distribution math underneath it in <a href="../math/#lab" style="color:var(--coral);font-weight:700">Chapter 0</a>. Here it matters as a cost: every sampled token is one full trip through the weights.</p>
     </div>
     <div class="takeaway">Serving is a stack of trades between <b>latency, throughput, memory and quality</b>. The lab below lets you move each knob and watch the other three complain.</div>
   </section>

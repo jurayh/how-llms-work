@@ -385,12 +385,14 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   .build-steps button.current { border-color:var(--coral); color:var(--coral); background:var(--surface); box-shadow:inset 0 0 0 1px var(--coral); }
   .gate { margin-top:14px; padding:12px 14px; border-left:3px solid var(--coral); background:var(--surface-muted); border-radius:0 12px 12px 0; font-size:14px; line-height:1.55; color:var(--muted); }
 
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
-</head>
+
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
     <a href="../../">Home</a>
+    <a href="../../math/"><span class="nav-num">00</span>Math</a>
     <a href="../../neural-networks/"><span class="nav-num">01</span>Neural</a>
     <a href="../../embeddings/"><span class="nav-num">02</span>Embeddings</a>
     <a href="../../transformer/"><span class="nav-num">03</span>Transformer</a>
@@ -404,15 +406,15 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Lab</span></div>
     <h1>Follow along, <em>hands on keys.</em></h1>
-    <p class="sub">A three-step PyTorch primer, then fourteen builds matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
+    <p class="sub">A three-step PyTorch primer, three math steps for Chapter 0, then fourteen builds matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
     <p style="margin:18px 0 0"><a class="deeplink" href="https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Open in Colab →</a> <a class="deeplink" href="../pytorch-intuition.ipynb" download>Download notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read on GitHub →</a></p>
     <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 2 hours with experiments; the primer alone is about 30 minutes.</p>
     <div class="lab-progress" aria-label="Progress"><div id="progress-bar"></div></div>
-    <p class="small" id="progress-label">0 of 17 steps done</p>
+    <p class="small" id="progress-label">0 of 20 steps done</p>
     <section class="build-map" aria-label="Build map">
       <h2>The whole build, on one map</h2>
-      <p class="small">Primer first, then fourteen builds in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
-      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
+      <p class="small">Primer first, then the Chapter 0 math steps, then fourteen builds in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
+      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Math foundations</b><div class="build-steps"><button data-goto="step-m1" data-mapstep="m1">M1 Distributions</button><button data-goto="step-m2" data-mapstep="m2">M2 Sequences and surprise</button><button data-goto="step-m3" data-mapstep="m3">M3 Gradients through chance</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
       <p class="small" id="buildmap-note"></p>
     </section>
 
@@ -490,6 +492,87 @@ device = "cuda" if torch.cuda.is_available() else "cpu"</pre>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="p3"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-p2">← Previous step</button>
+    <button class="primary" data-goto="step-m1">Start Math step 1 →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-m1" data-step="m1">
+  <div class="step-head"><p class="kicker">Math 1 of 3 · Chapter 0</p><span class="step-time">8 min</span></div>
+  <h3>Distributions you can sample</h3>
+  <p><b>Goal:</b> Use torch.distributions for the four shapes Chapter 0 leans on: categorical for next tokens, Bernoulli for yes or no, normal for continuous noise, Dirichlet for uncertainty over probabilities. Compare empirical counts with true probabilities.</p>
+  <div class="predict"><b>Predict before you run:</b> Categorical probabilities 0.5, 0.3, 0.15, 0.05, sampled 10,000 times. Roughly how many of each? How close will the empirical mean of a normal be?</div>
+  <pre id="code-m1">from torch.distributions import Categorical, Bernoulli, Normal, Dirichlet
+cat = Categorical(probs=torch.tensor([0.5, 0.3, 0.15, 0.05]))
+draws = cat.sample((10000,))
+counts = torch.bincount(draws, minlength=4)
+print(counts / 10000)          # near [0.5, 0.3, 0.15, 0.05]
+print(cat.entropy(), cat.log_prob(torch.tensor(0)))
+print(Bernoulli(0.3).sample((10000,)).mean())   # near 0.3
+print(Normal(2.0, 0.5).sample((10000,)).mean()) # near 2.0
+print(Dirichlet(torch.tensor([2., 5., 3.])).sample())  # sums to 1</pre>
+  <button class="copy-btn" data-copy="code-m1">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Frequencies land near the true probabilities, off by about a standard error. Entropy is in nats. A Dirichlet draw is itself a probability vector, which is how you hold uncertainty about probabilities.</p>
+  <p class="small"><b>Checkpoint:</b> Why does log_prob(0) equal log 0.5, about -0.69?</p>
+  <button class="reveal-btn" data-reveal="answer-m1">Reveal answer</button>
+  <div class="answer small" id="answer-m1">Log prob is the log of the probability the distribution assigns to that outcome. Outcome 0 has probability 0.5, so its log prob is log 0.5. Loss is the negative of exactly this number for the true token.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="m1"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-p3">← Primer</button>
+    <button class="primary" data-goto="step-m2">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-m2" data-step="m2">
+  <div class="step-head"><p class="kicker">Math 2 of 3 · Chapter 0</p><span class="step-time">8 min</span></div>
+  <h3>Sequences, temperature, surprise</h3>
+  <p><b>Goal:</b> Sample a tiny sequence one token at a time (ancestral sampling), score it with summed log probs, reshape with temperature, and compute cross-entropy, perplexity and KL.</p>
+  <div class="predict"><b>Predict before you run:</b> A 12-token sequence where each token had probability about 0.5: raw sequence probability near what? Total log prob near what?</div>
+  <pre id="code-m2">logits = torch.tensor([2.0, 1.0, 0.0, -1.0])
+for temp in [0.5, 1.0, 2.0]:
+    p = F.softmax(logits / temp, dim=-1)
+    print(temp, p, -(p * p.log()).sum())   # entropy rises with temp
+loss = F.cross_entropy(logits.unsqueeze(0), torch.tensor([0]))
+print(loss, loss.exp())        # perplexity is exp(loss)
+q = F.softmax(torch.tensor([1.0, 1.0, 0.0, 0.0]), dim=-1)
+print(F.kl_div(q.log(), F.softmax(logits, -1), reduction="sum"))</pre>
+  <button class="copy-btn" data-copy="code-m2">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Sequence probability is a product that underflows fast; log prob is a sum that stays tame. Temperature flattens or sharpens the same logits. Perplexity is just exp of the loss, an effective number of choices.</p>
+  <p class="small"><b>Checkpoint:</b> Cross-entropy splits into entropy plus KL. Which part can training shrink?</p>
+  <button class="reveal-btn" data-reveal="answer-m2">Reveal answer</button>
+  <div class="answer small" id="answer-m2">Only the KL part, the gap between the model distribution and the truth. The entropy of the data itself is the floor no model can cross.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="m2"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-m1">← Previous step</button>
+    <button class="primary" data-goto="step-m3">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-m3" data-step="m3">
+  <div class="step-head"><p class="kicker">Math 3 of 3 · Chapter 0</p><span class="step-time">8 min</span></div>
+  <h3>Gradients through chance</h3>
+  <p><b>Goal:</b> See why a normal sample can carry gradients (rsample, the reparameterization trick) while a categorical sample cannot, and how the score-function estimator works around that.</p>
+  <div class="predict"><b>Predict before you run:</b> mu starts at 0, loss is (sample - 2) squared. Which way does mu move, and can autograd even see through the sample?</div>
+  <pre id="code-m3">mu = torch.tensor([0.0], requires_grad=True)
+x = Normal(mu, 0.5).rsample()      # mu + 0.5 * eps, gradient flows
+loss = (x - 2.0) ** 2
+loss.backward()
+print(x.item(), mu.grad.item())    # grad is 2 * (x - 2)
+
+logits = torch.zeros(3, requires_grad=True)
+cat = Categorical(logits=logits)
+a = cat.sample()                   # discrete: no gradient path
+print(a, cat.log_prob(a))          # score function uses this instead</pre>
+  <button class="copy-btn" data-copy="code-m3">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> rsample rewrites the draw as mu plus fixed noise, so the gradient is exact. A categorical draw is a jump between tokens; the score-function trick weights log prob gradients by reward instead, which works but is noisy. That noise is why RL on tokens needs baselines.</p>
+  <p class="small"><b>Checkpoint:</b> Why can reparameterization not save categorical sampling?</p>
+  <button class="reveal-btn" data-reveal="answer-m3">Reveal answer</button>
+  <div class="answer small" id="answer-m3">The output is a discrete token id. Small changes to logits do not move the sampled id smoothly, so there is no useful derivative through the choice itself.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="m3"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-m2">← Previous step</button>
     <button class="primary" data-goto="step-1">Start Build 1 →</button>
   </div>
  </section>
@@ -511,7 +594,7 @@ print(y.item(), x.grad.item())</pre>
   <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="1"> I ran this and can explain it</label>
   <div class="lab-nav">
-    <button data-goto="step-p3">← Primer</button>
+    <button data-goto="step-m3">← Math steps</button>
     <button class="primary" data-goto="step-2">Next step →</button>
   </div>
  </section>

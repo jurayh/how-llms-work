@@ -408,12 +408,14 @@
     .flow .arrow { transform:rotate(90deg); justify-self:center; }
     .stats { grid-template-columns:repeat(2,1fr); }
   }
+.site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
   <a href="../">Home</a>
+  <a href="../math/"><span class="nav-num">00</span>Math</a>
   <a href="../neural-networks/" aria-current="page"><span class="nav-num">01</span>Neural</a>
   <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
   <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
@@ -906,7 +908,7 @@
   </section>
 
   <nav class="chapter-pager" aria-label="Previous and next">
-    <a href="../"><small>Home</small><b>All chapters</b></a>
+    <a href="../math/"><small>Previous · Chapter 0</small><b>← Math Foundations</b></a>
     <a class="pager-next" href="../embeddings/"><small>Next · Chapter 2</small><b>Embeddings →</b></a>
   </nav>
   <p class="fineprint">Numbers here are hand-set illustrations.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../embeddings/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · Embeddings →</a></p>
