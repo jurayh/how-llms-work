@@ -457,6 +457,7 @@
   .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
   .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
   .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
 </style>
 </head>
 <body>
@@ -575,7 +576,7 @@
       </div>
       <div class="vlm" id="vlmview"></div>
       <div class="partdetail" id="vlmdetail"></div>
-      <p class="small">This is the LLaVA recipe, and with variations it powers most open VLMs: freeze or lightly tune the vision encoder, train the projector on image-text pairs, then instruction-tune the whole stack. The LLM never sees pixels. It sees a few hundred extra “words” written in its own embedding language.</p>
+      <p class="small" id="vlmnote">This is the LLaVA recipe, and with variations it powers most open VLMs: freeze or lightly tune the vision encoder, train the projector on image-text pairs, then instruction-tune the whole stack. The LLM never sees pixels. It sees a few hundred extra “words” written in its own embedding language.</p>
     </div>
     <div class="takeaway">Fusion is mostly translation. <b>The projector teaches vision to speak embedding.</b></div>
   </section>
@@ -953,7 +954,7 @@
     }).join("")+'</div>'+(S.vlmmode==="projector"
       ? '<div class="tokseq"><span class="tk img">img 1</span><span class="tk img">img 2</span><span class="tk img">…</span><span class="tk img">img 576</span><span class="tk txt">What</span><span class="tk txt">is</span><span class="tk txt">this</span><span class="tk txt">?</span></div><p class="small" style="text-align:center;margin-top:0">What the LLM actually reads: image tokens inline with text tokens.</p>'
       : '<div class="tokseq"><span class="tk img">v1024</span><span class="tk txt">a</span><span class="tk txt">dog</span><span class="tk img">v7331</span><span class="tk txt">in</span><span class="tk txt">snow</span></div><p class="small" style="text-align:center;margin-top:0">One vocabulary, interleaved senses, trained together from scratch.</p>');
-    document.getElementById("vlmdetail").innerHTML="<b>"+blocks[bi][0]+" · "+blocks[bi][1]+"</b>"+blocks[bi][2];
+    document.getElementById("vlmnote").textContent=S.vlmmode==="projector"?"This is the LLaVA recipe, and with variations it powers most open VLMs: freeze or lightly tune the vision encoder, train the projector on image-text pairs, then instruction-tune the whole stack. The LLM never sees pixels. It sees a few hundred extra words written in its own embedding language.":"Native unified models train one Transformer on interleaved text, image, audio and video tokens from the start. There is no bolt-on projector, but the training data and tokenizers must be built for every modality at once.";document.getElementById("vlmdetail").innerHTML="<b>"+blocks[bi][0]+" · "+blocks[bi][1]+"</b>"+blocks[bi][2];
     /* Step 6 generation */
     document.querySelectorAll("#genseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.genmode);});
     var gm=GENMODES[S.genmode];
@@ -1013,7 +1014,7 @@
       +'<div class="stat"><b>'+(total>131072?"over":"fits")+'</b><span>before any text reply</span></div>';
     document.getElementById("budgetnote").textContent=total===0?"Move a slider. Every sense pays rent in tokens.":
       "This prompt spends "+fmt(total)+" tokens, about "+(total/750).toFixed(1)+" pages of English, before the model writes a word. "
-      +(vidTok>imgTok+audTok?"Video dominates the bill, as usual. Sampling fewer frames is the first lever.":audTok>imgTok?"Audio is the quiet spender: minutes add up at 50 tokens a second.":"Images dominate here. Resolution and token compression are the levers.");
+      +(vidTok>=audTok&&vidTok>=imgTok?"Video dominates the bill, as usual. Sampling fewer frames is the first lever.":audTok>=imgTok?"Audio is the quiet spender: minutes add up at 50 tokens a second.":"Images dominate here. Resolution and token compression are the levers.");
   }
   function renderFusion(){
     document.querySelectorAll("#fusionseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.fusion);});
