@@ -404,23 +404,98 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Lab</span></div>
     <h1>Follow along, <em>hands on keys.</em></h1>
-    <p class="sub">Fourteen steps matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
+    <p class="sub">A three-step PyTorch primer, then fourteen builds matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
     <p style="margin:18px 0 0"><a class="deeplink" href="https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Open in Colab →</a> <a class="deeplink" href="../pytorch-intuition.ipynb" download>Download notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read on GitHub →</a></p>
-    <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 90 minutes with experiments.</p>
+    <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 2 hours with experiments; the primer alone is about 30 minutes.</p>
     <div class="lab-progress" aria-label="Progress"><div id="progress-bar"></div></div>
-    <p class="small" id="progress-label">0 of 14 steps done</p>
+    <p class="small" id="progress-label">0 of 17 steps done</p>
     <section class="build-map" aria-label="Build map">
       <h2>The whole build, on one map</h2>
-      <p class="small">Fourteen steps in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
-      <div class="build-groups"><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
+      <p class="small">Primer first, then fourteen builds in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
+      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
       <p class="small" id="buildmap-note"></p>
     </section>
 
   </header>
   <div class="deep">
 
+
+ <section class="card step-card" id="step-p1" data-step="p1">
+  <div class="step-head"><p class="kicker">Primer 1 of 3 · PyTorch basics</p><span class="step-time">10 min</span></div>
+  <h3>Tensors: shape, dtype, device</h3>
+  <p><b>Goal:</b> Create tensors and predict shapes through broadcasting, matmul, reshape, transpose and indexing. Meet the NumPy bridge and views versus copies.</p>
+  <div class="predict"><b>Predict before you run:</b> x is (2, 3), bias is (3,). Shapes of x + bias and x @ bias?</div>
+  <pre id="code-p1">x = torch.tensor([[1., 2., 3.], [4., 5., 6.]])
+bias = torch.tensor([10., 20., 30.])
+print((x + bias).shape)   # broadcasting
+print((x @ bias).shape)   # matmul
+print(x.dtype, x.device, x[:, 1])</pre>
+  <button class="copy-btn" data-copy="code-p1">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Broadcasting reuses the row, giving (2, 3). Matmul contracts the shared axis, giving (2,). Transpose is a view; clone copies.</p>
+  <p class="small"><b>Checkpoint:</b> Why does reshape sometimes copy while view refuses?</p>
+  <button class="reveal-btn" data-reveal="answer-p1">Reveal answer</button>
+  <div class="answer small" id="answer-p1">Reshape may return a copy when the new layout cannot be a view. View guarantees shared storage, so it errors instead of silently copying.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="p1"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <span></span>
+    <button class="primary" data-goto="step-p2">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-p2" data-step="p2">
+  <div class="step-head"><p class="kicker">Primer 2 of 3 · PyTorch basics</p><span class="step-time">12 min</span></div>
+  <h3>Autograd and nn.Module</h3>
+  <p><b>Goal:</b> Feel gradient accumulation, no_grad and inference_mode, then build a module and count its parameters.</p>
+  <div class="predict"><b>Predict before you run:</b> Loss (w - 1) squared at w = 3. Gradient? What happens if backward runs twice?</div>
+  <pre id="code-p2">w = torch.tensor([3.0], requires_grad=True)
+loss = (w - 1.0) ** 2
+loss.backward()
+print(w.grad)  # 4, and it accumulates
+
+model = nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 2))
+print(model(torch.randn(5, 4)).shape)</pre>
+  <button class="copy-btn" data-copy="code-p2">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Gradients accumulate by design, hence zero_grad every step. Linear(4, 8) stores weight shape (8, 4). train and eval flip dropout and batchnorm only.</p>
+  <p class="small"><b>Checkpoint:</b> Does model.eval() freeze the weights?</p>
+  <button class="reveal-btn" data-reveal="answer-p2">Reveal answer</button>
+  <div class="answer small" id="answer-p2">No. Eval changes layer behavior. Freezing is requires_grad=False, and skipping graph recording is no_grad.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="p2"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-p1">← Previous step</button>
+    <button class="primary" data-goto="step-p3">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-p3" data-step="p3">
+  <div class="step-head"><p class="kicker">Primer 3 of 3 · PyTorch basics</p><span class="step-time">10 min</span></div>
+  <h3>Training loop, data, saving, debugging</h3>
+  <p><b>Goal:</b> Run the five-line training loop, batch with DataLoader, save a state_dict, seed for reproducibility, pick a device, and read common errors.</p>
+  <div class="predict"><b>Predict before you run:</b> In the loop, what breaks if zero_grad is deleted? If step comes before backward?</div>
+  <pre id="code-p3">for xb, yb in loader:
+    loss = loss_fn(model(xb), yb)
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+
+torch.save(model.state_dict(), "model.pt")
+device = "cuda" if torch.cuda.is_available() else "cpu"</pre>
+  <button class="copy-btn" data-copy="code-p3">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Order is the whole game: forward, loss, clear, backward, update. DataLoader yields batch tensors. State dicts are portable named tensors.</p>
+  <p class="small"><b>Checkpoint:</b> A cell explodes. What four facts do you print first?</p>
+  <button class="reveal-btn" data-reveal="answer-p3">Reveal answer</button>
+  <div class="answer small" id="answer-p3">Shape, dtype, device, and gradient state. Most PyTorch bugs are one of those four wearing a trench coat.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="p3"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-p2">← Previous step</button>
+    <button class="primary" data-goto="step-1">Start Build 1 →</button>
+  </div>
+ </section>
+
  <section class="card step-card" id="step-1" data-step="1">
-  <div class="step-head"><p class="kicker">Step 1 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 1 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
   <h3>Tensors and autograd</h3>
   <p><b>Goal:</b> Feel that a tensor remembers operations so gradients come free.</p>
   <div class="predict"><b>Predict before you run:</b> For y = x squared + 3x at x = 2, what is dy/dx?</div>
@@ -436,13 +511,13 @@ print(y.item(), x.grad.item())</pre>
   <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="1"> I ran this and can explain it</label>
   <div class="lab-nav">
-    
+    <button data-goto="step-p3">← Primer</button>
     <button class="primary" data-goto="step-2">Next step →</button>
   </div>
  </section>
 
  <section class="card step-card" id="step-2" data-step="2">
-  <div class="step-head"><p class="kicker">Step 2 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 2 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
   <h3>One neuron</h3>
   <p><b>Goal:</b> Build the rain neuron with raw tensors and take one manual descent step.</p>
   <div class="predict"><b>Predict before you run:</b> Truth is 0, output is positive. Which way do weights move?</div>
@@ -464,7 +539,7 @@ loss.backward()</pre>
  </section>
 
  <section class="card step-card" id="step-3" data-step="3">
-  <div class="step-head"><p class="kicker">Step 3 of 14 · Chapter 1</p><span class="step-time">10 min</span></div>
+  <div class="step-head"><p class="kicker">Build 3 of 14 · Chapter 1</p><span class="step-time">10 min</span></div>
   <h3>Train an MLP on the ring</h3>
   <p><b>Goal:</b> Train a real network and break it with width, learning rate and batch size.</p>
   <div class="predict"><b>Predict before you run:</b> Can 2 hidden units wrap a ring? What does lr 5 do?</div>
@@ -485,7 +560,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
  </section>
 
  <section class="card step-card" id="step-4" data-step="4">
-  <div class="step-head"><p class="kicker">Step 4 of 14 · Chapter 5</p><span class="step-time">3 min</span></div>
+  <div class="step-head"><p class="kicker">Build 4 of 14 · Chapter 5</p><span class="step-time">3 min</span></div>
   <h3>Loss is surprise</h3>
   <p><b>Goal:</b> Compute cross-entropy and perplexity for confident and clueless predictions.</p>
   <div class="predict"><b>Predict before you run:</b> Probability 0.01 on the true token: loss near 0.5, 2, or 5?</div>
@@ -505,7 +580,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
  </section>
 
  <section class="card step-card" id="step-5" data-step="5">
-  <div class="step-head"><p class="kicker">Step 5 of 14 · Chapter 2</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 5 of 14 · Chapter 2</p><span class="step-time">5 min</span></div>
   <h3>Embeddings are a lookup</h3>
   <p><b>Goal:</b> See nn.Embedding as a matrix whose rows are trained weights.</p>
   <div class="predict"><b>Predict before you run:</b> Same token id twice: same vector or different?</div>
@@ -526,7 +601,7 @@ print(vecs.shape)</pre>
  </section>
 
  <section class="card step-card" id="step-6" data-step="6">
-  <div class="step-head"><p class="kicker">Step 6 of 14 · Chapter 3</p><span class="step-time">10 min</span></div>
+  <div class="step-head"><p class="kicker">Build 6 of 14 · Chapter 3</p><span class="step-time">10 min</span></div>
   <h3>Attention and multi-head shapes</h3>
   <p><b>Goal:</b> Run Q, K, V, causal mask, then split into heads and merge back.</p>
   <div class="predict"><b>Predict before you run:</b> Width 32, 4 heads: head dimension and Q shape?</div>
@@ -548,7 +623,7 @@ out = weights @ V</pre>
  </section>
 
  <section class="card step-card" id="step-7" data-step="7">
-  <div class="step-head"><p class="kicker">Step 7 of 14 · Chapters 3 and 5</p><span class="step-time">10 min</span></div>
+  <div class="step-head"><p class="kicker">Build 7 of 14 · Chapters 3 and 5</p><span class="step-time">10 min</span></div>
   <h3>A tiny language model</h3>
   <p><b>Goal:</b> Train embeddings, positions, attention, MLP and head end to end, then generate.</p>
   <div class="predict"><b>Predict before you run:</b> Random loss for vocab 15 is about 2.71. Where does training land?</div>
@@ -569,7 +644,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
  </section>
 
  <section class="card step-card" id="step-8" data-step="8">
-  <div class="step-head"><p class="kicker">Step 8 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 8 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
   <h3>RMSNorm from scratch</h3>
   <p><b>Goal:</b> Implement Root Mean Square Normalization and match nn.RMSNorm.</p>
   <div class="predict"><b>Predict before you run:</b> RMSNorm of [3, 4]: bigger, smaller, same direction?</div>
@@ -590,7 +665,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
  </section>
 
  <section class="card step-card" id="step-9" data-step="9">
-  <div class="step-head"><p class="kicker">Step 9 of 14 · Chapter 1</p><span class="step-time">7 min</span></div>
+  <div class="step-head"><p class="kicker">Build 9 of 14 · Chapter 1</p><span class="step-time">7 min</span></div>
   <h3>Residuals and gradient flow</h3>
   <p><b>Goal:</b> Compare blame through 50 plain layers versus 50 residual layers.</p>
   <div class="predict"><b>Predict before you run:</b> Each block shrinks gradient by 0.8. After 50 layers, how much is left?</div>
@@ -610,7 +685,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
  </section>
 
  <section class="card step-card" id="step-10" data-step="10">
-  <div class="step-head"><p class="kicker">Step 10 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 10 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
   <h3>Depth versus width, counted</h3>
   <p><b>Goal:</b> Count parameters for wide-shallow versus narrow-deep MLPs.</p>
   <div class="predict"><b>Predict before you run:</b> 1 by 64 or 4 by 16: which has more parameters?</div>
@@ -630,7 +705,7 @@ params = sum(a*b + b for a, b in zip(dims, dims[1:]))</pre>
  </section>
 
  <section class="card step-card" id="step-11" data-step="11">
-  <div class="step-head"><p class="kicker">Step 11 of 14 · Chapter 3</p><span class="step-time">7 min</span></div>
+  <div class="step-head"><p class="kicker">Build 11 of 14 · Chapter 3</p><span class="step-time">7 min</span></div>
   <h3>KV cache equivalence</h3>
   <p><b>Goal:</b> Prove cached decode gives the same output as full forward.</p>
   <div class="predict"><b>Predict before you run:</b> Will cached and full outputs match exactly, approximately, or not at all?</div>
@@ -651,7 +726,7 @@ cached = F.scaled_dot_product_attention(q_new, K_all, V_all)</pre>
  </section>
 
  <section class="card step-card" id="step-12" data-step="12">
-  <div class="step-head"><p class="kicker">Step 12 of 14 · Chapter 3</p><span class="step-time">5 min</span></div>
+  <div class="step-head"><p class="kicker">Build 12 of 14 · Chapter 3</p><span class="step-time">5 min</span></div>
   <h3>Sampling: temperature and top-k</h3>
   <p><b>Goal:</b> Reshape a distribution with temperature and restrict it with top-k.</p>
   <div class="predict"><b>Predict before you run:</b> Temperature up: entropy up or down?</div>
@@ -671,7 +746,7 @@ vals, idx = torch.topk(logits, k=2)</pre>
  </section>
 
  <section class="card step-card" id="step-13" data-step="13">
-  <div class="step-head"><p class="kicker">Step 13 of 14 · Chapter 4</p><span class="step-time">7 min</span></div>
+  <div class="step-head"><p class="kicker">Build 13 of 14 · Chapter 4</p><span class="step-time">7 min</span></div>
   <h3>BPE merges</h3>
   <p><b>Goal:</b> Run byte-pair encoding merges by hand on a tiny corpus.</p>
   <div class="predict"><b>Predict before you run:</b> Which adjacent pair merges first?</div>
@@ -691,7 +766,7 @@ best = pairs.most_common(1)[0]</pre>
  </section>
 
  <section class="card step-card" id="step-14" data-step="14">
-  <div class="step-head"><p class="kicker">Step 14 of 14 · Chapter 6</p><span class="step-time">10 min</span></div>
+  <div class="step-head"><p class="kicker">Build 14 of 14 · Chapter 6</p><span class="step-time">10 min</span></div>
   <h3>Image patches and CLIP</h3>
   <p><b>Goal:</b> Cut an image into patch tokens and compute a contrastive loss.</p>
   <div class="predict"><b>Predict before you run:</b> 32 by 32 image, 8 by 8 patches: how many tokens?</div>
@@ -714,7 +789,7 @@ logits = img_vecs @ txt_vecs.T / 0.07</pre>
   <section class="card step-card" id="finish">
     <p class="kicker">Finish</p>
     <h3>Build it tiny, then build it bigger</h3>
-    <p class="small">You have touched every load-bearing idea in the guide with running code: autograd, descent, embeddings, attention, RMSNorm, residuals, KV cache, sampling, BPE, patches and CLIP alignment. Next builds: Karpathy micrograd, makemore and nanoGPT, then Raschka LLMs-from-scratch.</p>
+    <p class="small">You have learned the PyTorch tools, then touched every load-bearing idea in the guide with running code: autograd, descent, embeddings, attention, RMSNorm, residuals, KV cache, sampling, BPE, patches and CLIP alignment. Next builds: Karpathy micrograd, makemore and nanoGPT, then Raschka LLMs-from-scratch.</p>
     <p><a class="deeplink" href="../../">← All chapters</a> <a class="deeplink" href="../">Notebook landing →</a></p>
   </section>
   </div>
@@ -738,11 +813,11 @@ logits = img_vecs @ txt_vecs.T / 0.07</pre>
     document.querySelectorAll('[data-mapstep]').forEach(function(b){
       var on=!!done[b.dataset.mapstep];
       b.classList.toggle('done',on);
-      if(!on&&next===null)next=+b.dataset.mapstep;
+      if(!on&&next===null)next=b;
       b.classList.remove('current');
     });
-    if(next!==null){var nb=document.querySelector('[data-mapstep="'+next+'"]'); if(nb)nb.classList.add('current');}
-    document.getElementById('buildmap-note').textContent=next===null?'Build complete. Every load-bearing idea has running code behind it.':'Next step: '+next+' of 14. Predict first, then run.';
+    if(next!==null){next.classList.add('current');}
+    document.getElementById('buildmap-note').textContent=next===null?'Build complete. Every load-bearing idea has running code behind it.':'Next: '+next.textContent+'. Predict first, then run.';
   }
   checks.forEach(function(c){ c.addEventListener('change',function(){
     done[c.dataset.step]=c.checked;

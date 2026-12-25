@@ -87,7 +87,9 @@ neatly labelled.
 
 **[PyTorch intuition lab](notebooks/pytorch-intuition.ipynb)**: a runnable
 notebook in the Karpathy style (micrograd, makemore, nanoGPT): build it
-tiny, print the shapes, break it on purpose. Fourteen builds: autograd,
+tiny, print the shapes, break it on purpose. Part 0 is a PyTorch primer:
+tensors, broadcasting, autograd, modules, the training loop, DataLoader,
+saving, seeds, devices and debugging. Then fourteen builds: autograd,
 one neuron, training the ring, loss, embeddings, attention and multi-head
 shapes, a tiny language model, RMSNorm, residuals, depth versus width,
 KV cache equivalence, sampling, BPE merges, image patches and CLIP-style
