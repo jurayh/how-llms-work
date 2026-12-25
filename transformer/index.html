@@ -426,6 +426,7 @@
     .flow .arrow { transform:rotate(90deg); justify-self:center; }
     .stats { grid-template-columns:repeat(2,1fr); }
   }
+.cmp{border-collapse:collapse;font-size:13px;min-width:760px}.cmp th,.cmp td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.cmp th{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -708,11 +709,53 @@
   <div class="deep" id="numbers">
     <p class="kicker">Numbers</p>
     <h2>Back of the envelope: Transformers</h2>
-    <p class="intro">The estimates worth carrying in your head:</p>
+    <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first:</p>
+    <div class="card" id="notation">
+      <h3>Notation, in plain words first</h3>
+      <p class="small">Every formula below is built from these letters. Read the words, then the symbol. Typical values are Llama 3.1 8B.</p>
+      <div class="shapes">
+        <div class="row"><b>Batch</b><div><code>B</code><span>How many sequences run side by side. Serving batch 32 means 32 users share one forward pass.</span></div></div>
+        <div class="row"><b>Tokens</b><div><code>T</code><span>Sequence length: tokens in the context so far. T = 32,768 is a 32k context.</span></div></div>
+        <div class="row"><b>Width</b><div><code>d, also d_model</code><span>Numbers in each token’s running note, the residual stream width. Llama 8B: d = 4,096.</span></div></div>
+        <div class="row"><b>Layers</b><div><code>L</code><span>How many blocks stack. Llama 8B: L = 32 rounds of communicate, compute, repeat.</span></div></div>
+        <div class="row"><b>Query heads</b><div><code>h</code><span>Parallel attention lookups per layer. Llama 8B: h = 32.</span></div></div>
+        <div class="row"><b>KV heads</b><div><code>h_kv</code><span>Stored key/value heads. Fewer than h under grouped-query attention. Llama 8B: h_kv = 8, which is why its cache is small.</span></div></div>
+        <div class="row"><b>Head width</b><div><code>d_head = d / h</code><span>Numbers per head. Llama 8B: 4,096 / 32 = 128.</span></div></div>
+        <div class="row"><b>Vocabulary</b><div><code>V</code><span>Tokens the model can read or emit. Llama 8B: V = 128,256. Embedding table is V × d numbers.</span></div></div>
+        <div class="row"><b>Parameters</b><div><code>P, also N</code><span>Total learned numbers. Scaling laws often write N; serving math often writes P. Same thing.</span></div></div>
+        <div class="row"><b>Training tokens</b><div><code>D</code><span>Tokens seen in training. Training cost is about 6 · P · D FLOPs, from Chapter 5.</span></div></div>
+      </div>
+      <div class="formula">Activations for one batch: X has shape [B, T, d]<br>B sequences × T tokens × d numbers per token note</div>
+      <div class="shapes">
+        <div class="row"><b>Params / layer</b><div><code>about 12 · d²</code><span>Squared because matrices map width to width: d inputs times d outputs. Attention has about 4 such matrices, the MLP about 8.</span></div></div>
+        <div class="row"><b>Attention scores</b><div><code>B · h · T²</code><span>Every token scores every earlier token, per head, per sequence. That T² is the long-context tax.</span></div></div>
+        <div class="row"><b>Attention work</b><div><code>about B · T² · d FLOPs</code><span>Scores times head width, summed over heads. Grows with context squared.</span></div></div>
+        <div class="row"><b>MLP work</b><div><code>about B · T · d² FLOPs</code><span>Each token passes through width-by-width matrices. Grows with context only linearly, but width squared.</span></div></div>
+        <div class="row"><b>KV cache</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>Keys and values, every layer, every stored head, every token, every sequence. Llama 8B at bf16: 128 KiB per token per sequence.</span></div></div>
+        <div class="row"><b>Crossover</b><div><code>when T approaches d</code><span>Attention work rivals MLP work once context length is comparable to model width. Below that, matrices dominate; far above it, context dominates.</span></div></div>
+      </div>
+    </div>
+
 <div class="card"><div class="shapes"><div class="row"><b>Params per layer</b><div><code>about 12 · d²</code><span>Attention is 4 matrices of d×d, the MLP about 8d² with a 4d hidden layer. d=4096, 32 layers: 12·4096²·32, about 6.4B, plus embeddings. That is a 7B model.</span></div></div><div class="row"><b>Where params live</b><div><code>MLP about 2/3</code><span>Feed-forward matrices hold roughly twice the weights of attention. When people say a model knows something, it mostly lives there.</span></div></div><div class="row"><b>Attention cost</b><div><code>T² scores per head</code><span>Context 4k means 16M scores per head per layer. Context 128k means 16B. That square is why long context is an engineering saga.</span></div></div><div class="row"><b>KV cache</b><div><code>2 · layers · KV heads · d_head · T</code><span>Bytes per token at fp16: a 7B GQA model is about 128 KB per token. A 32k context for one user is about 4 GB of cache. Batch 32 users, 128 GB. Serving is a memory problem.</span></div></div><div class="row"><b>Decode speed</b><div><code>bandwidth ÷ model bytes</code><span>Generating one token streams the whole model past the cores. 14 GB of weights on a 2 TB/s GPU caps you near 140 tokens per second, whatever the FLOPs say.</span></div></div></div></div><div class="takeaway">Architecture in one line: <b>12d² per layer, T² attention, memory-bound decoding.</b></div>
   </div>
 
 
+    <div class="card" id="magnitudes">
+      <h3>Typical magnitudes: what the numbers usually look like</h3>
+      <p class="small">Ranges across the published models in the table below. The pattern to notice: <b>width and depth grow with model size, while head width and vocabulary barely move.</b></p>
+      <div class="shapes">
+        <div class="row"><b>Vocabulary V</b><div><code>32k to 256k, often 128k</code><span>Set by the tokenizer, not by model size. Bigger vocabularies shorten text and help rare languages, but the embedding table costs V × d parameters, so small models keep V small.</span></div></div>
+        <div class="row"><b>Width d</b><div><code>3k to 4k at 7-9B, 8k at 70B, 12k-16k at 175-405B</code><span>The main size dial. Parameters per layer grow with d squared, so doubling width quadruples each layer.</span></div></div>
+        <div class="row"><b>Layers L</b><div><code>32ish at 7-9B, 80 at 70B, 96-126 at the top</code><span>Depth grows too, but slower than width. More layers means more sequential rounds of revision, and more latency per token.</span></div></div>
+        <div class="row"><b>Heads h / KV heads</b><div><code>h 16-128, h_kv often 8</code><span>Query heads scale with width. Stored KV heads stay small on purpose: grouped-query attention shares each stored head across many query heads to shrink the cache.</span></div></div>
+        <div class="row"><b>Head width d_head</b><div><code>64, 96, 128 or 256</code><span>Nearly fixed across sizes. A head is one lookup; making lookups much wider buys little, so bigger models add heads instead. Gemma 2 is the 256 outlier below.</span></div></div>
+        <div class="row"><b>MLP width</b><div><code>about 3.5×d gated, 4×d plain</code><span>Gated SwiGLU blocks use three matrices, so the hidden width is trimmed to about 3.5d to keep the parameter count near the classic 4d two-matrix block.</span></div></div>
+        <div class="row"><b>Context T</b><div><code>2k in 2020, 8k-128k now</code><span>Context is a training and serving choice, not a size consequence. It grew because position methods and cache tricks improved, not because models got wider.</span></div></div>
+        <div class="row"><b>KV cache</b><div><code>about 70-500 KiB per token, bf16</code><span>DeepSeek V3 compresses to about 69 KiB despite 671B total parameters. GPT-3, with full multi-head attention, would need about 4.5 MiB per token. Architecture, not size, sets this bill.</span></div></div>
+        <div class="row"><b>Parameters</b><div><code>dense 4-405B here; MoE counts split</code><span>For mixture-of-experts models, total parameters set the memory bill and active parameters set the compute bill. DeepSeek V3: 671B total, about 37B active per token.</span></div></div>
+      </div>
+      <p class="small">Closed models such as GPT-4, Claude and Gemini do not publish these internals. Any table that fills them in is guessing, so this page leaves them out rather than inventing numbers.</p>
+    </div>
   <div class="deep" id="field-marks">
     <p class="kicker">Architecture field marks</p>
     <h2>Same skeleton, different plumbing</h2>
@@ -732,6 +775,13 @@
       <p class="small" id="fieldsource" style="margin-top:12px"></p>
     </div>
 
+    <div class="card" id="famous-models">
+      <h3>Famous models on the same axes</h3>
+      <p class="small">Published configurations only. KV per token is computed here from the formula in the notation card, at bf16, before sliding-window caps. Scroll the table sideways on a narrow screen.</p>
+      <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Model</th><th>Parameters</th><th>L</th><th>d</th><th>h / h_kv</th><th>d_head</th><th>V</th><th>Context</th><th>KV/token</th></tr></thead><tbody><tr><td><b>Phi-3 mini (2024)</b></td><td>3.8B dense</td><td>32</td><td>3,072</td><td>32 / 32</td><td>96</td><td>32,064</td><td>4k (128k variant)</td><td>384 KiB</td></tr><tr><td><b>Mistral 7B v0.1 (2023)</b></td><td>7.3B dense</td><td>32</td><td>4,096</td><td>32 / 8</td><td>128</td><td>32,000</td><td>8k trained, sliding window 4k</td><td>128 KiB</td></tr><tr><td><b>Llama 3.1 8B (2024)</b></td><td>8.0B dense</td><td>32</td><td>4,096</td><td>32 / 8</td><td>128</td><td>128,256</td><td>128k</td><td>128 KiB</td></tr><tr><td><b>Gemma 2 9B (2024)</b></td><td>9.2B dense</td><td>42</td><td>3,584</td><td>16 / 8</td><td>256</td><td>256,000</td><td>8k, alternating sliding/full</td><td>336 KiB</td></tr><tr><td><b>Qwen3 8B (2025)</b></td><td>8.2B dense</td><td>36</td><td>4,096</td><td>32 / 8</td><td>128</td><td>151,936</td><td>40,960 in config</td><td>144 KiB</td></tr><tr><td><b>GPT-2 XL (2019)</b></td><td>1.5B dense</td><td>48</td><td>1,600</td><td>25 / 25</td><td>64</td><td>50,257</td><td>1k</td><td>300 KiB</td></tr><tr><td><b>Llama 3.1 70B (2024)</b></td><td>70.6B dense</td><td>80</td><td>8,192</td><td>64 / 8</td><td>128</td><td>128,256</td><td>128k</td><td>320 KiB</td></tr><tr><td><b>GPT-3 (2020)</b></td><td>175B dense</td><td>96</td><td>12,288</td><td>96 / 96</td><td>128</td><td>50,257</td><td>2k</td><td>4,608 KiB</td></tr><tr><td><b>Llama 3.1 405B (2024)</b></td><td>405B dense</td><td>126</td><td>16,384</td><td>128 / 8</td><td>128</td><td>128,256</td><td>128k</td><td>504 KiB</td></tr><tr><td><b>DeepSeek V3 (2024)</b></td><td>671B total, 37B active</td><td>61</td><td>7,168</td><td>128 / MLA latent</td><td>128</td><td>129,280</td><td>128k</td><td>68.6 KiB</td></tr></tbody></table></div>
+      <p class="small">Sources: GPT-3 paper, Language Models are Few-Shot Learners (2020), Table 2.1, trained on 300B tokens. Phi-3 technical report (2024), 3.8B trained on 3.3T tokens, plus its released config. Mistral 7B, Llama 3.1, Gemma 2, Qwen3 and DeepSeek V3 figures from their published config files and technical reports. Parameter totals are the publishers' rounded figures. Where a config limit and a marketed context differ, the table says which one it shows.</p>
+      <div class="deep-explain"><div class="panel"><h4>What to notice</h4><p>From Phi-3 mini to Llama 405B, width grows about fivefold and depth about fourfold, while head width stays near 128 and vocabulary stays in the same band. Scale mostly buys wider notes and more rounds of revision.</p><p>The KV column is the surprise: the 405B model stores less per token than GPT-3, a model less than half its size, because grouped-query attention keeps only 8 stored heads. Serving cost is an architecture choice.</p></div><div class="panel"><h4>What is missing, honestly</h4><p>Training-token counts are only shown where a report states them plainly. Several releases omit them, and estimates from compute are not measurements.</p><p>Closed frontier models publish context windows and prices, not layer counts. This table would rather have a gap than a confident guess.</p></div></div>
+    </div>
     <div class="card">
       <h3>KV-cache calculator: price one token, then the whole room</h3>
       <p class="small">The useful normalized number is <b>cache bytes per token</b>. Multiply by context and batch to get the serving bill. Change the assumptions and watch which architecture choices actually move the total.</p>
@@ -776,9 +826,13 @@
         <div class="row"><b>d</b><div><code>d_model</code><span>width of each token’s running note</span></div></div>
         <div class="row"><b>h · d_head</b><div><code>heads · head width</code><span>usually h × d_head = d</span></div></div>
         <div class="row"><b>d_ff</b><div><code>MLP hidden width</code><span>often ≈ 4d, or ≈ 8d/3 when gated</span></div></div>
-        <div class="row"><b>V</b><div><code>vocabulary size</code><span>how many tokens the model can output</span></div></div>
+        <div class="row"><b>L</b><div><code>layers</code><span>stacked blocks; Llama 8B L = 32</span></div></div>
+        <div class="row"><b>h_kv</b><div><code>KV heads</code><span>stored key/value heads; Llama 8B h_kv = 8 vs h = 32</span></div></div>
+        <div class="row"><b>V</b><div><code>vocabulary size</code><span>how many tokens the model can output; Llama 8B V = 128,256</span></div></div>
+        <div class="row"><b>P / N</b><div><code>parameters</code><span>total learned numbers; scaling laws write N, serving math writes P</span></div></div>
+        <div class="row"><b>D</b><div><code>training tokens</code><span>tokens seen in training; cost about 6 · P · D FLOPs</span></div></div>
       </div>
-      <p class="hint">Notation after UC Berkeley’s Scalable AI course: define once, use everywhere.</p>
+      <p class="hint">Full card with typical values and complexity reading: <a href="#notation" style="color:var(--coral);font-weight:700">notation before Numbers</a>. Define once, use everywhere.</p>
     </div>
 
     <section class="deepsec">
@@ -955,6 +1009,34 @@
 
 
 
+
+    <section class="deepsec" id="content-not-position">
+      <p class="kicker">Deep dive 8 · Why attention follows content</p>
+      <h3>Move the decisive word</h3>
+      <p class="lead">A fixed-position mixer learns “look at slot 3”. Attention learns “look for the receiver, wherever they stand”. Same question in all three sentences: who got the key? Hand-set weights, labelled as illustration:</p>
+      <div class="card">
+        <div class="seg teal" id="moveseg">
+          <button data-action="movepos" data-val="0">Receiver third</button>
+          <button data-action="movepos" data-val="1">Receiver first</button>
+          <button data-action="movepos" data-val="2">Receiver fourth</button>
+        </div>
+        <div id="moveview"></div>
+        <p class="small" id="movenote"></p>
+      </div>
+      <h3>Shuffle the tokens</h3>
+      <p class="lead">Without position information, attention sees a bag of tokens: shuffling the input shuffles the outputs the same way, and “dog bites man” carries the same set of notes as “man bites dog”. Position marks break the symmetry.</p>
+      <div class="card">
+        <div class="seg teal" id="shuffleseg">
+          <button data-action="shufflepos" data-val="off">No position marks</button>
+          <button data-action="shufflepos" data-val="on">With position marks</button>
+        </div>
+        <div class="btnrow"><button class="btn primary" data-action="shuffletoggle">Shuffle word order</button></div>
+        <div id="shuffleview"></div>
+        <p class="small" id="shufflenote"></p>
+      </div>
+      <div class="takeaway">Attention matches by content, position marks restore order. <b>Content says who; position says where.</b> Notation for the costs: <a href="#notation" style="color:var(--coral);font-weight:700">the notation card</a>.</div>
+    </section>
+
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
@@ -972,6 +1054,9 @@
       <a href="https://sebastianraschka.com/llm-architecture-gallery/" target="_blank" rel="noopener"><span class="resource-type">Gallery</span><span><span class="resource-title">LLM Architecture Gallery ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">149 open-weight architectures drawn on the same axes, with fact sheets, layer mixes and KV-cache cost per token.</span></span></a>
       <a href="https://magazine.sebastianraschka.com/p/understanding-positional-embeddings" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">Understanding Positional Embeddings in Modern LLMs ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Learned, sinusoidal, RoPE and NoPE methods with worked numbers, code and what current models actually use.</span></span></a>
       <a href="https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms" target="_blank" rel="noopener"><span class="resource-type">Blog + code</span><span><span class="resource-title">Understanding and Coding the KV Cache in LLMs from Scratch ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Implement the cache, measure the speedup, and see exactly which tensors grow with context.</span></span></a>
+      <a href="https://www.thelmbook.com/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">The Hundred-Page Language Models Book ↗</span><span class="resource-source">Andriy Burkov</span><span class="resource-why">A compressed end-to-end route from ML basics to Transformers and tuning. Read it as a map, then verify claims in primary sources: it has no bibliography and no exercises.</span></span></a>
+      <a href="https://v2.towardsdatascience.com/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876" target="_blank" rel="noopener"><span class="resource-type">Article</span><span><span class="resource-title">Understanding LLMs from Scratch Using Middle School Math ↗</span><span class="resource-source">Towards Data Science</span><span class="resource-why">Excellent motivation and sequencing: every component is earned by a visible failure. Caveat: its LayerNorm and multi-head treatments contain errors, so trust this guide and primary sources there.</span></span></a>
+      <a href="https://www.manning.com/books/build-a-large-language-model-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Build a Large Language Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka, Manning</span><span class="resource-why">The build-it companion: tokenization, attention, GPT assembly, pretraining and instruction tuning in code, with exercises. GPT-2 era architecture, so pair it with the field marks here for RoPE, GQA and KV cache.</span></span></a>
     </div>
     <h3>Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
@@ -1002,7 +1087,7 @@
                    attstage:0, variant:"modern", part:"attn",
                    model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
                    tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1,
-                   lens:2, breaks:{}, fieldmodel:"llama", fieldctxix:4, fieldbatchix:0, fieldbytes:2, fieldbudget:24, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7 };
+                   lens:2, breaks:{}, fieldmodel:"llama", fieldctxix:4, fieldbatchix:0, fieldbytes:2, fieldbudget:24, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7, movepos:0, shufflepos:true, shuffled:false };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -1651,9 +1736,27 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     renderTensor();
     renderLab();
     renderAttFlow(); renderBlueprint(); renderShapes();
-    renderHeads(); renderAct(); renderArch(); renderKV(); renderFieldMarks();
+    renderHeads(); renderAct(); renderArch(); renderKV(); renderFieldMarks(); renderContentDemos();
   }
 
+
+  function renderContentDemos(){
+    var variants=[
+      {toks:["Mina","gave","Leo","the","key"],fixed:[.05,.10,.70,.10,.05]},
+      {toks:["Leo","was","given","the","key"],fixed:[.05,.10,.70,.10,.05]},
+      {toks:["The","key","went","to","Leo"],fixed:[.05,.10,.70,.10,.05]}];
+    var v=variants[S.movepos]||variants[0];
+    document.querySelectorAll("#moveseg button").forEach(function(b){b.classList.toggle("on",+b.dataset.val===S.movepos);});
+    function rows(weights,label){return '<p class="small"><b>'+label+'</b></p><div class="bars">'+v.toks.map(function(t,i){return barHTML(t,weights[i],weights[i]>=.5?"":"amber");}).join("")+'</div>';}
+    var attn=v.toks.map(function(t){return t==="Leo"?.78:.055;});
+    document.getElementById("moveview").innerHTML='<p class="small">Sentence: <b>'+v.toks.join(" ")+'</b></p>'+rows(v.fixed,"Fixed-position weights, always slot 3")+rows(attn,"Attention weights, follow the receiver");
+    document.getElementById("movenote").textContent=S.movepos===0?"Both work here, because Leo happens to sit in slot 3. Move the receiver and only attention follows.":"Fixed weights still stare at slot 3 and miss Leo. Attention scores content, so its weight moves with the name.";
+    document.querySelectorAll("#shuffleseg button").forEach(function(b){b.classList.toggle("on",(b.dataset.val==="on")===S.shufflepos);});
+    var order=S.shuffled?["man","bites","dog"]:["dog","bites","man"];
+    var marked=order.map(function(t,i){return S.shufflepos?t+"·"+(i+1):t;});
+    document.getElementById("shuffleview").innerHTML='<div class="formula">'+marked.join(" &nbsp; ")+'</div>';
+    document.getElementById("shufflenote").textContent=!S.shufflepos?"No position marks: attention outputs are the same set of token notes, just permuted. Order, and who bit whom, is invisible.":(S.shuffled?"With position marks, man·1 bites·2 dog·3 is a different input from dog·1 bites·2 man·3. Order is back.":"With position marks, each token carries its address. Shuffle and the addresses move with the slots, changing the meaning.");
+  }
   function render() {
     // nav + panels
     document.getElementById("stepnav").innerHTML = STEPNAMES.map(function (n, i) {
@@ -1798,6 +1901,9 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     if (!el) return;
     var a = el.dataset.action, v = el.dataset.val;
     if (a === "goto") save({ step:+v });
+    else if (a === "movepos") save({ movepos:+v });
+    else if (a === "shufflepos") save({ shufflepos:v==="on" });
+    else if (a === "shuffletoggle") save({ shuffled:!S.shuffled });
     else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
     else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
     else if (a === "pick") {

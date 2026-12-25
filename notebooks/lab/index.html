@@ -375,6 +375,16 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   .done-row { display:flex; gap:10px; align-items:center; margin-top:16px; font-weight:650; }
   .done-row input { width:20px; height:20px; accent-color:var(--teal); }
   pre { overflow-x:auto; }
+  .build-map { margin:18px 0 4px; padding:18px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .build-map h2 { margin:0 0 4px; font-family:Georgia,serif; font-size:21px; font-weight:600; }
+  .build-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:12px; }
+  .build-group b { display:block; font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+  .build-steps { display:flex; flex-wrap:wrap; gap:6px; }
+  .build-steps button { font:inherit; font-size:12.5px; font-weight:650; cursor:pointer; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--muted); border-radius:99px; padding:6px 10px; }
+  .build-steps button.done { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .build-steps button.current { border-color:var(--coral); color:var(--coral); background:var(--surface); box-shadow:inset 0 0 0 1px var(--coral); }
+  .gate { margin-top:14px; padding:12px 14px; border-left:3px solid var(--coral); background:var(--surface-muted); border-radius:0 12px 12px 0; font-size:14px; line-height:1.55; color:var(--muted); }
+
 </style>
 </head>
 <body>
@@ -398,6 +408,13 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 90 minutes with experiments.</p>
     <div class="lab-progress" aria-label="Progress"><div id="progress-bar"></div></div>
     <p class="small" id="progress-label">0 of 14 steps done</p>
+    <section class="build-map" aria-label="Build map">
+      <h2>The whole build, on one map</h2>
+      <p class="small">Fourteen steps in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
+      <div class="build-groups"><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
+      <p class="small" id="buildmap-note"></p>
+    </section>
+
   </header>
   <div class="deep">
 
@@ -415,6 +432,7 @@ print(y.item(), x.grad.item())</pre>
   <p class="small"><b>Checkpoint:</b> Change y to x cubed. Gradient at x = 2?</p>
   <button class="reveal-btn" data-reveal="answer-1">Reveal answer</button>
   <div class="answer small" id="answer-1">12, from 3x squared. If PyTorch agrees with your hand derivative, backprop is demystified.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="1"> I ran this and can explain it</label>
   <div class="lab-nav">
     
@@ -436,6 +454,7 @@ loss.backward()</pre>
   <p class="small"><b>Checkpoint:</b> Why is grad w proportional to x?</p>
   <button class="reveal-btn" data-reveal="answer-2">Reveal answer</button>
   <div class="answer small" id="answer-2">Chain rule: blame at output times dy/dw, and dy/dw is x. Bigger input, more leverage, more blame.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="2"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-1">← Previous step</button>
@@ -456,6 +475,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <p class="small"><b>Checkpoint:</b> Why does hidden width matter here?</p>
   <button class="reveal-btn" data-reveal="answer-3">Reveal answer</button>
   <div class="answer small" id="answer-3">Each hidden unit adds a bend. A ring needs bends on several sides; too few units cannot carve the boundary.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="3"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-2">← Previous step</button>
@@ -475,6 +495,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <p class="small"><b>Checkpoint:</b> Perplexity 10 means what, plainly?</p>
   <button class="reveal-btn" data-reveal="answer-4">Reveal answer</button>
   <div class="answer small" id="answer-4">The model is as unsure as if choosing among 10 equally likely tokens.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="4"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-3">← Previous step</button>
@@ -495,6 +516,7 @@ print(vecs.shape)</pre>
   <p class="small"><b>Checkpoint:</b> Parameter count for vocab 128256, width 4096?</p>
   <button class="reveal-btn" data-reveal="answer-5">Reveal answer</button>
   <div class="answer small" id="answer-5">About 525 million, from V times d. Embedding tables are a real budget line.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="5"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-4">← Previous step</button>
@@ -516,6 +538,7 @@ out = weights @ V</pre>
   <p class="small"><b>Checkpoint:</b> Remove the mask. What model family do you get?</p>
   <button class="reveal-btn" data-reveal="answer-6">Reveal answer</button>
   <div class="answer small" id="answer-6">An encoder: every token sees the whole sequence, like BERT. Mask on, decoder, like GPT.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="6"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-5">← Previous step</button>
@@ -536,6 +559,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <p class="small"><b>Checkpoint:</b> Why shift targets by one?</p>
   <button class="reveal-btn" data-reveal="answer-7">Reveal answer</button>
   <div class="answer small" id="answer-7">Each position is trained to predict the next token. That single objective is the whole pretraining game.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="7"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-6">← Previous step</button>
@@ -556,6 +580,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <p class="small"><b>Checkpoint:</b> Why no mean subtraction?</p>
   <button class="reveal-btn" data-reveal="answer-8">Reveal answer</button>
   <div class="answer small" id="answer-8">Scale control is the part that matters most; recentering is optional. Simpler and cheaper, works as well.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="8"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-7">← Previous step</button>
@@ -575,6 +600,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <p class="small"><b>Checkpoint:</b> Derivative of y = x + F(x)?</p>
   <button class="reveal-btn" data-reveal="answer-9">Reveal answer</button>
   <div class="answer small" id="answer-9">1 + dF/dx. The direct 1 is the identity highway backprop always has.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="9"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-8">← Previous step</button>
@@ -594,6 +620,7 @@ params = sum(a*b + b for a, b in zip(dims, dims[1:]))</pre>
   <p class="small"><b>Checkpoint:</b> Why does width cost quadratically?</p>
   <button class="reveal-btn" data-reveal="answer-10">Reveal answer</button>
   <div class="answer small" id="answer-10">A layer between width w and width w has w squared weights. Double width, roughly quadruple that matrix.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="10"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-9">← Previous step</button>
@@ -614,6 +641,7 @@ cached = F.scaled_dot_product_attention(q_new, K_all, V_all)</pre>
   <p class="small"><b>Checkpoint:</b> What does the cache cost?</p>
   <button class="reveal-btn" data-reveal="answer-11">Reveal answer</button>
   <div class="answer small" id="answer-11">Memory: layers times KV heads times head dim times context times batch times bytes. Chapter 3 field marks count it.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="11"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-10">← Previous step</button>
@@ -633,6 +661,7 @@ vals, idx = torch.topk(logits, k=2)</pre>
   <p class="small"><b>Checkpoint:</b> Temperature near 0 gives what?</p>
   <button class="reveal-btn" data-reveal="answer-12">Reveal answer</button>
   <div class="answer small" id="answer-12">Greedy decoding: almost all probability on the argmax token. Deterministic, sometimes repetitive.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="12"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-11">← Previous step</button>
@@ -652,6 +681,7 @@ best = pairs.most_common(1)[0]</pre>
   <p class="small"><b>Checkpoint:</b> Why not pure characters or pure words?</p>
   <button class="reveal-btn" data-reveal="answer-13">Reveal answer</button>
   <div class="answer small" id="answer-13">Characters make sequences long; words make vocabulary huge and brittle. BPE balances sequence length against vocabulary size.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="13"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-12">← Previous step</button>
@@ -672,6 +702,7 @@ logits = img_vecs @ txt_vecs.T / 0.07</pre>
   <p class="small"><b>Checkpoint:</b> What does CLIP alignment buy?</p>
   <button class="reveal-btn" data-reveal="answer-14">Reveal answer</button>
   <div class="answer small" id="answer-14">A shared geometry where near means describes the same thing, enabling zero-shot classification by comparing text prompts.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="14"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-13">← Previous step</button>
@@ -702,6 +733,15 @@ logits = img_vecs @ txt_vecs.T / 0.07</pre>
     });
     document.getElementById('progress-bar').style.width=(n/checks.length*100)+'%';
     document.getElementById('progress-label').textContent=n+' of '+checks.length+' steps done';
+    var next=null;
+    document.querySelectorAll('[data-mapstep]').forEach(function(b){
+      var on=!!done[b.dataset.mapstep];
+      b.classList.toggle('done',on);
+      if(!on&&next===null)next=+b.dataset.mapstep;
+      b.classList.remove('current');
+    });
+    if(next!==null){var nb=document.querySelector('[data-mapstep="'+next+'"]'); if(nb)nb.classList.add('current');}
+    document.getElementById('buildmap-note').textContent=next===null?'Build complete. Every load-bearing idea has running code behind it.':'Next step: '+next+' of 14. Predict first, then run.';
   }
   checks.forEach(function(c){ c.addEventListener('change',function(){
     done[c.dataset.step]=c.checked;

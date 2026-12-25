@@ -107,6 +107,8 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Multilayer Perceptrons](https://d2l.ai/chapter_multilayer-perceptrons/index.html) (Book, Dive into Deep Learning): Activations, initialization, dropout and training, with runnable PyTorch code.
 - [Understanding Neural Network, Visually](https://visualrambling.space/neural-network/) (Interactive, Visual Rambling): A visual-first walk through neurons, layers and learning.
 - [Neural Networks: A Visual Introduction](https://mlu-explain.github.io/neural-networks/) (Interactive, MLU-Explain): Computational graphs, activations, step-by-step backpropagation and a trainable network.
+- [The Hundred-Page Language Models Book](https://www.thelmbook.com/) (Book, Andriy Burkov): A compact end-to-end tour from counts to modern decoders. Credit for the generational-scoreboard idea; this site uses its own examples and wording.
+- [Understanding LLMs from Scratch Using Middle School Math](https://v2.towardsdatascience.com/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876) (Article, towards data science): Lovely failure-first motivation. Read critically: its LayerNorm and multi-head treatments contain errors, corrected in Chapters 1 and 3 here.
 
 **Landmark papers**
 
@@ -153,6 +155,9 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [LLM Architecture Gallery](https://sebastianraschka.com/llm-architecture-gallery/) (Gallery, Sebastian Raschka): 149 open-weight architectures drawn on the same axes, with fact sheets, layer mixes and KV-cache cost per token.
 - [Understanding Positional Embeddings in Modern LLMs](https://magazine.sebastianraschka.com/p/understanding-positional-embeddings) (Blog, Sebastian Raschka): Learned, sinusoidal, RoPE and NoPE methods with worked numbers, code and current model choices.
 - [Understanding and Coding the KV Cache in LLMs from Scratch](https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms) (Blog + code, Sebastian Raschka): Implement the cache and measure which tensors grow with context.
+- [The Hundred-Page Language Models Book](https://www.thelmbook.com/) (Book, Andriy Burkov): Compact modern-decoder specifics. Credit only; examples here are original.
+- [Understanding LLMs from Scratch Using Middle School Math](https://v2.towardsdatascience.com/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876) (Article): Attention motivated by fixed-position weights failing. Caveat: LayerNorm and multi-head errors; trust this chapter for those.
+- [Build a Large Language Model (From Scratch), Manning edition](https://www.manning.com/books/build-a-large-language-model-from-scratch) (Book, Sebastian Raschka): Build the block in code, step by step.
 
 **Landmark papers**
 
@@ -198,6 +203,9 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (Playbook, Hugging Face): Data, tensor, pipeline and sequence parallelism explained with practical training configurations.
 - [Optimization Algorithms](https://d2l.ai/chapter_optimization/index.html) (Book, Dive into Deep Learning): SGD, momentum, Adam and learning-rate schedules with derivations and code.
 - [Build a Large Language Model (From Scratch)](https://sebastianraschka.com/llms-from-scratch/) (Book + code, Sebastian Raschka): Chapter notebooks for tokenization, attention, GPT implementation, pretraining and finetuning.
+- [Build a Large Language Model (From Scratch), Manning edition](https://www.manning.com/books/build-a-large-language-model-from-scratch) (Book, Sebastian Raschka): The publisher page for the same build-it-yourself path.
+- [Large Language Models: A Deep Dive](https://link.springer.com/book/10.1007/978-3-031-65647-7) (Book, Kamath et al., Springer): Seed for the coming Post-training chapter: SFT, LoRA, alignment and RAG in one lifecycle map. Model examples are dated.
+- [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/) (Book, Chip Huyen, O'Reilly; print ISBN 9781098166304): Seed for the coming Evals and Inference chapters: evaluation first, then serving numbers. Frontier examples date to late 2024.
 
 **Landmark papers**
 

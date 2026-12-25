@@ -468,6 +468,18 @@
       <div class="bars" id="neuronbars"></div>
       <p class="small">Weights are the knowledge. Inputs change every example; weights are what training adjusts and what the model keeps. A big model is mostly a very large pile of these numbers.</p>
     </div>
+
+    <div class="card" id="interpretation">
+      <h3>Same numbers, three jobs</h3>
+      <p class="small">A network only moves numbers. Meaning is assigned by us: by the data we train on and the label we put on the output. This tiny network never changes. Only the story does. Hand-set illustration:</p>
+      <div class="seg teal" id="interpseg">
+        <button data-action="interp" data-val="rain">Rain?</button>
+        <button data-action="interp" data-val="price">Price?</button>
+        <button data-action="interp" data-val="sentiment">Sentiment?</button>
+      </div>
+      <div id="interpview"></div>
+      <p class="small">Inputs x = [0.8, 0.6], weights w = [1.2, −0.9], bias 0.1, so z = 0.52 and sigmoid(z) ≈ 0.63 in all three jobs. Training is what would make those weights mean rain, price or sentiment. The arithmetic alone means none of them.</p>
+    </div>
     <div class="takeaway">One neuron draws one line through the input space: this side yes, that side no. <b>Everything else is composition.</b></div>
   </section>
 
@@ -875,6 +887,8 @@
       <a href="https://d2l.ai/chapter_multilayer-perceptrons/index.html" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Multilayer Perceptrons ↗</span><span class="resource-source">Dive into Deep Learning</span><span class="resource-why">Activations, initialization, dropout and training, with runnable PyTorch code.</span></span></a>
       <a href="https://visualrambling.space/neural-network/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Understanding Neural Network, Visually ↗</span><span class="resource-source">Visual Rambling</span><span class="resource-why">A visual-first walk through neurons, layers and learning, built around diagrams rather than equations.</span></span></a>
       <a href="https://mlu-explain.github.io/neural-networks/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Neural Networks: A Visual Introduction ↗</span><span class="resource-source">MLU-Explain</span><span class="resource-why">Computational graphs, activation functions, step-by-step backpropagation and a trainable network you can widen and deepen.</span></span></a>
+      <a href="https://www.thelmbook.com/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">The Hundred-Page Language Models Book ↗</span><span class="resource-source">Andriy Burkov</span><span class="resource-why">A compressed end-to-end route from ML basics to Transformers and tuning. Read it as a map, then verify claims in primary sources: it has no bibliography and no exercises.</span></span></a>
+      <a href="https://v2.towardsdatascience.com/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876" target="_blank" rel="noopener"><span class="resource-type">Article</span><span><span class="resource-title">Understanding LLMs from Scratch Using Middle School Math ↗</span><span class="resource-source">Towards Data Science</span><span class="resource-why">Excellent motivation and sequencing: every component is earned by a visible failure. Caveat: its LayerNorm and multi-head treatments contain errors, so trust this guide and primary sources there.</span></span></a>
     </div>
     <h3>Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
@@ -900,7 +914,7 @@
 (function () {
   var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2, fitlayers:1, compparams:1, compctx:2, compbatch:1, gradfactor:2, graddepth:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
-                   drift:2, epochs:12, normvec:"balanced", normplace:"pre", pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
+                   drift:2, epochs:12, normvec:"balanced", normplace:"pre", pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu", interp:"rain" };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -1094,7 +1108,7 @@
     renderHistory();
     renderNetViz();
     renderNeuronDiagram(z, out);
-    renderNetDiagram(units, fitLayers); renderComplexity(); renderGradFlow();
+    renderNetDiagram(units, fitLayers); renderComplexity(); renderGradFlow(); renderInterp();
   }
 
   // ---------- Playground: a real network, trained live ----------
@@ -1318,6 +1332,15 @@
     document.getElementById("gradstats").innerHTML='<div class="stat"><b>× '+shown+'</b><span>blame reaching first layer</span></div><div class="stat"><b>'+(f<1?"vanishing":f>1?"exploding":"stable")+'</b><span>regime</span></div>';
     document.getElementById("gradnote").textContent=f<1?"Each layer keeps only part of the blame. Across depth the product collapses, so early layers barely learn.":f>1?"Each layer amplifies blame. Across depth the product detonates, so updates overshoot or overflow.":"Factors near 1 preserve blame across depth. Residuals, normalization and careful initialization aim for this regime.";
   }
+
+  function renderInterp(){
+    var jobs={rain:{ins:["sounds like rain 0.8","sky is clear 0.6"],out:"0.63 read as 63% chance of rain"},
+      price:{ins:["floor area score 0.8","distance score 0.6"],out:"0.63 read as a price index of 0.63"},
+      sentiment:{ins:["warm words score 0.8","cold words score 0.6"],out:"0.63 read as 63% positive sentiment"}};
+    var j=jobs[S.interp]||jobs.rain;
+    document.querySelectorAll("#interpseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.interp);});
+    document.getElementById("interpview").innerHTML='<div class="formula">'+j.ins.join(" &nbsp;·&nbsp; ")+'<br>z = 1.2·0.8 − 0.9·0.6 + 0.1 = 0.52 &nbsp;→&nbsp; sigmoid(z) ≈ 0.63<br><b>'+j.out+'</b></div>';
+  }
   function renderComplexity(){
     var sizes=[1e9,7e9,8e9,70e9],ctxs=[1024,4096,8192,32768,131072],batches=[1,4,16,64];
     var P=sizes[S.compparams],T=ctxs[S.compctx],B=batches[S.compbatch];
@@ -1488,6 +1511,7 @@
     var a = el.dataset.action, v = el.dataset.val;
     if(a==="archpreset"){if(v==="wide")save({fitlayers:1,units:4});else if(v==="balanced")save({fitlayers:2,units:3});else save({fitlayers:4,units:2});return;}
     if (a === "goto") save({ step:+v });
+    else if (a === "interp") save({ interp:v });
     else if (a === "next") save({ step: S.step === 5 ? 0 : S.step + 1 });
     else if (a === "prev") save({ step: Math.max(0, S.step - 1) });
     else if (a === "act") save({ act:v });

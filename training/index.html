@@ -421,7 +421,7 @@
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: task, loss, gradient, batches, learning rate, scale</span></span><span class="route-arrow">↓</span></a>
 <a href="#history" data-section="history"><span class="route-num">02</span><span><b>History</b><span>From backprop to the data bottleneck</span></span><span class="route-arrow">↓</span></a>
 <a href="#numbers" data-section="numbers"><span class="route-num">03</span><span><b>Numbers</b><span>Compute, memory, batch, loss and data estimates</span></span><span class="route-arrow">↓</span></a>
-<a href="#deep" data-section="deep"><span class="route-num">04</span><span><b>Appendix</b><span>Precision, parallelism, failure modes and tradeoffs</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep" data-section="deep"><span class="route-num">04</span><span><b>Appendix</b><span>Precision, parallelism, tradeoffs, sampling filters and the generational scoreboard</span></span><span class="route-arrow">↓</span></a>
       <a href="#further-reading" data-section="further-reading"><span class="route-num">05</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </div>
   </nav>
@@ -611,6 +611,44 @@
     </section>
 
 
+
+    <section class="deepsec" id="sampling">
+      <p class="kicker">Deep dive 5 · Sampling filters</p>
+      <h3>Decoding is a stack of filters</h3>
+      <p class="lead">Training produces logits, one score per vocabulary token. Generation turns scores into a choice. Each filter reshapes the odds before the dice roll. This is the seed of the coming Inference chapter. Hand-set logits for “The cat sat on the ___”:</p>
+      <div class="card">
+        <div class="sliderlab"><span>Temperature</span><span id="samptemplabel"></span></div>
+        <input type="range" id="samptempslider" min="2" max="20" step="1" aria-label="Sampling temperature">
+        <div class="sliderlab"><span>Top-k, keep at most</span><span id="sampklabel"></span></div>
+        <input type="range" id="sampkslider" min="1" max="8" step="1" aria-label="Top k">
+        <div class="sliderlab"><span>Top-p, keep smallest set reaching</span><span id="sampplabel"></span></div>
+        <input type="range" id="samppslider" min="5" max="10" step="1" aria-label="Top p">
+        <div class="sliderlab"><span>Repetition penalty on “the”</span><span id="samppenlabel"></span></div>
+        <input type="range" id="sampenslider" min="0" max="3" step="1" aria-label="Repetition penalty">
+        <div class="bars" id="sampbars"></div>
+        <div class="stats" id="sampstats" style="margin-top:14px"></div>
+        <p class="small" id="sampnote"></p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Order matters</h4><p>Penalty edits logits, temperature rescales gaps, top-k and top-p cut the tail, then probabilities renormalize over survivors. Same knobs, different order, different distribution.</p></div>
+        <div class="panel"><h4>What to notice</h4><p>Temperature changes confidence without changing ranking. Top-k cuts by count, top-p cuts by accumulated probability, so top-p adapts when the model is sure versus torn. Entropy and effective choices summarize how many real options remain.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec" id="scoreboard">
+      <p class="kicker">Deep dive 6 · Generational scoreboard</p>
+      <h3>Perplexity is the common currency</h3>
+      <p class="lead">Count models, RNNs and Transformers disagree about almost everything except the job: predict the next token. Perplexity grades that job on held-out text. Lower is better; it reads as “effectively choosing among this many equally likely tokens”.</p>
+      <div class="card">
+        <div class="bars" id="scorebars"></div>
+        <p class="small" id="scorenote"></p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>What is real here</h4><p>The unigram and bigram bars are computed in your browser on a tiny original toy corpus, train and test sentences shown in the note. The RNN and Transformer bars are hand-set illustrations at matched-ish parameter scale, not measurements. Do not quote them.</p></div>
+        <div class="panel"><h4>Why generations won</h4><p>Counts memorize local frequencies and starve on rare contexts. RNNs carry a compressed state but train serially and forget. Transformers keep every token addressable and train in parallel, so the same perplexity game scales much further. Evaluation is how we know: same held-out text, same currency, honest comparison.</p></div>
+      </div>
+    </section>
+
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
@@ -624,6 +662,9 @@
       <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook" target="_blank" rel="noopener"><span class="resource-type">Playbook</span><span><span class="resource-title">The Ultra-Scale Playbook ↗</span><span class="resource-source">Hugging Face</span><span class="resource-why">Data, tensor, pipeline and sequence parallelism explained with practical training configurations.</span></span></a>
       <a href="https://d2l.ai/chapter_optimization/index.html" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Optimization Algorithms ↗</span><span class="resource-source">Dive into Deep Learning</span><span class="resource-why">SGD, momentum, Adam and learning-rate schedules with derivations and code.</span></span></a>
       <a href="https://sebastianraschka.com/llms-from-scratch/" target="_blank" rel="noopener"><span class="resource-type">Book + code</span><span><span class="resource-title">Build a Large Language Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">The chapter-by-chapter companion hub: tokenization, attention, GPT implementation, pretraining and finetuning notebooks.</span></span></a>
+      <a href="https://www.manning.com/books/build-a-large-language-model-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Build a Large Language Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka, Manning</span><span class="resource-why">Pretraining and instruction tuning in code, with exercises and data plumbing done properly. Pair with newer sources for preference training and reasoning.</span></span></a>
+      <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Seed for coming Post-training, RAG and Evals chapters: adaptation, LoRA, alignment, RAG evaluation and production tradeoffs. A 2024 lifecycle map, so update agents and reasoning training from newer sources.</span></span></a>
+      <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Seed for coming Evals and Inference chapters: evaluation methodology, judge bias, RAG, dataset engineering, latency and cost. Print ISBN 9781098166304. Frontier details date from late 2024.</span></span></a>
     </div>
     <h3>Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
@@ -646,7 +687,7 @@
 </div>
 <script>
 (function () {
-  var defaults = { step:0, task:0, p:50, batch:3, sched:"cosine", flops:3 };
+  var defaults = { step:0, task:0, p:50, batch:3, sched:"cosine", flops:3, samptemp:8, sampk:4, sampp:9, samppen:0 };
   var S = Object.assign({}, defaults);
   function save(patch) {
     S = Object.assign({}, S, patch);
@@ -784,10 +825,54 @@
       '<div class="stat"><b>'+(N>=1e9?(N/1e9).toFixed(1)+"B":Math.round(N/1e6)+"M")+'</b><span>params (Chinchilla)</span></div>'
       + '<div class="stat"><b>'+(D>=1e12?(D/1e12).toFixed(1)+"T":Math.round(D/1e9)+"B")+'</b><span>tokens</span></div>'
       + '<div class="stat"><b>'+estLoss.toFixed(2)+'</b><span>predicted loss</span></div>';
-    document.getElementById("flopsnote").textContent =
+    renderSampling(); renderScoreboard(); document.getElementById("flopsnote").textContent =
       "Chinchilla split: parameters and tokens grow together, about 20 tokens per parameter. Ten times the compute buys a predictable, smaller loss improvement each time. That predictability is why labs can plan runs costing hundreds of millions.";
   }
 
+
+  function renderSampling(){
+    var toks=[["mat",3.2],["rug",2.4],["floor",1.8],["roof",0.9],["the",0.7],["chair",0.4],["moon",-0.6],["banana",-1.8]];
+    var temp=S.samptemp/10, topk=S.sampk, topp=S.sampp/10, pen=S.samppen*0.8;
+    [["samptempslider",S.samptemp],["sampkslider",S.sampk],["samppslider",S.sampp],["sampenslider",S.samppen]].forEach(function(pr){var el=document.getElementById(pr[0]);if(el&&+el.value!==pr[1])el.value=pr[1];});
+    document.getElementById("samptemplabel").textContent=temp.toFixed(1);
+    document.getElementById("sampklabel").textContent=topk+" tokens";
+    document.getElementById("sampplabel").textContent=topp.toFixed(1);
+    document.getElementById("samppenlabel").textContent=pen?("minus "+pen.toFixed(1)+" logit"):"off";
+    var items=toks.map(function(t){var logit=t[1]-(t[0]==="the"?pen:0);return {w:t[0],logit:logit};});
+    items.sort(function(a,b){return b.logit-a.logit;});
+    var mx=Math.max.apply(null,items.map(function(x){return x.logit/temp;}));
+    items.forEach(function(x){x.p=Math.exp(x.logit/temp-mx);});
+    var tot=items.reduce(function(a,x){return a+x.p;},0); items.forEach(function(x){x.p/=tot;});
+    var kept=[],cum=0;
+    for(var i=0;i<items.length&&kept.length<topk;i++){kept.push(items[i]);cum+=items[i].p;if(cum>=topp)break;}
+    var kt=kept.reduce(function(a,x){return a+x.p;},0); kept.forEach(function(x){x.p/=kt;});
+    var H=kept.reduce(function(a,x){return a-x.p*Math.log(x.p);},0);
+    document.getElementById("sampbars").innerHTML=items.map(function(x){
+      var on=kept.indexOf(x)>=0;
+      return barHTML(x.w,on?x.p:0,on?"":"amber",on?Math.round(x.p*100)+"%":"cut");
+    }).join("");
+    document.getElementById("sampstats").innerHTML='<div class="stat"><b>'+kept.length+' of 8</b><span>tokens survive</span></div><div class="stat"><b>'+H.toFixed(2)+' nats</b><span>entropy</span></div><div class="stat"><b>'+Math.exp(H).toFixed(1)+'</b><span>effective choices</span></div>';
+    document.getElementById("sampnote").textContent=temp<=0.4?"Cold: the leader takes almost everything. Safe, repetitive, often dull.":temp>=1.6?"Hot: gaps flatten and tail tokens become real choices. Creative, then incoherent.":"Filters first, dice second. Watch top-p keep fewer tokens when temperature makes the leader dominant.";
+  }
+  function renderScoreboard(){
+    var train="the cat sat on the mat . the dog sat on the rug . the cat chased the mouse . the dog chased the cat . a cat sat by the door . a dog sat by the door .".split(" ");
+    var test="the cat sat on the rug . the dog chased the mouse .".split(" ");
+    var vocab={}; train.concat(test).forEach(function(w){vocab[w]=1;}); var V=Object.keys(vocab).length;
+    function ppl(order){
+      var counts={};
+      function key(seq,i){return seq.slice(i-order,i).join(" ");}
+      var seq=[]; for(var j=0;j<order;j++)seq.push("<s>"); seq=seq.concat(train);
+      for(var i=order;i<seq.length;i++){var k=key(seq,i);counts[k]=counts[k]||{};counts[k][seq[i]]=(counts[k][seq[i]]||0)+1;}
+      var t=[]; for(var j2=0;j2<order;j2++)t.push("<s>"); t=t.concat(test);
+      var ll=0,n=0;
+      for(var i2=order;i2<t.length;i2++){var c=counts[key(t,i2)]||{};var sum=Object.keys(c).reduce(function(a,w){return a+c[w];},0);var p=((c[t[i2]]||0)+0.1)/(sum+0.1*V);ll+=Math.log(p);n++;}
+      return Math.exp(-ll/n);
+    }
+    var rows=[["Unigram counts, computed",ppl(1),""],["Bigram counts, computed",ppl(2),""],["RNN, illustrative",1.9,"amber"],["Transformer, illustrative",1.55,"amber"]];
+    var max=rows[0][1];
+    document.getElementById("scorebars").innerHTML=rows.map(function(r){return barHTML(r[0],r[1]/max,r[2],r[1].toFixed(2));}).join("");
+    document.getElementById("scorenote").textContent="Toy corpus train: cat and dog sentences about mats, rugs, doors and chasing. Test: “the cat sat on the rug . the dog chased the mouse .” Add-0.1 smoothing, vocabulary "+V+". Count bars computed live; RNN and Transformer bars hand-set for shape only.";
+  }
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-action]");
     if (!el) return;
@@ -807,7 +892,7 @@
       }
     }
   });
-  [["pslider","p"],["batchslider","batch"],["flopsslider","flops"]].forEach(function (pair) {
+  [["pslider","p"],["batchslider","batch"],["flopsslider","flops"],["samptempslider","samptemp"],["sampkslider","sampk"],["samppslider","sampp"],["sampenslider","samppen"]].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener("input", function (e) {
       var patch = {}; patch[pair[1]] = +e.target.value; save(patch);
     });
