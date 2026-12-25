@@ -671,6 +671,14 @@
       <h3>Keep the numbers tame</h3>
       <p class="lead">Deep stacks drift: activations grow or shrink layer by layer until training stalls. Normalization rescales them back to a sane range. Drag the drift:</p>
       <div class="card">
+        <h3>RMSNorm in plain English</h3>
+        <p class="small"><b>RMSNorm means Root Mean Square Normalization.</b> Read the name backward: <b>square</b> every feature, take the <b>mean</b> of those squares, then take the square <b>root</b>. That gives the vector’s typical magnitude, ignoring sign. Divide every feature by that magnitude.</p>
+        <div class="formula">x = [3, 4]<br>rms = sqrt((3² + 4²) / 2) = sqrt(12.5) ≈ 3.54<br>RMSNorm(x) ≈ [0.85, 1.13]</div>
+        <p class="small">The direction and relative pattern stay the same. Only the overall volume changes, so a typical feature ends near size 1. A learned per-feature gain <b>γ</b> then lets the model turn selected features back up or down. Think automatic gain control on audio: keep the signal audible, do not rewrite the song.</p>
+        <p class="small">Unlike LayerNorm, RMSNorm does not subtract the mean. It assumes controlling scale is the important part and recentering is optional. That makes it simpler and a little cheaper, and modern LLMs generally find it works as well.</p>
+      </div>
+
+      <div class="card">
         <div class="sliderlab"><span>Scale drift per layer</span><span id="driftlabel"></span></div>
         <input type="range" id="driftslider" min="0" max="4" step="1" aria-label="Scale drift">
         <div class="bars" id="driftbars"></div>
