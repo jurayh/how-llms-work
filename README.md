@@ -81,9 +81,13 @@ neatly labelled.
 
 **[PyTorch intuition lab](notebooks/pytorch-intuition.ipynb)**: a runnable
 notebook in the Karpathy style (micrograd, makemore, nanoGPT): build it
-tiny, print the shapes, break it on purpose. Autograd, one neuron,
-training the ring, embeddings, attention in ten lines, and a tiny
-language model end to end. Also as a [page](notebooks/).
+tiny, print the shapes, break it on purpose. Fourteen builds: autograd,
+one neuron, training the ring, loss, embeddings, attention and multi-head
+shapes, a tiny language model, RMSNorm, residuals, depth versus width,
+KV cache equivalence, sampling, BPE merges, image patches and CLIP-style
+alignment. Executed end to end on CPU with outputs saved. Also as a
+[page](notebooks/), a guided [lab follow-through](notebooks/lab/), and in
+[Google Colab](https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb).
 
 ## Further reading
 

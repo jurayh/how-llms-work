@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTorch lab follow-through · How LLMs Work</title>
+<meta name="description" content="Step-by-step interactive companion to the How LLMs Work PyTorch notebook: predict, run, notice, checkpoint.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:flex; gap:6px; margin:26px 0 6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { flex:1 0 auto; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflow-x:auto; font-size:13px; line-height:1.55; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:126px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(8,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  .lab-progress { height:10px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:14px 0 6px; }
+  .lab-progress div { height:100%; background:var(--teal); width:0; transition:width .3s ease; }
+  .step-card { scroll-margin-top:150px; }
+  .step-card.done { border-color:var(--teal); }
+  .step-head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .step-time { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); }
+  .predict { background:var(--surface-muted); border-radius:14px; padding:14px 16px; margin:14px 0; }
+  .answer { display:none; margin-top:10px; }
+  .answer.on { display:block; }
+  .lab-nav { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0; }
+  .lab-nav button, .copy-btn, .reveal-btn { font:inherit; cursor:pointer; border:1.5px solid var(--border); background:var(--surface); color:var(--text); border-radius:99px; padding:9px 16px; font-weight:650; }
+  .lab-nav button.primary { background:var(--coral); color:#fff; border-color:var(--coral); }
+  .done-row { display:flex; gap:10px; align-items:center; margin-top:16px; font-weight:650; }
+  .done-row input { width:20px; height:20px; accent-color:var(--teal); }
+  pre { overflow-x:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+    <a href="../../">Home</a>
+    <a href="../../neural-networks/"><span class="nav-num">01</span>Neural</a>
+    <a href="../../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+    <a href="../../transformer/"><span class="nav-num">03</span>Transformer</a>
+    <a href="../../tokenization/"><span class="nav-num">04</span>Tokens</a>
+    <a href="../../training/"><span class="nav-num">05</span>Training</a>
+    <a href="../../multimodal/"><span class="nav-num">06</span>Multimodal</a>
+    <a href="../" aria-current="page">Notebook</a>
+  </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../">Home</a><span class="sep">/</span><a href="../">Notebook</a><span class="sep">/</span><span class="here">Lab follow-through</span></nav>
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Lab</span></div>
+    <h1>Follow along, <em>hands on keys.</em></h1>
+    <p class="sub">Fourteen steps matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
+    <p style="margin:18px 0 0"><a class="deeplink" href="https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Open in Colab →</a> <a class="deeplink" href="../pytorch-intuition.ipynb" download>Download notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read on GitHub →</a></p>
+    <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 90 minutes with experiments.</p>
+    <div class="lab-progress" aria-label="Progress"><div id="progress-bar"></div></div>
+    <p class="small" id="progress-label">0 of 14 steps done</p>
+  </header>
+  <div class="deep">
+
+ <section class="card step-card" id="step-1" data-step="1">
+  <div class="step-head"><p class="kicker">Step 1 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <h3>Tensors and autograd</h3>
+  <p><b>Goal:</b> Feel that a tensor remembers operations so gradients come free.</p>
+  <div class="predict"><b>Predict before you run:</b> For y = x squared + 3x at x = 2, what is dy/dx?</div>
+  <pre id="code-1">x = torch.tensor([2.0], requires_grad=True)
+y = x**2 + 3*x
+y.backward()
+print(y.item(), x.grad.item())</pre>
+  <button class="copy-btn" data-copy="code-1">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> y is 10 and the gradient is 7, exactly 2x + 3. Autograd recorded the formula.</p>
+  <p class="small"><b>Checkpoint:</b> Change y to x cubed. Gradient at x = 2?</p>
+  <button class="reveal-btn" data-reveal="answer-1">Reveal answer</button>
+  <div class="answer small" id="answer-1">12, from 3x squared. If PyTorch agrees with your hand derivative, backprop is demystified.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="1"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    
+    <button class="primary" data-goto="step-2">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-2" data-step="2">
+  <div class="step-head"><p class="kicker">Step 2 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <h3>One neuron</h3>
+  <p><b>Goal:</b> Build the rain neuron with raw tensors and take one manual descent step.</p>
+  <div class="predict"><b>Predict before you run:</b> Truth is 0, output is positive. Which way do weights move?</div>
+  <pre id="code-2">z = x @ w + b
+out = F.relu(z)
+loss = (out - 0.0)**2
+loss.backward()</pre>
+  <button class="copy-btn" data-copy="code-2">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Gradient signs follow input signs. Descent subtracts gradient, so output moves toward 0.</p>
+  <p class="small"><b>Checkpoint:</b> Why is grad w proportional to x?</p>
+  <button class="reveal-btn" data-reveal="answer-2">Reveal answer</button>
+  <div class="answer small" id="answer-2">Chain rule: blame at output times dy/dw, and dy/dw is x. Bigger input, more leverage, more blame.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="2"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-1">← Previous step</button>
+    <button class="primary" data-goto="step-3">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-3" data-step="3">
+  <div class="step-head"><p class="kicker">Step 3 of 14 · Chapter 1</p><span class="step-time">10 min</span></div>
+  <h3>Train an MLP on the ring</h3>
+  <p><b>Goal:</b> Train a real network and break it with width, learning rate and batch size.</p>
+  <div class="predict"><b>Predict before you run:</b> Can 2 hidden units wrap a ring? What does lr 5 do?</div>
+  <pre id="code-3">net = nn.Sequential(nn.Linear(2, hidden), nn.Tanh(), nn.Linear(hidden, 1))
+loss = F.binary_cross_entropy_with_logits(net(Xb).squeeze(1), yb)
+opt.zero_grad(); loss.backward(); opt.step()</pre>
+  <button class="copy-btn" data-copy="code-3">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Default run reaches 100 percent accuracy, loss about 0.006. Huge lr explodes; full batch is smooth but slow to progress.</p>
+  <p class="small"><b>Checkpoint:</b> Why does hidden width matter here?</p>
+  <button class="reveal-btn" data-reveal="answer-3">Reveal answer</button>
+  <div class="answer small" id="answer-3">Each hidden unit adds a bend. A ring needs bends on several sides; too few units cannot carve the boundary.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="3"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-2">← Previous step</button>
+    <button class="primary" data-goto="step-4">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-4" data-step="4">
+  <div class="step-head"><p class="kicker">Step 4 of 14 · Chapter 5</p><span class="step-time">3 min</span></div>
+  <h3>Loss is surprise</h3>
+  <p><b>Goal:</b> Compute cross-entropy and perplexity for confident and clueless predictions.</p>
+  <div class="predict"><b>Predict before you run:</b> Probability 0.01 on the true token: loss near 0.5, 2, or 5?</div>
+  <pre id="code-4">for p in [0.99, 0.5, 0.01, 1/32000]:
+    print(p, -torch.log(torch.tensor(p)).item(), 1/p)</pre>
+  <button class="copy-btn" data-copy="code-4">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Loss is minus log p. Uniform over 32000 tokens gives about 10.37, the starting point of training.</p>
+  <p class="small"><b>Checkpoint:</b> Perplexity 10 means what, plainly?</p>
+  <button class="reveal-btn" data-reveal="answer-4">Reveal answer</button>
+  <div class="answer small" id="answer-4">The model is as unsure as if choosing among 10 equally likely tokens.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="4"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-3">← Previous step</button>
+    <button class="primary" data-goto="step-5">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-5" data-step="5">
+  <div class="step-head"><p class="kicker">Step 5 of 14 · Chapter 2</p><span class="step-time">5 min</span></div>
+  <h3>Embeddings are a lookup</h3>
+  <p><b>Goal:</b> See nn.Embedding as a matrix whose rows are trained weights.</p>
+  <div class="predict"><b>Predict before you run:</b> Same token id twice: same vector or different?</div>
+  <pre id="code-5">emb = nn.Embedding(1000, 16)
+vecs = emb(torch.tensor([42, 7, 42, 900]))
+print(vecs.shape)</pre>
+  <button class="copy-btn" data-copy="code-5">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Shape (4, 16), rows 0 and 2 identical. Context comes later; the row is only the starting note.</p>
+  <p class="small"><b>Checkpoint:</b> Parameter count for vocab 128256, width 4096?</p>
+  <button class="reveal-btn" data-reveal="answer-5">Reveal answer</button>
+  <div class="answer small" id="answer-5">About 525 million, from V times d. Embedding tables are a real budget line.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="5"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-4">← Previous step</button>
+    <button class="primary" data-goto="step-6">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-6" data-step="6">
+  <div class="step-head"><p class="kicker">Step 6 of 14 · Chapter 3</p><span class="step-time">10 min</span></div>
+  <h3>Attention and multi-head shapes</h3>
+  <p><b>Goal:</b> Run Q, K, V, causal mask, then split into heads and merge back.</p>
+  <div class="predict"><b>Predict before you run:</b> Width 32, 4 heads: head dimension and Q shape?</div>
+  <pre id="code-6">scores = Q @ K.transpose(-2, -1) / d**0.5
+scores = scores.masked_fill(mask, float('-inf'))
+weights = F.softmax(scores, dim=-1)
+out = weights @ V</pre>
+  <button class="copy-btn" data-copy="code-6">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Score grid is T by T. Masked future weights are exactly 0. Heads are a reshape: (B, H, T, d/H).</p>
+  <p class="small"><b>Checkpoint:</b> Remove the mask. What model family do you get?</p>
+  <button class="reveal-btn" data-reveal="answer-6">Reveal answer</button>
+  <div class="answer small" id="answer-6">An encoder: every token sees the whole sequence, like BERT. Mask on, decoder, like GPT.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="6"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-5">← Previous step</button>
+    <button class="primary" data-goto="step-7">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-7" data-step="7">
+  <div class="step-head"><p class="kicker">Step 7 of 14 · Chapters 3 and 5</p><span class="step-time">10 min</span></div>
+  <h3>A tiny language model</h3>
+  <p><b>Goal:</b> Train embeddings, positions, attention, MLP and head end to end, then generate.</p>
+  <div class="predict"><b>Predict before you run:</b> Random loss for vocab 15 is about 2.71. Where does training land?</div>
+  <pre id="code-7">logits = model(xb)
+loss = F.cross_entropy(logits.view(-1, V), yb.view(-1))
+opt.zero_grad(); loss.backward(); opt.step()</pre>
+  <button class="copy-btn" data-copy="code-7">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Final loss about 0.08 and generation reproduces the sentence pattern. Memorization first, generalization needs data and scale.</p>
+  <p class="small"><b>Checkpoint:</b> Why shift targets by one?</p>
+  <button class="reveal-btn" data-reveal="answer-7">Reveal answer</button>
+  <div class="answer small" id="answer-7">Each position is trained to predict the next token. That single objective is the whole pretraining game.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="7"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-6">← Previous step</button>
+    <button class="primary" data-goto="step-8">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-8" data-step="8">
+  <div class="step-head"><p class="kicker">Step 8 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <h3>RMSNorm from scratch</h3>
+  <p><b>Goal:</b> Implement Root Mean Square Normalization and match nn.RMSNorm.</p>
+  <div class="predict"><b>Predict before you run:</b> RMSNorm of [3, 4]: bigger, smaller, same direction?</div>
+  <pre id="code-8">def rms_norm(x, eps=1e-6):
+    rms = x.pow(2).mean(dim=-1, keepdim=True).sqrt()
+    return x / (rms + eps)</pre>
+  <button class="copy-btn" data-copy="code-8">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> About [0.85, 1.13]. Direction kept, typical size near 1, scale invariant, not shift invariant.</p>
+  <p class="small"><b>Checkpoint:</b> Why no mean subtraction?</p>
+  <button class="reveal-btn" data-reveal="answer-8">Reveal answer</button>
+  <div class="answer small" id="answer-8">Scale control is the part that matters most; recentering is optional. Simpler and cheaper, works as well.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="8"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-7">← Previous step</button>
+    <button class="primary" data-goto="step-9">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-9" data-step="9">
+  <div class="step-head"><p class="kicker">Step 9 of 14 · Chapter 1</p><span class="step-time">7 min</span></div>
+  <h3>Residuals and gradient flow</h3>
+  <p><b>Goal:</b> Compare blame through 50 plain layers versus 50 residual layers.</p>
+  <div class="predict"><b>Predict before you run:</b> Each block shrinks gradient by 0.8. After 50 layers, how much is left?</div>
+  <pre id="code-9">h = h + 0.8 * torch.tanh(h)   # residual
+# plain version: h = 0.8 * torch.tanh(h)</pre>
+  <button class="copy-btn" data-copy="code-9">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Plain gradient norm collapses to about 0.00003. Residual keeps it alive, norm about 13 in this toy.</p>
+  <p class="small"><b>Checkpoint:</b> Derivative of y = x + F(x)?</p>
+  <button class="reveal-btn" data-reveal="answer-9">Reveal answer</button>
+  <div class="answer small" id="answer-9">1 + dF/dx. The direct 1 is the identity highway backprop always has.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="9"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-8">← Previous step</button>
+    <button class="primary" data-goto="step-10">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-10" data-step="10">
+  <div class="step-head"><p class="kicker">Step 10 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
+  <h3>Depth versus width, counted</h3>
+  <p><b>Goal:</b> Count parameters for wide-shallow versus narrow-deep MLPs.</p>
+  <div class="predict"><b>Predict before you run:</b> 1 by 64 or 4 by 16: which has more parameters?</div>
+  <pre id="code-10">dims = [8] + [width]*depth + [8]
+params = sum(a*b + b for a, b in zip(dims, dims[1:]))</pre>
+  <button class="copy-btn" data-copy="code-10">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Both are 1096 here. Same budget, different bet: parallel features versus composition.</p>
+  <p class="small"><b>Checkpoint:</b> Why does width cost quadratically?</p>
+  <button class="reveal-btn" data-reveal="answer-10">Reveal answer</button>
+  <div class="answer small" id="answer-10">A layer between width w and width w has w squared weights. Double width, roughly quadruple that matrix.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="10"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-9">← Previous step</button>
+    <button class="primary" data-goto="step-11">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-11" data-step="11">
+  <div class="step-head"><p class="kicker">Step 11 of 14 · Chapter 3</p><span class="step-time">7 min</span></div>
+  <h3>KV cache equivalence</h3>
+  <p><b>Goal:</b> Prove cached decode gives the same output as full forward.</p>
+  <div class="predict"><b>Predict before you run:</b> Will cached and full outputs match exactly, approximately, or not at all?</div>
+  <pre id="code-11">K_all = torch.cat([k_cache, k_new], dim=1)
+V_all = torch.cat([v_cache, v_new], dim=1)
+cached = F.scaled_dot_product_attention(q_new, K_all, V_all)</pre>
+  <button class="copy-btn" data-copy="code-11">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Max difference near zero, assert passes. Same answer, far less recompute per generated token.</p>
+  <p class="small"><b>Checkpoint:</b> What does the cache cost?</p>
+  <button class="reveal-btn" data-reveal="answer-11">Reveal answer</button>
+  <div class="answer small" id="answer-11">Memory: layers times KV heads times head dim times context times batch times bytes. Chapter 3 field marks count it.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="11"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-10">← Previous step</button>
+    <button class="primary" data-goto="step-12">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-12" data-step="12">
+  <div class="step-head"><p class="kicker">Step 12 of 14 · Chapter 3</p><span class="step-time">5 min</span></div>
+  <h3>Sampling: temperature and top-k</h3>
+  <p><b>Goal:</b> Reshape a distribution with temperature and restrict it with top-k.</p>
+  <div class="predict"><b>Predict before you run:</b> Temperature up: entropy up or down?</div>
+  <pre id="code-12">p = F.softmax(logits / temp, dim=-1)
+vals, idx = torch.topk(logits, k=2)</pre>
+  <button class="copy-btn" data-copy="code-12">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Entropy rises from 0.61 at temp 0.5 to 1.49 at temp 2. Top-2 samples only ever pick tokens 0 and 1.</p>
+  <p class="small"><b>Checkpoint:</b> Temperature near 0 gives what?</p>
+  <button class="reveal-btn" data-reveal="answer-12">Reveal answer</button>
+  <div class="answer small" id="answer-12">Greedy decoding: almost all probability on the argmax token. Deterministic, sometimes repetitive.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="12"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-11">← Previous step</button>
+    <button class="primary" data-goto="step-13">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-13" data-step="13">
+  <div class="step-head"><p class="kicker">Step 13 of 14 · Chapter 4</p><span class="step-time">7 min</span></div>
+  <h3>BPE merges</h3>
+  <p><b>Goal:</b> Run byte-pair encoding merges by hand on a tiny corpus.</p>
+  <div class="predict"><b>Predict before you run:</b> Which adjacent pair merges first?</div>
+  <pre id="code-13">pairs = Counter(zip(w, w[1:]) for w in words)
+best = pairs.most_common(1)[0]</pre>
+  <button class="copy-btn" data-copy="code-13">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Frequent chunks become single tokens step by step. Vocabulary is learned compression, not linguistics.</p>
+  <p class="small"><b>Checkpoint:</b> Why not pure characters or pure words?</p>
+  <button class="reveal-btn" data-reveal="answer-13">Reveal answer</button>
+  <div class="answer small" id="answer-13">Characters make sequences long; words make vocabulary huge and brittle. BPE balances sequence length against vocabulary size.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="13"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-12">← Previous step</button>
+    <button class="primary" data-goto="step-14">Next step →</button>
+  </div>
+ </section>
+
+ <section class="card step-card" id="step-14" data-step="14">
+  <div class="step-head"><p class="kicker">Step 14 of 14 · Chapter 6</p><span class="step-time">10 min</span></div>
+  <h3>Image patches and CLIP</h3>
+  <p><b>Goal:</b> Cut an image into patch tokens and compute a contrastive loss.</p>
+  <div class="predict"><b>Predict before you run:</b> 32 by 32 image, 8 by 8 patches: how many tokens?</div>
+  <pre id="code-14">patches = img.unfold(2, 8, 8).unfold(3, 8, 8)
+tokens = patches.permute(0,2,3,1,4,5).reshape(1, 16, 192)
+logits = img_vecs @ txt_vecs.T / 0.07</pre>
+  <button class="copy-btn" data-copy="code-14">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> 16 patch tokens of 192 numbers, projected to model width. Matching image-text pairs score highest; contrastive loss about 0.012 versus 1.386 random.</p>
+  <p class="small"><b>Checkpoint:</b> What does CLIP alignment buy?</p>
+  <button class="reveal-btn" data-reveal="answer-14">Reveal answer</button>
+  <div class="answer small" id="answer-14">A shared geometry where near means describes the same thing, enabling zero-shot classification by comparing text prompts.</div>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="14"> I ran this and can explain it</label>
+  <div class="lab-nav">
+    <button data-goto="step-13">← Previous step</button>
+    <button class="primary" data-goto="finish">Finish →</button>
+  </div>
+ </section>
+
+  <section class="card step-card" id="finish">
+    <p class="kicker">Finish</p>
+    <h3>Build it tiny, then build it bigger</h3>
+    <p class="small">You have touched every load-bearing idea in the guide with running code: autograd, descent, embeddings, attention, RMSNorm, residuals, KV cache, sampling, BPE, patches and CLIP alignment. Next builds: Karpathy micrograd, makemore and nanoGPT, then Raschka LLMs-from-scratch.</p>
+    <p><a class="deeplink" href="../../">← All chapters</a> <a class="deeplink" href="../">Notebook landing →</a></p>
+  </section>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='how-llms-lab-progress-v1';
+  var done={};
+  try{ done=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ done={}; }
+  var checks=document.querySelectorAll('.done-check');
+  function render(){
+    var n=0;
+    checks.forEach(function(c){
+      var on=!!done[c.dataset.step];
+      c.checked=on; if(on)n++;
+      document.getElementById('step-'+c.dataset.step).classList.toggle('done',on);
+    });
+    document.getElementById('progress-bar').style.width=(n/checks.length*100)+'%';
+    document.getElementById('progress-label').textContent=n+' of '+checks.length+' steps done';
+  }
+  checks.forEach(function(c){ c.addEventListener('change',function(){
+    done[c.dataset.step]=c.checked;
+    try{ localStorage.setItem(KEY,JSON.stringify(done)); }catch(e){}
+    render();
+  }); });
+  document.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.goto);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  }); });
+  document.querySelectorAll('[data-reveal]').forEach(function(b){ b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.reveal);
+    var on=el.classList.toggle('on');
+    b.textContent=on?'Hide answer':'Reveal answer';
+  }); });
+  document.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click',function(){
+    var text=document.getElementById(b.dataset.copy).textContent;
+    function ok(){ b.textContent='Copied'; setTimeout(function(){b.textContent='Copy snippet';},1500); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok,ok); } else ok();
+  }); });
+  render();
+})();
+</script>
+</body>
+</html>
