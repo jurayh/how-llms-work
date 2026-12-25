@@ -86,8 +86,13 @@ footer.nav .where{text-align:center;color:var(--muted);font-size:13.5px;font-wei
 .deep-explain h4{margin:0 0 6px;font-family:Georgia,serif;font-size:17px}
 .deep-explain p,.deep-explain li{color:var(--muted);font-size:14px;line-height:1.6}
 .deep-explain p{margin:0}.deep-explain ul{margin:0;padding-left:18px}
-.tablewrap{overflow-x:auto;margin-top:14px}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+.table-frame{position:relative;margin-top:14px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.tablewrap::-webkit-scrollbar{height:6px}
+.tablewrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.scroll-hint{display:none}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13.5px}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;box-shadow:6px 0 8px -6px rgba(0,0,0,.25)}
 th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;vertical-align:top}
 th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral)}
 td{color:var(--muted)}td b{color:var(--text)}
@@ -129,6 +134,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
  .resource-list a,.paper-list a{grid-template-columns:1fr;gap:4px}
  h1{font-size:clamp(42px,13vw,58px)}
  .bar{grid-template-columns:78px 1fr 56px}
+ .scroll-hint{display:block;margin:0 0 6px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700}
+ .table-frame::after{content:"";position:absolute;top:22px;right:0;bottom:8px;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--surface))}
+ table{min-width:580px;font-size:13px}
+ th,td{padding:9px 7px}
 }
 </style>
 </head>
@@ -342,7 +351,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <p class="kicker">Numbers</p>
 <h2 class="sec">Magnitudes to carry</h2>
 <div class="card">
-<div class="tablewrap"><table>
+<div class="table-frame"><p class="scroll-hint">Scroll sideways for the reading column &#8594;</p><div class="tablewrap"><table>
 <tr><th>Quantity</th><th>Typical value</th><th>Reading</th></tr>
 <tr><td><b>Uniform loss, 128k vocab</b></td><td>ln 128000 ≈ 11.76 nats</td><td>Perplexity 128,000. The starting line before any learning.</td></tr>
 <tr><td><b>Trained LM loss</b></td><td>About 1.5 to 2.5 nats per token</td><td>Perplexity roughly 4.5 to 12, tokenizer dependent. Lower on code and repetitive text, higher on open chat.</td></tr>
@@ -352,7 +361,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <tr><td><b>Eval standard error</b></td><td>p=0.6, n=100: about 4.9 points</td><td>95% interval near plus or minus 10 points. At n=10,000 it is about 1 point.</td></tr>
 <tr><td><b>Monte Carlo error</b></td><td>Scales as 1/sqrt(n)</td><td>100x the samples for 10x the precision. The universal tax on sampling.</td></tr>
 <tr><td><b>Sequence log prob</b></td><td>100 tokens at p=0.5: −69.3</td><td>Raw probability about 8e−31. Log space or nothing.</td></tr>
-</table></div>
+</table></div></div>
 <p class="small">Loss ranges are order-of-magnitude orientation across public models and corpora, not measurements of one model. Always ask which tokenizer and which text.</p>
 </div>
 </section>
@@ -364,7 +373,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="deepsec" id="distributions">
 <h3>Deep dive 1 · Distribution catalogue</h3>
 <p class="lead">Each family answers a shape of question. Support says what can happen, parameters set the shape, tails say how surprised to be by extremes.</p>
-<div class="card"><div class="tablewrap"><table>
+<div class="card"><div class="table-frame"><p class="scroll-hint">Scroll sideways for where LLMs meet it &#8594;</p><div class="tablewrap"><table>
 <tr><th>Family</th><th>Support and parameters</th><th>Mean and variance</th><th>Where LLMs meet it</th></tr>
 <tr><td><b>Categorical</b></td><td>One of K labels. Probabilities p₁…p_K summing to 1.</td><td>Mean needs numeric labels. Entropy is the summary.</td><td>The next-token distribution. Also router choices in mixture-of-experts, classification heads.</td></tr>
 <tr><td><b>Bernoulli</b></td><td>0 or 1. One parameter p.</td><td>Mean p, variance p(1−p).</td><td>Dropout masks, pass or fail eval items, binary rewards, Gumbel tricks.</td></tr>
@@ -376,7 +385,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <tr><td><b>Poisson</b></td><td>Counts 0,1,2,… Rate λ per interval.</td><td>Mean λ, variance λ.</td><td>Requests per second, rare token occurrences, count data with no fixed trial count.</td></tr>
 <tr><td><b>Beta</b></td><td>Probabilities in [0,1]. Shape α, β.</td><td>Mean α/(α+β). Concentration α+β is confidence.</td><td>Uncertainty over a pass rate. Posterior after successes and failures. Thompson sampling for bandits.</td></tr>
 <tr><td><b>Dirichlet</b></td><td>Probability vectors over K outcomes. Concentrations α₁…α_K.</td><td>Mean αᵢ/Σα. Larger total, tighter around the mean.</td><td>Uncertainty over a whole categorical: topic proportions, prior over next-token beliefs, smoothing counts.</td></tr>
-</table></div>
+</table></div></div>
 <p class="small">Beta and Dirichlet are distributions <b>over probabilities</b>. That second level is the Bayesian move: instead of one guessed p, keep a priced list of plausible p values, then update it with counts. Add successes to α, failures to β, and the posterior sharpens.</p></div>
 </div>
 

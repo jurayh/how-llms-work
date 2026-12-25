@@ -374,7 +374,13 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   .lab-nav button.primary { background:var(--coral); color:#fff; border-color:var(--coral); }
   .done-row { display:flex; gap:10px; align-items:center; margin-top:16px; font-weight:650; }
   .done-row input { width:20px; height:20px; accent-color:var(--teal); }
-  pre { overflow-x:auto; }
+  pre { overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  pre::-webkit-scrollbar { height:6px; }
+  pre::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+  .code-hint { display:none; }
+  @media (max-width:640px) {
+    .code-hint { display:block; margin:14px 0 -6px; text-align:right; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--coral); font-weight:700; }
+  }
   .build-map { margin:18px 0 4px; padding:18px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
   .build-map h2 { margin:0 0 4px; font-family:Georgia,serif; font-size:21px; font-weight:600; }
   .build-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:12px; }
@@ -427,6 +433,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <h3>Tensors: shape, dtype, device</h3>
   <p><b>Goal:</b> Create tensors and predict shapes through broadcasting, matmul, reshape, transpose and indexing. Meet the NumPy bridge and views versus copies.</p>
   <div class="predict"><b>Predict before you run:</b> x is (2, 3), bias is (3,). Shapes of x + bias and x @ bias?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-p1">x = torch.tensor([[1., 2., 3.], [4., 5., 6.]])
 bias = torch.tensor([10., 20., 30.])
 print((x + bias).shape)   # broadcasting
@@ -450,6 +457,7 @@ print(x.dtype, x.device, x[:, 1])</pre>
   <h3>Autograd and nn.Module</h3>
   <p><b>Goal:</b> Feel gradient accumulation, no_grad and inference_mode, then build a module and count its parameters.</p>
   <div class="predict"><b>Predict before you run:</b> Loss (w - 1) squared at w = 3. Gradient? What happens if backward runs twice?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-p2">w = torch.tensor([3.0], requires_grad=True)
 loss = (w - 1.0) ** 2
 loss.backward()
@@ -475,6 +483,7 @@ print(model(torch.randn(5, 4)).shape)</pre>
   <h3>Training loop, data, saving, debugging</h3>
   <p><b>Goal:</b> Run the five-line training loop, batch with DataLoader, save a state_dict, seed for reproducibility, pick a device, and read common errors.</p>
   <div class="predict"><b>Predict before you run:</b> In the loop, what breaks if zero_grad is deleted? If step comes before backward?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-p3">for xb, yb in loader:
     loss = loss_fn(model(xb), yb)
     opt.zero_grad()
@@ -501,6 +510,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"</pre>
   <h3>Distributions you can sample</h3>
   <p><b>Goal:</b> Use torch.distributions for the four shapes Chapter 0 leans on: categorical for next tokens, Bernoulli for yes or no, normal for continuous noise, Dirichlet for uncertainty over probabilities. Compare empirical counts with true probabilities.</p>
   <div class="predict"><b>Predict before you run:</b> Categorical probabilities 0.5, 0.3, 0.15, 0.05, sampled 10,000 times. Roughly how many of each? How close will the empirical mean of a normal be?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-m1">from torch.distributions import Categorical, Bernoulli, Normal, Dirichlet
 cat = Categorical(probs=torch.tensor([0.5, 0.3, 0.15, 0.05]))
 draws = cat.sample((10000,))
@@ -528,14 +538,18 @@ print(Dirichlet(torch.tensor([2., 5., 3.])).sample())  # sums to 1</pre>
   <h3>Sequences, temperature, surprise</h3>
   <p><b>Goal:</b> Sample a tiny sequence one token at a time (ancestral sampling), score it with summed log probs, reshape with temperature, and compute cross-entropy, perplexity and KL.</p>
   <div class="predict"><b>Predict before you run:</b> A 12-token sequence where each token had probability about 0.5: raw sequence probability near what? Total log prob near what?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-m2">logits = torch.tensor([2.0, 1.0, 0.0, -1.0])
 for temp in [0.5, 1.0, 2.0]:
     p = F.softmax(logits / temp, dim=-1)
-    print(temp, p, -(p * p.log()).sum())   # entropy rises with temp
-loss = F.cross_entropy(logits.unsqueeze(0), torch.tensor([0]))
+    entropy = -(p * p.log()).sum()
+    print(temp, p, entropy)  # rises with temp
+target = torch.tensor([0])
+loss = F.cross_entropy(logits.unsqueeze(0), target)
 print(loss, loss.exp())        # perplexity is exp(loss)
 q = F.softmax(torch.tensor([1.0, 1.0, 0.0, 0.0]), dim=-1)
-print(F.kl_div(q.log(), F.softmax(logits, -1), reduction="sum"))</pre>
+p = F.softmax(logits, dim=-1)
+print(F.kl_div(q.log(), p, reduction="sum"))</pre>
   <button class="copy-btn" data-copy="code-m2">Copy snippet</button>
   <p class="small" style="margin-top:14px"><b>What to notice:</b> Sequence probability is a product that underflows fast; log prob is a sum that stays tame. Temperature flattens or sharpens the same logits. Perplexity is just exp of the loss, an effective number of choices.</p>
   <p class="small"><b>Checkpoint:</b> Cross-entropy splits into entropy plus KL. Which part can training shrink?</p>
@@ -554,6 +568,7 @@ print(F.kl_div(q.log(), F.softmax(logits, -1), reduction="sum"))</pre>
   <h3>Gradients through chance</h3>
   <p><b>Goal:</b> See why a normal sample can carry gradients (rsample, the reparameterization trick) while a categorical sample cannot, and how the score-function estimator works around that.</p>
   <div class="predict"><b>Predict before you run:</b> mu starts at 0, loss is (sample - 2) squared. Which way does mu move, and can autograd even see through the sample?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-m3">mu = torch.tensor([0.0], requires_grad=True)
 x = Normal(mu, 0.5).rsample()      # mu + 0.5 * eps, gradient flows
 loss = (x - 2.0) ** 2
@@ -582,6 +597,7 @@ print(a, cat.log_prob(a))          # score function uses this instead</pre>
   <h3>Tensors and autograd</h3>
   <p><b>Goal:</b> Feel that a tensor remembers operations so gradients come free.</p>
   <div class="predict"><b>Predict before you run:</b> For y = x squared + 3x at x = 2, what is dy/dx?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-1">x = torch.tensor([2.0], requires_grad=True)
 y = x**2 + 3*x
 y.backward()
@@ -604,6 +620,7 @@ print(y.item(), x.grad.item())</pre>
   <h3>One neuron</h3>
   <p><b>Goal:</b> Build the rain neuron with raw tensors and take one manual descent step.</p>
   <div class="predict"><b>Predict before you run:</b> Truth is 0, output is positive. Which way do weights move?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-2">z = x @ w + b
 out = F.relu(z)
 loss = (out - 0.0)**2
@@ -626,6 +643,7 @@ loss.backward()</pre>
   <h3>Train an MLP on the ring</h3>
   <p><b>Goal:</b> Train a real network and break it with width, learning rate and batch size.</p>
   <div class="predict"><b>Predict before you run:</b> Can 2 hidden units wrap a ring? What does lr 5 do?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-3">net = nn.Sequential(nn.Linear(2, hidden), nn.Tanh(), nn.Linear(hidden, 1))
 loss = F.binary_cross_entropy_with_logits(net(Xb).squeeze(1), yb)
 opt.zero_grad(); loss.backward(); opt.step()</pre>
@@ -647,6 +665,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <h3>Loss is surprise</h3>
   <p><b>Goal:</b> Compute cross-entropy and perplexity for confident and clueless predictions.</p>
   <div class="predict"><b>Predict before you run:</b> Probability 0.01 on the true token: loss near 0.5, 2, or 5?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-4">for p in [0.99, 0.5, 0.01, 1/32000]:
     print(p, -torch.log(torch.tensor(p)).item(), 1/p)</pre>
   <button class="copy-btn" data-copy="code-4">Copy snippet</button>
@@ -667,6 +686,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <h3>Embeddings are a lookup</h3>
   <p><b>Goal:</b> See nn.Embedding as a matrix whose rows are trained weights.</p>
   <div class="predict"><b>Predict before you run:</b> Same token id twice: same vector or different?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-5">emb = nn.Embedding(1000, 16)
 vecs = emb(torch.tensor([42, 7, 42, 900]))
 print(vecs.shape)</pre>
@@ -688,6 +708,7 @@ print(vecs.shape)</pre>
   <h3>Attention and multi-head shapes</h3>
   <p><b>Goal:</b> Run Q, K, V, causal mask, then split into heads and merge back.</p>
   <div class="predict"><b>Predict before you run:</b> Width 32, 4 heads: head dimension and Q shape?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-6">scores = Q @ K.transpose(-2, -1) / d**0.5
 scores = scores.masked_fill(mask, float('-inf'))
 weights = F.softmax(scores, dim=-1)
@@ -710,6 +731,7 @@ out = weights @ V</pre>
   <h3>A tiny language model</h3>
   <p><b>Goal:</b> Train embeddings, positions, attention, MLP and head end to end, then generate.</p>
   <div class="predict"><b>Predict before you run:</b> Random loss for vocab 15 is about 2.71. Where does training land?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-7">logits = model(xb)
 loss = F.cross_entropy(logits.view(-1, V), yb.view(-1))
 opt.zero_grad(); loss.backward(); opt.step()</pre>
@@ -731,6 +753,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <h3>RMSNorm from scratch</h3>
   <p><b>Goal:</b> Implement Root Mean Square Normalization and match nn.RMSNorm.</p>
   <div class="predict"><b>Predict before you run:</b> RMSNorm of [3, 4]: bigger, smaller, same direction?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-8">def rms_norm(x, eps=1e-6):
     rms = x.pow(2).mean(dim=-1, keepdim=True).sqrt()
     return x / (rms + eps)</pre>
@@ -752,6 +775,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <h3>Residuals and gradient flow</h3>
   <p><b>Goal:</b> Compare blame through 50 plain layers versus 50 residual layers.</p>
   <div class="predict"><b>Predict before you run:</b> Each block shrinks gradient by 0.8. After 50 layers, how much is left?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-9">h = h + 0.8 * torch.tanh(h)   # residual
 # plain version: h = 0.8 * torch.tanh(h)</pre>
   <button class="copy-btn" data-copy="code-9">Copy snippet</button>
@@ -772,6 +796,7 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   <h3>Depth versus width, counted</h3>
   <p><b>Goal:</b> Count parameters for wide-shallow versus narrow-deep MLPs.</p>
   <div class="predict"><b>Predict before you run:</b> 1 by 64 or 4 by 16: which has more parameters?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-10">dims = [8] + [width]*depth + [8]
 params = sum(a*b + b for a, b in zip(dims, dims[1:]))</pre>
   <button class="copy-btn" data-copy="code-10">Copy snippet</button>
@@ -792,6 +817,7 @@ params = sum(a*b + b for a, b in zip(dims, dims[1:]))</pre>
   <h3>KV cache equivalence</h3>
   <p><b>Goal:</b> Prove cached decode gives the same output as full forward.</p>
   <div class="predict"><b>Predict before you run:</b> Will cached and full outputs match exactly, approximately, or not at all?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-11">K_all = torch.cat([k_cache, k_new], dim=1)
 V_all = torch.cat([v_cache, v_new], dim=1)
 cached = F.scaled_dot_product_attention(q_new, K_all, V_all)</pre>
@@ -813,6 +839,7 @@ cached = F.scaled_dot_product_attention(q_new, K_all, V_all)</pre>
   <h3>Sampling: temperature and top-k</h3>
   <p><b>Goal:</b> Reshape a distribution with temperature and restrict it with top-k.</p>
   <div class="predict"><b>Predict before you run:</b> Temperature up: entropy up or down?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-12">p = F.softmax(logits / temp, dim=-1)
 vals, idx = torch.topk(logits, k=2)</pre>
   <button class="copy-btn" data-copy="code-12">Copy snippet</button>
@@ -833,6 +860,7 @@ vals, idx = torch.topk(logits, k=2)</pre>
   <h3>BPE merges</h3>
   <p><b>Goal:</b> Run byte-pair encoding merges by hand on a tiny corpus.</p>
   <div class="predict"><b>Predict before you run:</b> Which adjacent pair merges first?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-13">pairs = Counter(zip(w, w[1:]) for w in words)
 best = pairs.most_common(1)[0]</pre>
   <button class="copy-btn" data-copy="code-13">Copy snippet</button>
@@ -853,6 +881,7 @@ best = pairs.most_common(1)[0]</pre>
   <h3>Image patches and CLIP</h3>
   <p><b>Goal:</b> Cut an image into patch tokens and compute a contrastive loss.</p>
   <div class="predict"><b>Predict before you run:</b> 32 by 32 image, 8 by 8 patches: how many tokens?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
   <pre id="code-14">patches = img.unfold(2, 8, 8).unfold(3, 8, 8)
 tokens = patches.permute(0,2,3,1,4,5).reshape(1, 16, 192)
 logits = img_vecs @ txt_vecs.T / 0.07</pre>
