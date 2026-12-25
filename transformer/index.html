@@ -716,7 +716,7 @@
       <h3>Notation, in plain words first</h3>
       <p class="small">Every formula below is built from these letters. Read the words, then the symbol. Typical values are Llama 3.1 8B.</p>
       <div class="shapes">
-        <div class="row"><b>Batch</b><div><code>B</code><span>How many sequences run side by side. Serving batch 32 means 32 users share one forward pass.</span></div></div>
+        <div class="row"><b>Batch</b><div><code>B</code><span>How many sequences run side by side. Training: B sequences feed one optimizer step, often split into microbatches whose gradients accumulate, so one step sees about B × T tokens. Inference: B sequences are served together; prefill processes many prompt tokens at once, then decode adds one token per sequence per step. Bigger B raises throughput and GPU use, but each user may wait longer, so it trades latency for total output. Example: B = 4, T = 8,192 means 4 sequences of 8,192 tokens, about 32,768 token positions in training or prefill, then 4 new tokens per decode step.</span></div></div>
         <div class="row"><b>Tokens</b><div><code>T</code><span>Sequence length: tokens in the context so far. T = 32,768 is a 32k context.</span></div></div>
         <div class="row"><b>Width</b><div><code>d, also d_model</code><span>How many numbers describe each token at each layer. A token is a vector of length d, and every layer reads and updates those d numbers. Llama 8B: d = 4,096, meaning 4,096 numbers per token, not 4,096 tokens. Only after that: picture those numbers as the token’s running note.</span></div></div>
         <div class="row"><b>Layers</b><div><code>L</code><span>How many blocks stack. Llama 8B: L = 32 rounds of communicate, compute, repeat.</span></div></div>
