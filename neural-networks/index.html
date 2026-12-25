@@ -836,6 +836,31 @@
       </div>
     </section>
 
+
+    <section class="deepsec" id="residuals">
+      <p class="kicker">Deep dive 8 · Residual connections</p>
+      <h3>Do not replace the note. Add a correction.</h3>
+      <p class="lead">A residual connection lets a block output its input plus a learned correction. The correction is the residual: what still needs to be added to the current representation.</p>
+      <div class="card">
+        <div class="formula">plain block: &nbsp; y = F(x)<br>residual block: &nbsp; y = x + F(x)</div>
+        <p class="small">If the block has nothing useful to add, it can learn F(x) near zero and pass x through unchanged. A plain block must learn the whole identity mapping through its weights and bends, which sounds easy and turns out to be surprisingly hard in deep stacks.</p>
+      </div>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>The degradation problem</b><div><code>deeper plain nets got worse</code><span>Before ResNet, adding layers could raise training error, not just test error. The network was not overfitting. It was failing to optimize a function that should have included the shallower network as a special case.</span></div></div>
+        <div class="row"><b>Identity is free</b><div><code>F(x) = 0 gives y = x</code><span>Extra depth starts as a no-op and earns its place by learning useful corrections. Depth becomes optional capacity instead of a mandatory obstacle course.</span></div></div>
+        <div class="row"><b>Gradient highway</b><div><code>dy/dx = 1 + dF/dx</code><span>Backprop through the addition always has the direct 1 path. Even when the block branch shrinks blame, the identity branch carries it to earlier layers.</span></div></div>
+        <div class="row"><b>Many paths</b><div><code>short and long routes coexist</code><span>A deep residual network behaves partly like an ensemble of shallower paths. Gradients and information need not survive every block in sequence.</span></div></div>
+        <div class="row"><b>Residual stream</b><div><code>x ← x + update, repeated</code><span>In a Transformer, each token keeps one running vector. Attention writes a communication update, the MLP writes a computation update, and the next block reads the accumulated note.</span></div></div>
+        <div class="row"><b>Shape constraint</b><div><code>update must match x</code><span>You can only add vectors of the same width. That is why Transformer blocks preserve model width d even when their internal MLP expands much wider.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Editing, not rewriting</h4><p>Imagine revising a draft. A plain block must produce the whole next draft from scratch. A residual block writes margin notes: keep the draft, add these corrections. Small useful edits are easier to learn than full rewrites at every layer.</p></div>
+        <div class="panel"><h4>Why the stream can grow</h4><p>Dozens of updates accumulate in the same vector, so magnitude can drift upward with depth. Pre-norm RMSNorm lets each block read a stabilized copy while preserving the identity path, and final norm prepares the stream for the output head.</p></div>
+        <div class="panel"><h4>What residuals do not fix</h4><p>They do not guarantee good features, prevent overfitting, or make arbitrary depth free. Updates can interfere, dominate the stream, or write in directions later blocks cannot use. They make depth trainable, not automatically wise.</p></div>
+        <div class="panel"><h4>Rule of thumb</h4><p><b>Residuals turn depth from replacement into accumulation.</b> Each block proposes a correction; the stream remembers everything not yet overwritten, because nothing is overwritten at all.</p></div>
+      </div>
+    </section>
+
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
