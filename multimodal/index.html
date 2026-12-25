@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6: Multimodal · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 6: how images, audio and video become tokens, CLIP alignment, vision-language models, diffusion generation and grounding.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:126px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(4,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(8,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(4,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../">Home</a>
+  <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
+  <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
+  <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
+  <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
+  <a href="../training/"><span class="nav-num">05</span>Training</a>
+  <a href="../multimodal/" aria-current="page"><span class="nav-num">06</span>Multimodal</a>
+  <a href="../notebooks/">Notebook</a>
+  </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 6</span><span class="sep">/</span><span class="here">Multimodal</span><span class="sep">·</span><a href="../notebooks/">Companion: Notebook →</a></nav>
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 06 · Multimodal</span></div>
+    <h1>The world becomes <em>tokens.</em></h1>
+    <p class="sub">Chapters 1 to 5 built a machine that reads symbols. But the world arrives as light, sound and motion, not text. Multimodal models solve one problem three ways: turn every sense into vectors the same machinery can compose, then teach those vectors to mean the same thing.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Sense</b></div>
+      <div class="m2"><small>II</small><b>Tokenize</b></div>
+      <div class="m3"><small>III</small><b>Align</b></div>
+    </div>
+  </header>
+
+  <section class="chapter-map" aria-label="Chapter map">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 6 of 6</span></div>
+    <p class="chapter-map-intro">Start with the tour: senses, image patches, sound and video, alignment, fusion, generation. Then turn the knobs in the lab, see the history and the token bills, and use the appendix for fusion patterns, encoders, codecs and failure modes.</p>
+    <nav class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: senses, patches, sound, alignment, fusion, generation</span></span><span class="route-arrow">↓</span></a>
+      <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Multimodal lab</b><span>Patch an image, then match captions with CLIP-style geometry</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>LeNet to native multimodal models</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Visual tokens, audio rates, video budgets, KV cost</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Fusion patterns, encoders, codecs, contrastive math, grounding</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Blogs, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
+    </nav>
+  </section>
+
+  <div id="tour"></div>
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · The problem</p>
+    <h2>Signals are not symbols</h2>
+    <p class="lead">Text comes pre-chopped into tokens. An image is a grid of intensities, audio is a wiggle over time, video is both at once. None of them has natural word boundaries. Tap a sense:</p>
+    <div class="card">
+      <div class="seg teal" id="senseg">
+        <button data-action="sense" data-val="image">Image</button>
+        <button data-action="sense" data-val="audio">Audio</button>
+        <button data-action="sense" data-val="video">Video</button>
+        <button data-action="sense" data-val="text">Text</button>
+      </div>
+      <div id="senseview"></div>
+    </div>
+    <div class="takeaway">Every modality needs a front end that turns a signal into a sequence of vectors. <b>After that, it is all embeddings and attention, the machinery you already know.</b></div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · Images</p>
+    <h2>Cut the picture into patches</h2>
+    <p class="lead">A Vision Transformer (ViT) does the simplest possible thing: cut the image into a grid of square patches, flatten each patch, project it to a vector, add position, and run a Transformer. Each patch is a visual word.</p>
+    <div class="card">
+      <div class="patchwrap">
+        <div>
+          <div class="patchgrid" id="tourpatch" aria-label="Image divided into patches"></div>
+          <p class="small" style="text-align:center">224 × 224 image, 16 × 16 patches</p>
+        </div>
+        <div>
+          <div class="formula">224 / 16 = 14 → 14 × 14 = 196 patch tokens</div>
+          <p class="small">Each patch holds 16 × 16 × 3 = 768 pixel values. One learned projection turns them into a single d-dimensional vector, exactly like an embedding lookup, except the vector is computed from pixels instead of selected from a table.</p>
+          <p class="small">The older answer is the convolutional network (CNN): small filters slide across the image, sharing weights everywhere, building edges into textures into parts into objects. CNNs assume locality. ViTs assume almost nothing and learn locality from data, which is why they were hungry at first and dominant at scale.</p>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">A patch is a token whose embedding is computed, not looked up. <b>Resolution is context length for eyes.</b></div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · Sound and motion</p>
+    <h2>Time is the sequence</h2>
+    <p class="lead">Audio and video already have an order: time. The job is compression. Raw audio at 16,000 samples per second is far too long to attend over, so models first turn it into frames, then into tokens.</p>
+    <div class="card">
+      <div class="seg" id="timeg">
+        <button data-action="timemode" data-val="wave">Waveform</button>
+        <button data-action="timemode" data-val="spec">Spectrogram</button>
+        <button data-action="timemode" data-val="codec">Codec tokens</button>
+        <button data-action="timemode" data-val="video">Video</button>
+      </div>
+      <div id="timeview"></div>
+    </div>
+    <div class="takeaway">Whisper listens with a spectrogram and an encoder. Codec models speak in learned audio tokens. <b>Video is images times frames, which is why its token bill explodes.</b></div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · Alignment</p>
+    <h2>Teach the senses one geometry</h2>
+    <p class="lead">Chapter 2 put words in a shared space. CLIP does the same across senses: an image encoder and a text encoder are trained so matching pairs land near each other and mismatched pairs land apart. The training signal is just pairs scraped from the web.</p>
+    <div class="card">
+      <p class="small" style="margin-top:0">Four images, four captions. Each cell is a cosine similarity, computed live from hand-set toy vectors. Training pushes the diagonal up and everything else down. Tap a cell to inspect a pair.</p>
+      <div class="clipmat" id="clipmat"></div>
+      <p class="small" id="clipnote"></p>
+      <p class="small">That one trick buys zero-shot classification: to ask “is this a dog or a chart?”, embed both phrases and see which lands closer to the image. No labels, no retraining. The catch is that CLIP learns what captions mention, which is not always what is in the picture.</p>
+    </div>
+    <div class="takeaway">Alignment is embeddings with a second sense. <b>Contrastive learning makes “near” mean “describes the same thing”.</b></div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Fusion</p>
+    <h2>The canonical vision-language model</h2>
+    <p class="lead">Most vision-language models (VLMs) you can download share one skeleton. A vision encoder turns patches into vectors, a small projector translates them into the language model’s embedding space, and the LLM reads image tokens and text tokens in one sequence. Tap each block:</p>
+    <div class="card">
+      <div class="seg teal" id="vlmseg">
+        <button data-action="vlmmode" data-val="projector">Encoder + projector + LLM</button>
+        <button data-action="vlmmode" data-val="native">Native unified</button>
+      </div>
+      <div class="vlm" id="vlmview"></div>
+      <div class="partdetail" id="vlmdetail"></div>
+      <p class="small">This is the LLaVA recipe, and with variations it powers most open VLMs: freeze or lightly tune the vision encoder, train the projector on image-text pairs, then instruction-tune the whole stack. The LLM never sees pixels. It sees a few hundred extra “words” written in its own embedding language.</p>
+    </div>
+    <div class="takeaway">Fusion is mostly translation. <b>The projector teaches vision to speak embedding.</b></div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · Generation and grounding</p>
+    <h2>Making pictures, and pointing at them</h2>
+    <p class="lead">Understanding is only half the job. Models also generate images and audio, and they must ground words in the right region of a picture. Two generation styles dominate:</p>
+    <div class="card">
+      <div class="seg" id="genseg">
+        <button data-action="genmode" data-val="diffusion">Diffusion / flow</button>
+        <button data-action="genmode" data-val="ar">Autoregressive tokens</button>
+      </div>
+      <div id="genview"></div>
+    </div>
+    <div class="card">
+      <h3>Grounding: where models still stumble</h3>
+      <p class="small">Reading a chart, counting objects, following “the cup left of the book”, transcribing small print: these need fine spatial detail that patch grids and caption training often wash out. When the visual evidence is weak, the language prior fills the gap and the model confidently describes objects that are not there. That is multimodal hallucination, and it is why higher resolution, region tokens and grounded training data matter more than another billion parameters.</p>
+    </div>
+    <div class="takeaway">Generation asks “what should this look like?”. Grounding asks “where exactly is it?”. <b>The second question is still the harder one.</b></div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <section class="deep" id="lab">
+    <p class="kicker">Hands on</p>
+    <h2>Multimodal lab</h2>
+    <p class="intro">Two knobs that run real arithmetic. First, patch an image and watch the token bill move. Then match captions to images with CLIP-style cosine geometry.</p>
+
+    <div class="deepsec">
+      <h3>1 · The image patcher</h3>
+      <p class="lead">Resolution buys detail and costs context. Patch size trades the same coin from the other side. Move both and watch what the model pays.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Image resolution (square)</span><span id="reslabel"></span></div>
+        <input type="range" id="resslider" min="0" max="4" step="1" aria-label="Image resolution">
+        <div class="sliderlab"><span>Patch size</span><span id="patchlabel"></span></div>
+        <input type="range" id="patchslider" min="0" max="2" step="1" aria-label="Patch size">
+        <div class="patchwrap" style="margin-top:10px">
+          <div class="patchgrid" id="labpatch" aria-label="Patch grid preview"></div>
+          <div>
+            <div class="stats" id="patchstats" style="margin-top:0"></div>
+            <p class="small" id="patchnote"></p>
+          </div>
+        </div>
+        <p class="small">What to notice: doubling resolution quadruples tokens, because area grows as the square. Attention pairs grow as tokens squared, so one big image can cost as much attention as a long document. Real systems fight back with tiling, pooling, resamplers and token merging, all ways to spend tokens only where detail lives.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>2 · The CLIP matching lab</h3>
+      <p class="lead">Pick an image. The lab embeds four candidate captions as hand-set toy vectors, computes real cosine similarities, and turns them into probabilities with a temperature you control. This is exactly how zero-shot classification works, at toy scale.</p>
+      <div class="card">
+        <div class="chips" id="clipchips"></div>
+        <div class="bars" id="clipbars"></div>
+        <div class="sliderlab" style="margin-top:16px"><span>Temperature (lower is sharper)</span><span id="templabel"></span></div>
+        <input type="range" id="tempslider" min="0" max="4" step="1" aria-label="Softmax temperature">
+        <p class="small" id="clipnote2"></p>
+        <p class="small">Vectors here are hand-set illustrations, labelled as such. The cosine and softmax arithmetic is real. In a trained CLIP model the vectors are hundreds of dimensions and learned from hundreds of millions of pairs, but the geometry lesson is the same: meaning becomes direction, and classification becomes nearest neighbour.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>From digit readers to native senses</h2>
+    <p class="intro">Vision learned the deep-learning recipe first, then language borrowed it back. The full eighty-year line lives on the <a href="../#timescale" style="color:var(--coral);font-weight:700">home-page timescale</a>.</p>
+    <div class="card">
+      <div id="histview"></div>
+      <div class="btnrow">
+        <button class="btn" data-action="histprev" id="histprev">← Earlier</button>
+        <button class="btn" data-action="histnext" id="histnext">Later →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>The modality token bill</h2>
+    <p class="intro">Every sense pays rent in the same currency: tokens in context, and KV cache behind them. Mix a prompt and see the bill. Assumptions are stated under the calculator.</p>
+    <div class="card">
+      <div class="sliderlab"><span>Images in the prompt</span><span id="nimglabel"></span></div>
+      <input type="range" id="nimgslider" min="0" max="4" step="1" aria-label="Number of images">
+      <div class="sliderlab"><span>Audio length</span><span id="naudlabel"></span></div>
+      <input type="range" id="naudslider" min="0" max="4" step="1" aria-label="Audio minutes">
+      <div class="sliderlab"><span>Video length at 1 frame per second</span><span id="nvidlabel"></span></div>
+      <input type="range" id="nvidslider" min="0" max="4" step="1" aria-label="Video seconds">
+      <div class="stats" id="budgetstats"></div>
+      <p class="small" id="budgetnote"></p>
+      <p class="small">Assumptions: one image costs 576 visual tokens (a 336 × 336 image in 14 × 14 patches, a common VLM setting), audio costs 50 tokens per second after spectrogram downsampling, video costs 576 tokens per sampled frame. KV cache uses the Chapter 3 Llama-like rate of 128 KiB per token at bf16. Real systems compress, pool and sample; the shape of the bill is what matters.</p>
+    </div>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>Patch count</b><div><code>(H / p) × (W / p)</code><span>336 × 336 with p = 14 gives 24 × 24 = 576 tokens. Halve the patch size and tokens quadruple.</span></div></div>
+      <div class="row"><b>Patch embedding</b><div><code>p² × 3 × d parameters</code><span>16 × 16 × 3 × 768 is about 590k parameters for a ViT-Base style projection. Tiny next to the Transformer behind it.</span></div></div>
+      <div class="row"><b>Raw pixels</b><div><code>1024 × 1024 × 3 ≈ 3.1M numbers</code><span>Patching at 14 × 14 turns that into about 5,300 tokens before any compression. The front end is a compressor first, a perceiver second.</span></div></div>
+      <div class="row"><b>Audio rate</b><div><code>16,000 samples/s → 100 mel frames/s → ~50 tokens/s</code><span>Whisper-style front ends cut the rate by about 320× before attention starts. Codec tokenizers land in a similar range, tens of steps per second.</span></div></div>
+      <div class="row"><b>Video rate</b><div><code>576 tokens/frame × fps × seconds</code><span>One minute at 1 fps is about 34,560 tokens. At 8 fps it is about 276k, more than most context windows. Sampling and pooling are not optional.</span></div></div>
+      <div class="row"><b>KV rent</b><div><code>tokens × 128 KiB</code><span>One 576-token image holds about 72 MiB of KV cache in a Llama-3.1-8B-shaped model. Ten images, most of a gigabyte, before a word of text.</span></div></div>
+    </div></div>
+    <div class="takeaway">Text is cheap, images are rent, video is a mortgage. <b>Multimodal design is mostly deciding where detail is worth its tokens.</b></div>
+  </section>
+
+  <section class="deep" id="deep">
+    <p class="kicker">Appendix · The deep dive</p>
+    <h2>How the senses actually join</h2>
+    <p class="intro">Six deep dives: fusion patterns, vision encoders, audio tokenizers, contrastive math, generation, and grounding failure modes.</p>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 1 · Fusion patterns</p>
+      <h3>Five ways to join the senses</h3>
+      <p class="lead">Where modalities meet decides what the model can learn and what it costs. Switch patterns and compare:</p>
+      <div class="card">
+        <div class="seg teal" id="fusionseg">
+          <button data-action="fusion" data-val="projector">Projector</button>
+          <button data-action="fusion" data-val="cross">Cross-attention</button>
+          <button data-action="fusion" data-val="early">Early / unified</button>
+          <button data-action="fusion" data-val="late">Late</button>
+          <button data-action="fusion" data-val="resampler">Resampler</button>
+        </div>
+        <div id="fusionview"></div>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>The tradeoff in one line</h4><p>Earlier fusion lets senses interact deeply but forces joint training on paired data. Later fusion reuses frozen experts but can only combine conclusions, not evidence.</p></div>
+        <div class="panel"><h4>Why projectors won the open ecosystem</h4><p>A projector is tiny, trains fast, and lets a strong frozen LLM keep its language skill. The cost is a bottleneck: everything the LLM knows about the image must fit in the projected tokens.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 2 · Vision encoders</p>
+      <h3>CNN locality versus ViT freedom</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>CNN</b><div><code>shared local filters, hierarchy by pooling</code><span>Built-in priors: locality and translation sharing. Data-efficient, strong at fine detail, but global context arrives slowly through layers.</span></div></div>
+        <div class="row"><b>ViT</b><div><code>patches + attention from layer one</code><span>Any patch can attend to any other immediately. Weak priors, so it needs more data or pretraining, then scales beautifully.</span></div></div>
+        <div class="row"><b>Hybrid</b><div><code>conv stem, then attention</code><span>Many production encoders mix both: convolutions for cheap local detail, attention for global reasoning.</span></div></div>
+        <div class="row"><b>Resolution</b><div><code>detail lives in tokens</code><span>OCR, charts and small objects need many tokens or tiling. Pooling to fewer tokens saves context and quietly deletes small print.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Inductive bias, again</h4><p>This is the Principles Atlas in costume. A CNN bets that nearby pixels matter most and patterns repeat across positions. A ViT bets that data will teach those facts. Scale decides which bet pays.</p></div>
+        <div class="panel"><h4>Position for patches</h4><p>Patches need 2D position information, learned or rotary. Without it the model sees a bag of tiles. With it, “above” and “left of” become computable, though grounding still has to be learned from data.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 3 · Audio tokenizers</p>
+      <h3>From waveform to words, and back</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Spectrogram</b><div><code>mel frames, ~100/s</code><span>Whisper-style: log-mel spectrogram, convolutional downsampling, Transformer encoder, text decoder. Robust recognition, no audio generation.</span></div></div>
+        <div class="row"><b>Codec tokens</b><div><code>learned codes, tens of steps/s</code><span>Neural codecs (SoundStream, EnCodec) compress audio into discrete codes with residual vector quantization: several codebooks per step, coarse to fine.</span></div></div>
+        <div class="row"><b>Semantic tokens</b><div><code>clustered speech features</code><span>Self-supervised speech models give units closer to phonemes than acoustics. Good for language modelling over speech.</span></div></div>
+        <div class="row"><b>Streaming</b><div><code>latency is a budget</code><span>Live conversation needs partial results fast. Chunked encoders and small lookahead trade accuracy for responsiveness.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Why two token types exist</h4><p>Recognition wants meaning and can discard voice timbre. Generation wants timbre and must keep it. Codec tokens keep enough detail to resynthesize a voice; semantic tokens keep enough to reason about words.</p></div>
+        <div class="panel"><h4>The RVQ idea</h4><p>Residual vector quantization is successive approximation: the first codebook picks a rough vector, the next encodes the leftover error, and so on. More codebooks, better fidelity, more tokens per step.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 4 · Contrastive math</p>
+      <h3>InfoNCE: the CLIP objective</h3>
+      <div class="card">
+        <div class="formula">loss = −log [ exp(sim(image, caption) / τ) / Σ exp(sim(image, captionᵢ) / τ) ]</div>
+        <p class="small">For each image in a batch, the true caption must outscore every other caption in the batch, and symmetrically for each caption. The other pairs are free negatives, which is why CLIP loves huge batches: more negatives, harder task, sharper geometry. Temperature τ controls how harshly near-misses are punished. It is learned, and it settles low, around 0.01 in the original model, making the softmax very sharp.</p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>What contrastive learning cannot see</h4><p>Captions mention salient things, not counts, positions or negations. “No people” and “people” embed similarly. The objective aligns topics better than facts, which shows up later as grounding weakness.</p></div>
+        <div class="panel"><h4>Batch size is data</h4><p>With batch 32, each image beats 31 impostors. With batch 32,768, it beats a small city. Negative quality is a scaling axis, paid in memory and synchronization.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 5 · Generation</p>
+      <h3>Diffusion, flow and token prediction</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Diffusion</b><div><code>denoise step by step</code><span>Learn to remove noise at every level. Generation starts from pure noise and refines. Usually in a compressed latent space, conditioned on text embeddings.</span></div></div>
+        <div class="row"><b>Flow matching</b><div><code>learn the velocity field</code><span>A cleaner formulation of the same transport idea: straight paths from noise to data, often fewer steps.</span></div></div>
+        <div class="row"><b>Autoregressive</b><div><code>next visual token</code><span>Quantize the image into discrete tokens and predict them like text. One objective for every modality, at the cost of a lossy tokenizer.</span></div></div>
+        <div class="row"><b>Guidance</b><div><code>steer toward the prompt</code><span>Classifier-free guidance extrapolates between unconditional and conditional predictions. More guidance, more prompt adherence, less diversity.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Why latent space matters</h4><p>Diffusing in pixels is wasteful. A learned autoencoder compresses the image by roughly 8× per side, diffusion works in that latent grid, and a decoder paints the result. Compression is the same token-bill lesson.</p></div>
+        <div class="panel"><h4>The unified bet</h4><p>Native multimodal models tokenize everything and train one Transformer on the mixture. Understanding and generation share weights. The open question is whether discrete tokens lose detail that diffusion keeps.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Deep dive 6 · Grounding and failure</p>
+      <h3>When the eyes and the mouth disagree</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Hallucination</b><div><code>language prior beats weak vision</code><span>Ask about an absent object and many VLMs answer as if it were there. The text side is fluent; the visual evidence was never checked.</span></div></div>
+        <div class="row"><b>Counting</b><div><code>patches blur individuals</code><span>Attention pools regions; exact counts need individuation that caption training rarely rewards.</span></div></div>
+        <div class="row"><b>OCR and charts</b><div><code>small print needs tokens</code><span>Resolution, tiling and document training decide whether numbers are read or invented.</span></div></div>
+        <div class="row"><b>Spatial words</b><div><code>left of, behind, between</code><span>Relations need grounded region representations, not just global image vibes.</span></div></div>
+        <div class="row"><b>Fixes</b><div><code>grounded data, region tokens, verification</code><span>Box-supervised training, higher resolution, crop-and-zoom tools, and evals that probe absent objects all help.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Rule of thumb</h4><p>Trust a VLM most on gist, least on exact counts, small text and absent-object questions. Ask it to point, crop or quote the region, and treat fluency as no evidence at all.</p></div>
+        <div class="panel"><h4>The bridge back</h4><p>Multimodal failure is Chapter 5 failure with extra senses: the objective rewarded plausible captions, so the model learned plausible captions. Change the data and the objective, and the behaviour follows.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> for intuition and tools. <b>Landmark papers</b> for the primary sources, in historical order.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://openai.com/index/clip/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">CLIP: Connecting Text and Images ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The original announcement: contrastive pretraining, zero-shot transfer, and honest failure cases.</span></span></a>
+      <a href="https://magazine.sebastianraschka.com/p/understanding-multimodal-llms" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">Understanding Multimodal LLMs ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">A clear taxonomy of how vision encoders, projectors and language models are combined.</span></span></a>
+      <a href="https://jalammar.github.io/illustrated-stable-diffusion/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">The Illustrated Stable Diffusion ↗</span><span class="resource-source">Jay Alammar</span><span class="resource-why">Latent diffusion, text conditioning and guidance, diagram by diagram.</span></span></a>
+      <a href="https://github.com/openai/whisper" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">Whisper ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">Run a production speech recognizer and read how little code the front end needs.</span></span></a>
+      <a href="https://github.com/haotian-liu/LLaVA" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">LLaVA ↗</span><span class="resource-source">Haotian Liu et al.</span><span class="resource-why">The encoder plus projector plus LLM recipe, with training stages you can inspect.</span></span></a>
+      <a href="https://huggingface.co/blog/vision_language_pretraining" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">Vision Language Models Explained ↗</span><span class="resource-source">Hugging Face</span><span class="resource-why">A survey of VLM architectures and pretraining objectives with diagrams.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <div class="paper-list">
+      <a href="https://kamikoliu.github.io/article/Caffe-LeNet/LeNet.pdf" target="_blank" rel="noopener"><span class="paper-year">1998</span><span><span class="paper-title">Gradient-Based Learning Applied to Document Recognition ↗</span><span class="paper-authors">LeCun, Bottou, Bengio and Haffner</span><span class="paper-why">LeNet: convolution, pooling and end-to-end learning read handwritten digits in production.</span><span class="paper-read"><b>How to read it:</b> Read the LeNet-5 architecture and the case for learned features.</span></span></a>
+      <a href="http://www.cs.toronto.edu/~fritz/absps/imagenet.pdf" target="_blank" rel="noopener"><span class="paper-year">2012</span><span><span class="paper-title">ImageNet Classification with Deep Convolutional Neural Networks ↗</span><span class="paper-authors">Krizhevsky, Sutskever and Hinton</span><span class="paper-why">AlexNet proved deep CNNs plus GPUs plus data crush hand-designed vision.</span><span class="paper-read"><b>How to read it:</b> Read the architecture, ReLU and dropout sections.</span></span></a>
+      <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Deep Residual Learning for Image Recognition ↗</span><span class="paper-authors">He et al.</span><span class="paper-why">Residual connections made hundred-layer vision networks trainable. The Transformer inherits the trick.</span><span class="paper-read"><b>How to read it:</b> Read the degradation problem and residual formulation.</span></span></a>
+      <a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Denoising Diffusion Probabilistic Models ↗</span><span class="paper-authors">Ho, Jain and Abbeel</span><span class="paper-why">Diffusion generation became practical: learn to denoise, then sample by refining noise.</span><span class="paper-read"><b>How to read it:</b> Read the forward and reverse process intuition, skim the variational bounds.</span></span></a>
+      <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">An Image is Worth 16x16 Words ↗</span><span class="paper-authors">Dosovitskiy et al.</span><span class="paper-why">The Vision Transformer: patches as tokens, attention from layer one, scale beats priors.</span><span class="paper-read"><b>How to read it:</b> Read the patch embedding, then the data-scale results.</span></span></a>
+      <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">Learning Transferable Visual Models From Natural Language Supervision ↗</span><span class="paper-authors">Radford et al.</span><span class="paper-why">CLIP aligned image and text geometry with contrastive learning on web pairs. Zero-shot vision followed.</span><span class="paper-read"><b>How to read it:</b> Read the objective, zero-shot setup and limitations.</span></span></a>
+      <a href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Flamingo: a Visual Language Model for Few-Shot Learning ↗</span><span class="paper-authors">Alayrac et al.</span><span class="paper-why">Cross-attention grafted vision onto a frozen LLM and got few-shot multimodal behaviour.</span><span class="paper-read"><b>How to read it:</b> Read the Perceiver Resampler and gated cross-attention.</span></span></a>
+      <a href="https://arxiv.org/abs/2212.04356" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Robust Speech Recognition via Large-Scale Weak Supervision ↗</span><span class="paper-authors">Radford et al.</span><span class="paper-why">Whisper: 680k hours of weakly labelled audio, a plain encoder-decoder, remarkable robustness.</span><span class="paper-read"><b>How to read it:</b> Read the multitask format and zero-shot evaluation.</span></span></a>
+      <a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Visual Instruction Tuning ↗</span><span class="paper-authors">Liu et al.</span><span class="paper-why">LLaVA: a projector, synthetic instruction data, and the open VLM recipe everyone copied.</span><span class="paper-read"><b>How to read it:</b> Read the two training stages and data generation.</span></span></a>
+      <a href="https://arxiv.org/abs/2405.09818" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">Chameleon: Mixed-Modal Early-Fusion Foundation Models ↗</span><span class="paper-authors">Chameleon Team</span><span class="paper-why">One token stream for text and images, trained from scratch. The native unified bet, documented.</span><span class="paper-read"><b>How to read it:</b> Read the tokenizer and training stability sections.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Chapter navigation">
+    <a href="../training/"><small>Previous · Chapter 5</small><b>← Training</b></a>
+    <a class="pager-next" href="../notebooks/"><small>Companion</small><b>PyTorch notebook →</b></a>
+  </nav>
+  <p class="fineprint">Tour and lab vectors are hand-set illustrations, labelled as such; cosine, softmax, patch and token-bill arithmetic is computed live. Appendix rates use the published settings stated beside them.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../embeddings/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 2 · Embeddings</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">KV cache field marks</a></p>
+</div>
+
+<script>
+(function () {
+  var defaults = { step:0, sense:"image", timemode:"spec", vlmmode:"projector", vlmblock:1, genmode:"diffusion",
+    clipcell:"0-0", clipimg:0, tempix:2, resix:1, patchix:0, hist:5, nimgix:1, naudix:1, nvidix:1, fusion:"projector" };
+  var S = Object.assign({}, defaults);
+  function save(patch){ S=Object.assign({},S,patch); if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}} render(); }
+  if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults); if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}}); else if(got)S=Object.assign({},defaults,got);}catch(e){}}
+  window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state){S=Object.assign({},defaults,e.detail.state);render();}});
+  var STEPNAMES=["Senses","Patches","Sound","Align","Fuse","Generate"];
+  function fmt(n){return Math.round(n).toLocaleString("en-US");}
+  function cosine(a,b){var d=0,na=0,nb=0;for(var i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return d/Math.sqrt(na*nb);}
+
+  var SENSES={
+    image:{title:"Image: a grid of intensities",body:"A 1024 × 1024 photo is about 3.1 million numbers with no boundaries between objects. The front end must invent the units: patches, regions or learned codes.",stat:"3.1M pixel values, 0 natural tokens"},
+    audio:{title:"Audio: a wiggle over time",body:"Speech at 16 kHz is 16,000 numbers per second. Meaning lives in patterns across tens to hundreds of milliseconds, so the front end frames, filters and compresses before attention.",stat:"16,000 samples/s, meaning at ~50 tokens/s"},
+    video:{title:"Video: images times time",body:"Thirty frames a second, each a full image. Even sampling one frame per second, a minute of video can outweigh a long document in tokens.",stat:"576 tokens/frame × 60 s ≈ 34,560 tokens"},
+    text:{title:"Text: pre-chopped symbols",body:"Language arrives discrete. Tokenization (Chapter 4) gives a few thousand tokens per page, which is why text feels cheap next to every other sense.",stat:"~750 tokens per page of English"}
+  };
+  var TIMEMODES={
+    wave:{title:"Waveform: too long to attend",body:"Raw samples preserve everything, including phase detail the model rarely needs. Attention over 16,000 positions per second is quadratic pain."},
+    spec:{title:"Spectrogram: time by frequency",body:"A short-time Fourier transform turns audio into a picture: time across, frequency up, energy as brightness. Mel scaling warps frequency toward human hearing. Whisper reads this picture with a Transformer encoder."},
+    codec:{title:"Codec tokens: learned compression",body:"A neural codec encodes audio into discrete codes, tens of steps per second, several codebooks deep. Now audio is a token sequence a language model can predict, which is how speech generation works."},
+    video:{title:"Video: frames, tubelets, sampling",body:"Video models sample frames, cut patches, and often merge across time into tubelets: small 3D blocks spanning a few frames. Every trick is the same fight against the token bill."}
+  };
+  var CLIPIMGS=[
+    {name:"dog in snow",v:[0.92,0.08,0.24,0.02]},
+    {name:"bar chart",v:[0.04,0.94,0.10,0.22]},
+    {name:"beach at dusk",v:[0.22,0.02,0.92,0.08]},
+    {name:"code on screen",v:[0.10,0.24,0.04,0.94]}
+  ];
+  var CLIPCAPS=[
+    {name:"a dog playing in snow",v:[0.80,0.20,0.38,0.10]},
+    {name:"quarterly revenue chart",v:[0.16,0.84,0.22,0.34]},
+    {name:"sunset over the ocean",v:[0.34,0.10,0.82,0.20]},
+    {name:"a function in Python",v:[0.20,0.36,0.14,0.84]}
+  ];
+  var TEMPS=[0.01,0.03,0.07,0.15,0.30];
+  var VLMBLOCKS={
+    projector:[
+      ["Image","pixels","The raw grid. No tokens yet, no meaning yet."],
+      ["Vision encoder","ViT or CNN","Patches become contextual vectors. This encoder is usually pretrained with CLIP-style alignment, so its geometry already knows about captions."],
+      ["Projector","small MLP","Translates vision vectors into the LLM embedding space and width. Tiny compared with both neighbours, and the piece trained first."],
+      ["LLM","decoder Transformer","Reads image tokens inline with text tokens and predicts the answer. Its language skill is reused, not retrained from zero."],
+      ["Answer","text tokens","Ordinary next-token generation, now conditioned on visual evidence in context."]
+    ],
+    native:[
+      ["Image + text","one tokenizer","Images are quantized into discrete visual codes from a learned codebook, sharing one vocabulary with text."],
+      ["Unified Transformer","trained from scratch","One stack, one next-token objective, interleaved image and text sequences. No frozen parts, no projector."],
+      ["Image or text out","same head","Generation is symmetric: the model can emit visual codes or words. A decoder turns visual codes back into pixels."]
+    ]
+  };
+  var GENMODES={
+    diffusion:{title:"Diffusion and flow: refine noise into a picture",body:"The model learns to undo corruption. Start from Gaussian noise, repeatedly predict a cleaner image, guided by text embeddings. Strengths: fidelity, detail, mature control tools. Costs: many sequential steps, and text rendering or exact counts remain hard. Flow matching straightens the path and cuts steps."},
+    ar:{title:"Autoregressive: predict visual tokens like words",body:"Quantize the image into a grid of discrete codes, then predict them left to right with the same loss as text. Strengths: one objective for understanding and generation, easy interleaving. Costs: the tokenizer caps fidelity, and thousands of serial steps are slow."}
+  };
+  var FUSIONS={
+    projector:{flow:["Vision encoder","Projector MLP","LLM"],body:"<b>Projector (LLaVA style).</b> Vision vectors are translated into LLM embedding space and inserted as tokens. Cheap to train, reuses a frozen LLM, bottleneck at the projected tokens. The open-ecosystem default."},
+    cross:{flow:["Vision encoder","Cross-attention layers","Frozen LLM"],body:"<b>Cross-attention (Flamingo style).</b> New gated cross-attention layers inside the LLM let text positions look at image features without spending context tokens. Strong few-shot behaviour, more invasive surgery on the LLM."},
+    early:{flow:["Shared tokenizer","One Transformer","Any modality out"],body:"<b>Early / unified (Chameleon style).</b> Everything becomes tokens in one vocabulary, trained jointly from scratch. Deepest interaction, symmetric generation, highest training cost and stability risk."},
+    late:{flow:["Image model","Text model","Combine scores"],body:"<b>Late fusion.</b> Each modality finishes its own job, then outputs or embeddings are combined, as in CLIP retrieval. Simple and modular, but the senses never reason together."},
+    resampler:{flow:["Vision encoder","Perceiver resampler","LLM"],body:"<b>Resampler (Q-Former / Perceiver style).</b> A small set of learned query tokens cross-attends to many vision features and compresses them into few tokens. Saves context, risks losing fine detail in the squeeze."}
+  };
+  var HISTORY=[
+    ["1998","LeNet reads digits","Convolution, pooling and gradient training recognize handwritten digits in a deployed system. Learned features beat hand-designed ones."],
+    ["2012","AlexNet and the GPU era","A deep CNN trained on gaming GPUs wins ImageNet by a wide margin. Vision proves the deep-learning recipe before language does."],
+    ["2015","ResNet goes very deep","Residual connections make hundred-layer networks trainable. The same identity highway later carries the Transformer residual stream."],
+    ["2020","ViT: patches are tokens","The Vision Transformer drops convolution priors and wins at scale. Images join the token economy."],
+    ["2021","CLIP aligns the senses","Contrastive training on 400M web image-text pairs gives shared geometry and zero-shot classification. Captions become supervision."],
+    ["2022","Flamingo and Whisper","Flamingo grafts vision onto a frozen LLM with cross-attention. Whisper shows weak supervision at scale makes speech recognition robust."],
+    ["2023","LLaVA and the projector recipe","A vision encoder, a small projector and instruction tuning produce strong open VLMs. The canonical skeleton settles."],
+    ["2024","Native multimodal models","Models trained from scratch on interleaved text, image and audio tokens blur the line between understanding and generation."],
+    ["Now","Senses as context","The frontier question is budget: how much detail, in how many tokens, at what latency, with grounding you can verify."]
+  ];
+  var RES=[224,336,448,672,896], PATCH=[14,16,32];
+  var NIMG=[0,1,4,10,25], NAUD=[0,1,5,15,60], NVID=[0,10,30,60,300];
+
+  function patchGridHTML(side){
+    var shown=Math.min(side,32), cells="";
+    for(var y=0;y<shown;y++)for(var x=0;x<shown;x++){
+      var fx=x/shown, fy=y/shown, hue, light;
+      if(fy<0.55){ hue=205; light=72-fy*30; if(Math.hypot(fx-0.74,fy-0.24)<0.13){hue=42;light=62;} }
+      else { hue=128; light=38+(fy-0.55)*40; if(fx>0.36&&fx<0.62&&fy>0.58&&fy<0.86){hue=14;light=52;} if(fx>0.44&&fx<0.54&&fy>0.66&&fy<0.86){hue=28;light=30;} }
+      cells+='<i style="background:hsl('+hue+',52%,'+light+'%)"></i>';
+    }
+    return {html:cells,shown:shown};
+  }
+  function waveHTML(){
+    var bars="";
+    for(var i=0;i<72;i++){var h=8+Math.abs(Math.sin(i*0.55)*Math.cos(i*0.13))*62;bars+='<i style="height:'+h.toFixed(0)+'px"></i>';}
+    return '<div class="wave">'+bars+'</div>';
+  }
+  function specHTML(){
+    var rows="";
+    for(var y=0;y<8;y++){var cells="";for(var x=0;x<36;x++){var e=Math.exp(-Math.pow(y-(3+2*Math.sin(x*0.3)),2)/2.2)*(0.45+0.55*Math.abs(Math.sin(x*0.22)));cells+='<i style="background:hsl('+(215-e*180)+',72%,'+(88-e*52)+'%)"></i>';}rows+='<div style="display:grid;grid-template-columns:repeat(36,1fr);gap:2px">'+cells+'</div>';}
+    return '<div class="spec">'+rows+'</div>';
+  }
+  function render(){
+    document.getElementById("stepnav").innerHTML=STEPNAMES.map(function(n,i){return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';}).join("");
+    document.querySelectorAll("[data-panel]").forEach(function(p){var on=+p.dataset.panel===S.step;p.classList.toggle("on",on);p.style.display=on?"block":"none";});
+    document.getElementById("where").textContent="Step "+(S.step+1)+" of 6 · "+STEPNAMES[S.step];
+    document.getElementById("prevbtn").disabled=S.step===0;
+    document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
+    /* Step 1 senses */
+    document.querySelectorAll("#senseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.sense);});
+    var sn=SENSES[S.sense];
+    document.getElementById("senseview").innerHTML='<h3 style="margin-top:6px">'+sn.title+'</h3><p class="small" style="font-size:15.5px">'+sn.body+'</p><div class="formula">'+sn.stat+'</div>';
+    /* Step 2 tour patch */
+    var tg=patchGridHTML(14);
+    var tp=document.getElementById("tourpatch"); tp.style.gridTemplateColumns="repeat(14,1fr)"; tp.innerHTML=tg.html;
+    /* Step 3 time */
+    document.querySelectorAll("#timeg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.timemode);});
+    var tm=TIMEMODES[S.timemode], visual="";
+    if(S.timemode==="wave")visual=waveHTML();
+    else if(S.timemode==="spec")visual=specHTML();
+    else if(S.timemode==="codec")visual='<div class="tokseq">'+Array.from({length:18},function(_,i){return '<span class="tk aud">a'+(100+((i*37)%800))+'</span>';}).join("")+'</div>';
+    else visual='<div class="tokseq">'+Array.from({length:6},function(_,i){return '<span class="tk img">frame '+(i+1)+' · 576 tok</span>';}).join("")+'</div>';
+    document.getElementById("timeview").innerHTML=visual+'<h3 style="margin-top:14px">'+tm.title+'</h3><p class="small" style="font-size:15.5px">'+tm.body+'</p>';
+    /* Step 4 CLIP matrix */
+    var head='<div class="crow"><span></span>'+CLIPCAPS.map(function(c){return '<span class="chead">'+c.name+'</span>';}).join("")+'</div>';
+    var rows=CLIPIMGS.map(function(img,i){
+      return '<div class="crow"><span class="rhead">'+img.name+'</span>'+CLIPCAPS.map(function(cap,j){
+        var s=cosine(img.v,cap.v), alpha=Math.max(0,Math.min(1,(s+0.1)/1.1));
+        return '<button class="cell'+(i===j?" diag":"")+'" data-action="clipcell" data-val="'+i+'-'+j+'" style="background:color-mix(in srgb, var(--teal) '+(alpha*72).toFixed(0)+'%, var(--surface-muted));color:'+(alpha>0.55?"#fff":"var(--muted)")+';border:none;cursor:pointer;font:inherit">'+s.toFixed(2)+'</button>';
+      }).join("")+'</div>';
+    }).join("");
+    document.getElementById("clipmat").innerHTML=head+rows;
+    var ci=S.clipcell.split("-"), ii=+ci[0], jj=+ci[1], cs=cosine(CLIPIMGS[ii].v,CLIPCAPS[jj].v);
+    document.getElementById("clipnote").innerHTML="Selected pair: <b>"+CLIPIMGS[ii].name+"</b> with “"+CLIPCAPS[jj].name+"”, cosine <b>"+cs.toFixed(2)+"</b>. "+(ii===jj?"A true pair. Training pulls this cell up.":"A mismatched pair. Training pushes this cell down, using the rest of the batch as free negatives.")+" Vectors are hand-set toys; the cosine arithmetic is real.";
+    /* Step 5 VLM diagram */
+    document.querySelectorAll("#vlmseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.vlmmode);});
+    var blocks=VLMBLOCKS[S.vlmmode];
+    var bi=Math.min(S.vlmblock,blocks.length-1);
+    document.getElementById("vlmview").innerHTML='<div class="lane">'+blocks.map(function(b,i){
+      return (i?'<span class="arrow">→</span>':"")+'<button class="blk'+(i===bi?" on":"")+'" data-action="vlmblock" data-val="'+i+'"><b>'+b[0]+'</b><span>'+b[1]+'</span></button>';
+    }).join("")+'</div>'+(S.vlmmode==="projector"
+      ? '<div class="tokseq"><span class="tk img">img 1</span><span class="tk img">img 2</span><span class="tk img">…</span><span class="tk img">img 576</span><span class="tk txt">What</span><span class="tk txt">is</span><span class="tk txt">this</span><span class="tk txt">?</span></div><p class="small" style="text-align:center;margin-top:0">What the LLM actually reads: image tokens inline with text tokens.</p>'
+      : '<div class="tokseq"><span class="tk img">v1024</span><span class="tk txt">a</span><span class="tk txt">dog</span><span class="tk img">v7331</span><span class="tk txt">in</span><span class="tk txt">snow</span></div><p class="small" style="text-align:center;margin-top:0">One vocabulary, interleaved senses, trained together from scratch.</p>');
+    document.getElementById("vlmdetail").innerHTML="<b>"+blocks[bi][0]+" · "+blocks[bi][1]+"</b>"+blocks[bi][2];
+    /* Step 6 generation */
+    document.querySelectorAll("#genseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.genmode);});
+    var gm=GENMODES[S.genmode];
+    document.getElementById("genview").innerHTML='<h3 style="margin-top:6px">'+gm.title+'</h3><p class="small" style="font-size:15.5px">'+gm.body+'</p>';
+    renderLab(); renderHistory(); renderNumbers(); renderFusion();
+  }
+  function renderLab(){
+    var res=RES[S.resix], patch=PATCH[S.patchix], side=Math.floor(res/patch), tokens=side*side;
+    [["resslider",S.resix],["patchslider",S.patchix],["tempslider",S.tempix]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&+el.value!==pair[1])el.value=pair[1];});
+    document.getElementById("reslabel").textContent=res+" × "+res+" px";
+    document.getElementById("patchlabel").textContent=patch+" × "+patch+" px";
+    var g=patchGridHTML(side), lp=document.getElementById("labpatch");
+    lp.style.gridTemplateColumns="repeat("+g.shown+",1fr)"; lp.innerHTML=g.html;
+    var pairs=tokens*tokens;
+    document.getElementById("patchstats").innerHTML=
+      '<div class="stat"><b>'+fmt(tokens)+'</b><span>visual tokens ('+side+' × '+side+')</span></div>'
+      +'<div class="stat"><b>'+(pairs>=1e6?(pairs/1e6).toFixed(1)+"M":fmt(pairs))+'</b><span>attention pairs, one layer</span></div>'
+      +'<div class="stat"><b>'+(tokens*128/1024).toFixed(0)+' MiB</b><span>KV cache at 128 KiB/token</span></div>'
+      +'<div class="stat"><b>'+(tokens/131072*100).toFixed(1)+'%</b><span>of a 128k context</span></div>';
+    document.getElementById("patchnote").textContent=(g.shown<side?"Preview shows a scaled "+g.shown+" × "+g.shown+" grid; the real grid is "+side+" × "+side+". ":"")
+      +"At "+res+" px with "+patch+" px patches, one image spends "+fmt(tokens)+" tokens before any text. "
+      +(tokens<=576?"That is the comfortable VLM regime.":tokens<=2304?"Detail improves; the bill is now a short document per image.":"This is document-scale rent for one picture. Expect tiling, pooling or a resampler in production.");
+    /* CLIP lab */
+    document.getElementById("clipchips").innerHTML=CLIPIMGS.map(function(img,i){return '<button data-action="clipimg" data-val="'+i+'" class="'+(i===S.clipimg?"on":"")+'">'+img.name+'</button>';}).join("");
+    var T=TEMPS[S.tempix];
+    document.getElementById("templabel").textContent="τ = "+T.toFixed(2);
+    var sims=CLIPCAPS.map(function(c){return cosine(CLIPIMGS[S.clipimg].v,c.v);});
+    var exps=sims.map(function(s){return Math.exp(s/T);}), sum=exps.reduce(function(a,b){return a+b;},0);
+    document.getElementById("clipbars").innerHTML=CLIPCAPS.map(function(c,j){
+      var p=exps[j]/sum;
+      return '<div class="bar"><span class="word" style="white-space:normal">'+c.name+'</span><span class="track"><span class="fill '+(j===S.clipimg?"":"violet")+'" style="display:block;width:'+Math.max(1,p*100).toFixed(1)+'%"></span></span><span class="pct">'+(p*100).toFixed(1)+'%</span></div>';
+    }).join("");
+    document.getElementById("clipnote2").innerHTML="Cosines for <b>"+CLIPIMGS[S.clipimg].name+"</b>: "+sims.map(function(s){return s.toFixed(2);}).join(", ")+". Lower temperature sharpens the winner; higher temperature spreads belief. CLIP learns its temperature, and it ends up low.";
+  }
+  function renderHistory(){
+    var i=Math.min(S.hist,HISTORY.length-1);
+    var dots=HISTORY.map(function(h,j){return '<button data-action="histgoto" data-val="'+j+'" style="flex:1;background:none;border:none;cursor:pointer;padding:6px 0;font:inherit"><span style="display:block;height:4px;border-radius:99px;background:'+(j<=i?"var(--coral)":"var(--border)")+'"></span><span style="display:block;margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:'+(j===i?"var(--coral)":"var(--muted)")+';font-weight:'+(j===i?"700":"400")+'">'+h[0]+'</span></button>';}).join("");
+    document.getElementById("histview").innerHTML='<div style="display:flex;gap:4px;margin-bottom:18px">'+dots+'</div><p class="kicker" style="margin:0">'+HISTORY[i][0]+'</p><h3 style="margin:4px 0 10px">'+HISTORY[i][1]+'</h3><p class="small" style="font-size:15.5px">'+HISTORY[i][2]+'</p>';
+    document.getElementById("histprev").disabled=i===0;
+    document.getElementById("histnext").disabled=i>=HISTORY.length-1;
+  }
+  function renderNumbers(){
+    [["nimgslider",S.nimgix],["naudslider",S.naudix],["nvidslider",S.nvidix]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&+el.value!==pair[1])el.value=pair[1];});
+    var nimg=NIMG[S.nimgix], naud=NAUD[S.naudix], nvid=NVID[S.nvidix];
+    document.getElementById("nimglabel").textContent=nimg+" image"+(nimg===1?"":"s");
+    document.getElementById("naudlabel").textContent=naud+" min";
+    document.getElementById("nvidlabel").textContent=nvid+" s";
+    var imgTok=nimg*576, audTok=naud*60*50, vidTok=nvid*576, total=imgTok+audTok+vidTok;
+    document.getElementById("budgetstats").innerHTML=
+      '<div class="stat"><b>'+fmt(imgTok)+'</b><span>image tokens</span></div>'
+      +'<div class="stat"><b>'+fmt(audTok)+'</b><span>audio tokens</span></div>'
+      +'<div class="stat"><b>'+fmt(vidTok)+'</b><span>video tokens</span></div>'
+      +'<div class="stat"><b>'+fmt(total)+'</b><span>total tokens</span></div>'
+      +'<div class="stat"><b>'+(total/131072*100).toFixed(0)+'%</b><span>of 128k context</span></div>'
+      +'<div class="stat"><b>'+(total*128/1048576).toFixed(2)+' GiB</b><span>KV cache, bf16</span></div>'
+      +'<div class="stat"><b>'+(total/750).toFixed(1)+'</b><span>pages of text equivalent</span></div>'
+      +'<div class="stat"><b>'+(total>131072?"over":"fits")+'</b><span>before any text reply</span></div>';
+    document.getElementById("budgetnote").textContent=total===0?"Move a slider. Every sense pays rent in tokens.":
+      "This prompt spends "+fmt(total)+" tokens, about "+(total/750).toFixed(1)+" pages of English, before the model writes a word. "
+      +(vidTok>imgTok+audTok?"Video dominates the bill, as usual. Sampling fewer frames is the first lever.":audTok>imgTok?"Audio is the quiet spender: minutes add up at 50 tokens a second.":"Images dominate here. Resolution and token compression are the levers.");
+  }
+  function renderFusion(){
+    document.querySelectorAll("#fusionseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.fusion);});
+    var f=FUSIONS[S.fusion];
+    document.getElementById("fusionview").innerHTML='<div class="flow">'+f.flow.map(function(b,i){return (i?'<span class="arrow">→</span>':"")+'<div class="box"><b>'+b+'</b></div>';}).join("")+'</div><p class="small" style="font-size:15px;margin-top:14px">'+f.body+'</p>';
+  }
+  document.addEventListener("click",function(e){
+    var el=e.target.closest("[data-action]");if(!el)return;
+    var a=el.dataset.action,v=el.dataset.val;
+    if(a==="goto")save({step:+v});
+    else if(a==="next"){if(S.step<5)save({step:S.step+1});else{var lab=document.getElementById("lab");if(lab)lab.scrollIntoView({behavior:"smooth"});return;}}
+    else if(a==="prev")save({step:Math.max(0,S.step-1)});
+    else if(a==="sense")save({sense:v});
+    else if(a==="timemode")save({timemode:v});
+    else if(a==="clipcell")save({clipcell:v});
+    else if(a==="vlmmode")save({vlmmode:v,vlmblock:1});
+    else if(a==="vlmblock")save({vlmblock:+v});
+    else if(a==="genmode")save({genmode:v});
+    else if(a==="clipimg")save({clipimg:+v});
+    else if(a==="fusion")save({fusion:v});
+    else if(a==="histnext")save({hist:Math.min(S.hist+1,HISTORY.length-1)});
+    else if(a==="histprev")save({hist:Math.max(S.hist-1,0)});
+    else if(a==="histgoto")save({hist:+v});
+    if(a==="goto"||a==="next"||a==="prev"){
+      var tourNav=document.getElementById("stepnav");
+      if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?132:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
+    }
+  });
+  [["resslider","resix"],["patchslider","patchix"],["tempslider","tempix"],["nimgslider","nimgix"],["naudslider","naudix"],["nvidslider","nvidix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={};patch[pair[1]]=+e.target.value;save(patch);});
+  });
+  render();
+})();
+</script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll(".route a[data-section]"));
+  if(!("IntersectionObserver" in window))return;
+  var byId={};links.forEach(function(a){byId[a.dataset.section]=a;});
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        links.forEach(function(a){a.removeAttribute("aria-current");});
+        if(byId[entry.target.id])byId[entry.target.id].setAttribute("aria-current","location");
+      }
+    });
+  },{rootMargin:"-25% 0px -65% 0px"});
+  links.forEach(function(a){var el=document.getElementById(a.dataset.section);if(el)observer.observe(el);});
+})();
+</script>
+<script>
+(function(){
+  var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+  function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}
+  window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=(e.target&&e.target.tagName)||"";
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+    if(e.key==="ArrowRight"){var n=document.getElementById("nextbtn");if(n&&!n.disabled)n.click();}
+    if(e.key==="ArrowLeft"){var p=document.getElementById("prevbtn");if(p&&!p.disabled)p.click();}
+  });
+})();
+</script>
+</body>
+</html>

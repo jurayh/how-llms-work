@@ -59,7 +59,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -195,7 +195,7 @@
     line-height:1.6;
   }
   .site-nav {
-    grid-template-columns:repeat(7,1fr);
+    grid-template-columns:repeat(8,1fr);
     top:10px;
     padding:6px;
     border-radius:20px;
@@ -292,6 +292,7 @@
   <a href="transformer/"><span class="nav-num">03</span>Transformer</a>
   <a href="tokenization/"><span class="nav-num">04</span>Tokens</a>
   <a href="training/"><span class="nav-num">05</span>Training</a>
+  <a href="multimodal/"><span class="nav-num">06</span>Multimodal</a>
   <a href="notebooks/">Notebook</a>
   </nav>
   <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Vol. I · Foundations</span></div>
@@ -309,14 +310,14 @@
 
 
   <nav class="route-chooser" aria-label="Choose a reading route">
-    <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training. The full story in order.</span></a>
+    <a class="route-choice" href="neural-networks/"><small>Start here</small><b>Foundations route</b><span>Neural networks, embeddings, Transformer, tokens, training, multimodal. The full story in order.</span></a>
     <a class="route-choice" href="transformer/"><small>Know the basics?</small><b>Transformer route</b><span>Jump to attention and the block, then use field marks and the appendix for depth.</span></a>
     <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
     <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
   </nav>
   <section class="guide-search" aria-label="Search the guide">
     <label for="guidesearch">Find a concept</label>
-    <p>Search the field guide by idea, mechanism or chapter. Try “KV cache”, “word2vec”, “normalization” or “overfitting”.</p>
+    <p>Search the field guide by idea, mechanism or chapter. Try “KV cache”, “word2vec”, “CLIP” or “patch”.</p>
     <input id="guidesearch" type="search" placeholder="Search concepts…" autocomplete="off">
     <div class="search-results" id="searchresults"></div>
   </section>
@@ -353,6 +354,12 @@
       <p>Guess, grade, nudge: loss as surprise, gradients and backprop, batches and epochs, learning-rate schedules, and why scale keeps working.</p></span>
       <span class="status">Read →</span>
     </a>
+    <a class="chapter live" href="multimodal/">
+      <span class="num">06</span>
+      <span><h3>Multimodal</h3>
+      <p>How images, audio and video become tokens: patches and ViTs, spectrograms and codec tokens, CLIP alignment, the encoder-projector-LLM skeleton, diffusion versus autoregressive generation, and grounding. Sense → tokenize → align.</p></span>
+      <span class="status">Read →</span>
+    </a>
     <a class="chapter live" href="principles/">
       <span class="num">✦</span>
       <span><h3>Principles Atlas</h3>
@@ -360,19 +367,19 @@
       <span class="status">Open →</span>
     </a>
     <div class="chapter soon">
-      <span class="num">06</span>
+      <span class="num">07</span>
       <span><h3>Post-training</h3>
       <p>How a raw autocomplete becomes an assistant that follows instructions: SFT, RLHF, RLVR and rejection sampling.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">07</span>
+      <span class="num">08</span>
       <span><h3>Inference</h3>
       <p>Why generating feels slow, what the KV cache is really caching, and what temperature and context limits actually do.</p></span>
       <span class="status">Coming soon</span>
     </div>
     <div class="chapter soon">
-      <span class="num">08</span>
+      <span class="num">09</span>
       <span><h3>Agents</h3>
       <p>What changes when the model gets tools, memory and a loop with the world, and how we know if it is any good.</p></span>
       <span class="status">Coming soon</span>
@@ -452,7 +459,7 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–5 are live; the rest are on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 1–6 are live; the rest are on the way.</footer>
 </div>
 
 <script>
@@ -472,10 +479,11 @@
     {year:2017,cat:"attention",title:"Attention Is All You Need",short:"The Transformer",body:"Vaswani and colleagues drop recurrence and convolution. Attention plus feed-forward layers, stacked, trains in parallel across the sequence.",why:"The architecture of the LLM era arrives in one paper.",href:"transformer/",link:"Chapter 3"},
     {year:2018,cat:"attention",title:"BERT and GPT split",short:"Encoder versus decoder",body:"BERT reads both ways for understanding. GPT predicts next tokens for generation. Same block, opposite bets.",why:"Pretraining becomes the platform, and generation eventually wins the product.",href:"transformer/#history",link:"Chapter 3 history"},
     {year:2020,cat:"scale",title:"GPT-3 and scaling laws",short:"Scale becomes strategy",body:"A 175B next-token model performs tasks from examples in the prompt, while scaling laws make loss partly predictable.",why:"The objective stays simple. The budget becomes the research programme.",href:"training/",link:"Chapter 5"},
+    {year:2021,cat:"networks",title:"CLIP aligns the senses",short:"Images meet captions",body:"CLIP trains image and text encoders contrastively on web pairs, so matching pictures and captions land near each other in one geometry.",why:"Alignment becomes the bridge from perception to language models.",href:"multimodal/",link:"Chapter 6"},
     {year:2022,cat:"scale",title:"Chinchilla and ChatGPT",short:"Balance, then behaviour",body:"Chinchilla corrects the model-versus-data split. ChatGPT adds instruction tuning and RLHF, turning prediction into assistance.",why:"Training efficiency and post-training become first-class design choices.",href:"training/#further-reading",link:"Landmark paper"},
     {year:2023,cat:"attention",title:"Open decoders refine the block",short:"Llama and GQA",body:"RoPE, RMSNorm, SwiGLU and grouped-query attention settle into a widely copied open-model recipe.",why:"The 2017 skeleton gets better plumbing and a cheaper KV cache.",href:"transformer/#field-marks",link:"Field marks"},
     {year:2024,cat:"scale",title:"MoE and MLA at frontier scale",short:"DeepSeek V3",body:"DeepSeek V3 combines mixture-of-experts capacity with multi-head latent attention, caching a compressed latent instead of full keys and values.",why:"Total parameters, active compute and cache memory become separate budgets.",href:"transformer/#field-marks",link:"Field marks"},
-    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"training/",link:"Chapter 5"}
+    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"The next chapters of this guide: post-training, inference and agents.",href:"multimodal/",link:"Chapter 6"}
   ];
   var RANGES = {story:[1943,2025],real:[1943,2025],roots:[1943,2012],attention:[2012,2020],scale:[2020,2025]};
   var state = {filter:"all",scale:"story",selected:10};
@@ -535,6 +543,11 @@
     ["Positional encoding","Chapter 3 appendix","transformer/#deep","RoPE sinusoid learned position order"],
     ["Tokenization","Chapter 4","tokenization/","BPE pieces vocabulary strawberry token bill"],
     ["Training","Chapter 5","training/","loss batches epochs learning rate scaling laws Chinchilla"],
+    ["Multimodal","Chapter 6","multimodal/","vision audio video senses tokens VLM grounding"],
+    ["CLIP","Chapter 6","multimodal/#lab","contrastive alignment zero-shot cosine image text"],
+    ["Vision Transformer","Chapter 6","multimodal/#tour","ViT patches image tokens CNN locality"],
+    ["Diffusion","Chapter 6 appendix","multimodal/#deep","flow matching generation denoise latent guidance"],
+    ["Whisper and codecs","Chapter 6","multimodal/#deep","audio spectrogram speech tokens RVQ"],
     ["Timescale","Home","#timescale","history 1943 perceptron backprop AlexNet Transformer ChatGPT"],
     ["Principles Atlas","Interlude","principles/","representation composition inductive bias optimization generalization scale uncertainty holistic"],
     ["PyTorch notebook","Companion","notebooks/","Karpathy autograd attention tiny language model code"]

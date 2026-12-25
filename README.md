@@ -43,11 +43,18 @@ filters.
    chat templates, and glitch tokens.
 5. **[Training](training/)**: guess, grade, nudge. Loss, gradients,
    batches, epochs, learning-rate schedules and scaling laws.
-6. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
+6. **[Multimodal](multimodal/)**: the world becomes tokens.
+   *Sense → Tokenize → Align.* Image patches and ViTs versus CNN locality,
+   spectrograms and codec tokens, video token explosion, CLIP contrastive
+   alignment, the canonical encoder-projector-LLM diagram plus native
+   unified models, diffusion versus autoregressive generation, grounding
+   and hallucination, with an image patcher, a CLIP matching lab and a
+   modality token-budget calculator.
+7. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
    sampling: from autocomplete to assistant.
-7. **Inference** *(coming soon)*: KV cache, context limits, temperature,
+8. **Inference** *(coming soon)*: KV cache, context limits, temperature,
    speculative decoding.
-8. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
+9. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
 **Interlude: [Principles Atlas](principles/)**: seven principles across the
@@ -197,3 +204,27 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2023**, [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264), Muennighoff et al.. Quantified repeated epochs: extra passes help, then decay, which matters when fresh text runs out. *How to read it:* Read the repeated-data scaling curves and practical recommendations.
 - **2023**, [PaLM: Scaling Language Modeling with Pathways](https://arxiv.org/abs/2204.02311), Chowdhery et al.. A systems and training report from the first 540B dense model era, including failures and discontinuous improvements. *How to read it:* Read training stability, scaling and few-shot sections.
 - **2024**, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783), Grattafiori et al.. A modern open training report: data curation, scaling-law choices, parallelism, quality control and post-training. *How to read it:* Read pretraining and infrastructure first; use the rest as a reference.
+
+### Chapter 6: Multimodal
+
+**Keep exploring**
+
+- [CLIP: Connecting Text and Images](https://openai.com/index/clip/) (Blog, OpenAI): Contrastive pretraining, zero-shot transfer, and honest failure cases.
+- [Understanding Multimodal LLMs](https://magazine.sebastianraschka.com/p/understanding-multimodal-llms) (Blog, Sebastian Raschka): How vision encoders, projectors and language models are combined.
+- [The Illustrated Stable Diffusion](https://jalammar.github.io/illustrated-stable-diffusion/) (Blog, Jay Alammar): Latent diffusion, text conditioning and guidance, diagram by diagram.
+- [Whisper](https://github.com/openai/whisper) (Code, OpenAI): A production speech recognizer with a spectrogram front end.
+- [LLaVA](https://github.com/haotian-liu/LLaVA) (Code, Haotian Liu et al.): The encoder plus projector plus LLM recipe.
+- [Vision Language Models Explained](https://huggingface.co/blog/vision_language_pretraining) (Blog, Hugging Face): VLM architectures and pretraining objectives with diagrams.
+
+**Landmark papers**
+
+- **1998**, [Gradient-Based Learning Applied to Document Recognition](https://kamikoliu.github.io/article/Caffe-LeNet/LeNet.pdf), LeCun, Bottou, Bengio and Haffner. LeNet: convolution, pooling and end-to-end learning. *How to read it:* Read the LeNet-5 architecture.
+- **2012**, [ImageNet Classification with Deep Convolutional Neural Networks](http://www.cs.toronto.edu/~fritz/absps/imagenet.pdf), Krizhevsky, Sutskever and Hinton. AlexNet proved deep CNNs plus GPUs plus data. *How to read it:* Read architecture, ReLU and dropout.
+- **2015**, [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), He et al.. Residual connections made very deep networks trainable. *How to read it:* Read the degradation problem and residual formulation.
+- **2020**, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239), Ho, Jain and Abbeel. Diffusion generation became practical. *How to read it:* Read the forward and reverse process intuition.
+- **2020**, [An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929), Dosovitskiy et al.. The Vision Transformer: patches as tokens. *How to read it:* Read patch embedding and data-scale results.
+- **2021**, [Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020), Radford et al.. CLIP aligned image and text geometry contrastively. *How to read it:* Read objective, zero-shot setup and limitations.
+- **2022**, [Flamingo: a Visual Language Model for Few-Shot Learning](https://arxiv.org/abs/2204.14198), Alayrac et al.. Cross-attention grafted vision onto a frozen LLM. *How to read it:* Read the Perceiver Resampler and gated cross-attention.
+- **2022**, [Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356), Radford et al.. Whisper: weak supervision at scale for speech. *How to read it:* Read the multitask format and zero-shot evaluation.
+- **2023**, [Visual Instruction Tuning](https://arxiv.org/abs/2304.08485), Liu et al.. LLaVA and the open VLM recipe. *How to read it:* Read the two training stages.
+- **2024**, [Chameleon: Mixed-Modal Early-Fusion Foundation Models](https://arxiv.org/abs/2405.09818), Chameleon Team. One token stream for text and images. *How to read it:* Read the tokenizer and training stability sections.

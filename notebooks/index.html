@@ -191,7 +191,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -273,7 +273,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     line-height:1.6;
   }
   .site-nav {
-    grid-template-columns:repeat(7,1fr);
+    grid-template-columns:repeat(8,1fr);
     top:10px;
     padding:6px;
     border-radius:20px;
@@ -370,6 +370,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
   <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
   <a href="../training/"><span class="nav-num">05</span>Training</a>
+  <a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
   <a href="../notebooks/" aria-current="page">Notebook</a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Companion</span><span class="sep">/</span><span class="here">PyTorch notebook</span><span class="sep">·</span><a href="../">Back to contents →</a></nav>
@@ -410,7 +411,7 @@ out = weights @ V                      # notes, rewritten</pre>
   </div>
 
 <nav class="chapter-pager" aria-label="Previous and next">
-    <a href="../training/"><small>Previous · Chapter 5</small><b>← Training</b></a>
+    <a href="../multimodal/"><small>Previous · Chapter 6</small><b>← Multimodal</b></a>
     <a class="pager-next" href="../"><small>Home</small><b>All chapters →</b></a>
   </nav>
   <p class="fineprint">Further building: Karpathy’s <a href="https://github.com/karpathy/micrograd" style="color:var(--coral)">micrograd</a>, <a href="https://github.com/karpathy/makemore" style="color:var(--coral)">makemore</a>, <a href="https://github.com/karpathy/nanoGPT" style="color:var(--coral)">nanoGPT</a> and <a href="https://github.com/karpathy/nn-zero-to-hero" style="color:var(--coral)">Neural Networks: Zero to Hero</a>, and Sebastian Raschka’s <a href="https://github.com/rasbt/LLMs-from-scratch" style="color:var(--coral)">LLMs-from-scratch</a> notebooks for <i>Build a Large Language Model (From Scratch)</i>.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>

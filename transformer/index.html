@@ -189,7 +189,7 @@
   /* Site and chapter navigation */
   html { scroll-behavior:smooth; }
   [id] { scroll-margin-top:82px; }
-  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
   .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
   .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
   .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
@@ -340,7 +340,7 @@
     line-height:1.6;
   }
   .site-nav {
-    grid-template-columns:repeat(7,1fr);
+    grid-template-columns:repeat(8,1fr);
     top:10px;
     padding:6px;
     border-radius:20px;
@@ -437,6 +437,7 @@
   <a href="../transformer/" aria-current="page"><span class="nav-num">03</span>Transformer</a>
   <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
   <a href="../training/"><span class="nav-num">05</span>Training</a>
+  <a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
   <a href="../notebooks/">Notebook</a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 3</span><span class="sep">/</span><span class="here">The Transformer</span><span class="sep">·</span><a href="../tokenization/">Next: Tokenization →</a></nav>
@@ -452,7 +453,7 @@
   </header>
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 5</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 6</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then test why the design works, place it in history, learn the estimates, and use the appendix for the machinery.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: predict, vectors, attention, compute, repeat, answer</span></span><span class="route-arrow">↓</span></a>
@@ -990,7 +991,7 @@
     <a href="../embeddings/"><small>Previous · Chapter 2</small><b>← Embeddings</b></a>
     <a class="pager-next" href="../tokenization/"><small>Next · Chapter 4</small><b>Tokenization →</b></a>
   </nav>
-  <p class="fineprint">Tour numbers are hand-set illustrations. Architecture field marks use published model configurations, and the KV calculator shows logical payload under the assumptions stated beside it.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+  <p class="fineprint">Tour numbers are hand-set illustrations. Architecture field marks use published model configurations, and the KV calculator shows logical payload under the assumptions stated beside it.<br><br><a href="../" style="color:var(--accent);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../multimodal/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 6 · Multimodal: senses become tokens →</a></p>
 </div>
 
 <script>
