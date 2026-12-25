@@ -532,6 +532,12 @@
         <button class="btn" data-action="gdreset">Reset</button>
       </div>
     </div>
+    <div class="deep-explain">
+      <div class="panel"><h4>The gradient is a compass, not a destination</h4><p>For each weight, the gradient says: nudge this weight up a little and loss changes by about this much. Stack those sensitivities for every weight and you get one arrow in parameter space pointing uphill fastest. Descent steps the opposite way: <b>w ← w − η∇L</b>.</p><p>It is a local promise only. It assumes the landscape is nearly flat over one step, which is why step size matters.</p></div>
+      <div class="panel"><h4>Curvature decides the safe step</h4><p>A narrow valley is steep across and gentle along. One learning rate must respect the steep direction, so progress along the valley crawls and zigzags. Momentum, Adam, normalization and better conditioning all attack this geometry.</p></div>
+      <div class="panel"><h4>Why noisy steps can help</h4><p>Mini-batch gradients are estimates, not the full-data truth. Noise makes training cheaper per step and can shake the model out of sharp, brittle spots, but too much noise sets a floor under the loss. Batch size trades noise against parallelism.</p></div>
+      <div class="panel"><h4>Minima are not the main villain</h4><p>In high dimensions, saddle points and flat plateaus are usually more relevant than bad local minima. Many different weight settings can implement similar functions, so training needs a good basin, not the one global bottom.</p></div>
+    </div>
     <div class="takeaway">Gradient descent is the engine under all of it. <b>Every weight, every step, slightly less wrong.</b></div>
   </section>
 
@@ -546,6 +552,12 @@
         <button class="btn primary" data-action="bpnext" id="bpnext">Next step</button>
         <button class="btn" data-action="bpreset">Reset</button>
       </div>
+    </div>
+    <div class="deep-explain">
+      <div class="panel"><h4>Local rule, global blame</h4><p>Every operation knows two things: how its output responded to each input, and how much blame arrived from downstream. Multiply them and blame flows one step backward. No layer needs to know the whole network.</p></div>
+      <div class="panel"><h4>Why reverse mode is the trick</h4><p>Perturbing each weight separately would need one forward pass per parameter. Backprop gets every gradient in roughly one extra backward pass, because the loss is one number and blame can be shared and reused.</p></div>
+      <div class="panel"><h4>Credit assignment is the real problem</h4><p>Hidden units have no target of their own. Backprop invents one: change this unit in proportion to how much it influenced the final error. That is how features nobody labelled can emerge.</p></div>
+      <div class="panel"><h4>Depth multiplies sensitivities</h4><p>Blame reaching early layers is a product of many local factors. Repeated factors below 1 vanish, above 1 explode. Residuals add an identity path whose factor is 1, giving gradients a highway through depth.</p></div>
     </div>
     <div class="takeaway">Backprop is just the chain rule, organised. <b>Forward computes the guess; backward computes the blame; descent applies the fix.</b></div>
   </section>
@@ -781,6 +793,41 @@
       </div>
     </section>
 
+
+    <section class="deepsec" id="descent-backprop">
+      <p class="kicker">Deep dive 7 · Descent and backpropagation</p>
+      <h3>One worked step, then the whole machine</h3>
+      <p class="lead">Descent answers “which way should weights move?” Backpropagation answers “how do we compute that direction for millions of weights without trying each one?”</p>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Toy neuron</b><div><code>y = w·x, x = 2, w = 0.5, target = 3</code><span>Prediction y = 1. Error is 2 too low. With loss L = ½(y − target)², loss is 2.</span></div></div>
+        <div class="row"><b>Blame at output</b><div><code>dL/dy = y − target = −2</code><span>Negative means raising y lowers loss. The sign already tells us the weight should increase.</span></div></div>
+        <div class="row"><b>Chain rule</b><div><code>dL/dw = dL/dy · dy/dw = −2 · 2 = −4</code><span>dy/dw is x: a bigger input gives the weight more leverage, so it receives more blame and more credit.</span></div></div>
+        <div class="row"><b>Descent step</b><div><code>w ← 0.5 − 0.1·(−4) = 0.9</code><span>New prediction is 1.8. Still low, but loss falls from 2 to 0.72. Repeat and w approaches 1.5.</span></div></div>
+      </div></div>
+      <div class="card">
+        <div class="sliderlab"><span>Average gradient factor per layer</span><span id="gradfactorlabel"></span></div>
+        <input type="range" id="gradfactorslider" min="0" max="4" step="1" aria-label="Gradient factor per layer">
+        <div class="sliderlab"><span>Layers blame must cross</span><span id="graddepthlabel"></span></div>
+        <input type="range" id="graddepthslider" min="0" max="4" step="1" aria-label="Layers blame must cross">
+        <div class="stats" id="gradstats" style="margin-top:14px"></div>
+        <p class="small" id="gradnote"></p>
+      </div>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Add gate</b><div><code>blame passes through</code><span>For y = a + b, both inputs receive the downstream gradient unchanged. Residual connections exploit this.</span></div></div>
+        <div class="row"><b>Multiply gate</b><div><code>blame swaps partners</code><span>For y = a·b, gradient to a is downstream blame times b, and gradient to b is blame times a.</span></div></div>
+        <div class="row"><b>Matrix layer</b><div><code>dL/dW = blame · inputᵀ</code><span>Each weight gradient is output blame times the input it multiplied. Batch gradients sum or average over examples.</span></div></div>
+        <div class="row"><b>Activation</b><div><code>blame × local slope</code><span>ReLU passes blame when active and blocks it when off. Saturated sigmoid or tanh has slope near zero, so blame dies.</span></div></div>
+        <div class="row"><b>Softmax + cross-entropy</b><div><code>prediction − target</code><span>The famously clean result: logits for the correct token get pushed up, overconfident wrong tokens get pushed down.</span></div></div>
+        <div class="row"><b>Autograd</b><div><code>record forward, replay backward</code><span>Frameworks tape operations and saved activations. That memory bill is why checkpointing recomputes some forward work during backward.</span></div></div>
+      </div></div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Gradient descent versus the optimizer</h4><p>Plain descent uses the current gradient as-is. Momentum remembers direction. Adam rescales each weight by its recent gradient magnitude. Schedules shrink steps near the end. These change the path, not the definition of blame.</p></div>
+        <div class="panel"><h4>What backprop does not do</h4><p>It does not assign semantic credit, guarantee generalization, or find the global minimum. It efficiently computes local sensitivities of one chosen loss. Data, objective and architecture decide whether following those sensitivities is wise.</p></div>
+        <div class="panel"><h4>Failure reading guide</h4><p>Loss explodes: step too large or gradients exploding. Loss flat: step too small, saturation, dead units or vanishing blame. Loss falls but validation rises: optimization is succeeding at the wrong thing, see overfitting.</p></div>
+        <div class="panel"><h4>Rule of thumb</h4><p><b>Forward builds the guess, backward routes blame, descent spends it.</b> If training misbehaves, ask which of the three broke.</p></div>
+      </div>
+    </section>
+
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
@@ -818,7 +865,7 @@
 </div>
 <script>
 (function () {
-  var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2, fitlayers:1, compparams:1, compctx:2, compbatch:1,
+  var defaults = { step:0, nx1:0.8, nw1:1.2, nx2:0.6, nw2:-0.9, units:2, fitlayers:1, compparams:1, compctx:2, compbatch:1, gradfactor:2, graddepth:2,
                    act:"relu", actx:1, lrix:2, gd:0, bp:0, emb:"cat",
                    drift:2, epochs:12, normvec:"balanced", normplace:"pre", pgdata:"ring", pgunits:3, pglr:2, pgclass:1, pgseed:0, hist:0, depth:2, width:2, inx:1, nvact:"relu" };
   var S = Object.assign({}, defaults);
@@ -1014,7 +1061,7 @@
     renderHistory();
     renderNetViz();
     renderNeuronDiagram(z, out);
-    renderNetDiagram(units, fitLayers); renderComplexity();
+    renderNetDiagram(units, fitLayers); renderComplexity(); renderGradFlow();
   }
 
   // ---------- Playground: a real network, trained live ----------
@@ -1227,6 +1274,17 @@
       + '</svg>';
   }
 
+
+  function renderGradFlow(){
+    var factors=[0.5,0.8,1,1.2,2],depths=[4,12,32,64,128];
+    var f=factors[S.gradfactor],d=depths[S.graddepth],total=Math.pow(f,d);
+    [["gradfactorslider",S.gradfactor],["graddepthslider",S.graddepth]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el&&+el.value!==pair[1])el.value=pair[1];});
+    document.getElementById("gradfactorlabel").textContent="× "+f+" per layer";
+    document.getElementById("graddepthlabel").textContent=d+" layers";
+    var shown=total>=1000?total.toExponential(1):total<0.001?total.toExponential(1):total.toFixed(2);
+    document.getElementById("gradstats").innerHTML='<div class="stat"><b>× '+shown+'</b><span>blame reaching first layer</span></div><div class="stat"><b>'+(f<1?"vanishing":f>1?"exploding":"stable")+'</b><span>regime</span></div>';
+    document.getElementById("gradnote").textContent=f<1?"Each layer keeps only part of the blame. Across depth the product collapses, so early layers barely learn.":f>1?"Each layer amplifies blame. Across depth the product detonates, so updates overshoot or overflow.":"Factors near 1 preserve blame across depth. Residuals, normalization and careful initialization aim for this regime.";
+  }
   function renderComplexity(){
     var sizes=[1e9,7e9,8e9,70e9],ctxs=[1024,4096,8192,32768,131072],batches=[1,4,16,64];
     var P=sizes[S.compparams],T=ctxs[S.compctx],B=batches[S.compbatch];
@@ -1426,7 +1484,7 @@
       }
     }
   });
-  [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],["fitlayersslider","fitlayers"],["compparamsslider","compparams"],["compctxslider","compctx"],["compbatchslider","compbatch"],
+  [["nx1","nx1"],["nw1","nw1"],["nx2","nx2"],["nw2","nw2"],["unitsslider","units"],["fitlayersslider","fitlayers"],["compparamsslider","compparams"],["compctxslider","compctx"],["compbatchslider","compbatch"],["gradfactorslider","gradfactor"],["graddepthslider","graddepth"],
    ["actxslider","actx"],["lrslider","lrix"],["driftslider","drift"],["epochslider","epochs"],["depthslider","depth"],["widthslider","width"],["inslider","inx"]
   ].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener("input", function (e) {
