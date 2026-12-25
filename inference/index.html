@@ -462,9 +462,13 @@
   /* Inference chapter */
   .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
   .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
-  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
   .tl-prefill { background:var(--teal); color:#fff; }
   .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
   @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
 </style>
 </head>
@@ -631,6 +635,7 @@
         <div class="sliderlab"><span>Batch B (sequences together)</span><span id="tlbatchlabel"></span></div>
         <input type="range" id="tlbatch" min="0" max="3" step="1" aria-label="Batch size">
         <div class="timeline" id="tltimeline" aria-label="Prefill versus decode time"></div>
+        <div class="tl-legend" id="tllegend"></div>
         <div class="stats" id="tlstats"></div>
         <p class="small" id="tlnote"></p>
         <p class="small">Assumptions: prefill at 2P FLOPs per prompt token against 200 TFLOPs; decode step streams bf16 weights at 2 TB/s, step time growing as (1 + B/48) for KV reads and compute; no queueing. A 70B model at bf16 does not fit one 80 GiB GPU, so read its numbers as a small cluster acting as one fast device. Real schedulers also interleave other requests, which is the next calculators' business.</p>
@@ -970,9 +975,16 @@
     document.getElementById("tlbatchlabel").textContent="B = "+B;
     var ttft=prompt/prefillRate(P), stepMs=decodeStepMs(P,2,B), decodeS=out*stepMs/1000, totalS=ttft+decodeS;
     var pfPct=Math.max(2,Math.min(98,100*ttft/totalS));
-    document.getElementById("tltimeline").innerHTML=
-      '<div class="tl-prefill" style="width:'+pfPct+'%"><span>Prefill '+secs(ttft)+'</span></div>'+
-      '<div class="tl-decode" style="width:'+(100-pfPct)+'%"><span>Decode '+secs(decodeS)+'</span></div>';
+    var pfLabel=pfPct>=24?'<span>Prefill '+secs(ttft)+'</span>':'';
+    var dcLabel=(100-pfPct)>=24?'<span>Decode '+secs(decodeS)+'</span>':'';
+    var tlEl=document.getElementById("tltimeline");
+    tlEl.innerHTML=
+      '<div class="tl-prefill" style="width:'+pfPct+'%">'+pfLabel+'</div>'+
+      '<div class="tl-decode" style="width:'+(100-pfPct)+'%">'+dcLabel+'</div>';
+    tlEl.setAttribute("aria-label","Prefill "+secs(ttft)+" versus decode "+secs(decodeS));
+    document.getElementById("tllegend").innerHTML=
+      '<span><i class="sw-prefill"></i>Prefill '+secs(ttft)+'</span>'+
+      '<span><i class="sw-decode"></i>Decode '+secs(decodeS)+'</span>';
     document.getElementById("tlstats").innerHTML=statHTML([
       [secs(ttft),"TTFT · first token wait"],
       [stepMs.toFixed(1)+" ms","TPOT · per output token"],
@@ -988,7 +1000,7 @@
     var prefixTok=Math.round(pp*share), savedPerReq=prefixTok/prefillRate(8), savedTotal=savedPerReq*Math.max(0,req-1);
     document.getElementById("pfpromptlabel").textContent=fmt(pp)+" tokens";
     document.getElementById("pfsharelabel").textContent=Math.round(share*100)+"% shared";
-    document.getElementById("pfreqlabel").textContent=fmt(req)+" requests";
+    document.getElementById("pfreqlabel").textContent=fmt(req)+(req===1?" request":" requests");
     document.getElementById("pfstats").innerHTML=statHTML([
       [fmt(prefixTok),"prefix tokens reused"],
       [secs(savedPerReq),"TTFT saved per hit"],
@@ -1016,7 +1028,7 @@
     var alpha=SP_ACC[S.spaccix], k=SP_K[S.spkix];
     var expected=(1-Math.pow(alpha,k+1))/(1-alpha), cost=1.1+0.1*k, speedup=expected/cost;
     document.getElementById("spacclabel").textContent=Math.round(alpha*100)+"% accepted";
-    document.getElementById("spklabel").textContent="k = "+k+" draft tokens";
+    document.getElementById("spklabel").textContent="k = "+k+(k===1?" draft token":" draft tokens");
     document.getElementById("spstats").innerHTML=statHTML([
       [expected.toFixed(2),"tokens per verify round"],
       [cost.toFixed(2)+" steps","cost per round, assumed"],
