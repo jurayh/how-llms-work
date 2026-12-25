@@ -571,7 +571,7 @@
   <section class="panel" data-panel="4">
     <p class="kicker">Step 5 · Repeat</p>
     <h2>Stack the loop dozens of times</h2>
-    <p class="lead">Each token carries a running note (the <b>residual stream</b>). Every layer reads the note, adds what attention found, adds what the MLP computed, then hands the richer note to the next layer. Drag through the layers and watch the note for <b>it</b> evolve:</p>
+    <p class="lead">Each token is carried through the model as a vector of d numbers (the <b>residual stream</b>; picture it as a running note, d numbers long). Every layer reads those numbers, adds what attention found, adds what the MLP computed, then hands the richer vector on. Drag through the layers and watch the note for <b>it</b> evolve:</p>
     <div class="card">
       <div class="flow">
         <div class="box"><b>Running note</b><span>everything known about this token so far</span></div>
@@ -716,7 +716,7 @@
       <div class="shapes">
         <div class="row"><b>Batch</b><div><code>B</code><span>How many sequences run side by side. Serving batch 32 means 32 users share one forward pass.</span></div></div>
         <div class="row"><b>Tokens</b><div><code>T</code><span>Sequence length: tokens in the context so far. T = 32,768 is a 32k context.</span></div></div>
-        <div class="row"><b>Width</b><div><code>d, also d_model</code><span>Numbers in each token’s running note, the residual stream width. Llama 8B: d = 4,096.</span></div></div>
+        <div class="row"><b>Width</b><div><code>d, also d_model</code><span>How many numbers describe each token at each layer. A token is a vector of length d, and every layer reads and updates those d numbers. Llama 8B: d = 4,096, meaning 4,096 numbers per token, not 4,096 tokens. Only after that: picture those numbers as the token’s running note.</span></div></div>
         <div class="row"><b>Layers</b><div><code>L</code><span>How many blocks stack. Llama 8B: L = 32 rounds of communicate, compute, repeat.</span></div></div>
         <div class="row"><b>Query heads</b><div><code>h</code><span>Parallel attention lookups per layer. Llama 8B: h = 32.</span></div></div>
         <div class="row"><b>KV heads</b><div><code>h_kv</code><span>Stored key/value heads. Fewer than h under grouped-query attention. Llama 8B: h_kv = 8, which is why its cache is small.</span></div></div>
@@ -725,7 +725,7 @@
         <div class="row"><b>Parameters</b><div><code>P, also N</code><span>Total learned numbers. Scaling laws often write N; serving math often writes P. Same thing.</span></div></div>
         <div class="row"><b>Training tokens</b><div><code>D</code><span>Tokens seen in training. Training cost is about 6 · P · D FLOPs, from Chapter 5.</span></div></div>
       </div>
-      <div class="formula">Activations for one batch: X has shape [B, T, d]<br>B sequences × T tokens × d numbers per token note</div>
+      <div class="formula">Activations for one batch: X has shape [B, T, d]<br>B sequences × T tokens × d numbers each. d counts numbers per token, never tokens</div>
       <div class="shapes">
         <div class="row"><b>Params / layer</b><div><code>about 12 · d²</code><span>Squared because matrices map width to width: d inputs times d outputs. Attention has about 4 such matrices, the MLP about 8.</span></div></div>
         <div class="row"><b>Attention scores</b><div><code>B · h · T²</code><span>Every token scores every earlier token, per head, per sequence. That T² is the long-context tax.</span></div></div>
@@ -823,7 +823,7 @@
       <div class="shapes">
         <div class="row"><b>B</b><div><code>batch</code><span>sequences processed in parallel</span></div></div>
         <div class="row"><b>T</b><div><code>sequence length</code><span>tokens in the context so far</span></div></div>
-        <div class="row"><b>d</b><div><code>d_model</code><span>width of each token’s running note</span></div></div>
+        <div class="row"><b>d</b><div><code>d_model</code><span>numbers per token vector, the length of each token’s vector at every layer</span></div></div>
         <div class="row"><b>h · d_head</b><div><code>heads · head width</code><span>usually h × d_head = d</span></div></div>
         <div class="row"><b>d_ff</b><div><code>MLP hidden width</code><span>often ≈ 4d, or ≈ 8d/3 when gated</span></div></div>
         <div class="row"><b>L</b><div><code>layers</code><span>stacked blocks; Llama 8B L = 32</span></div></div>
@@ -888,7 +888,7 @@
       <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
       <div class="card">
         <div class="flow">
-          <div class="box"><b>Note X</b><span>[T, d], every token’s running note</span></div>
+          <div class="box"><b>Note X</b><span>[T, d]: T tokens, each a vector of d numbers</span></div>
           <div class="arrow">→</div>
           <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
           <div class="arrow">→</div>
@@ -1375,7 +1375,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
       return '<div class="row"><b>'+name+'</b><div><code>'+shape+'</code><span>'+note+'</span></div></div>';
     }
     document.getElementById("shapes").innerHTML =
-      row("Notes X","[B, "+fmt(T)+", "+fmt(m.d)+"]","batch × positions × width, the running note for every token")
+      row("Notes X","[B, "+fmt(T)+", "+fmt(m.d)+"]","B sequences × T tokens × d numbers each; every token is a length-d vector")
       + row("Q, K, V","[B, "+m.h+", "+fmt(T)+", "+dh+"]","split into "+m.h+" heads of width "+dh)
       + row("Scores","[B, "+m.h+", "+fmt(T)+", "+fmt(T)+"]",fmt(m.h*T*T)+" scores per layer. This is the T² term")
       + row("Attn out","[B, "+fmt(T)+", "+fmt(m.d)+"]","heads concatenated, projected back to width d")
