@@ -416,6 +416,13 @@
     .folio span { min-width:0; }
     .map .pt { font-size:11px; padding:2px 6px; }
   }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
 </style>
 </head>
 <body>
@@ -822,7 +829,8 @@
   }
   function renderLab(){
     if(!Object.keys(lab.vec).length)labInit();
-    var pts=LABWORDS.map(function(w){return {w:w,x:50+lab.vec[w][0]*34,y:50-lab.vec[w][1]*34};});
+    var offsets={cat:[-5,-5],dog:[5,4],kitten:[-4,5],king:[-5,-5],queen:[5,4],man:[-6,4],woman:[6,-4],rain:[-6,-4],storm:[6,4],code:[0,0]};
+    var pts=LABWORDS.map(function(w){var o=offsets[w]||[0,0];return {w:w,x:50+lab.vec[w][0]*34+o[0],y:50-lab.vec[w][1]*34+o[1]};});
     document.getElementById("labmap").innerHTML='<div class="axis" style="left:50%;top:0;width:1.5px;height:100%"></div><div class="axis" style="top:50%;left:0;height:1.5px;width:100%"></div>'+pts.map(function(p){return '<span class="pt" style="left:'+Math.max(9,Math.min(91,p.x))+'%;top:'+Math.max(8,Math.min(92,p.y))+'%">'+p.w+'</span>';}).join("");
     document.getElementById("labstats").innerHTML='<div class="stat"><b>'+lab.epoch+'</b><span>epochs</span></div><div class="stat"><b>'+lab.loss.toFixed(3)+'</b><span>pair loss</span></div><div class="stat"><b>2D</b><span>embedding width</span></div><div class="stat"><b>'+LABPAIRS.length+'</b><span>positive pairs</span></div>';
     document.getElementById("labnote").textContent=lab.epoch===0?"Random start. Press Train and watch company become geography.":lab.epoch<200?"Learning. Real pairs pull together; impostors push apart.":"Clusters should be visible now. The model was never told the categories.";
