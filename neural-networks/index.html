@@ -1248,9 +1248,9 @@
     var H = Math.min(units, 8);
     function ys(n) { var r=[]; for (var i=0;i<n;i++) r.push(n===1?100:26+i*(148/(n-1))); return r; }
     var cols=[{x:55,n:3,label:"inputs",fill:"var(--violet)"}];
-    for(var li=0;li<fitLayers;li++)cols.push({x:120+li*(190/Math.max(1,fitLayers-1||1))*(fitLayers===1?0.5:1),n:H,label:"hidden "+(li+1),fill:"var(--teal)"});
+    for(var li=0;li<fitLayers;li++)cols.push({x:120+li*(190/Math.max(1,fitLayers-1||1))*(fitLayers===1?0.5:1),n:H,label:"H"+(li+1),fill:"var(--teal)"});
     if(fitLayers===1)cols[1].x=200;
-    cols.push({x:345,n:2,label:"outputs",fill:"var(--coral)"});
+    cols.push({x:345,n:2,label:"out",fill:"var(--coral)"});
     var out='';
     for(var ci=0;ci<cols.length-1;ci++){
       var a=ys(cols[ci].n),b=ys(cols[ci+1].n);
