@@ -471,6 +471,27 @@
   .tl-legend .sw-decode { background:var(--coral); }
   @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
 .site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 </style>
 
 <body>
@@ -514,6 +535,14 @@
 
   <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+
+  <div class="telemetry" aria-label="Tour telemetry and focus">
+    <div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
+    <div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
+    <div class="tele"><small>Model state</small><b id="telestate"></b></div>
+    <div class="tele-actions"><button data-action="listen" id="listenbtn">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
+  </div>
+  <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · The lifecycle</p>
@@ -622,6 +651,36 @@
     <h2>Inference lab</h2>
     <p class="intro">Five calculators, all real arithmetic under stated assumptions. One imaginary GPU throughout: about 200 useful TFLOPs per second for prefill, 2 TB/s memory bandwidth for decode, 80 GiB of memory. Change the knobs and watch which clock complains.</p>
 
+
+    <div class="deepsec" id="workload-challenge">
+      <h3>Variant, tune, challenge: which clock dominates?</h3>
+      <p class="lead">Pick a workload shape, tune it, then predict. One pure model drives this card, the timeline calculator below and the tour telemetry. Assumptions match the lab: 200 useful TFLOPs, 2 TB/s bandwidth, bf16 weights, no queueing.</p>
+      <div class="card">
+        <div class="seg teal" id="workvariantseg">
+          <button data-action="workvariant" data-val="prefill">Prefill-heavy · long prompt</button>
+          <button data-action="workvariant" data-val="decode">Decode-heavy · long answer</button>
+          <button data-action="workvariant" data-val="balanced">Balanced chat</button>
+        </div>
+        <div class="sliderlab"><span>Prompt tokens</span><span id="workpromptlabel"></span></div>
+        <input type="range" id="workprompt" min="0" max="4" step="1" aria-label="Challenge prompt tokens">
+        <div class="sliderlab"><span>Output tokens</span><span id="workoutlabel"></span></div>
+        <input type="range" id="workout" min="0" max="3" step="1" aria-label="Challenge output tokens">
+        <div class="sliderlab"><span>Batch B</span><span id="workbatchlabel"></span></div>
+        <input type="range" id="workbatch" min="0" max="3" step="1" aria-label="Challenge batch">
+        <div class="stats" id="workstats"></div>
+        <div class="challenge">
+          <h4>Now you try</h4>
+          <p class="small">Predict before checking: for one request, which phase takes more wall-clock time?</p>
+          <div class="opts" id="workopts">
+            <button data-action="workpick" data-val="prefill">Prefill dominates</button>
+            <button data-action="workpick" data-val="decode">Decode dominates</button>
+            <button data-action="workpick" data-val="tie">Nearly tied</button>
+          </div>
+          <button class="btn primary" data-action="workcheck">Check my prediction</button>
+          <p class="verdict" id="workverdict" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
     <div class="deepsec">
       <h3>1 · The request timeline</h3>
       <p class="lead">Prompt length sets the wait for the first token. Output length and batch size set the stream after it. Pick a model, then move the sliders.</p>
@@ -866,7 +925,7 @@
 (function () {
   var defaults = { step:0, life:2, prefillix:1, decodeix:0, cache:"kv", batchix:2, trick:"spec",
     tlmodel:8, tlpromptix:2, tloutix:2, tlbatchix:1, pfpromptix:2, pfshareix:3, pfreqix:2,
-    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4 };
+    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4, captions:false, workvariant:"prefill", workpromptix:3, workoutix:0, workbatchix:0, workpick:"", workchecked:false };
   var S = Object.assign({}, defaults);
   function save(patch){ S=Object.assign({},S,patch); if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}} render(); }
   if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults); if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}}); else if(got)S=Object.assign({},defaults,got);}catch(e){}}
@@ -877,6 +936,63 @@
   var TFLOPS=200e12, BW=2e12;
   function prefillRate(paramsB){ return TFLOPS/(2*paramsB*1e9); }
   function decodeStepMs(paramsB,bytesPerParam,B){ return (paramsB*1e9*bytesPerParam/BW)*1000*(1+B/48); }
+
+  /* MODEL:inference-workload */
+  function inferenceWorkloadModel(input){
+    var ttft=input.prompt/(200e12/(2*input.paramsB*1e9));
+    var stepMs=(input.paramsB*1e9*2/2e12)*1000*(1+input.batch/48);
+    var decode=input.output*stepMs/1000;
+    return {ttft:ttft,stepMs:stepMs,decode:decode,total:ttft+decode,
+      throughput:input.batch/(stepMs/1000),
+      dominant:Math.abs(ttft-decode)<=0.15*Math.max(ttft,decode)?"tie":(ttft>decode?"prefill":"decode")};
+  }
+  /* /MODEL:inference-workload */
+  var TOURFOCUS=[["Stage","Bottleneck"],["Prompt tokens","TTFT"],["Weight bytes","Bandwidth"],["KV cache","Prefix"],["Batch B","Throughput"],["Trick","Tradeoff"]];
+  var TOURCAPTIONS=[
+    "Step 1. A request moves through tokenize, queue, prefill, decode, then sampling and streaming. Each stage waits on a different resource.",
+    "Step 2. Prefill reads the prompt in parallel and fills the KV cache. It is compute bound and sets time to first token.",
+    "Step 3. Decode writes one token at a time and streams the weights each step. It is memory bandwidth bound.",
+    "Step 4. The KV cache avoids recomputing past tokens. Prefix caching reuses shared beginnings across requests.",
+    "Step 5. Batching shares one weight stream across sequences. Total throughput rises while each user slows a little.",
+    "Step 6. Speculation, quantization, structured output and disaggregation trade latency, throughput, memory and quality."
+  ];
+  function renderTelemetry(){
+    var readout="",state="";
+    if(S.step===0){readout=LIFE[S.life][0];state=LIFE[S.life][1];}
+    else if(S.step===1){var pf=PREFILLS[S.prefillix];readout=fmt(pf[0])+" tokens · TTFT "+secs(pf[0]/prefillRate(8));state="compute-bound";}
+    else if(S.step===2){var dc=DECODES[S.decodeix];readout=dc[2]+" · "+fmt(BW/(dc[0]*1e9*dc[1]))+" tok/s cap";state="bandwidth-bound";}
+    else if(S.step===3){readout=CACHES[S.cache].title.split(":")[0];state=CACHES[S.cache].stat;}
+    else if(S.step===4){var B=BATCHES[S.batchix],ms=decodeStepMs(8,2,B);readout="B = "+B+" · "+fmt(B/(ms/1000))+" tok/s total";state=fmt(1000/ms)+" tok/s each";}
+    else {readout=TRICKS[S.trick].title.split(":")[0];state=TRICKS[S.trick].stat;}
+    document.getElementById("focuslabels").textContent=TOURFOCUS[S.step].join(" · ");
+    document.getElementById("telereadout").textContent=readout;
+    document.getElementById("telestate").textContent=state;
+    var cap=document.getElementById("tourcaption");cap.textContent=TOURCAPTIONS[S.step];cap.classList.toggle("on",!!S.captions);
+    var cb=document.getElementById("captionbtn");cb.classList.toggle("on",!!S.captions);cb.setAttribute("aria-pressed",S.captions?"true":"false");
+    document.querySelectorAll("section.panel").forEach(function(panel){
+      var primary=panel.querySelector(".card");
+      panel.querySelectorAll(".card,.takeaway").forEach(function(el){
+        el.classList.toggle("focus-primary",el===primary);
+        el.classList.toggle("focus-secondary",el!==primary);
+      });
+    });
+  }
+  function workModelNow(){return inferenceWorkloadModel({paramsB:8,prompt:TL_PROMPT[S.workpromptix],output:TL_OUT[S.workoutix],batch:TL_BATCH[S.workbatchix]});}
+  function renderWorkChallenge(){
+    segOn("workvariantseg","val",S.workvariant);
+    setSlider("workprompt",S.workpromptix);setSlider("workout",S.workoutix);setSlider("workbatch",S.workbatchix);
+    document.getElementById("workpromptlabel").textContent=fmt(TL_PROMPT[S.workpromptix])+" tokens";
+    document.getElementById("workoutlabel").textContent=fmt(TL_OUT[S.workoutix])+" tokens";
+    document.getElementById("workbatchlabel").textContent="B = "+TL_BATCH[S.workbatchix];
+    var m=workModelNow();
+    document.getElementById("workstats").innerHTML=statHTML([
+      [secs(m.ttft),"prefill · TTFT"],[secs(m.decode),"decode total"],
+      [m.stepMs.toFixed(1)+" ms","TPOT"],[fmt(m.throughput),"total output tok/s"]]);
+    document.querySelectorAll("#workopts button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.workpick);});
+    document.getElementById("workverdict").textContent=!S.workchecked?"":(S.workpick===m.dominant?
+      "Correct. Prefill "+secs(m.ttft)+" versus decode "+secs(m.decode)+", graded by the same model as the timeline.":
+      "Not quite. Prefill "+secs(m.ttft)+" versus decode "+secs(m.decode)+", so "+m.dominant+" dominates under the stated assumptions.");
+  }
 
   var LIFE=[
     ["Tokenize","text to ids","The prompt is chopped into token ids (Chapter 4). Cheap CPU work, but the token count T decided here prices everything downstream."],
@@ -975,7 +1091,7 @@
     document.getElementById("tlpromptlabel").textContent=fmt(prompt)+" tokens";
     document.getElementById("tloutlabel").textContent=fmt(out)+" tokens";
     document.getElementById("tlbatchlabel").textContent="B = "+B;
-    var ttft=prompt/prefillRate(P), stepMs=decodeStepMs(P,2,B), decodeS=out*stepMs/1000, totalS=ttft+decodeS;
+    var wm=inferenceWorkloadModel({paramsB:P,prompt:prompt,output:out,batch:B}); var ttft=wm.ttft, stepMs=wm.stepMs, decodeS=wm.decode, totalS=wm.total;
     var pfPct=Math.max(2,Math.min(98,100*ttft/totalS));
     var pfLabel=pfPct>=24?'<span>Prefill '+secs(ttft)+'</span>':'';
     var dcLabel=(100-pfPct)>=24?'<span>Decode '+secs(decodeS)+'</span>':'';
@@ -1066,7 +1182,7 @@
     document.getElementById("histnext").disabled=i===HIST.length-1;
   }
 
-  function render(){ renderTour(); renderLab(); renderHistory(); }
+  function render(){ renderTour(); renderTelemetry(); renderLab(); renderWorkChallenge(); renderHistory(); }
 
   document.addEventListener("click",function(e){
     var t=e.target.closest?e.target.closest("[data-action]"):null; if(!t)return;
@@ -1083,13 +1199,26 @@
     else if(a==="tlmodel")save({tlmodel:+v});
     else if(a==="histprev")save({hist:Math.max(0,S.hist-1)});
     else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
-    if(a==="goto"||a==="next"||a==="prev"){
+
+    else if(a==="captions")save({captions:!S.captions});
+    else if(a==="listen"){
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]);window.speechSynthesis.speak(u);}
+      save({captions:true});
+    }
+    else if(a==="workvariant"){
+      if(v==="prefill")save({workvariant:v,workpromptix:4,workoutix:0,workbatchix:0,workpick:"",workchecked:false});
+      else if(v==="decode")save({workvariant:v,workpromptix:0,workoutix:3,workbatchix:0,workpick:"",workchecked:false});
+      else save({workvariant:v,workpromptix:2,workoutix:2,workbatchix:1,workpick:"",workchecked:false});
+    }
+    else if(a==="workpick")save({workpick:v,workchecked:false});
+    else if(a==="workcheck")save({workchecked:true});
+    if(a==="goto"||a==="next"||a==="prev"){ if(window.speechSynthesis)window.speechSynthesis.cancel();
       var tourNav=document.getElementById("stepnav");
       if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
     }
   });
-  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"]].forEach(function(pair){
-    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={};patch[pair[1]]=+e.target.value;save(patch);});
+  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"],["workprompt","workpromptix"],["workout","workoutix"],["workbatch","workbatchix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={workpick:"",workchecked:false};patch[pair[1]]=+e.target.value;save(patch);});
   });
   render();
 })();

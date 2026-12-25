@@ -519,9 +519,13 @@ print(counts / 10000)          # near [0.5, 0.3, 0.15, 0.05]
 print(cat.entropy(), cat.log_prob(torch.tensor(0)))
 print(Bernoulli(0.3).sample((10000,)).mean())   # near 0.3
 print(Normal(2.0, 0.5).sample((10000,)).mean()) # near 2.0
-print(Dirichlet(torch.tensor([2., 5., 3.])).sample())  # sums to 1</pre>
+print(Dirichlet(torch.tensor([2., 5., 3.])).sample())  # sums to 1
+from torch.distributions import Binomial, Poisson, Beta
+print(Binomial(20, 0.5).sample())       # successes in fixed 20 trials
+print(Poisson(3.0).sample())            # arrivals in a window, no cap
+print(Beta(7., 3.).sample())            # one plausible probability</pre>
   <button class="copy-btn" data-copy="code-m1">Copy snippet</button>
-  <p class="small" style="margin-top:14px"><b>What to notice:</b> Frequencies land near the true probabilities, off by about a standard error. Entropy is in nats. A Dirichlet draw is itself a probability vector, which is how you hold uncertainty about probabilities.</p>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Frequencies land near the true probabilities, off by about a standard error. Entropy is in nats. A Dirichlet draw is itself a probability vector, which is how you hold uncertainty about probabilities. Family chooser: categorical or Bernoulli for choices, binomial for successes in fixed trials, Poisson for arrivals in a window, Beta for uncertainty over one probability, Dirichlet over a vector.</p>
   <p class="small"><b>Checkpoint:</b> Why does log_prob(0) equal log 0.5, about -0.69?</p>
   <button class="reveal-btn" data-reveal="answer-m1">Reveal answer</button>
   <div class="answer small" id="answer-m1">Log prob is the log of the probability the distribution assigns to that outcome. Outcome 0 has probability 0.5, so its log prob is log 0.5. Loss is the negative of exactly this number for the true token.</div>

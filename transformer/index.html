@@ -430,6 +430,27 @@
   }
 .cmp{border-collapse:collapse;font-size:13px;min-width:760px}.cmp th,.cmp td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.cmp th{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .site-nav{grid-template-columns:repeat(10,1fr)}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,1fr)}.site-nav a{font-size:10.5px;padding:4px 1px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 </style>
 
 <body>
@@ -474,6 +495,14 @@
   <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
   <div class="progress"><div id="progressbar"></div></div>
+
+  <div class="telemetry" aria-label="Tour telemetry and focus">
+    <div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
+    <div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
+    <div class="tele"><small>Model state</small><b id="telestate"></b></div>
+    <div class="tele-actions"><button data-action="listen" id="listenbtn">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
+  </div>
+  <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
 
   <!-- 1 · PREDICT -->
   <section class="panel" data-panel="0">
@@ -815,6 +844,31 @@
       <div class="field-warning" id="fieldwarning"></div>
       <p class="small" style="margin-top:12px"><b>Assumptions, stated plainly:</b> logical tensor payload only. Every sequence holds the full selected context. No allocator overhead, fragmentation, activation workspace, prefix sharing, sliding-window eviction, speculative-decoding cache, or multi-token-prediction cache. Quantized payloads also need scales and metadata in real systems. DeepSeek uses the compressed MLA cache; some implementations expand it. Compare with Sebastian Raschka’s <a href="https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/" target="_blank" rel="noopener" style="color:var(--coral)">LLM Memory Calculator</a> for a larger model catalogue.</p>
     </div>
+
+    <div class="card" id="variant-challenge">
+      <h3>Variant, tune, challenge: attention plumbing</h3>
+      <p class="small">One pure model drives the diagram numbers, telemetry-style readouts and the challenge grade. Assumptions: L = 32 layers, d = 4,096 numbers per token, 32 query heads, head width 128, bf16 payload at 2 bytes. MHA stores every KV head. GQA stores fewer KV heads and shares them. MLA stores one compressed latent of 576 elements per token per layer, the DeepSeek V3 shape from field marks. Hand-set teaching model, not a benchmark.</p>
+      <div class="seg teal" id="varvariantseg">
+        <button data-action="varvariant" data-val="mha">MHA · store all</button>
+        <button data-action="varvariant" data-val="gqa">GQA · share KV</button>
+        <button data-action="varvariant" data-val="mla">MLA · latent</button>
+      </div>
+      <div class="sliderlab"><span>Context T per sequence</span><span id="varctxlabel"></span></div>
+      <input type="range" id="varctxslider" min="0" max="4" step="1" aria-label="Variant challenge context">
+      <div class="sliderlab"><span>Batch B sequences</span><span id="varbatchlabel"></span></div>
+      <input type="range" id="varbatchslider" min="0" max="3" step="1" aria-label="Variant challenge batch">
+      <div class="sliderlab"><span>GQA stored KV heads (GQA only)</span><span id="varkvlabel"></span></div>
+      <input type="range" id="varkvslider" min="0" max="2" step="1" aria-label="GQA KV heads">
+      <div class="bigstats" id="varstats"></div>
+      <div class="formula" id="varformula"></div>
+      <div class="challenge">
+        <h4>Now you try</h4>
+        <p class="small" id="varquestion"></p>
+        <div class="opts" id="varopts"></div>
+        <button class="btn primary" data-action="varcheck">Check my prediction</button>
+        <p class="verdict" id="varverdict" aria-live="polite"></p>
+      </div>
+    </div>
     <div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
   </div>
 
@@ -1092,7 +1146,7 @@
                    attstage:0, variant:"modern", part:"attn",
                    model:"gpt2", act:"gelu", arch:"dec", kv:3, kvctx:32768,
                    tix:2, headix:2, atttemp:1, actx:1, kvheads:8, batch:1,
-                   lens:2, breaks:{}, fieldmodel:"llama", fieldctxix:4, fieldbatchix:0, fieldbytes:2, fieldbudget:24, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7, movepos:0, shufflepos:true, shuffled:false };
+                   lens:2, breaks:{}, fieldmodel:"llama", fieldctxix:4, fieldbatchix:0, fieldbytes:2, fieldbudget:24, ind:0, indpat:"cat", mmr:4, mmc:2, parmode:"train", parix:2, fullstep:0, pos:7, movepos:0, shufflepos:true, shuffled:false, captions:false, varvariant:"gqa", varctxix:2, varbatchix:1, varkvix:1, varpick:-1, varchecked:false };
   var S = Object.assign({}, defaults);
 
   function save(patch) {
@@ -1176,6 +1230,71 @@
     return w.map(function(x){ return x/sum; });
   }
 
+
+  /* MODEL:attention-variant */
+  function attentionVariantModel(input) {
+    var L = 32, bytes = 2, context = input.context, batch = input.batch;
+    var cached = input.variant === "mla" ? 576 : 2 * input.kvHeads * 128;
+    var kibPerToken = L * cached * bytes / 1024;
+    var totalGiB = kibPerToken * 1024 * context * batch / Math.pow(1024, 3);
+    return { cachedElements:cached, kibPerToken:kibPerToken, totalGiB:totalGiB,
+      scoresPerHead:context * context, fits24:totalGiB <= 24 };
+  }
+  /* /MODEL:attention-variant */
+  var VARCTX=[4096,16384,32768,65536,131072], VARBATCH=[1,4,16,32], VARKV=[4,8,16];
+  var TOURFOCUS=[["Next token","Probability"],["Token vector","Position"],["Query token","Attention weight"],["Token","Feature"],["Residual stream","Layer"],["Logits","Temperature"]];
+  var TOURCAPTIONS=[
+    "Step 1. The model scores possible next tokens. Pick one, append it, and the same job repeats.",
+    "Step 2. Each token becomes a vector of numbers. Position information keeps identical words in different places distinct.",
+    "Step 3. Attention lets a token gather information from earlier tokens. Query, key and value are three learned views of each token.",
+    "Step 4. The MLP processes each token alone, transforming gathered context into new features.",
+    "Step 5. Layers repeat communicate then compute. Each block adds an update to the residual stream instead of replacing it.",
+    "Step 6. The final vector scores the vocabulary. Temperature reshapes the distribution before one token is sampled."
+  ];
+  function fmtNum(n){ return Math.round(n).toLocaleString("en-US"); }
+  function renderTelemetry(){
+    var readout="", state="";
+    if(S.step===0){ var top=STAGES[S.stage][0]; readout=top[0]+" "+Math.round(top[1]*100)+"%"; state="stage "+(S.stage+1)+" · "+S.seq.length+" tokens"; }
+    else if(S.step===1){ readout=EMBTOKENS[S.emb]+" · pos "+(S.emb+1); state=S.pos?"meaning + position":"meaning only"; }
+    else if(S.step===2){ var w=attentionWeights(); var mi=w.indexOf(Math.max.apply(null,w)); readout=ATT[S.query]+" → "+ATT[mi]+" "+Math.round(w[mi]*100)+"%"; state=S.head+" head · "+S.attview; }
+    else if(S.step===3){ readout=S.mlp+" · "+MLPDATA[S.mlp][0][0]; state=Math.round(MLPDATA[S.mlp][0][1]*100)+"% top feature"; }
+    else if(S.step===4){ readout=LAYERS[S.layer][0]; state="residual adds only"; }
+    else { var scaled=TEMPBASE.map(function(c){return Math.pow(c[1],1/S.temp);}); var tot=scaled.reduce(function(a,b){return a+b;},0); var probs=scaled.map(function(x){return x/tot;}); var H=-probs.reduce(function(a,p){return a+p*Math.log(p);},0); readout="mat "+Math.round(probs[0]*100)+"% · "+Math.exp(H).toFixed(2)+" choices"; state="temperature "+(+S.temp).toFixed(1); }
+    document.getElementById("focuslabels").textContent=TOURFOCUS[S.step].join(" · ");
+    document.getElementById("telereadout").textContent=readout;
+    document.getElementById("telestate").textContent=state;
+    var cap=document.getElementById("tourcaption");
+    cap.textContent=TOURCAPTIONS[S.step]; cap.classList.toggle("on",!!S.captions);
+    var cb=document.getElementById("captionbtn"); cb.classList.toggle("on",!!S.captions); cb.setAttribute("aria-pressed",S.captions?"true":"false");
+    document.querySelectorAll("section.panel").forEach(function(panel){
+      var primary=panel.querySelector(".card");
+      panel.querySelectorAll(".card,.takeaway,details,.grid2").forEach(function(el){
+        el.classList.toggle("focus-primary",el===primary);
+        el.classList.toggle("focus-secondary",el!==primary);
+      });
+    });
+  }
+  function varModelNow(){
+    var kv=S.varvariant==="mha"?32:VARKV[S.varkvix];
+    return attentionVariantModel({variant:S.varvariant,context:VARCTX[S.varctxix],batch:VARBATCH[S.varbatchix],kvHeads:kv});
+  }
+  function renderVariantChallenge(){
+    document.querySelectorAll("#varvariantseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.varvariant);});
+    [["varctxslider",S.varctxix],["varbatchslider",S.varbatchix],["varkvslider",S.varkvix]].forEach(function(x){var el=document.getElementById(x[0]); if(+el.value!==x[1])el.value=x[1];});
+    document.getElementById("varctxlabel").textContent=fmtNum(VARCTX[S.varctxix])+" tokens";
+    document.getElementById("varbatchlabel").textContent="B = "+VARBATCH[S.varbatchix];
+    document.getElementById("varkvlabel").textContent=VARKV[S.varkvix]+" KV heads";
+    var m=varModelNow();
+    document.getElementById("varstats").innerHTML=
+      '<div><b>'+m.kibPerToken.toFixed(m.kibPerToken<100?1:0)+' KiB</b><span>cache per token</span></div>'+
+      '<div><b>'+m.totalGiB.toFixed(2)+' GiB</b><span>cache for B × T</span></div>'+
+      '<div><b>'+(m.fits24?"fits":"over")+'</b><span>against a 24 GiB cache budget</span></div>';
+    document.getElementById("varformula").textContent="32 layers × "+m.cachedElements+" cached elements × 2 bytes = "+m.kibPerToken.toFixed(1)+" KiB/token; × "+fmtNum(VARCTX[S.varctxix])+" tokens × B "+VARBATCH[S.varbatchix]+" = "+m.totalGiB.toFixed(2)+" GiB";
+    var correct=m.totalGiB, opts=[correct/4,correct,correct*4];
+    document.getElementById("varquestion").textContent="Predict before checking: with "+S.varvariant.toUpperCase()+", T = "+fmtNum(VARCTX[S.varctxix])+" and B = "+VARBATCH[S.varbatchix]+", about how large is the KV cache?";
+    document.getElementById("varopts").innerHTML=opts.map(function(v,i){return '<button data-action="varpick" data-val="'+i+'" class="'+(S.varpick===i?"on":"")+'">about '+v.toFixed(v<1?2:1)+' GiB</button>';}).join("");
+    document.getElementById("varverdict").textContent=!S.varchecked?"":(S.varpick===1?"Correct. The same model that priced the card graded it: "+correct.toFixed(2)+" GiB.":"Not quite. The model gives "+correct.toFixed(2)+" GiB. Check KiB per token first, then multiply by T and B.");
+  }
   /* ---------- deep dive ---------- */
   var ATTSTAGES = [
     ["Q·Kᵀ","score every pair","Each query is dotted with every key: one score per (asker, token) pair: a T×T grid per head. High dot product = “you have what I’m looking for.”"],
@@ -1898,7 +2017,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
       return barHTML(c[0], c[1]/tot, c[0] === S.sampled ? "coral" : "");
     }).join("");
     document.getElementById("sampled").textContent = S.sampled || "?";
-    renderDeep();
+    renderTelemetry(); renderVariantChallenge(); renderDeep();
   }
 
   document.addEventListener("click", function (e) {
@@ -1950,7 +2069,19 @@ else if (a === "fullnext") save({ fullstep: Math.min(S.fullstep+1, FULLGUIDE.len
       for (var i = 0; i < scaled.length; i++) { r -= scaled[i][1]; if (r <= 0) { pick = scaled[i][0]; break; } }
       save({ sampled: pick.charAt(0) === "…" ? "mat" : pick });
     }
-    if (a === "goto" || a === "next" || a === "prev") {
+
+    else if (a === "captions") save({ captions:!S.captions });
+    else if (a === "listen") {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]); u.rate = 1; window.speechSynthesis.speak(u);
+        save({ captions:true });
+      } else save({ captions:true });
+    }
+    else if (a === "varvariant") save({ varvariant:v, varpick:-1, varchecked:false });
+    else if (a === "varpick") save({ varpick:+v, varchecked:false });
+    else if (a === "varcheck") save({ varchecked:true });
+    if (a === "goto" || a === "next" || a === "prev") { if(window.speechSynthesis)window.speechSynthesis.cancel();
       var tourNav = document.getElementById("stepnav");
       if (tourNav && window.scrollTo) {
         var offset = window.innerWidth <= 640 ? 132 : 92;
@@ -1973,6 +2104,9 @@ document.getElementById("fieldctxslider").addEventListener("input", function (e)
   document.getElementById("lensslider").addEventListener("input", function (e) { save({ lens:+e.target.value }); });
   document.getElementById("atttempslider").addEventListener("input", function (e) { save({ atttemp:+e.target.value }); });
   document.getElementById("actxslider").addEventListener("input", function (e) { save({ actx:+e.target.value }); });
+  [["varctxslider","varctxix"],["varbatchslider","varbatchix"],["varkvslider","varkvix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={varpick:-1,varchecked:false};patch[pair[1]]=+e.target.value;save(patch);});
+  });
   document.getElementById("tempslider").addEventListener("input", function (e) { save({ temp:+e.target.value }); });
 
   render();

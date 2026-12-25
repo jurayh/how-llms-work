@@ -109,6 +109,30 @@ alignment. Executed end to end on CPU with outputs saved. Also as a
 [page](notebooks/), a guided [lab follow-through](notebooks/lab/), and in
 [Google Colab](https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb).
 
+## Contributing and review
+
+Interactive calculators and challenges follow one shared pattern: a pure
+model function drives the diagram, the telemetry/readout strip and the
+challenge grade, with assumptions stated beside it and hand-set numbers
+labelled. Models live inline between MODEL markers because pages are
+self-contained; `node tools/test-models.mjs` extracts the exact page code
+and asserts hand-computed values, ordering and finite outputs. See
+[tools/README.md](tools/README.md).
+
+Before shipping, run the dual-review checklist in tools/README.md: a fact
+reviewer who reads model and copy, a design reviewer who sees only
+screenshots at reader size, and a headless gate that fails on runtime
+errors, NaN or placeholder readouts, callouts off canvas, steps hidden
+under sticky bars, or a challenge already solved on arrival. At most two
+labels are emphasized per tour step; the rest dims.
+
+Visualization inspiration: [Visualize](https://aaryan1524.github.io/Visualize/)
+and its [repository](https://github.com/Aaryan1524/Visualize) (MIT). Its
+single tested model, live telemetry, step rail, variant-plus-challenge
+cards and dual review shaped the upgrades above. It is desktop-first with
+large lesson files; this guide stays phone-first and light, with original
+implementation throughout.
+
 ## Further reading
 
 Each chapter page ends with the same two shelves. Links below are the curated set.

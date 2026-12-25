@@ -277,16 +277,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <div class="card">
 <h3>1 · Distribution explorer and sample-many histogram</h3>
-<p class="small">Pick a distribution family, turn its parameter, then sample. Teal bars are empirical frequencies from your draws. Coral ticks are the true probabilities, or true bin masses for continuous families. Watch the histogram converge as draws accumulate: the <b>law of large numbers</b> in action.</p>
+<p class="small">Pick a distribution family by the question it answers: choice, count, wait, magnitude, or uncertainty about probabilities. Turn its parameter, then sample. Teal bars are empirical frequencies from your draws. Coral ticks are the true probabilities, or true bin masses for continuous families. Watch the histogram converge as draws accumulate: the <b>law of large numbers</b> in action.</p>
 <div class="seg teal" id="distseg">
 <button data-dist="categorical">Categorical</button>
 <button data-dist="bernoulli">Bernoulli</button>
 <button data-dist="binomial">Binomial</button>
-<button data-dist="uniform">Uniform</button>
+<button data-dist="uniform">Uniform continuous</button>
 <button data-dist="normal">Normal</button>
 <button data-dist="exponential">Exponential</button>
 <button data-dist="poisson">Poisson</button>
 <button data-dist="beta">Beta</button>
+<button data-dist="lognormal">Log-normal</button>
+<button data-dist="dirichlet">Dirichlet</button>
+<button data-dist="uniformd">Uniform discrete</button>
 </div>
 <div class="sliderlab"><span id="distparamlab"></span><span id="distparamval"></span></div>
 <input type="range" id="distparam" min="0" max="100" value="50">
@@ -294,6 +297,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="histlab" id="distlab"></div>
 <div class="legend"><span><i style="background:var(--teal)"></i>Empirical frequency</span><span><i style="background:var(--coral)"></i>True probability</span></div>
 <div class="stats" id="diststats"></div>
+<p class="small" id="disthelp"></p>
 <p class="small" id="distnote"></p>
 <div class="btnrow">
 <button class="btn" id="sample100">Sample 100</button>
@@ -387,6 +391,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <tr><td><b>Dirichlet</b></td><td>Probability vectors over K outcomes. Concentrations α₁…α_K.</td><td>Mean αᵢ/Σα. Larger total, tighter around the mean.</td><td>Uncertainty over a whole categorical: topic proportions, prior over next-token beliefs, smoothing counts.</td></tr>
 </table></div></div>
 <p class="small">Beta and Dirichlet are distributions <b>over probabilities</b>. That second level is the Bayesian move: instead of one guessed p, keep a priced list of plausible p values, then update it with counts. Add successes to α, failures to β, and the posterior sharpens.</p></div>
+</div>
+
+
+<div class="deepsec" id="family-guide"><h3>Deep dive 1b · Choose the family by the question</h3><p class="lead">Start with the question shape, not the family name. <b>Choices</b> ask which label: categorical, or Bernoulli for two labels. <b>Counts</b> ask how many: binomial when trials are fixed, Poisson when events arrive in a window. <b>Waiting times</b> ask how long: exponential. <b>Uncertainty about probabilities</b> asks what p or probability vector is plausible: Beta for one p, Dirichlet for a vector. Continuous magnitudes split by shape: uniform for bounded flat, normal for additive noise, log-normal for positive multiplicative quantities.</p>
+<div class="card"><div class="table-frame"><p class="scroll-hint">Scroll sideways for the deciding question &#8594;</p><div class="tablewrap"><table>
+<tr><th>Family</th><th>One draw returns</th><th>Fixed in advance</th><th>Mean / variance</th><th>Deciding question</th></tr>
+<tr><td><b>Bernoulli</b></td><td>0 or 1</td><td>One trial</td><td>p / p(1-p)</td><td>Did this one event happen?</td></tr>
+<tr><td><b>Binomial</b></td><td>Count of successes</td><td>n trials</td><td>np / np(1-p)</td><td>How many of these n trials succeeded?</td></tr>
+<tr><td><b>Poisson</b></td><td>Count of arrivals</td><td>Time or space window, no trial cap</td><td>lambda / lambda</td><td>How many rare events arrived in this window?</td></tr>
+<tr><td><b>Categorical</b></td><td>One label</td><td>Label set and probabilities</td><td>Entropy, not a numeric mean</td><td>Which label happens next?</td></tr>
+</table></div></div>
+<p class="small">Relations worth carrying: binomial is a sum of independent Bernoulli draws with the same p. Poisson is the limit of binomial when n grows, p shrinks, and np stays at lambda. Categorical with two labels is Bernoulli. Exponential waits between Poisson arrivals. Beta is uncertainty over Bernoulli p; Dirichlet is uncertainty over a categorical vector.</p></div>
+<div class="deep-explain">
+<div class="panel"><h4>Categorical</h4><p><b>Question:</b> Which one label happens?</p><p><b>Random experiment:</b> Draw one token from a vocabulary, one expert from a router, one class from a classifier.</p><p><b>Support:</b> Finite labels {1..K}.</p><p><b>Parameters:</b> Probabilities p1..pK, each at least 0, summing to 1. Plain words: the price of every label.</p><p><b>Formula:</b> PMF: P(X=k)=p_k.</p><p><b>Mean and variance:</b> No mean unless labels are numbers. Entropy summarizes spread; effective choices is exp(entropy).</p><p><b>Shape:</b> Bars of unequal height. Sharp means confident, flat means torn.</p><p><b>Sampling recipe:</b> Lay probabilities end to end on [0,1], throw a uniform dart, take the segment it lands in.</p><p><b>In LLMs:</b> Next-token distribution at every generation step; MoE routing; classification heads.</p><p><b>Common confusion:</b> Confusing logits with probabilities. Logits are unnormalized scores; softmax makes the categorical.</p><p><b>Tiny example:</b> p = [0.5, 0.3, 0.15, 0.05]. Outcome 1 has log prob log 0.5 = -0.69. Effective choices about 3.1, not 4.</p></div>
+<div class="panel"><h4>Bernoulli</h4><p><b>Question:</b> Does one yes-or-no event happen?</p><p><b>Random experiment:</b> One eval item passes or fails; one dropout unit stays or drops.</p><p><b>Support:</b> {0,1}.</p><p><b>Parameters:</b> p, the chance of 1. Plain words: how often yes happens.</p><p><b>Formula:</b> PMF: P(X=1)=p, P(X=0)=1-p.</p><p><b>Mean and variance:</b> Mean p. Variance p(1-p), largest at p=0.5.</p><p><b>Shape:</b> Two bars. Balanced coin is widest uncertainty.</p><p><b>Sampling recipe:</b> Draw uniform U; return 1 if U is below p, else 0.</p><p><b>In LLMs:</b> Dropout masks, binary rewards, one eval item, acceptance events.</p><p><b>Common confusion:</b> Calling a rate over many trials Bernoulli. Many trials counted together is binomial.</p><p><b>Tiny example:</b> p=0.3: mean 0.3, variance 0.21, standard deviation 0.46. One draw is still only 0 or 1.</p></div>
+<div class="panel"><h4>Binomial</h4><p><b>Question:</b> How many successes in a fixed number of trials?</p><p><b>Random experiment:</b> Run 100 eval items, count passes. Flip 20 coins, count heads.</p><p><b>Support:</b> Counts 0..n.</p><p><b>Parameters:</b> n trials fixed in advance, p success chance each trial, trials independent with same p.</p><p><b>Formula:</b> PMF: P(X=k)=C(n,k) p^k (1-p)^(n-k).</p><p><b>Mean and variance:</b> Mean np. Variance np(1-p).</p><p><b>Shape:</b> Bell-ish around np, skewed near edges, sharper relatively as n grows.</p><p><b>Sampling recipe:</b> Sum n Bernoulli draws, or use a binomial sampler.</p><p><b>In LLMs:</b> Eval pass counts, self-consistency votes, A/B test conversions.</p><p><b>Common confusion:</b> Using binomial when n is not fixed. Arrivals in a time window with no trial cap is Poisson.</p><p><b>Tiny example:</b> n=20, p=0.5: mean 10, variance 5, P(exactly 10) about 0.176.</p></div>
+<div class="panel"><h4>Poisson</h4><p><b>Question:</b> How many events arrive in a window when events are rare and independent?</p><p><b>Random experiment:</b> Requests reaching a server in one second; rare token occurrences in a page.</p><p><b>Support:</b> Counts 0,1,2,... with no fixed cap.</p><p><b>Parameters:</b> Rate lambda, expected count per window. Plain words: average arrivals per interval.</p><p><b>Formula:</b> PMF: P(X=k)=e^-lambda lambda^k/k!.</p><p><b>Mean and variance:</b> Mean lambda. Variance lambda. That equality is the fingerprint.</p><p><b>Shape:</b> Right-skewed for small lambda, bell-like for large lambda with width sqrt(lambda).</p><p><b>Sampling recipe:</b> Knuth product-of-uniforms for small lambda; normal approximation or library sampler for large lambda.</p><p><b>In LLMs:</b> Request arrivals, rare events, count data, queueing intuition for inference.</p><p><b>Common confusion:</b> Treating lambda as a probability. Lambda can exceed 1; it is an expected count.</p><p><b>Tiny example:</b> lambda=3 requests/sec: P(0)=e^-3 about 0.05, mean 3, standard deviation 1.73.</p></div>
+<div class="panel"><h4>Uniform, discrete</h4><p><b>Question:</b> Which of equally likely labels happens?</p><p><b>Random experiment:</b> Roll a fair die; pick a random token id for a baseline.</p><p><b>Support:</b> Finite labels, often 1..K.</p><p><b>Parameters:</b> K equally likely outcomes, or endpoints a..b inclusive.</p><p><b>Formula:</b> PMF: P(X=k)=1/K for each label.</p><p><b>Mean and variance:</b> Mean midpoint. Variance (K^2-1)/12 for labels 1..K.</p><p><b>Shape:</b> Flat bars. Maximum entropy for that support.</p><p><b>Sampling recipe:</b> Floor of K times a uniform dart, plus offset.</p><p><b>In LLMs:</b> Random baselines, shuffling choices, uniform guessing loss ln K.</p><p><b>Common confusion:</b> Assuming uniform over labels means uniform over meanings. Token pieces are not equally meaningful.</p><p><b>Tiny example:</b> Fair die: mean 3.5, variance 2.92. Uniform over 128k tokens has loss ln 128000 = 11.76 nats.</p></div>
+<div class="panel"><h4>Uniform, continuous</h4><p><b>Question:</b> Where does a fair dart land in an interval?</p><p><b>Random experiment:</b> Throw U in [0,1] inside every sampler; draw an initialization value in a range.</p><p><b>Support:</b> Interval [a,b].</p><p><b>Parameters:</b> Endpoints a and b. Plain words: lowest and highest possible value.</p><p><b>Formula:</b> PDF: f(x)=1/(b-a) inside [a,b], else 0. Probability is area.</p><p><b>Mean and variance:</b> Mean (a+b)/2. Variance (b-a)^2/12.</p><p><b>Shape:</b> Flat density. Height can exceed 1 if width is below 1; area still totals 1.</p><p><b>Sampling recipe:</b> X = a + (b-a)U.</p><p><b>In LLMs:</b> The dart inside categorical, exponential and many other samplers; random ranges.</p><p><b>Common confusion:</b> Reading density height as probability. Exact point probability is 0; interval area is probability.</p><p><b>Tiny example:</b> U[0,1]: P(X below 0.3)=0.3. Width 0.5 gives density height 2, still area 1.</p></div>
+<div class="panel"><h4>Normal / Gaussian</h4><p><b>Question:</b> How far from typical, when many small effects add up?</p><p><b>Random experiment:</b> Measurement noise, weight initialization, average of many eval items.</p><p><b>Support:</b> All real numbers.</p><p><b>Parameters:</b> Mu is center. Sigma is typical distance from center.</p><p><b>Formula:</b> PDF: f(x)=exp(-(x-mu)^2/(2 sigma^2))/(sigma sqrt(2 pi)).</p><p><b>Mean and variance:</b> Mean mu. Variance sigma^2.</p><p><b>Shape:</b> Symmetric bell, thin tails: 68/95/99.7 percent within 1/2/3 sigma.</p><p><b>Sampling recipe:</b> Box-Muller from two uniforms, or mu + sigma times standard normal.</p><p><b>In LLMs:</b> Initialization, latent noise, diffusion, CLT approximations, activation statistics.</p><p><b>Common confusion:</b> Assuming real tails are Gaussian. Outliers usually mean fat tails or a wrong model, not impossible luck.</p><p><b>Tiny example:</b> mu=2, sigma=0.5: about 68 percent of draws fall in [1.5, 2.5].</p></div>
+<div class="panel"><h4>Log-normal</h4><p><b>Question:</b> How large is a positive quantity built by multiplying many factors?</p><p><b>Random experiment:</b> Latency, token count, file size, serving time with occasional huge values.</p><p><b>Support:</b> Positive values only.</p><p><b>Parameters:</b> Mu and sigma describe log X, not X itself.</p><p><b>Formula:</b> PDF: log X is normal; f(x)=exp(-(ln x-mu)^2/(2 sigma^2))/(x sigma sqrt(2 pi)).</p><p><b>Mean and variance:</b> Median e^mu. Mean e^(mu+sigma^2/2), pulled above median.</p><p><b>Shape:</b> Right-skewed with a long tail. Mean exceeds median, sometimes by a lot.</p><p><b>Sampling recipe:</b> Draw normal Y, return exp(Y).</p><p><b>In LLMs:</b> Latencies, lengths, costs and other multiplicative serving quantities.</p><p><b>Common confusion:</b> Quoting the mean as typical. Median is typical; mean is tail-sensitive.</p><p><b>Tiny example:</b> Median 100 ms, sigma=1: mean about 165 ms. A few slow requests drag the average.</p></div>
+<div class="panel"><h4>Exponential</h4><p><b>Question:</b> How long until the next event?</p><p><b>Random experiment:</b> Wait for the next request when arrivals are Poisson.</p><p><b>Support:</b> Positive waiting times.</p><p><b>Parameters:</b> Rate lambda events per unit time. Plain words: how often events arrive.</p><p><b>Formula:</b> PDF: f(x)=lambda e^(-lambda x) for x at least 0. Survival P(X>x)=e^(-lambda x).</p><p><b>Mean and variance:</b> Mean 1/lambda. Variance 1/lambda^2. Median ln2/lambda.</p><p><b>Shape:</b> Highest at zero, decaying tail. Memoryless: elapsed wait does not change remaining wait.</p><p><b>Sampling recipe:</b> Inverse CDF: -ln(1-U)/lambda.</p><p><b>In LLMs:</b> Inter-arrival waits, survival intuition, queueing.</p><p><b>Common confusion:</b> Confusing rate with mean wait. Higher lambda means shorter waits.</p><p><b>Tiny example:</b> lambda=2/sec: mean wait 0.5 sec, median 0.35 sec, P(wait over 1 sec)=e^-2 about 0.135.</p></div>
+<div class="panel"><h4>Beta</h4><p><b>Question:</b> What probability values are plausible, given counts so far?</p><p><b>Random experiment:</b> Uncertainty over an eval pass rate after seeing passes and failures.</p><p><b>Support:</b> Probabilities in [0,1].</p><p><b>Parameters:</b> Alpha and beta act like prior pseudo-successes and pseudo-failures. Sum is confidence.</p><p><b>Formula:</b> PDF proportional to p^(alpha-1)(1-p)^(beta-1), normalized by Beta(alpha,beta).</p><p><b>Mean and variance:</b> Mean alpha/(alpha+beta). Larger alpha+beta, tighter around mean.</p><p><b>Shape:</b> Can be bell, skewed, flat at alpha=beta=1, or U-shaped below 1.</p><p><b>Sampling recipe:</b> Sample two gammas and normalize, or use torch.distributions.Beta.</p><p><b>In LLMs:</b> Posterior over pass rates, Thompson sampling, uncertainty-aware eval comparisons.</p><p><b>Common confusion:</b> Treating Beta mean as certainty. Same mean with small concentration is much weaker evidence.</p><p><b>Tiny example:</b> Beta(7,3): mean 0.7. After 8 passes and 2 failures, posterior Beta(15,5), mean 0.75 and tighter.</p></div>
+<div class="panel"><h4>Dirichlet</h4><p><b>Question:</b> What whole probability vector is plausible?</p><p><b>Random experiment:</b> Uncertainty over topic proportions or a categorical belief before enough counts.</p><p><b>Support:</b> Probability vectors: entries at least 0, summing to 1.</p><p><b>Parameters:</b> Concentrations alpha1..alphaK. Direction sets mean shares; total sets confidence.</p><p><b>Formula:</b> PDF proportional to product p_i^(alpha_i-1) over the simplex.</p><p><b>Mean and variance:</b> Mean share alpha_i/sum alpha. Larger total, tighter around mean vector.</p><p><b>Shape:</b> Cloud of points on a simplex. Small alphas push mass toward corners, sparse vectors.</p><p><b>Sampling recipe:</b> Sample independent gammas with shapes alpha_i, divide by their sum.</p><p><b>In LLMs:</b> Topic proportions, priors over categoricals, smoothing counts, uncertainty over next-token beliefs.</p><p><b>Common confusion:</b> Confusing a Dirichlet draw with a categorical draw. Dirichlet returns probabilities; categorical returns one label.</p><p><b>Tiny example:</b> Alpha [2,5,3]: mean shares [0.2,0.5,0.3]. One draw might be [0.16,0.57,0.27], still summing to 1.</p></div>
+</div>
 </div>
 
 <div class="deepsec" id="sampling">
@@ -643,6 +672,35 @@ var DISTS={
   stats:function(c){var a=0.65*c,b=0.35*c;return [["0.65","mean"],[fmt(a*b/((a+b)*(a+b)*(a+b+1)),4),"variance"],[fmt(c,0),"pseudo-counts"],["[0,1]","support"]];},
   note:"LLM relevance: uncertainty over a pass rate. Concentration acts like prior pseudo-observations. Observe s successes and f failures, update to Beta(alpha+s, beta+f). Dirichlet is this idea over a whole categorical."}
 };
+DISTS.lognormal={label:"Sigma of log X, median held at 1",param:function(v){return 0.1+v/100*1.4;},ptext:function(sg){return "sigma = "+fmt(sg,2)+", median 1";},
+  bins:function(sg){var labels=[],tp=[];for(var i=0;i<16;i++){var lo=i*0.25,hi=lo+0.25;labels.push(i%4===0?fmt(lo,0):"");tp.push(normCdf(Math.log(hi)/sg)-normCdf(Math.log(Math.max(lo,1e-9))/sg));}return{labels:labels,trueP:tp};},
+  sample:function(sg){var x=Math.exp(randn()*sg);return Math.max(0,Math.min(15,Math.floor(x/0.25)));},
+  stats:function(sg){return [["1.00","median"],[fmt(Math.exp(sg*sg/2),2),"mean"],[fmt(Math.sqrt((Math.exp(sg*sg)-1)*Math.exp(sg*sg)),2),"std dev"],["positive","support"]];},
+  note:"LLM relevance: latencies and lengths. The mean sits above the median because rare large values pull it. Report medians and tail percentiles for serving."};
+DISTS.dirichlet={label:"Concentration total, mean shares 0.2 / 0.5 / 0.3",param:function(v){return 3+v/100*57;},ptext:function(c){return "sum alpha = "+fmt(c,0);},
+  bins:function(c){var a=0.2*c,b=0.8*c,labels=[],tp=[];for(var i=0;i<16;i++){var lo=i/16,hi=lo+1/16;labels.push(i%4===0?fmt(lo,1):"");tp.push(betaCdfApprox(hi,a,b)-betaCdfApprox(lo,a,b));}return{labels:labels,trueP:tp};},
+  sample:function(c){var x=gammaSample(0.2*c),y=gammaSample(0.5*c),z=gammaSample(0.3*c);var p1=x/(x+y+z);return Math.max(0,Math.min(15,Math.floor(p1*16)));},
+  stats:function(c){return [["0.20","mean share p1"],[fmt(c,0),"concentration"],["3 shares","simplex"],["sums to 1","each draw"]];},
+  note:"LLM relevance: uncertainty over a whole categorical. Histogram tracks only share p1, whose marginal is Beta. Small concentration gives sparse, corner-hugging vectors."};
+DISTS.uniformd={label:"Number of equally likely labels K",param:function(v){return 2+Math.round(v/100*10);},ptext:function(k){return "K = "+k;},
+  bins:function(k){var labels=[],tp=[];for(var i=0;i<k;i++){labels.push(String(i+1));tp.push(1/k);}return{labels:labels,trueP:tp};},
+  sample:function(k){return Math.floor(Math.random()*k);},
+  stats:function(k){return [[fmt((k+1)/2,1),"mean"],[fmt((k*k-1)/12,2),"variance"],[fmt(Math.log(k),2)+" nats","entropy"],["1 to "+k,"support"]];},
+  note:"LLM relevance: uniform guessing baseline. Entropy ln K is the loss of a model that knows nothing over K labels."};
+
+var DISTHELP={
+ categorical:"Question: which label? PMF P(X=k)=p_k. Confusion: logits are scores, not probabilities.",
+ bernoulli:"Question: did one yes-or-no event happen? PMF P(1)=p. Many counted trials becomes binomial.",
+ binomial:"Question: how many successes in fixed n trials? PMF C(n,k)p^k(1-p)^(n-k). No fixed n points to Poisson.",
+ uniform:"Question: where in a bounded interval? PDF height is density; area is probability.",
+ uniformd:"Question: which equally likely label? PMF 1/K each. Flat bars, maximum entropy for K labels.",
+ normal:"Question: how far from typical under additive noise? PDF bell with center mu and width sigma.",
+ lognormal:"Question: how large is a positive multiplicative quantity? Log of the draw is normal; median beats mean as typical.",
+ exponential:"Question: how long until the next event? PDF lambda e^(-lambda x). Rate lambda is not mean wait.",
+ poisson:"Question: how many arrivals in a window? PMF e^-lambda lambda^k/k!. Lambda is expected count, not probability.",
+ beta:"Question: what single probability p is plausible? Alpha and beta are pseudo-counts; mean alpha/(alpha+beta).",
+ dirichlet:"Question: what whole probability vector is plausible? Bars show the first share p1; a full draw is a vector summing to 1."
+};
 var distName="categorical",counts=[],draws=0,curBins=null,curParam=0;
 function distRender(reset){
   var d=DISTS[distName];
@@ -667,6 +725,7 @@ function distRender(reset){
   }).join("")+'<div class="stat"><b>'+draws.toLocaleString()+'</b><span>draws so far</span></div>'+
   (empMean!=="-"?'<div class="stat"><b>'+empMean+'</b><span>empirical mean</span></div>':"");
   $("distnote").textContent=d.note;
+  $("disthelp").textContent=DISTHELP[distName]||"";
 }
 document.querySelectorAll("#distseg button").forEach(function(b){
   b.addEventListener("click",function(){distName=b.dataset.dist;distRender(true);});

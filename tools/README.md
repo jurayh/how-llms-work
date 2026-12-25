@@ -1,0 +1,43 @@
+# Tools
+
+## Shared tested model pattern
+
+Interactive calculators and challenges use one pure model function per
+surface. The function takes plain inputs, returns plain numbers, and drives
+the diagram, the telemetry/readout strip and the challenge grade. No second
+copy of the arithmetic lives in rendering code.
+
+Pages are self-contained single HTML files, so the model lives inline
+between markers:
+
+    /* MODEL:attention-variant */ ... /* /MODEL:attention-variant */
+    /* MODEL:inference-workload */ ... /* /MODEL:inference-workload */
+
+`node tools/test-models.mjs` extracts the exact inline code from the pages
+and runs assertions on it: known values, ordering across variants, finite
+outputs, dominance cases, and batching tradeoffs. Add a model by marking it,
+extracting it in the harness, and asserting at least one hand-computed value
+plus one ordering or limit case.
+
+## Dual-review checklist
+
+Before a chapter or interactive ships, run two fresh reviews that do not
+share context with the build:
+
+1. **Fact reviewer.** Reads the model, formulas and copy. Lists the real
+   facts first, checks assumptions are stated, hand-set numbers are
+   labelled, and tries to break the math at slider extremes.
+2. **Design reviewer.** Sees only screenshots at reader size, never code.
+   Checks first-look clarity, label clipping, focus hierarchy (at most two
+   emphasized labels per step), and whether the biggest story is visible
+   without hunting.
+
+Headless gate before either review: page loads with no runtime errors, no
+readout shows NaN or a placeholder, callouts stay on canvas, every step
+lands clear of sticky bars, and no challenge is already solved on arrival.
+Any blocker means fix, rebuild, re-shoot, review again.
+
+Inspired by the Visualize skill patterns (single tested model, telemetry,
+step rail, variant plus challenge, dual review), implemented originally
+for this guide. Visualize itself is desktop-first; this guide stays
+phone-first and light.
