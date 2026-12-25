@@ -471,14 +471,14 @@
 
     <div class="card" id="interpretation">
       <h3>Same numbers, three jobs</h3>
-      <p class="small">A network only moves numbers. Meaning is assigned by us: by the data we train on and the label we put on the output. This tiny network never changes. Only the story does. Hand-set illustration:</p>
+      <p class="small">A network only moves numbers. Meaning is assigned by us: by the data we train on and the label we put on the output. Within this card the inputs and weights never change. Only the story does. Hand-set illustration, with its own bias and sigmoid output, so it is a cousin of the neuron above rather than the same unit:</p>
       <div class="seg teal" id="interpseg">
         <button data-action="interp" data-val="rain">Rain?</button>
         <button data-action="interp" data-val="price">Price?</button>
         <button data-action="interp" data-val="sentiment">Sentiment?</button>
       </div>
       <div id="interpview"></div>
-      <p class="small">Inputs x = [0.8, 0.6], weights w = [1.2, −0.9], bias 0.1, so z = 0.52 and sigmoid(z) ≈ 0.63 in all three jobs. Training is what would make those weights mean rain, price or sentiment. The arithmetic alone means none of them.</p>
+      <p class="small">Inputs x = [0.8, 0.6], weights w = [1.2, −0.9], bias 0.1 (the neuron above uses bias −0.2 and a ReLU output), so z = 0.52 and sigmoid(z) ≈ 0.63 in all three jobs. Training is what would make those weights mean rain, price or sentiment. The arithmetic alone means none of them.</p>
     </div>
     <div class="takeaway">One neuron draws one line through the input space: this side yes, that side no. <b>Everything else is composition.</b></div>
   </section>

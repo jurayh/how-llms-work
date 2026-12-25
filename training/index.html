@@ -73,6 +73,8 @@
   .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
   .bar.blocked { opacity:.42; }
   .bar.blocked .word { text-decoration:line-through; }
+  #scorebars .bar { grid-template-columns:124px 1fr 52px; }
+  #scorebars .bar .word { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
   .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
   .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
@@ -868,7 +870,7 @@
       for(var i2=order;i2<t.length;i2++){var c=counts[key(t,i2)]||{};var sum=Object.keys(c).reduce(function(a,w){return a+c[w];},0);var p=((c[t[i2]]||0)+0.1)/(sum+0.1*V);ll+=Math.log(p);n++;}
       return Math.exp(-ll/n);
     }
-    var rows=[["Unigram counts, computed",ppl(1),""],["Bigram counts, computed",ppl(2),""],["RNN, illustrative",1.9,"amber"],["Transformer, illustrative",1.55,"amber"]];
+    var rows=[["Unigram (computed)",ppl(1),""],["Bigram (computed)",ppl(2),""],["RNN (illustrative)",1.9,"amber"],["Transformer (illustrative)",1.55,"amber"]];
     var max=rows[0][1];
     document.getElementById("scorebars").innerHTML=rows.map(function(r){return barHTML(r[0],r[1]/max,r[2],r[1].toFixed(2));}).join("");
     document.getElementById("scorenote").textContent="Toy corpus train: cat and dog sentences about mats, rugs, doors and chasing. Test: “the cat sat on the rug . the dog chased the mouse .” Add-0.1 smoothing, vocabulary "+V+". Count bars computed live; RNN and Transformer bars hand-set for shape only.";
