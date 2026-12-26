@@ -622,7 +622,14 @@
       <div class="partdetail" id="vlmdetail"></div>
       <p class="small" id="vlmnote">This is the LLaVA recipe, and with variations it powers most open VLMs: freeze or lightly tune the vision encoder, train the projector on image-text pairs, then instruction-tune the whole stack. The LLM never sees pixels. It sees a few hundred extra “words” written in its own embedding language.</p>
     </div>
-    <div class="takeaway">Fusion is mostly translation. <b>The projector teaches vision to speak embedding.</b></div>
+    <figure style="margin:12px 0" role="img" aria-label="Token bill by modality: text is small, image patches medium, video frames dominate">
+<div style="display:grid;gap:7px;font-size:13px">
+<div style="display:grid;grid-template-columns:92px 1fr 76px;gap:9px;align-items:center"><b>Text</b><span style="height:15px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden"><span style="display:block;height:100%;width:4%;background:var(--teal)"></span></span><span>~100s</span></div>
+<div style="display:grid;grid-template-columns:92px 1fr 76px;gap:9px;align-items:center"><b>One image</b><span style="height:15px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden"><span style="display:block;height:100%;width:22%;background:var(--violet)"></span></span><span>~576</span></div>
+<div style="display:grid;grid-template-columns:92px 1fr 76px;gap:9px;align-items:center"><b>Audio / min</b><span style="height:15px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden"><span style="display:block;height:100%;width:38%;background:var(--amber)"></span></span><span>~1k+</span></div>
+<div style="display:grid;grid-template-columns:92px 1fr 76px;gap:9px;align-items:center"><b>Video / min</b><span style="height:15px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden"><span style="display:block;height:100%;width:100%;background:var(--coral)"></span></span><span>10k+</span></div></div>
+<figcaption style="color:var(--muted);font-size:13px;margin-top:7px">Order-of-magnitude token bills under common settings. Video pays the context and KV bill many times over; sampling frames is a budget decision.</figcaption></figure>
+<div class="takeaway">Fusion is mostly translation. <b>The projector teaches vision to speak embedding.</b></div>
   </section>
 
   <section class="panel" data-panel="5">

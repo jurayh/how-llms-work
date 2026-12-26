@@ -666,6 +666,27 @@
 .anim-paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.loopnode{animation:none}}
 </style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}nav.steps{grid-template-columns:repeat(6,minmax(0,1fr))}nav.steps button{white-space:normal;overflow-wrap:break-word;hyphens:auto;line-height:1.2}@media(max-width:640px){nav.steps{grid-template-columns:repeat(3,minmax(0,1fr))}nav.steps button{font-size:11.5px;padding:8px 2px;text-align:center;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:none;letter-spacing:-.01em}}
+</style><style>/* Visual audit diagrams */
+.viz{margin:14px 0}.viz figcaption{color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
+.toolcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.toolcard{border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:11px}
+.toolcard.write{border-top-color:var(--coral)}.toolcard.run{border-top-color:var(--violet)}
+.toolcard b{font-family:ui-monospace,monospace;font-size:13px;display:block}.toolcard code{font-size:11.5px;color:var(--muted);display:block;margin:6px 0;line-height:1.5}
+.risk{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.risk.low{color:var(--teal)}.risk.med{color:#8a5a00}.risk.high{color:var(--coral)}@media(prefers-color-scheme:dark){.risk.med{color:var(--amber)}}html[data-theme="dark"] .risk.med{color:var(--amber)}
+.memlayer{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.memlayer .track{height:16px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden}
+.memlayer .fill{height:100%;display:block}
+.gateflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}.gatebox{flex:1 1 120px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);padding:10px;text-align:center}
+.gatebox b{display:block}.gatebox span{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.gatebox.allow{border-top:5px solid var(--teal)}.gatebox.ask{border-top:5px solid var(--amber)}.gatebox.deny{border-top:5px solid var(--coral)}
+.failtree{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.failbranch{border:1.5px solid var(--border);border-top:5px solid var(--coral);border-radius:12px;background:var(--surface-muted);padding:11px}
+.failbranch b{display:block;margin-bottom:6px}.failbranch span{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
+.failbranch .fix{color:var(--teal);margin-top:7px;font-weight:700}
+.statediff{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px;font-size:12.5px}
+.statediff span{border:1px solid var(--border);border-radius:99px;padding:5px 10px;background:var(--surface)}
+.statediff .bad{border-color:var(--coral);color:var(--coral)}.statediff .good{border-color:var(--teal);color:var(--teal);font-weight:800}
+@media(max-width:640px){.memlayer{grid-template-columns:104px 1fr 70px;font-size:12px}}
 </style></head><body>
 <div class="wrap">
 <nav class="site-nav" aria-label="How LLMs Work chapters">
@@ -745,7 +766,7 @@
 <div><b>Thought</b><span>Remove the filter, keep validation, rerun the narrow test.</span></div>
 <div><b>Action</b><code>edit_file(...); run_tests("test_parser.py")</code></div>
 <div><b>Observation</b><span>12 passed. Run the full suite before claiming done.</span></div></div>
-<p class="small">Plans are hypotheses, not contracts. A good agent replans when observations contradict the plan, and a good harness makes replanning cheap: small steps, visible state, reversible edits, tests after changes. Long plans written before any contact with reality mostly measure confidence.</p></div>
+<div class="statediff" aria-label="State changes across the trace"><span class="bad">tests: failing</span><span>→</span><span>cause located</span><span>→</span><span>one edit</span><span>→</span><span class="good">12 passed</span><span>→</span><span>full suite next</span></div><p class="small">Plans are hypotheses. Replan when observations contradict them; long plans written before contact with reality mostly measure confidence.</p></div>
 <div class="takeaway">Planning buys direction. <b>Observation buys truth.</b> Alternate them at the shortest useful interval.</div></section>
 
 <section class="panel" data-panel="2"><p class="kicker">Step 03 · Tools, schemas, MCP</p><h2>Tools turn text into typed actions</h2>
@@ -753,7 +774,16 @@
 <div class="card"><div class="formula">{"tool": "run_tests", "arguments": {"path": "tests/test_parser.py", "timeout_s": 60}}</div>
 <div class="grid2"><div><h3>Schema is a contract</h3><p class="small">Names, descriptions, required fields, enums, ranges, and examples teach the model what exists and constrain what can be asked. Vague tools get vague calls. Dangerous tools need narrow arguments, dry runs, and approval gates.</p></div>
 <div><h3>Errors are observations</h3><p class="small">Validation failures, timeouts, empty results, and permission denials should return as readable observations the model can repair from, not as silent truncation or a crashed run.</p></div></div>
-<p class="small">Tool design is interface design for a probabilistic caller: few overlapping tools, obvious names, idempotent operations where possible, bounded output size, and results that state what changed. Idempotent means repeating the call has the same effect as doing it once, which makes retries safe.</p></div>
+<figure class="viz" role="img" aria-label="Three tool cards with schemas and risk levels, flowing from model proposal through harness validation to execution and observation">
+<div class="toolcards">
+<div class="toolcard"><b>read_file</b><code>path: string (required)<br>max_bytes: int ≤ 200000</code><span class="risk low">Read only · auto-allow</span></div>
+<div class="toolcard write"><b>edit_file</b><code>path, old_text, new_text<br>must match exactly once</code><span class="risk med">Writes · branch + diff</span></div>
+<div class="toolcard run"><b>run_tests</b><code>path: tests/...<br>timeout_s: int ≤ 300</code><span class="risk med">Executes · sandbox</span></div>
+<div class="toolcard write"><b>send_email</b><code>to, subject, body<br>draft_id required</code><span class="risk high">Irreversible · ask human</span></div>
+</div>
+<div class="gateflow" style="margin-top:10px"><div class="gatebox"><b>Model proposes</b><span>name + arguments</span></div><span class="looparr">→</span><div class="gatebox"><b>Harness validates</b><span>schema · permission · budget</span></div><span class="looparr">→</span><div class="gatebox"><b>Tool executes</b><span>outside the model</span></div><span class="looparr">→</span><div class="gatebox"><b>Observation returns</b><span>result, error, state change</span></div></div>
+<figcaption>Risk is a property of the tool and arguments, not of how confident the model sounds. Narrow schemas make the safe call the easy call.</figcaption></figure>
+<p class="small">Idempotent means repeating a call has the same effect as doing it once, which makes retries safe.</p></div>
 <div class="takeaway">The model chooses. <b>The schema constrains. The harness executes.</b> Never let generated text be its own permission slip.</div></section>
 
 <section class="panel" data-panel="3"><p class="kicker">Step 04 · Memory, context, RAG</p><h2>State is what survives the call</h2>
@@ -762,12 +792,26 @@
 <div class="fb coral"><b>Working context</b><span>Goal, plan, recent observations. Fast, expensive, finite.</span></div><span class="arr">→</span>
 <div class="fb"><b>Episodic <a class="gloss" href="../glossary/#trace" title="Glossary: trace">trace</a></b><span>What was tried, what happened, what was decided. The audit trail.</span></div><span class="arr">→</span>
 <div class="fb teal"><b>Long-term store</b><span>Files, notes, vectors, databases. Retrieved on demand, can go stale.</span></div></div>
-<p class="small">Context engineering is choosing what enters the window: compress old observations, keep decisions and evidence, drop raw bulk, and pin invariants such as permissions and success criteria. Retrieval quality caps answer quality. Stale or poisoned retrieved text is an input attack surface, not ground truth.</p></div>
+<figure class="viz" role="img" aria-label="Memory layers by lifetime and cost: working context, episodic trace, long-term store">
+<div class="memlayer"><b>Working context</b><span class="track"><span class="fill" style="width:100%;background:var(--coral)"></span></span><span>minutes · $$$$</span></div>
+<div class="memlayer"><b>Episodic trace</b><span class="track"><span class="fill" style="width:62%;background:var(--violet)"></span></span><span>one run · $$</span></div>
+<div class="memlayer"><b>Long-term store</b><span class="track"><span class="fill" style="width:34%;background:var(--teal)"></span></span><span>persistent · $</span></div>
+<figcaption>Bar length is cost per token kept close. RAG is the read arrow from store into context; writing and forgetting are separate policies.</figcaption></figure>
+<p class="small">Context engineering: compress bulk, keep decisions and evidence, pin permissions and success criteria. Stale or poisoned retrieved text is an attack surface, not ground truth.</p></div>
 <div class="takeaway">Memory is not a bigger window. <b>Memory is write policy, read policy, and forgetting policy.</b></div></section>
 
 <section class="panel" data-panel="4"><p class="kicker">Step 05 · Guardrails and permissions</p><h2>Autonomy needs a blast radius</h2>
 <p class="lead">Guardrails are the harness rules that bound what actions can do: least-privilege credentials, sandboxes, allowlists, approval for irreversible steps, budgets, rate limits, and rollback. A <b>sandbox</b> is an isolated environment where code and tools run without touching production state.</p>
-<div class="card"><div class="grid2">
+<div class="card"><figure class="viz" role="img" aria-label="Permission gate state diagram: proposed action is validated, then allowed in sandbox, sent to a human, or denied">
+<div class="gateflow">
+<div class="gatebox"><b>Proposed</b><span>exact action + target</span></div><span class="looparr">→</span>
+<div class="gatebox"><b>Validate</b><span>schema · policy · budget · reversibility</span></div><span class="looparr">→</span>
+<div class="gatebox allow"><b>Allow</b><span>read-only or sandboxed, logged</span></div>
+<div class="gatebox ask"><b>Ask human</b><span>irreversible, costly, ambiguous</span></div>
+<div class="gatebox deny"><b>Deny</b><span>forbidden target or budget spent</span></div>
+</div>
+<figcaption>Approval card rule: show the exact action, target, and consequence. A vague summary trains rubber-stamping.</figcaption></figure>
+<div class="grid2">
 <div><h3>Reversible by default</h3><p class="small">Draft before send, branch before merge, dry run before delete, preview before purchase. Make the safe path the easy path and the destructive path explicit.</p></div>
 <div><h3>Approval at the boundary</h3><p class="small">Ask a human where cost, irreversibility, or ambiguity crosses a threshold. Approval cards should show exact action, target, and consequence, not a vague summary.</p></div>
 <div><h3>Budgets everywhere</h3><p class="small">Steps, tokens, wall time, tool calls, money, and retries all need caps. A loop without a budget is a billing incident with good manners.</p></div>
@@ -789,7 +833,7 @@
 <label class="sliderlab"><span>Success per step</span><b id="plabel"></b></label><input type="range" id="pstep" min="80" max="99.9" step="0.1">
 <label class="sliderlab"><span>Recovery after a failed step</span><b id="reclabel"></b></label><input type="range" id="recovery" min="0" max="95" step="5">
 <label class="sliderlab"><span>Cost per attempt</span><b id="costlabel"></b></label><input type="range" id="cost" min="1" max="100" step="1">
-<div class="bars" id="relbars"></div><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
+<div class="bars" id="relbars"></div><figure class="viz" role="img" aria-label="Reliability curve: end-to-end success versus number of steps, with and without recovery"><div id="relcurve"></div><figcaption>Coral: no recovery, p to the n. Teal: with recovery, q to the n. Marker is the current horizon. Same shared model as the bars above.</figcaption></figure><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
 <div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite"></p></div>
 </div></section>
 
@@ -834,7 +878,15 @@
 
 <section class="deep" id="deep"><p class="kicker">Appendix · The deep dive</p><h2>Where agents break</h2>
 <p class="intro">Failure taxonomy, security, traces, and multi-agent traps. Each failure names the harness fix, because most agent bugs are system bugs wearing a model costume.</p>
-<section class="deepsec"><h3>Deep dive 1 · Failure taxonomy</h3><div class="deep-explain">
+<section class="deepsec"><h3>Deep dive 1 · Failure taxonomy</h3><figure class="viz" role="img" aria-label="Failure tree: a failed run branches into planning, tool, observation, and loop failures, each with its harness fix">
+<div class="failtree">
+<div class="failbranch"><b>Planning</b><span>Wrong decomposition · goal drift · premature done</span><span class="fix">Fix: success test + checklist + verifier</span></div>
+<div class="failbranch"><b>Tool</b><span>Wrong tool · bad arguments · silent partial success</span><span class="fix">Fix: schemas + bounded output + idempotency</span></div>
+<div class="failbranch"><b>Observation</b><span>Truncated logs · ambiguous errors · stale state</span><span class="fix">Fix: structured errors + re-read before acting</span></div>
+<div class="failbranch"><b>Loop</b><span>Retry storms · oscillation · budget burn</span><span class="fix">Fix: step caps + loop detection + escalate</span></div>
+</div>
+<figcaption>Diagnose by branch before changing the prompt. Most branches are harness fixes, not model fixes.</figcaption></figure>
+<div class="deep-explain">
 <div class="panel"><h4>Planning failures</h4><p>Wrong decomposition, missing prerequisite, goal drift, premature done. Fix: success criteria up front, checklist state, verifier before stop.</p></div>
 <div class="panel"><h4>Tool failures</h4><p>Wrong tool, malformed arguments, stale IDs, output too large, silent partial success. Fix: schemas, bounded outputs, idempotency keys, explicit changed-state reports.</p></div>
 <div class="panel"><h4>Observation failures</h4><p>Truncated logs, ambiguous errors, environment changed mid-run. Fix: structured errors, re-read state before irreversible actions, timestamps and versions.</p></div>
@@ -941,6 +993,10 @@ function render(){
   document.getElementById("costlabel").textContent=money(S.cost/100);
   function bar(label,val,cls){return '<div class="bar"><span class="word">'+label+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+Math.max(1,100*val)+'%"></span></span><span class="pct">'+pct(val)+'</span></div>';}
   document.getElementById("relbars").innerHTML=bar("No recovery",m.successNoRecovery,"coral")+bar("With recovery",m.success,"")+bar("Effective step",m.effectiveStep,"violet");
+  (function(){var p=+S.pstep/100,q=m.effectiveStep,n=+S.steps,W=640,H=190,L=42,B=28;
+  function pts(base){var a=[];for(var i=1;i<=50;i++){a.push((L+(W-L-12)*(i-1)/49).toFixed(1)+","+(12+(H-B-12)*(1-Math.pow(base,i))).toFixed(1));}return a.join(" ");}
+  var mx=L+(W-L-12)*(n-1)/49,my=12+(H-B-12)*(1-m.success);
+  document.getElementById("relcurve").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Success probability falls as steps grow; recovery lifts the curve"><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-12)+'" y2="'+(H-B)+'" stroke="var(--border)"/><line x1="'+L+'" y1="12" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--border)"/><text x="4" y="20" font-size="11" fill="var(--muted)">100%</text><text x="14" y="'+(H-B+4)+'" font-size="11" fill="var(--muted)">0%</text><text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">1 step</text><text x="'+(W-64)+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">50 steps</text><polyline fill="none" stroke="var(--coral)" stroke-width="2.5" points="'+pts(p)+'"/><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="'+pts(q)+'"/><circle cx="'+mx+'" cy="'+my+'" r="5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/><text x="'+Math.min(mx+9,W-150)+'" y="'+Math.max(my-8,16)+'" font-size="12" font-weight="700" fill="var(--text)">'+n+' steps: '+pct(m.success)+'</text></svg>';})();
   document.getElementById("relstats").innerHTML="<b>Expected attempts</b> "+m.expectedAttempts.toFixed(1)+" · <b>Expected cost</b> "+money(m.expectedCost)+" · <b>Cost per success</b> "+money(m.costPerSuccess)+" · <b>Latency floor</b> "+Math.round(m.latencySec)+" s at 8 s per attempt.";
   document.getElementById("relnote").textContent="Context grows to "+m.contextTokens.toLocaleString("en-US")+" tokens. Naive rereading totals about "+Math.round(m.rereadTokens).toLocaleString("en-US")+" tokens before prefix caching. Independence is optimistic: real failures correlate.";
   if(!S.predict){document.getElementById("predictnote").textContent="Settings changed. Predict again at the new settings.";}

@@ -481,7 +481,7 @@
   .telemetry .focus-labels b{color:var(--coral)}
   .tele-actions{display:flex;gap:6px}
   .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
-  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tele-actions button.on{border-color:var(--teal);background:#0f5a50;color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
   .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
   .tour-caption.on{display:block}
   section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
@@ -585,7 +585,7 @@
   .site-nav .nav-num{font-size:9px;margin-right:2px}
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
-<style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style>
+<style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:#0f5a50;color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style>
 
 <body>
 <div class="wrap">
@@ -605,7 +605,7 @@
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="here" aria-current="page">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="">10 Agents</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 8</span><span class="sep">/</span><span class="here">Inference</span><span class="sep">·</span><a href="../post-training/">Previous: Post-training</a></nav>
-  <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/08-inference.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Serving ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
+  <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/08-inference.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:#b54426;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Serving ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 08 · Inference</span></div>
     <h1>Reading is fast. <em>Writing is serial.</em></h1>
@@ -990,7 +990,13 @@
 
     <div class="deepsec">
       <h3>5 · Memory fit calculator</h3>
-      <p class="lead">Weights plus KV cache must fit in GPU memory, with room left to work. Precision shrinks weights. Context and batch grow the cache. See what fits on 80 GiB cards.</p>
+      <p class="lead">Weights plus KV cache must fit in GPU memory, with room left to work. Precision shrinks weights. Context and batch grow the cache. See what fits on 80 GiB cards.</p><figure style="margin:12px 0" role="img" aria-label="GPU memory stack: weights fixed, KV cache grows with context and batch, activations and fragmentation need headroom">
+<div style="display:flex;height:34px;border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12px;font-weight:700">
+<span style="flex:0 0 42%;background:#0f5a50;color:#fff;display:flex;align-items:center;justify-content:center">Weights · fixed</span>
+<span style="flex:0 0 38%;background:#b54426;color:#fff;display:flex;align-items:center;justify-content:center">KV cache · B × T grows</span>
+<span style="flex:1;background:#e8b34b;color:#231a05;display:flex;align-items:center;justify-content:center">Work space</span></div>
+<figcaption style="color:var(--muted);font-size:13px;margin-top:7px">Only the coral slice grows while serving. When it eats the amber headroom, requests queue, preempt, or fail. Proportions illustrative.</figcaption></figure>
+
       <div class="card">
         <div class="sliderlab"><span>Model size</span><span id="mfmodellabel"></span></div>
         <input type="range" id="mfmodel" min="0" max="3" step="1" aria-label="Model size">
