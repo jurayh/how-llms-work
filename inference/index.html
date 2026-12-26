@@ -717,7 +717,8 @@
       <div class="segbar" role="img" aria-label="Prefix miss prefills the entire prompt"><div class="miss">Miss: prefill the entire prompt from scratch</div><div class="sam">Token 1</div></div>
       <p class="cap">Same prompt, same first token, very different TTFT. The match must be exact, token for token and position for position. One changed token early in the prefix turns the rest into a miss.</p></div>
     </div>
-    <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
+    <div class="deep-explain"><div class="panel"><h4>Why K and V, never Q</h4><p>Each decode step brings one fresh query, used once. Past keys and values are matched by every future query and never change under the causal mask, so they are worth storing. Prefill writes K/V for the whole prompt in parallel; decode appends one pair per token and reuses the rest. GQA, MQA and MLA shrink what is stored per token, which is why architecture sets the serving bill. <a href="../transformer/#attention-intuition" style="color:var(--coral);font-weight:700">Attention intuition in Chapter 3 →</a></p></div></div>
+      <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
   </section>
 
   <section class="panel" data-panel="4">

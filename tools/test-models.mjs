@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -81,4 +81,10 @@ const loose = rea({...rbase, threshold:0.3});
 assert.ok(strict.precision > loose.precision && strict.recall < loose.recall, 'threshold tradeoff');
 assert.ok([rm,voteGood,strict,loose].every(m => [m.passAtK,m.vote,m.acc,m.precision,m.recall].every(Number.isFinite)));
 
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning');
+const cm = extract('core-ml/index.html', 'core-ml');
+const cmm = cm({examples:1000000,batch:256,epochs:3,prevalence:0.01,recall:0.9,fpr:0.01});
+assert.equal(cmm.stepsPerEpoch, 3907); assert.equal(cmm.totalSteps, 11721);
+assert.ok(Math.abs(cmm.tp-900)<1e-9 && Math.abs(cmm.fp-990)<1e-9);
+assert.ok(Math.abs(cmm.precision-900/1890)<1e-12);
+assert.ok(cmm.accuracy>0.989 && cmm.f1<0.65, 'accuracy trap');
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml');

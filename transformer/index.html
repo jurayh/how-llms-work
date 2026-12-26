@@ -1026,6 +1026,39 @@
     <div class="deep-explain"><div class="panel"><h4>Q, K and V are roles</h4><p>The same token vector is projected three ways. Query says what I need, key says what I contain, value says what I will pass along if selected.</p><p>Separating key from value lets a token be easy to find for one reason and useful for another. That separation is a large part of attention’s expressive power.</p></div><div class="panel"><h4>Why scale by root d</h4><p>Dot products grow with dimension. Without scaling, softmax saturates into near one-hot choices and gradients vanish. Dividing by sqrt(d_head) keeps scores in a range where several positions can share weight and learning can still move them.</p><p>Temperature later plays a similar role at sampling time, but attention scaling is about trainability.</p></div></div>
     </section>
 
+
+    <section class="deepsec" id="attention-intuition">
+      <p class="kicker">Deep dive 3b · Attention intuition</p>
+      <h3>Ask, advertise, deliver</h3>
+      <p class="lead">Every token plays three roles at once. Its <b>query</b> is a question: what am I looking for? Its <b>key</b> is an advertised label: here is what I contain, match against me. Its <b>value</b> is the content payload delivered if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
+      <div class="card">
+        <div class="flowboxes">
+          <div class="fb coral"><b>Query Q: the question</b><span>From the asking token. “I am a pronoun, find my noun.”</span></div><span class="arr">·</span>
+          <div class="fb teal"><b>Key K: the advertisement</b><span>From each candidate token. “I am a recent singular noun.”</span></div><span class="arr">→</span>
+          <div class="fb violet"><b>Value V: the payload</b><span>What actually flows into the asker, weighted by match.</span></div>
+        </div>
+        <div class="formula">score = Q·K ÷ √d<sub>head</sub> &nbsp;→&nbsp; weights = softmax(scores + mask) &nbsp;→&nbsp; output = Σ weight × V</div>
+        <p class="small"><b>Dot product is compatibility.</b> Q·K is large when question and advertisement point the same way in head space, near zero when unrelated, negative when opposed. Dividing by √d<sub>head</sub> keeps scores from growing with dimension, which would saturate softmax into a hard pick with vanishing gradients. Softmax turns scores into weights summing to 1, and the output is a weighted blend of values, never a single copied token unless one weight wins.</p>
+        <p class="small"><b>Tiny worked example.</b> One query, three keys, scores after scaling: [2, 1, 0]. Softmax gives weights about [0.665, 0.245, 0.090]. If values are [10, 0, −10], output = 0.665×10 + 0.245×0 + 0.090×(−10) ≈ 5.75. Mostly the first payload, a little of the third pulling back. That blend, per head, per layer, is the whole mechanism.</p>
+        <div class="flowboxes">
+          <div class="fb"><b>Multi-head</b><span>h heads ask different questions in parallel subspaces: grammar, meaning, position, copying. Outputs concatenate, W<sub>O</sub> mixes.</span></div>
+          <div class="fb"><b>Causal mask</b><span>Future keys get −∞ before softmax, weight exactly zero. Training stays honest, cache stays exact.</span></div>
+          <div class="fb"><b>Position</b><span>Attention alone is order-blind. RoPE rotates Q and K by position so scores depend on relative gap.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-family:Georgia,serif">Self-attention versus cross-attention</h3>
+        <div class="flowboxes">
+          <div class="fb teal"><b>Self-attention</b><span>Q, K, V all from the same sequence. Decoder-only LLMs: each token reads its own past. Causal mask on.</span></div>
+          <div class="fb coral"><b>Cross-attention</b><span>Q from the decoder, K and V from a source: encoder output, image patches, audio frames. The decoder asks, the source advertises and delivers.</span></div>
+          <div class="fb violet"><b>Where cross lives</b><span>Encoder-decoder translation, Whisper-style speech, vision-language models where text queries read image tokens. Chapter 6 fusion uses this pattern.</span></div>
+        </div>
+        <p class="small"><b>Why cache K and V, never Q?</b> During decode, each new token brings one fresh query, used once and discarded. Past keys and values will be matched against by every future query, and the causal mask guarantees they never change when new tokens arrive. So prefill writes K/V for the whole prompt in parallel, decode appends one K/V pair per step and reuses the rest. Caching Q would store questions nobody asks again.</p>
+        <p class="small"><b>Sharing the cache:</b> MHA stores K/V per query head, GQA shares one KV head across a group of query heads, MQA shares a single KV head across all, MLA caches a compressed latent and expands on use. Query heads drive attention work; stored KV elements drive memory. Field marks above price each variant, and <a href="../inference/" style="color:var(--coral);font-weight:700">Chapter 8</a> shows the serving bill.</p>
+      </div>
+      <div class="takeaway">Attention is a <b>soft dictionary lookup</b>: query asks, keys advertise, values deliver, softmax decides the blend. Self or cross only changes whose dictionary it is.</div>
+    </section>
+
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Activation functions</p>
       <h3>The bend that makes depth mean something</h3>

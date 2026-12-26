@@ -1009,7 +1009,31 @@ print(vote_acc, passk, 1 - (1 - p) ** k)</pre>
   <div class="answer small" id="answer-18">The wrong answer is the mode, so majority vote selects it more reliably than a single sample. Improve trace quality or add checking before buying samples.</div>
   <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="18"> I ran this and can explain it</label>
-  <div class="lab-nav"><button data-goto="step-17">← Previous step</button><button class="primary" data-goto="finish">Finish →</button></div>
+  <div class="lab-nav"><button data-goto="step-17">← Previous step</button><button class="primary" data-goto="step-19">Next step →</button></div>
+ </section>
+
+ <section class="card step-card" id="step-19" data-step="19">
+  <div class="step-head"><p class="kicker">Build 19 of 19 · Core ML interlude</p><span class="step-time">5 min</span></div>
+  <h3>Splits, leakage and the accuracy trap</h3>
+  <p><b>Goal:</b> Split data honestly, then watch accuracy stay near 99% while precision collapses under rare positives.</p>
+  <div class="predict"><b>Predict before you run:</b> At 1% prevalence, 90% recall and 1% false positive rate, is precision above or below 50%?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
+  <pre id="code-19">g = torch.Generator().manual_seed(0)
+idx = torch.randperm(10000, generator=g)
+train, val, test = idx[:8000], idx[8000:9000], idx[9000:]
+assert len(set(train.tolist()) &amp; set(test.tolist())) == 0
+tp, fp, fn, tn = 900, 990, 100, 98010
+precision = tp / (tp + fp); recall = tp / (tp + fn)
+accuracy = (tp + tn) / (tp + fp + fn + tn)
+print(precision, recall, accuracy)</pre>
+  <button class="copy-btn" data-copy="code-19">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Precision about 0.476, recall 0.9, accuracy about 0.989. The split assert is the leakage guard: no example in both train and test.</p>
+  <p class="small"><b>Checkpoint:</b> Which pile chooses the threshold, and which pile reports the final number?</p>
+  <button class="reveal-btn" data-reveal="answer-19">Reveal answer</button>
+  <div class="answer small" id="answer-19">Validation chooses, test reports once. Tuning on test turns it into validation and the final number into a lie.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="19"> I ran this and can explain it</label>
+  <div class="lab-nav"><button data-goto="step-18">← Previous step</button><button class="primary" data-goto="finish">Finish →</button></div>
  </section>
 
   <section class="card step-card" id="finish">

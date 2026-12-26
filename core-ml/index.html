@@ -1,0 +1,900 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core ML Interlude · How LLMs Work</title><meta name="description" content="Core ML concepts: supervised and self-supervised learning, features and labels, train validation test splits, leakage, epochs, batch size, bias variance, regularization and metrics.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{display:block;line-height:1.45;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:normal}.telemetry .tele-sep{color:var(--muted);margin:0 5px 0 1px}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar{flex-wrap:wrap}.segbar div{flex:1 1 30%!important;overflow-wrap:anywhere;min-width:0;text-align:center}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes mergepulse{0%,100%{background:transparent}50%{background:var(--surface-muted)}}
+  .bperow:last-child{animation:mergepulse 2.4s ease-in-out infinite;border-radius:10px}
+  @media(prefers-reduced-motion:reduce){.bperow:last-child{animation:none}}
+
+  .tokchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+  .tokchips span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:6px 9px;border-radius:999px;border:1px solid var(--border)}
+  .tokchips .mask{background:var(--surface-muted);color:var(--muted);text-decoration:line-through}
+  .tokchips .train{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .tokchips .special{background:var(--violet);color:#fff;border-color:var(--violet)}
+  @keyframes rlloop{0%,55%{opacity:.2}20%,40%{opacity:1}}
+  .rldots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .rldots i{width:13px;height:13px;border-radius:50%;background:var(--violet);display:block;animation:rlloop 3.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.rldots i{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
+
+  /* Reasoning diagrams */
+  nav.steps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @media (max-width:640px){ nav.steps{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .scratch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .scratch span{border:1px solid var(--border);background:var(--surface-muted);border-radius:8px;padding:6px 9px;animation:scratchin 4.8s ease-in-out infinite}
+  .scratch span.ans{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .scratch span.direct{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;animation:none}
+  @keyframes scratchin{0%,18%{opacity:.25;transform:translateY(3px)}38%,88%{opacity:1;transform:none}100%{opacity:.25}}
+  .fanout{display:grid;gap:7px;margin:14px 0}
+  .fanout .lane{display:grid;grid-template-columns:74px 1fr 64px;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
+  .fanout .lane b{color:var(--text)}
+  .fanout .dots{display:flex;gap:4px}
+  .fanout .dots i{width:11px;height:11px;border-radius:50%;background:var(--surface-muted);border:1px solid var(--border);display:block;animation:fanpulse 3.6s ease-in-out infinite}
+  .fanout .lane.win .dots i{background:var(--teal);border-color:var(--teal)}
+  @keyframes fanpulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+  .tree{display:grid;gap:6px;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .tree .lvl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tree .lvl small{width:58px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .tree .node{border:1px solid var(--border);border-radius:8px;padding:5px 9px;background:var(--surface-muted)}
+  .tree .node.keep{border-color:var(--teal);color:var(--teal);font-weight:700;animation:fanpulse 3.6s ease-in-out infinite}
+  .tree .node.prune{opacity:.38;text-decoration:line-through}
+  .curve{display:flex;align-items:flex-end;gap:8px;height:150px;margin:16px 0 6px;border-bottom:2px solid var(--border);padding:0 4px}
+  .curve .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .curve .col i{display:block;width:100%;max-width:54px;border-radius:8px 8px 0 0;background:var(--teal);animation:fanpulse 4.4s ease-in-out infinite}
+  .curve .col.hot i{background:var(--coral)}
+  .curve .col small{color:var(--muted);font-size:11px;text-align:center}
+  .anim-paused *{animation-play-state:paused !important;opacity:1 !important}
+  @media(prefers-reduced-motion:reduce){.scratch span,.fanout .dots i,.tree .node.keep,.curve .col i{animation:none;opacity:1}}
+
+  /* Nav fit: 12 destinations, labels must not ellipsize at wide width */
+  .site-nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:4px}
+  .site-nav a{font-size:11px;padding:6px 1px;min-width:0}
+  .site-nav .nav-num{font-size:9px;margin-right:2px}
+  .site-nav .nav-label{overflow:visible;text-overflow:clip}
+  @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+  /* Reasoning lab bar labels: room to read, wrap instead of truncate */
+  .bar{grid-template-columns:118px 1fr 56px}
+  .bar .word{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.25}
+  @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
+
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.cm-card{border:1.5px solid var(--border);background:var(--surface-muted);border-radius:14px;padding:13px}
+.cm-card b{display:block;margin-bottom:4px}.cm-card span{color:var(--muted);font-size:13.5px;line-height:1.5;display:block}
+.cm-card.teal{border-color:var(--teal)}.cm-card.coral{border-color:var(--coral)}.cm-card.violet{border-color:var(--violet)}.cm-card.amber{border-color:var(--amber)}
+.splitbar{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:12px 0}
+.splitbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;min-width:0;overflow:hidden;white-space:nowrap}
+.conf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:440px;margin:12px auto}
+.conf div{border-radius:14px;padding:16px;text-align:center;border:1.5px solid var(--border)}
+.conf b{font-size:26px;display:block}.conf span{color:var(--muted);font-size:13px}
+.conf .tp{background:rgba(20,102,92,.14);border-color:var(--teal)}.conf .tn{background:rgba(91,95,151,.13);border-color:var(--violet)}
+.conf .fp,.conf .fn{background:rgba(201,79,46,.10);border-color:var(--coral)}
+@keyframes cmpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.cm-anim{animation:cmpulse 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.cm-anim{animation:none}}
+body.anim-paused .cm-anim{animation:none}
+</style></head><body>
+<div class="wrap">
+<nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../" title="Home" aria-label="Home"><span class="nav-label">Home</span></a>
+  <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+  <a href="./" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+  <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+  <a href="../transformer/" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+  <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+  <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+  <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
+  <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="../reasoning/" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
+  <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
+  </nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Interlude</span><span class="sep">/</span><span class="here">Core ML</span><span class="sep">·</span><a href="../embeddings/">Next: Embeddings →</a></nav>
+<p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/core-ml.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
+<header>
+<div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Interlude · Core ML</span></div>
+<h1>Learning from examples, <em>honestly graded.</em></h1>
+<p class="sub">Chapter 1 built the machine. This interlude names the game every chapter plays: examples go in, an objective grades the guesses, and the only score that counts is on examples the model has never seen.</p>
+<div class="mantra"><div class="m1"><small>I</small><b>Data</b></div><div class="m2"><small>II</small><b>Objective</b></div><div class="m3"><small>III</small><b>Generalize</b></div></div>
+</header>
+<nav class="chapter-map" aria-label="In this interlude"><div class="chapter-map-head"><h2>How this interlude is ordered</h2><span class="chapter-position">Between Chapters 1 and 2</span></div>
+<p class="chapter-map-intro">Six-step tour, then a lab with two calculators, options tables, history, numbers and an appendix. Read it once and words like epoch, leakage and F1 stop being jargon.</p>
+<div class="route">
+<a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Examples, paradigms, splits, dials, fit, metrics</span></span><span class="route-arrow">↓</span></a>
+<a href="#lab"><span class="route-num">02</span><span><b>Lab</b><span>Epoch-batch-step identity and confusion-matrix metrics</span></span><span class="route-arrow">↓</span></a>
+<a href="#methods"><span class="route-num">03</span><span><b>Options tables</b><span>Paradigms, metrics and regularization, era by era</span></span><span class="route-arrow">↓</span></a>
+<a href="#history"><span class="route-num">04</span><span><b>History and numbers</b><span>From perceptron to self-supervision at scale</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep"><span class="route-num">05</span><span><b>Appendix</b><span>Data quality, shift, contamination, calibration</span></span><span class="route-arrow">↓</span></a>
+</div></nav>
+
+<div id="tour"><nav class="steps" id="stepnav" aria-label="Tour steps"></nav><div class="progress"><div id="prog"></div></div>
+<div class="telemetry"><div class="tele focus-labels"><small>Focus</small><b id="telefocus"></b></div><div class="tele"><small>Live readout</small><b id="teleread"></b></div><div class="tele"><small>Model state</small><b id="telestate"></b></div><div class="tele-actions"><button id="listenbtn">Listen</button><button id="capbtn">Captions</button><button id="animbtn" aria-pressed="false">Pause animation</button></div></div>
+<p class="tour-caption" id="caption"></p>
+
+<section class="panel" data-step="0"><p class="kicker">Step 01 · Examples</p><h2>An example is inputs plus, sometimes, an answer</h2>
+<p class="lead">Each training example has <b>features</b> (the inputs, written x) and often a <b>label</b> or <b>target</b> (the answer, written y). The model is a function f(x) that guesses y. Everything else is bookkeeping about where y comes from and how guesses are graded.</p>
+<div class="card focus-primary"><div class="flowboxes">
+<div class="fb teal"><b>Features x</b><span>Pixels, words, sensor readings. For an LLM: token ids so far.</span></div><span class="arr">→</span>
+<div class="fb coral cm-anim"><b>Model f</b><span>Parameters inside, learned. Architecture chosen by you.</span></div><span class="arr">→</span>
+<div class="fb violet"><b>Guess ŷ</b><span>A label, a number, a ranking, or a distribution over next tokens.</span></div><span class="arr">→</span>
+<div class="fb"><b>Grade vs y</b><span>Loss: how wrong, in one number. Lower is better.</span></div></div>
+<p class="small"><b>Task shapes:</b> classification picks a label (spam or not), regression predicts a number (price), ranking orders options (search results), generation produces new content token by token. An LLM does classification over its vocabulary at every position, which is why Chapter 0 softmax matters.</p></div>
+<div class="takeaway">Features are what the model may look at. The label is what it must predict. <b>If a feature secretly contains the label, that is leakage, and every score lies.</b></div></section>
+
+<section class="panel" data-step="1"><p class="kicker">Step 02 · Paradigms</p><h2>Four ways to get a grading signal</h2>
+<p class="lead">The paradigm is just: <b>who supplies the answer key?</b> Humans, the data itself, nobody, or consequences in a world.</p>
+<div class="card focus-primary"><div class="cm-grid">
+<div class="cm-card teal"><b>Supervised</b><span>Humans label examples: photo → cat. Strong signal, expensive labels. SFT in Chapter 7 is supervised.</span></div>
+<div class="cm-card coral"><b>Self-supervised</b><span>The data labels itself: hide the next word, predict it. LLM pretraining. Labels are free and endless.</span></div>
+<div class="cm-card violet"><b>Unsupervised</b><span>No answers: find structure, clusters, compression. Embeddings and topic models live here.</span></div>
+<div class="cm-card amber"><b>Reinforcement</b><span>Actions earn rewards over time. RLHF and RLVR in Chapter 7 grade behaviour, not single answers.</span></div></div>
+<p class="small">Real systems stack them: self-supervised pretraining, supervised fine-tuning, reinforcement-flavoured preference tuning. Each stage answers a different question: what is language, what should you say, what do people prefer.</p></div>
+<div class="takeaway">Pretraining is self-supervised classification at planetary scale. <b>The label is the next token, and the textbook wrote its own answer key.</b></div></section>
+
+<section class="panel" data-step="2"><p class="kicker">Step 03 · Splits</p><h2>Train, validation, test: three piles, three jobs</h2>
+<p class="lead">You cannot grade a student on the homework answers they memorized. Split data before training, and keep the piles honest.</p>
+<div class="card focus-primary"><div class="splitbar" role="img" aria-label="Data split into train, validation and test"><div style="flex:7;background:var(--teal)">Train · learn</div><div style="flex:1.5;background:var(--violet)">Validation · tune</div><div style="flex:1.5;background:var(--coral)">Test · final grade</div></div>
+<div class="cm-grid"><div class="cm-card teal"><b>Train</b><span>Parameters fit these examples. Loss here can fall to memorization.</span></div>
+<div class="cm-card violet"><b>Validation</b><span>Choose hyperparameters and stopping time. Peek often, but each peek leaks a little.</span></div>
+<div class="cm-card coral"><b>Test</b><span>Touched once, at the end. The honest estimate of unseen-data performance.</span></div></div>
+<p class="small"><b>Leakage</b> is any path by which test answers influence training: duplicates across piles, preprocessing fit on all data, future information in features, benchmark text inside pretraining corpora. Leakage does not make the model better. It makes the ruler shorter.</p></div>
+<div class="takeaway">Validation loss asks: did it learn a rule? <b>Test loss, used once, asks: should anyone believe the number?</b></div></section>
+
+<section class="panel" data-step="3"><p class="kicker">Step 04 · Dials</p><h2>Epoch, batch, step, learning rate</h2>
+<p class="lead">Four dials, one identity. A <b>step</b> is one parameter update. A <b>batch</b> is the examples averaged into that update. An <b>epoch</b> is one full pass over the training set. The <b>learning rate</b> is how far each step moves.</p>
+<div class="card focus-primary"><div class="formula">steps per epoch = dataset size ÷ batch size &nbsp;·&nbsp; total steps = epochs × steps per epoch</div>
+<div class="cm-grid"><div class="cm-card"><b>Batch size</b><span>Sets gradient noise. Small wanders, large is smooth but fewer updates per epoch.</span></div>
+<div class="cm-card"><b>Learning rate</b><span>Sets step size. Too small crawls, too large explodes. Usually warmed up, then decayed.</span></div>
+<div class="cm-card"><b>Epochs</b><span>Sets repetition. Fresh data usually beats a fourth pass over old data.</span></div>
+<div class="cm-card"><b>Parameters vs hyperparameters</b><span>Parameters are learned (weights). Hyperparameters are chosen (rate, batch, depth) and tuned on validation.</span></div></div>
+<p class="small">LLM pretraining is roughly one epoch over trillions of tokens, so steps and tokens are the budget language. The lab below prices the identity.</p></div>
+<div class="takeaway"><b>Batch sets the noise, learning rate sets the step, epochs set the repetition, compute sets the budget.</b></div></section>
+
+<section class="panel" data-step="4"><p class="kicker">Step 05 · Fit</p><h2>Underfit, overfit, and the bias-variance seesaw</h2>
+<p class="lead"><b>Bias</b> is error from wrong assumptions: the model family cannot express the pattern. <b>Variance</b> is error from sensitivity: fit the sample noise and the boundary wiggles. Capacity, data and training time trade them off.</p>
+<div class="card focus-primary"><div class="cm-grid">
+<div class="cm-card coral"><b>Underfitting</b><span>Train and validation loss both high. More capacity, longer training, better features.</span></div>
+<div class="cm-card teal"><b>Good fit</b><span>Validation loss near its floor. The rule, not the examples, was learned.</span></div>
+<div class="cm-card violet"><b>Overfitting</b><span>Train loss falls, validation rises. Memorization. More data, regularization, early stopping.</span></div></div>
+<p class="small"><b>Regularization</b> is any pressure toward simpler solutions: weight decay shrinks weights, dropout silences units randomly, augmentation shows varied copies, early stopping quits before noise-fitting. Modern LLM twist: with enough data and scale, bigger models can generalize better, so the classic U-curve is a guide, not a law.</p></div>
+<div class="takeaway">Generalization is the product. <b>Training loss only proves the model can remember; validation loss suggests it understood.</b></div></section>
+
+<section class="panel" data-step="5"><p class="kicker">Step 06 · Metrics</p><h2>Accuracy lies when classes are rare</h2>
+<p class="lead">A fraud detector that always says “fine” is 99.9% accurate and useless. Metrics name which mistakes you care about: <b>precision</b> (of flagged, how many real), <b>recall</b> (of real, how many caught), <b>F1</b> their harmonic mean, <b>AUC</b> ranking quality across thresholds, <b>calibration</b> whether 70% means 70%.</p>
+<div class="card focus-primary"><div class="conf" role="img" aria-label="Confusion matrix: true positives, false positives, false negatives, true negatives">
+<div class="tp"><b>TP</b><span>caught it</span></div><div class="fp"><b>FP</b><span>false alarm</span></div>
+<div class="fn"><b>FN</b><span>missed it</span></div><div class="tn"><b>TN</b><span>correctly quiet</span></div></div>
+<div class="formula">precision = TP ÷ (TP+FP) &nbsp;·&nbsp; recall = TP ÷ (TP+FN) &nbsp;·&nbsp; F1 = 2·P·R ÷ (P+R)</div>
+<p class="small">Threshold choice trades precision against recall. The lab lets you move prevalence and watch accuracy stay smug while F1 tells the truth.</p></div>
+<div class="takeaway">Pick the metric before the model. <b>Whatever you measure is what training will optimize, including its loopholes.</b></div></section>
+
+<footer class="nav"><button class="btn" id="backbtn">← Back</button><span class="where" id="where"></span><button class="btn primary" id="nextbtn">Next →</button></footer>
+</div>
+
+<section class="deep" id="lab"><p class="kicker">Lab</p><h2>Two calculators, one shared tested model</h2>
+<p class="intro">Hand-set teaching arithmetic, labelled as such. The same pure function drives readouts here and unit tests in the repo.</p>
+<div class="card"><h3>1 · Epoch, batch, step identity</h3>
+<div class="sliderlab"><span>Dataset examples</span><span id="datalab"></span></div><input type="range" id="dataslider" min="3" max="9" step="0.5" value="6" aria-label="Dataset size log10">
+<div class="sliderlab"><span>Batch size</span><span id="batchlab"></span></div><input type="range" id="batchslider" min="4" max="14" step="1" value="8" aria-label="Batch size log2">
+<div class="sliderlab"><span>Epochs</span><span id="epochlab"></span></div><input type="range" id="epochslider" min="1" max="20" step="1" value="3" aria-label="Epochs">
+<div class="bigstats" id="trainstats"></div>
+<p class="small">Worked default: 1,000,000 examples, batch 256, 3 epochs gives 3,907 steps per epoch and 11,721 total updates. Halve the batch and updates double, each noisier.</p></div>
+<div class="card"><h3>2 · Confusion metrics under rare positives</h3>
+<div class="sliderlab"><span>Positive prevalence</span><span id="prevlab"></span></div><input type="range" id="prevslider" min="0.1" max="50" step="0.1" value="1" aria-label="Prevalence percent">
+<div class="sliderlab"><span>Recall (sensitivity)</span><span id="reclab"></span></div><input type="range" id="recslider" min="10" max="100" step="1" value="90" aria-label="Recall percent">
+<div class="sliderlab"><span>False positive rate</span><span id="fprlab"></span></div><input type="range" id="fprslider" min="0.1" max="20" step="0.1" value="1" aria-label="False positive rate percent">
+<div class="conf" id="confview"></div><div class="bigstats" id="metricstats"></div>
+<p class="small">Population fixed at 100,000 for readable counts. At 1% prevalence, 90% recall and 1% false positive rate: precision is about 48%, so half of alarms are false, while accuracy still reads about 99%.</p></div>
+</section>
+
+<section class="deep" id="methods"><p class="kicker">Options tables</p><h2>Paradigms, metrics, regularization</h2>
+<p class="intro">Status chips: common now, niche, research, historical. Teal edge marks pros, coral edge marks cons.</p>
+<div class="card"><h3 style="font-family:Georgia,serif">Learning paradigms</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Paradigm</th><th>Answer key</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td><b>Self-supervised pretraining</b><br><span class="chip common">Common now</span></td><td>Next token, masked token, contrastive pairs from raw data.</td><td class="pros">Free labels at web scale, learns structure.</td><td class="cons">Objective is a proxy for usefulness.</td><td class="cons">Fluent, confident, wrong.</td></tr>
+<tr><td><b>Supervised fine-tuning</b><br><span class="chip common">Common now</span></td><td>Human demonstrations.</td><td class="pros">Direct behaviour shaping, stable.</td><td class="cons">Label cost, bounded by demo quality.</td><td class="cons">Imitates style over substance.</td></tr>
+<tr><td><b>Preference / RL tuning</b><br><span class="chip common">Common now</span></td><td>Rankings, rewards, verifiers.</td><td class="pros">Optimizes what examples cannot show.</td><td class="cons">Reward hacking, instability.</td><td class="cons">Sycophancy, verbosity creep.</td></tr>
+<tr><td><b>Classic supervised ML</b><br><span class="chip common">Common now</span></td><td>Labelled rows, trees and linear models.</td><td class="pros">Cheap, interpretable, strong on tables.</td><td class="cons">Feature engineering burden.</td><td class="cons">Leakage in tabular pipelines.</td></tr>
+<tr><td><b>Unsupervised clustering</b><br><span class="chip niche">Niche</span></td><td>No labels, structure only.</td><td class="pros">Exploration, deduplication, discovery.</td><td class="cons">Clusters need human interpretation.</td><td class="cons">Pretty groups, no meaning.</td></tr>
+<tr><td><b>Rule-based expert systems</b><br><span class="chip hist">Historical</span></td><td>Hand-written rules.</td><td class="pros">Auditable, exact in narrow domains.</td><td class="cons">Brittle, does not scale with nuance.</td><td class="cons">Rule explosion.</td></tr>
+</tbody></table></div></div>
+<div class="card"><h3 style="font-family:Georgia,serif">Metrics and regularization</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Tool</th><th>What it does</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td><b>Accuracy</b><br><span class="chip niche">Niche</span></td><td>Fraction correct.</td><td class="pros">Simple, comparable.</td><td class="cons">Useless under class imbalance.</td><td class="cons">Always-negative wins.</td></tr>
+<tr><td><b>Precision / recall / F1</b><br><span class="chip common">Common now</span></td><td>Price false alarms vs misses.</td><td class="pros">Matches operational costs.</td><td class="cons">Threshold dependent.</td><td class="cons">Gaming the threshold.</td></tr>
+<tr><td><b>AUC / ranking metrics</b><br><span class="chip common">Common now</span></td><td>Quality across thresholds.</td><td class="pros">Threshold-free comparison.</td><td class="cons">Ignores calibration.</td><td class="cons">Great ranking, bad probabilities.</td></tr>
+<tr><td><b>Weight decay + dropout</b><br><span class="chip common">Common now</span></td><td>Shrink weights, silence units.</td><td class="pros">Cheap generalization pressure.</td><td class="cons">Two more hyperparameters.</td><td class="cons">Underfitting if overdone.</td></tr>
+<tr><td><b>Data augmentation</b><br><span class="chip common">Common now</span></td><td>Varied copies of examples.</td><td class="pros">Teaches invariances directly.</td><td class="cons">Wrong augmentation teaches wrong invariance.</td><td class="cons">Label-corrupting transforms.</td></tr>
+<tr><td><b>Early stopping</b><br><span class="chip common">Common now</span></td><td>Quit at validation floor.</td><td class="pros">Free, uses the honest pile.</td><td class="cons">Validation peeking leaks slowly.</td><td class="cons">Stopping on a lucky dip.</td></tr>
+</tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
+</section>
+
+<section class="deep" id="history"><p class="kicker">History</p><h2>From labelled rows to self-labelling scale</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>1958</b><div><code>Perceptron</code><span>Learn weights from labelled examples. Supervised learning is born, limits included.</span></div></div>
+<div class="row"><b>1986</b><div><code>Backpropagation</code><span>Credit assignment for hidden layers. Chapter 1 machinery becomes trainable.</span></div></div>
+<div class="row"><b>1990s</b><div><code>Train/val/test discipline</code><span>Cross-validation and held-out benchmarks professionalize evaluation. Leakage becomes a named sin.</span></div></div>
+<div class="row"><b>2012</b><div><code>AlexNet</code><span>Supervised labels plus GPUs plus augmentation. Data scale starts beating cleverness.</span></div></div>
+<div class="row"><b>2018</b><div><code>Self-supervised turn</code><span>BERT and GPT pretrain on raw text, fine-tune on labels. The answer key becomes free.</span></div></div>
+<div class="row"><b>Now</b><div><code>Stacked paradigms</code><span>Pretrain self-supervised, tune supervised, polish with preferences and verifiers. Chapters 5, 7 and 9.</span></div></div>
+</div></div>
+<h2 style="margin-top:40px">Numbers to carry</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>Split</b><div><code>80 / 10 / 10</code><span>A starting split, not a law. Tiny data wants cross-validation; huge data needs only a sliver for test.</span></div></div>
+<div class="row"><b>Steps</b><div><code>examples ÷ batch × epochs</code><span>1M examples, batch 256, 3 epochs: about 11.7k updates.</span></div></div>
+<div class="row"><b>Precision</b><div><code>rare class, harsh math</code><span>1% prevalence, 90% recall, 1% FPR gives about 48% precision.</span></div></div>
+<div class="row"><b>LLM epoch</b><div><code>about 1 pass</code><span>Trillions of fresh tokens beat repetition; roughly 20 tokens per parameter is the Chinchilla guide.</span></div></div>
+</div></div></section>
+
+<section class="deep" id="deep"><p class="kicker">Appendix</p><h2>Data quality, shift, contamination, calibration</h2>
+<div class="deep-explain">
+<div class="panel"><h4>Data quality beats data quantity, eventually</h4><p>Duplicates inflate epochs without new signal. Mislabeled examples teach confident errors. Deduplication, filtering and mixture design are training decisions, not janitorial work.</p></div>
+<div class="panel"><h4>Distribution shift</h4><p>Test data from a different world than train data: new users, new year, new dialect. Validation only protects you if it resembles deployment. Monitor inputs, not just scores.</p></div>
+<div class="panel"><h4>Contamination</h4><p>Benchmark questions inside training data inflate scores without capability. Fresh private evals, canary strings and decontamination filters are the defences. Chapter 9 returns to this.</p></div>
+<div class="panel"><h4>Calibration</h4><p>A calibrated model that says 70% is right about 70% of the time. Ranking can be perfect while calibration is awful. Temperature scaling on validation data is the classic cheap fix, same knob as Chapter 0.</p></div>
+</div>
+<div class="takeaway">Core ML in one line: <b>choose the answer key, guard the test pile, price your mistakes, and never confuse memorization with understanding.</b> Next, embeddings: how symbols become the features.</div>
+</section>
+
+<section class="deep" id="reading"><p class="kicker">Further reading</p><h2>Keep exploring, then the landmarks</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>Course</b><div><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google ML Crash Course ↗</a><span>Supervised basics, splits, metrics and regularization in short interactive lessons.</span></div></div>
+<div class="row"><b>Book</b><div><a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">Deep Learning, Goodfellow et al. ↗</a><span>Chapter 5 is the classic ML foundations treatment: bias, variance, regularization, evaluation.</span></div></div>
+<div class="row"><b>Paper</b><div><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models ↗</a><span>Loss falls predictably with parameters, data and compute. The budget becomes a science.</span></div></div>
+<div class="row"><b>Paper</b><div><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models ↗</a><span>Chinchilla: about 20 training tokens per parameter balances the budget.</span></div></div>
+</div></div></section>
+
+<nav class="chapter-pager" aria-label="Previous and next">
+<a href="../neural-networks/"><small>Previous · Chapter 1</small><b>← Neural Networks</b><span class="bridge">The machine is built. This interlude named the game it plays.</span></a>
+<a class="pager-next" href="../embeddings/"><small>Next · Chapter 2</small><b>Embeddings →</b><span class="bridge">Features need numbers. Next, how symbols become vectors with meaning.</span></a>
+</nav>
+<p class="fineprint">Tour numbers are hand-set illustrations, labelled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+</div>
+<script>
+/* MODEL:core-ml */
+function coreMlModel(o){
+  var stepsPerEpoch=Math.ceil(o.examples/o.batch);
+  var totalSteps=stepsPerEpoch*o.epochs;
+  var pop=o.population||100000;
+  var pos=pop*o.prevalence, neg=pop-pos;
+  var tp=pos*o.recall, fn=pos-tp, fp=neg*o.fpr, tn=neg-fp;
+  var precision=tp+fp>0?tp/(tp+fp):0;
+  var recall=o.recall;
+  var f1=precision+recall>0?2*precision*recall/(precision+recall):0;
+  var accuracy=(tp+tn)/pop;
+  return {stepsPerEpoch:stepsPerEpoch,totalSteps:totalSteps,tp:tp,fn:fn,fp:fp,tn:tn,precision:precision,recall:recall,f1:f1,accuracy:accuracy};
+}
+/* /MODEL:core-ml */
+var S={step:0,captions:false,examplesLog:6,batchLog:8,epochs:3,prev:1,rec:90,fpr:1};
+var NAMES=["Examples","Paradigms","Splits","Dials","Fit","Metrics"];
+var FOCUS=["Features · Label","Answer key · Signal","Train · Test","Batch · Epoch","Bias · Variance","Precision · Recall"];
+var READ=["x → f → ŷ, graded vs y","who supplies the answer key","test pile touched once","steps = examples ÷ batch × epochs","validation gap is the tell","accuracy lies when rare"];
+var STATE=["classification over vocabulary","self-supervised pretraining","leakage shortens the ruler","batch noise, rate step","regularize toward simple","price your mistakes"];
+var CAPS=NAMES.map(function(n,i){return "Step "+(i+1)+". "+n+". "+READ[i]+".";});
+function fmt(n){return Math.round(n).toLocaleString("en-US");}
+function render(){
+  document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("on",+p.dataset.step===S.step);});
+  var nav=document.getElementById("stepnav");nav.innerHTML=NAMES.map(function(n,i){return '<button data-step="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+"</button>";}).join("");
+  document.getElementById("prog").style.width=((S.step+1)/6*100)+"%";
+  document.getElementById("where").textContent="Step "+(S.step+1)+" of 6 · "+NAMES[S.step];
+  document.getElementById("backbtn").disabled=S.step===0;
+  document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
+  document.getElementById("telefocus").textContent=FOCUS[S.step];
+  document.getElementById("teleread").textContent=READ[S.step];
+  document.getElementById("telestate").textContent=STATE[S.step];
+  var cap=document.getElementById("caption");cap.textContent=CAPS[S.step];cap.classList.toggle("on",S.captions);
+  document.getElementById("capbtn").classList.toggle("on",S.captions);
+  var examples=Math.round(Math.pow(10,S.examplesLog)),batch=Math.pow(2,S.batchLog);
+  var m=coreMlModel({examples:examples,batch:batch,epochs:S.epochs,prevalence:S.prev/100,recall:S.rec/100,fpr:S.fpr/100});
+  document.getElementById("datalab").textContent=fmt(examples)+" examples";
+  document.getElementById("batchlab").textContent=fmt(batch)+" per step";
+  document.getElementById("epochlab").textContent=S.epochs+" epochs";
+  document.getElementById("trainstats").innerHTML="<div><b>"+fmt(m.stepsPerEpoch)+"</b><span>steps per epoch</span></div><div><b>"+fmt(m.totalSteps)+"</b><span>total updates</span></div><div><b>"+fmt(examples*S.epochs)+"</b><span>example views</span></div>";
+  document.getElementById("prevlab").textContent=S.prev.toFixed(1)+"% positive";
+  document.getElementById("reclab").textContent=S.rec+"% caught";
+  document.getElementById("fprlab").textContent=S.fpr.toFixed(1)+"% false alarms";
+  document.getElementById("confview").innerHTML='<div class="tp"><b>'+fmt(m.tp)+'</b><span>true positives</span></div><div class="fp"><b>'+fmt(m.fp)+'</b><span>false positives</span></div><div class="fn"><b>'+fmt(m.fn)+'</b><span>false negatives</span></div><div class="tn"><b>'+fmt(m.tn)+'</b><span>true negatives</span></div>';
+  document.getElementById("metricstats").innerHTML="<div><b>"+(m.precision*100).toFixed(1)+"%</b><span>precision</span></div><div><b>"+(m.f1*100).toFixed(1)+"%</b><span>F1</span></div><div><b>"+(m.accuracy*100).toFixed(2)+"%</b><span>accuracy</span></div>";
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-step]");if(b){S.step=+b.dataset.step;render();document.getElementById("stepnav").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(e.target.id==="nextbtn"){if(S.step<5){S.step++;render();document.getElementById("stepnav").scrollIntoView({behavior:"smooth"});}else document.getElementById("lab").scrollIntoView({behavior:"smooth"});}
+  if(e.target.id==="backbtn"&&S.step>0){S.step--;render();}
+  if(e.target.id==="capbtn"){S.captions=!S.captions;render();}
+  if(e.target.id==="animbtn"){var p=document.body.classList.toggle("anim-paused");e.target.setAttribute("aria-pressed",p);e.target.textContent=p?"Play animation":"Pause animation";}
+  if(e.target.id==="listenbtn"){try{if(window.speechSynthesis.speaking){speechSynthesis.cancel();e.target.textContent="Listen";}else{var u=new SpeechSynthesisUtterance(CAPS[S.step]);u.onend=function(){e.target.textContent="Listen";};speechSynthesis.speak(u);e.target.textContent="Stop";}}catch(err){}}
+});
+[["dataslider","examplesLog"],["batchslider","batchLog"],["epochslider","epochs"],["prevslider","prev"],["recslider","rec"],["fprslider","fpr"]].forEach(function(p){
+  document.getElementById(p[0]).addEventListener("input",function(e){S[p[1]]=+e.target.value;render();});
+});
+render();
+</script>
+</body></html>

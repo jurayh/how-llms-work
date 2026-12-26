@@ -82,6 +82,12 @@ filters.
 10. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
+**Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
+self-supervised, unsupervised and reinforcement paradigms, features and
+labels, train/validation/test splits and leakage, epoch/batch/step identity,
+bias-variance, regularization, confusion-matrix metrics, parameters versus
+hyperparameters. *Data → Objective → Generalize.*
+
 **Interlude: [Principles Atlas](principles/)**: seven principles across the
 whole guide: representation, composition, inductive bias, optimization,
 generalization, scale and uncertainty, each shown in neural networks,
@@ -91,7 +97,7 @@ bias, failure museum and scale ladder.
 ## One-pagers
 
 Printable one-page summaries live in [one-pagers/](one-pagers/): one per
-chapter (00 to 09 plus Principles), an index, and a master sheet for the
+chapter (00 to 09 plus Core ML and Principles), an index, and a master sheet for the
 whole guide. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Running it
