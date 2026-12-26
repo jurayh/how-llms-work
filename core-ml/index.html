@@ -653,7 +653,10 @@
 .cm-card b{display:block;margin-bottom:4px}.cm-card span{color:var(--muted);font-size:13.5px;line-height:1.5;display:block}
 .cm-card.teal{border-color:var(--teal)}.cm-card.coral{border-color:var(--coral)}.cm-card.violet{border-color:var(--violet)}.cm-card.amber{border-color:var(--amber)}
 .splitbar{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:12px 0}
-.splitbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;min-width:0;overflow:hidden;white-space:nowrap}
+.splitbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;min-width:0;overflow:hidden;white-space:nowrap;padding:0 6px;text-align:center}
+.split-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px;font-size:13px;font-weight:700}
+.split-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+@media(max-width:640px){.splitbar div{font-size:11px;padding:0 3px}}
 .conf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:440px;margin:12px auto}
 .conf div{border-radius:14px;padding:16px;text-align:center;border:1.5px solid var(--border)}
 .conf b{font-size:26px;display:block}.conf span{color:var(--muted);font-size:13px}
@@ -723,7 +726,7 @@ body.anim-paused .cm-anim{animation:none}
 
 <section class="panel" data-step="2"><p class="kicker">Step 03 · Splits</p><h2>Train, validation, test: three piles, three jobs</h2>
 <p class="lead">You cannot grade a student on the homework answers they memorized. Split data before training, and keep the piles honest.</p>
-<div class="card focus-primary"><div class="splitbar" role="img" aria-label="Data split into train, validation and test"><div style="flex:7;background:var(--teal)">Train · learn</div><div style="flex:1.5;background:var(--violet)">Validation · tune</div><div style="flex:1.5;background:var(--coral)">Test · final grade</div></div>
+<div class="card focus-primary"><div class="splitbar" role="img" aria-label="Data split into train, validation and test"><div style="flex:7;background:var(--teal)">Train</div><div style="flex:1.5;background:var(--violet)">Valid.</div><div style="flex:1.5;background:var(--coral)">Test</div></div><div class="split-legend"><span><i style="background:var(--teal)"></i>Train · learn</span><span><i style="background:var(--violet)"></i>Validation · tune</span><span><i style="background:var(--coral)"></i>Test · final grade</span></div>
 <div class="cm-grid"><div class="cm-card teal"><b>Train</b><span>Parameters fit these examples. Loss here can fall to memorization.</span></div>
 <div class="cm-card violet"><b>Validation</b><span>Choose hyperparameters and stopping time. Peek often, but each peek leaks a little.</span></div>
 <div class="cm-card coral"><b>Test</b><span>Touched once, at the end. The honest estimate of unseen-data performance.</span></div></div>

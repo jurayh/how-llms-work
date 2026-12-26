@@ -505,6 +505,47 @@
   .site-nav .nav-num{font-size:9px;margin-right:2px}
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+  /* Chapter 3 reading path: story, signposts, checkpoints, appendix groups */
+  [id]{scroll-margin-top:142px} #notation{scroll-margin-top:142px}
+  .mini-toc{position:sticky;top:72px;z-index:55;display:flex;gap:6px;overflow-x:auto;padding:7px;margin:18px 0 8px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow-soft);scrollbar-width:none}
+  .mini-toc::-webkit-scrollbar{display:none}
+  .mini-toc a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:750;padding:7px 11px;border-radius:999px;white-space:nowrap}
+  .mini-toc a:hover{background:var(--surface-muted);color:var(--text)}
+  .mini-toc b{color:var(--coral);font-family:ui-monospace,Menlo,monospace;font-size:10px;margin-right:4px}
+  .story{margin:26px 0 10px;padding:24px;border:1.5px solid var(--teal);border-radius:24px;background:var(--surface);box-shadow:var(--shadow-soft)}
+  .story h2,.part-signpost h2{margin-bottom:8px}
+  .story .flow{margin:18px 0}
+  .overall-diagram{margin:22px 0 10px;padding:24px;border:1.5px solid var(--coral);border-radius:24px;background:var(--surface);box-shadow:var(--shadow-soft)}
+  .arch-flow{display:grid;gap:0;max-width:560px;margin:20px auto 8px}
+  .arch-flow a{display:block;text-decoration:none;color:var(--text);border:1.5px solid var(--border);background:var(--surface-muted);border-radius:14px;padding:12px 16px;text-align:center}
+  .arch-flow a:hover{border-color:var(--coral)}
+  .arch-flow a b{display:block;font-size:16px}.arch-flow a span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+  .arch-flow .down{text-align:center;color:var(--muted);font-weight:900;line-height:1.25}
+  .arch-block{border:2px dashed var(--violet);border-radius:18px;padding:12px;display:grid;gap:0}
+  .arch-block-label{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--violet);text-align:center;margin-bottom:8px}
+  .part-signpost{margin:76px 0 8px;padding-top:34px;border-top:2px solid var(--border)}
+  .part-signpost .question{font-family:Georgia,serif;font-size:20px;line-height:1.5;margin:0 0 16px}
+  .path-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  .path-grid div{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px;min-width:0}
+  .path-grid small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--coral);margin-bottom:5px}
+  .path-grid span{color:var(--muted);font-size:13.5px;line-height:1.5;display:block}
+  .checkpoint{margin:22px 0 0;border:1.5px dashed var(--violet);border-radius:16px;padding:16px 18px;background:var(--surface)}
+  .checkpoint summary{color:var(--violet)}
+  .checkpoint p{margin:8px 0 0}
+  .bridge-line{margin:18px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
+  .bridge-line b{color:var(--text)}
+  .appendix-group{margin-top:34px;border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:6px 20px 20px}
+  .appendix-group>summary{font-family:Georgia,serif;font-size:22px;color:var(--text);padding:16px 0 6px}
+  .appendix-group>summary span{display:block;font-family:system-ui,sans-serif;font-size:13.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.5}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+  .flowboxes .fb{flex:1 1 150px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:14px;padding:13px}
+  .flowboxes .fb b{display:block;font-size:14.5px;line-height:1.35;margin-bottom:5px}
+  .flowboxes .fb span{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+  .flowboxes .fb.teal{border-color:var(--teal)}.flowboxes .fb.coral{border-color:var(--coral)}.flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:900;flex:0 0 auto}
+  @media(max-width:760px){.path-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){[id]{scroll-margin-top:198px}#notation{scroll-margin-top:198px}.mini-toc{top:102px;margin-left:-4px;margin-right:-4px}.story,.overall-diagram{padding:19px}.path-grid{grid-template-columns:1fr}.flowboxes .fb{flex-basis:100%}.flowboxes .arr{display:none}.appendix-group{padding:4px 15px 16px}}
 </style>
 
 <body>
@@ -528,7 +569,7 @@
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 03 · The Transformer</span></div>
     <h1>How a Transformer <em>thinks.</em></h1>
-    <p class="sub">One idea, repeated many times. Tap through the tour first, then go deeper: tensors, activations, encoder vs. decoder, and the KV cache.</p>
+    <p class="sub">One idea, repeated many times: tokens communicate, then compute, then repeat. This chapter builds that idea gradually, one problem at a time. Start with the 60-second story and the overall diagram. Everything after only zooms in.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Communicate</b></div>
       <div class="m2"><small>II</small><b>Compute</b></div>
@@ -538,17 +579,73 @@
 
 <nav class="chapter-map" aria-label="In this chapter">
     <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 10</span></div>
-    <p class="chapter-map-intro">Start with the six-step tour. Then test why the design works, place it in history, learn the estimates, and use the appendix for the machinery.</p>
+    <p class="chapter-map-intro">Read top to bottom and each part earns the next. <b>Parts 1 to 2 are the whole chapter.</b> Parts 3 to 6 zoom into one block. Part 7 prices it. Part 8 is reference depth you can dip into. One running example throughout: the token <b>it</b> in “The animal didn’t cross the street because it was tired.”</p>
     <div class="route">
-      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: predict, vectors, attention, compute, repeat, answer</span></span><span class="route-arrow">↓</span></a>
-<a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Intuition lab</b><span>Watch the guess sharpen, break parts, see copying</span></span><span class="route-arrow">↓</span></a>
-<a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>From seq2seq and attention to modern decoders</span></span><span class="route-arrow">↓</span></a>
-<a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Parameters, attention cost, KV cache and decode speed</span></span><span class="route-arrow">↓</span></a>
-<a href="#field-marks" data-section="field-marks"><span class="route-num">05</span><span><b>Field marks</b><span>Compare real architectures and price the KV cache</span></span><span class="route-arrow">↓</span></a>
-<a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>Blueprint, tensors, heads, activations, masks, KV cache, position</span></span><span class="route-arrow">↓</span></a>
-      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Blogs, interactives, slides, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
+      <a href="#story" data-section="story"><span class="route-num">01</span><span><b>The story in 60 seconds</b><span>The whole machine before any detail</span><span><b>1 min · start here</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#tour" data-section="tour"><span class="route-num">02</span><span><b>Guided tour</b><span>Predict, vectors, attention, compute, repeat, answer</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#one-block" data-section="one-block"><span class="route-num">03</span><span><b>One block, anatomised</b><span>Residual stream, norm, attention, MLP, residual adds</span><span><b>6 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#attention-intuition" data-section="attention-intuition"><span class="route-num">04</span><span><b>Attention, slowly</b><span>Ask, advertise, deliver. Then many heads</span><span><b>10 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#mlp-residual-norm" data-section="mlp-residual-norm"><span class="route-num">05</span><span><b>MLP, residual, norm</b><span>Compute alone, add the edit, reset the volume</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#stack-output" data-section="stack-output"><span class="route-num">06</span><span><b>Stack, output, evidence</b><span>Layers sharpen the guess. Experiments break parts</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">07</span><span><b>Notation, numbers, field marks</b><span>Symbols, magnitudes, real models, KV pricing</span><span><b>10 min · reference</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">08</span><span><b>Appendix, grouped</b><span>Tensors, families, cache, position, history, reading</span><span><b>dip in · deep</b></span></span><span class="route-arrow">↓</span></a>
     </div>
   </nav>
+<section class="story" id="story">
+    <p class="kicker">Part 1 · The story in 60 seconds</p>
+    <h2>Tokens take notes, compare notes, revise</h2>
+    <p class="lead">A Transformer predicts the next token. To do that well, each token needs context: <b>it</b> only makes sense once it has found <b>animal</b>. So the model gives every token a list of numbers, its note, then repeats two moves. First tokens <b>communicate</b>: each one gathers useful information from earlier tokens. Then each token <b>computes alone</b>: it turns what it gathered into new features. Repeat dozens of times and the final note scores every possible next token.</p>
+    <div class="flow">
+      <div class="box"><b>Tokens</b><span>“The animal … because it”</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--teal)">Communicate</b><span>attention: “it” gathers “animal”</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--coral)">Compute</b><span>MLP: “subject, tiredness coming”</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--violet)">Repeat</b><span>dozens of layers refine the note</span></div><div class="arrow">→</div>
+      <div class="box"><b>Answer</b><span>score “was”, “is”, “then” …</span></div>
+    </div>
+    <div class="path-grid">
+      <div><small>Problem</small><span>Meaning depends on context, sometimes far away.</span></div>
+      <div><small>Idea</small><span>Let every token look back and gather what it needs.</span></div>
+      <div><small>Mechanism</small><span>Attention mixes tokens. The MLP then thinks per token.</span></div>
+      <div><small>Why it works</small><span>Simple rounds, repeated, build rich representations. All positions train in parallel.</span></div>
+    </div>
+    <details class="checkpoint"><summary>Predict first: if attention were removed, what would “it” lose?</summary><p>It would keep only its own starting note: pronoun, position, local spelling. It could not gather “animal”, so the next-token guess would get much vaguer. Part 6 lets you break exactly that.</p></details>
+  </section>
+
+  <section class="overall-diagram" id="overall-diagram">
+    <p class="kicker">Overall Transformer diagram</p>
+    <h2>The whole architecture, one picture</h2>
+    <p class="lead">This is the canonical decoder-only Transformer used by GPT and Llama style models. Read bottom to top in the 2017 paper; here it reads top to bottom, in the order data flows. <b>Tap any block to jump to where this chapter explains it.</b></p>
+    <div class="arch-flow">
+      <a href="#tour"><b>Input tokens</b><span>token ids from the tokenizer, Chapter 4</span></a><div class="down">↓</div>
+      <a href="#tour"><b>Token embedding + position</b><span>each token becomes a vector of d numbers, order mixed in</span></a><div class="down">↓</div>
+      <div class="arch-block"><div class="arch-block-label">One Transformer block · repeat L times</div>
+        <a href="#mlp-residual-norm"><b>RMSNorm</b><span>reset each note’s volume before reading it</span></a><div class="down">↓</div>
+        <a href="#attention-intuition"><b>Multi-head self-attention</b><span>communicate: gather from earlier tokens, causal mask on</span></a><div class="down">↓</div>
+        <a href="#one-block"><b>+ residual add</b><span>note = old note + attention update</span></a><div class="down">↓</div>
+        <a href="#mlp-residual-norm"><b>RMSNorm</b><span>reset volume again</span></a><div class="down">↓</div>
+        <a href="#mlp-residual-norm"><b>MLP, per token</b><span>compute alone: widen, bend, project back</span></a><div class="down">↓</div>
+        <a href="#one-block"><b>+ residual add</b><span>note = old note + MLP update</span></a>
+      </div><div class="down">↓</div>
+      <a href="#stack-output"><b>Final norm</b><span>one last volume reset</span></a><div class="down">↓</div>
+      <a href="#stack-output"><b>LM head</b><span>project d numbers to a score for every vocabulary token</span></a><div class="down">↓</div>
+      <a href="#stack-output"><b>Softmax, then choose</b><span>probabilities over the next token. Append it and repeat</span></a>
+    </div>
+    <p class="small">The 2017 original had two stacks: an encoder that reads the input both ways, and a decoder with cross-attention into the encoder. Modern chat LLMs keep only the decoder stack above. The tour, Step 5, has the tappable blueprint and the full 2017 figure. Appendix B1 compares the three families.</p>
+  </section>
+
+  <nav class="mini-toc" aria-label="Chapter 3 parts">
+    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
+  </nav>
+<section class="part-signpost" id="tour-part">
+    <p class="kicker">Part 2 · Guided tour</p><h2>Walk the whole machine once</h2><p class="question">What happens to “it”, from raw token to next-token scores?</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>A token alone does not know what it refers to.</span></div>
+      <div><small>Idea</small><span>Give it a note, let it gather context, then compute.</span></div>
+      <div><small>Mechanism</small><span>Six steps: predict, vectors, attention, MLP, layers, answer.</span></div>
+      <div><small>Why / where it fits</small><span>This is the map. Parts 3 to 6 only zoom into stops on it.</span></div>
+    </div>
+    <p class="bridge-line"><b>How to read:</b> tap Next. Diagram first, words second, formulas later. Hand-set numbers are labelled illustrations.</p>
+  </section>
   <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
   <div class="progress"><div id="progressbar"></div></div>
@@ -721,8 +818,160 @@
     <button class="btn primary" id="nextbtn" data-action="next">Next →</button>
   </footer>
   <!-- DEEP DIVE -->
+<section class="part-signpost" id="one-block">
+    <p class="kicker">Part 3 · One block, anatomised</p><h2>One block is two edits to a running note</h2><p class="question">If the same block repeats dozens of times, what exactly repeats?</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>Deep stacks forget, drift in scale, and are hard to train.</span></div>
+      <div><small>Idea</small><span>Never replace the note. Only add small edits to it.</span></div>
+      <div><small>Mechanism</small><span>Norm, attention, residual add. Norm, MLP, residual add.</span></div>
+      <div><small>Why / where it fits</small><span>The residual stream is the shared notebook every part reads and writes.</span></div>
+    </div>
+    <p class="bridge-line"><b>Running example:</b> follow the note for “it” through one block below. Then Part 4 opens the attention edit, Part 5 opens the MLP edit.</p>
+  </section>
+<div class="card">
+    <h3>One block, following “it”</h3>
+    <div class="flow">
+      <div class="box"><b>Residual stream</b><span>the note for “it”: d numbers, carried through every layer</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--amber)">RMSNorm</b><span>volume reset, direction kept</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--teal)">Attention</b><span>gathers “animal” from earlier tokens</span></div><div class="arrow">→</div>
+      <div class="box"><b>+ add</b><span>note += gathered context</span></div>
+    </div>
+    <div class="flow" style="margin-top:10px">
+      <div class="box"><b style="color:var(--amber)">RMSNorm</b><span>volume reset again</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--coral)">MLP</b><span>“it” alone: subject, referent found, verb coming</span></div><div class="arrow">→</div>
+      <div class="box"><b>+ add</b><span>note += computed features</span></div><div class="arrow">→</div>
+      <div class="box"><b>Next block</b><span>same shape, new learned weights</span></div>
+    </div>
+    <p class="small"><b>Residual stream</b>, defined plainly: the vector of d numbers each token carries from layer to layer. Sub-layers read a normalized copy and add an update back. Because the original note is never overwritten, information and gradients have a clean path through depth. <b>Norm</b> here is RMSNorm in modern models: divide by the root-mean-square size, keep the direction, reset the volume. Chapter 1 explains it slowly.</p>
+    <p class="small">Want the canonical blueprint with every block tappable, including the full 2017 encoder-decoder figure? It lives in the tour:</p>
+    <div class="btnrow"><button class="btn primary" data-action="goto" data-val="4">Open tour Step 5 blueprint</button></div>
+  </div>
+<details class="checkpoint"><summary>Checkpoint, predict first: why add updates instead of replacing the note each layer?</summary><p>Replacement forces every layer to re-encode everything and gives gradients no clean path. Adding lets a layer start near “change nothing” and learn only its edit. Depth becomes refinement, not reinvention.</p></details>
+<section class="part-signpost" id="attention-part">
+    <p class="kicker">Part 4 · Attention, slowly</p><h2>How does “it” find “animal”?</h2><p class="question">Tokens need context from other tokens, at any distance, all at once.</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>Recurrence reads one token at a time. Fixed windows miss long links.</span></div>
+      <div><small>Idea</small><span>Let each token ask a question and softly gather matching tokens.</span></div>
+      <div><small>Mechanism</small><span>Query matches keys, softmax makes weights, values blend. Many heads ask in parallel.</span></div>
+      <div><small>Why / where it fits</small><span>Attention is the only place tokens exchange information. Everything else is per-token.</span></div>
+    </div>
+    <p class="bridge-line"><b>Order matters:</b> intuition first, Ask advertise deliver. Then many heads, where the formula appears after the picture.</p>
+  </section>
+
+    <section class="deepsec" id="attention-intuition">
+      <p class="kicker">Part 4 · Attention intuition</p>
+      <h3>Ask, advertise, deliver</h3>
+      <p class="lead">Every token plays three roles at once. Its <b>query</b> is a question: what am I looking for? Its <b>key</b> is an advertised label: here is what I contain, match against me. Its <b>value</b> is the content payload delivered if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
+      <div class="card">
+        <div class="flowboxes">
+          <div class="fb coral"><b>Query Q: the question</b><span>From the asking token. “I am a pronoun, find my noun.”</span></div><span class="arr">·</span>
+          <div class="fb teal"><b>Key K: the advertisement</b><span>From each candidate token. “I am a recent singular noun.”</span></div><span class="arr">→</span>
+          <div class="fb violet"><b>Value V: the payload</b><span>What actually flows into the asker, weighted by match.</span></div>
+        </div>
+        <div class="formula">score = Q·K ÷ √d<sub>head</sub> &nbsp;→&nbsp; weights = softmax(scores + mask) &nbsp;→&nbsp; output = Σ weight × V</div>
+        <p class="small"><b>Dot product is compatibility.</b> Q·K is large when question and advertisement point the same way in head space, near zero when unrelated, negative when opposed. Dividing by √d<sub>head</sub> keeps scores from growing with dimension, which would saturate softmax into a hard pick with vanishing gradients. Softmax turns scores into weights summing to 1, and the output is a weighted blend of values, never a single copied token unless one weight wins.</p>
+        <p class="small"><b>Tiny worked example.</b> One query, three keys, scores after scaling: [2, 1, 0]. Softmax gives weights about [0.665, 0.245, 0.090]. If values are [10, 0, −10], output = 0.665×10 + 0.245×0 + 0.090×(−10) ≈ 5.75. Mostly the first payload, a little of the third pulling back. That blend, per head, per layer, is the whole mechanism.</p>
+        <div class="flowboxes">
+          <div class="fb"><b>Multi-head</b><span>h heads ask different questions in parallel subspaces: grammar, meaning, position, copying. Outputs concatenate, W<sub>O</sub> mixes.</span></div>
+          <div class="fb"><b>Causal mask</b><span>Future keys get −∞ before softmax, weight exactly zero. Training stays honest, cache stays exact.</span></div>
+          <div class="fb"><b>Position</b><span>Attention alone is order-blind. RoPE rotates Q and K by position so scores depend on relative gap.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-family:Georgia,serif">Self-attention versus cross-attention</h3>
+        <div class="flowboxes">
+          <div class="fb teal"><b>Self-attention</b><span>Q, K, V all from the same sequence. Decoder-only LLMs: each token reads its own past. Causal mask on.</span></div>
+          <div class="fb coral"><b>Cross-attention</b><span>Q from the decoder, K and V from a source: encoder output, image patches, audio frames. The decoder asks, the source advertises and delivers.</span></div>
+          <div class="fb violet"><b>Where cross lives</b><span>Encoder-decoder translation, Whisper-style speech, vision-language models where text queries read image tokens. Chapter 6 fusion uses this pattern.</span></div>
+        </div>
+        <p class="small"><b>Why cache K and V, never Q?</b> During decode, each new token brings one fresh query, used once and discarded. Past keys and values will be matched against by every future query, and the causal mask guarantees they never change when new tokens arrive. So prefill writes K/V for the whole prompt in parallel, decode appends one K/V pair per step and reuses the rest. Caching Q would store questions nobody asks again.</p>
+        <p class="small"><b>Sharing the cache:</b> MHA stores K/V per query head, GQA shares one KV head across a group of query heads, MQA shares a single KV head across all, MLA caches a compressed latent and expands on use. Query heads drive attention work; stored KV elements drive memory. Part 7 field marks price each variant, and <a href="../inference/" style="color:var(--coral);font-weight:700">Chapter 8</a> shows the serving bill.</p>
+      </div>
+      <div class="takeaway">Attention is a <b>soft dictionary lookup</b>: query asks, keys advertise, values deliver, softmax decides the blend. Self or cross only changes whose dictionary it is.</div>
+    </section>
+
+    <section class="deepsec">
+      <p class="kicker">Part 4 · Many heads</p>
+      <h3>Many heads, one soft lookup each</h3>
+      <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
+      <div class="card">
+        <div class="flow">
+          <div class="box"><b>Note X</b><span>[T, d]: T tokens, each a vector of d numbers</span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b style="color:var(--teal)">h heads</b><span>each: softmax(QKᵀ/√d<sub>head</sub>)V on its slice</span></div>
+          <div class="arrow">→</div>
+          <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again, heads vote into one update</span></div>
+        </div>
+        <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
+        <div class="sliderlab"><span>Heads h (splitting d = 768)</span><span id="headlabel"></span></div>
+        <input type="range" id="headslider" min="0" max="4" step="1" aria-label="Number of heads">
+        <div class="flow" id="headboxes"></div>
+        <div class="sliderlab" style="margin-top:14px"><span>Softmax sharpness: “it” listening</span><span id="atttemplabel"></span></div>
+        <input type="range" id="atttempslider" min="0.2" max="2" step="0.1" aria-label="Softmax temperature">
+        <div class="bars" id="attsharp"></div>
+        <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
+        <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
+      </div>
+      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
+    <div class="deep-explain"><div class="panel"><h4>Q, K and V are roles</h4><p>The same token vector is projected three ways. Query says what I need, key says what I contain, value says what I will pass along if selected.</p><p>Separating key from value lets a token be easy to find for one reason and useful for another. That separation is a large part of attention’s expressive power.</p></div><div class="panel"><h4>Why scale by root d</h4><p>Dot products grow with dimension. Without scaling, softmax saturates into near one-hot choices and gradients vanish. Dividing by sqrt(d_head) keeps scores in a range where several positions can share weight and learning can still move them.</p><p>Temperature later plays a similar role at sampling time, but attention scaling is about trainability.</p></div></div>
+    </section>
+
+<details class="checkpoint"><summary>Checkpoint, predict first: a head attends 70% to “because”. Is that a meaning head or a grammar head?</summary><p>Grammar or position head. Meaning heads gather referents like “animal”. Different heads ask different questions in parallel subspaces, then their outputs are stitched back into one update.</p></details>
+<section class="part-signpost" id="mlp-residual-norm">
+    <p class="kicker">Part 5 · MLP, residual, norm</p><h2>After gathering, each token thinks alone</h2><p class="question">Attention moved information. Who turns it into features and stored knowledge?</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>Mixing alone cannot compute new features or recall learned facts.</span></div>
+      <div><small>Idea</small><span>A per-token network widens the note, bends it, projects back.</span></div>
+      <div><small>Mechanism</small><span>MLP with activation, added residually, norm before each sub-layer.</span></div>
+      <div><small>Why / where it fits</small><span>Most parameters live here. Attention routes; the MLP remembers and computes.</span></div>
+    </div>
+    <p class="bridge-line"><b>Three jobs, keep them separate:</b> MLP computes, residual preserves, norm stabilizes scale.</p>
+  </section>
+
+    <section class="deepsec">
+      <p class="kicker">Part 5 · Activation, inside the MLP</p>
+      <h3>The bend that makes depth mean something</h3>
+      <p class="lead">Stack linear maps and you just get one bigger linear map. Depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
+      <div class="card">
+        <div class="seg" id="actseg">
+          <button data-action="act" data-val="relu">ReLU · 2017</button>
+          <button data-action="act" data-val="gelu">GELU · BERT / GPT</button>
+          <button data-action="act" data-val="silu">SiLU · inside SwiGLU</button>
+        </div>
+        <div class="actplot" id="actplot"></div>
+        <div class="sliderlab"><span>Input x</span><span id="actxlabel"></span></div>
+        <input type="range" id="actxslider" min="-3" max="3" step="0.1" aria-label="Activation input">
+        <div class="partdetail" id="actdetail"></div>
+        <div class="flow" style="margin-top:14px">
+          <div class="box"><b>Classic MLP</b><span>d → 4d, bend, → d. Two matrices.</span></div>
+          <div class="arrow">vs</div>
+          <div class="box"><b style="color:var(--coral)">SwiGLU MLP</b><span>two projections: SiLU(gate) ⊙ up, then → d. Three matrices, hidden ≈ 8d/3.</span></div>
+        </div>
+        <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better, which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
+      </div>
+      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div>
+    <div class="deep-explain"><div class="panel"><h4>The bend creates regions</h4><p>Each hidden unit divides input space with a boundary and contributes on one side. Many units create a patchwork of regions, each with its own local linear behaviour.</p><p>Depth composes those regions. That is how a stack of simple weighted sums becomes a flexible function approximator.</p></div><div class="panel"><h4>Why gated MLPs won</h4><p>SwiGLU lets one projection decide how much of another projection passes. The gate is input-dependent, so the MLP can route features conditionally instead of applying the same bend to everything.</p><p>The cost is three matrices instead of two, usually balanced by a narrower hidden width.</p></div></div>
+    </section>
+<div class="deep-explain">
+    <div class="panel"><h4>Residual: add the edit</h4><p><b>Problem:</b> deep stacks lose signal. <b>Idea:</b> output = input + update. If the update is near zero, the note passes through unchanged, so a new layer can start harmless and learn a small correction. The identity path also carries gradients back through dozens of layers.</p></div>
+    <div class="panel"><h4>Norm: reset the volume</h4><p><b>Problem:</b> note sizes drift across layers until training destabilizes. <b>Idea:</b> RMSNorm divides each note by its root-mean-square size. Direction, the pattern of features, stays. Overall volume returns to a standard level, then a learned gain per feature rescales. Modern models norm <b>before</b> each sub-layer, pre-norm, with a final norm before the LM head.</p></div>
+    <div class="panel wide"><h4>Where “it” is now</h4><p>Attention added “animal” into the note for “it”. The MLP, seeing that enriched note alone, can now fire features like “subject of clause” and “tiredness is about to be predicated”. No other token is consulted in this half of the block. That split, communicate then compute, is the whole rhythm.</p></div>
+  </div>
+<details class="checkpoint"><summary>Checkpoint, predict first: if the MLP were removed, what would still work and what would break?</summary><p>Tokens could still gather context, so copying and reference could partly work. But per-token feature computation and most stored knowledge would vanish. Predictions would get shallow fast. Part 6 breaks it live.</p></details>
+<section class="part-signpost" id="stack-output">
+    <p class="kicker">Part 6 · Stack, output, evidence</p><h2>Repeat the block, then score the vocabulary</h2><p class="question">One block refines a little. What does depth buy, and how does a note become an answer?</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>One round of gathering is not enough for grammar, reference and reasoning.</span></div>
+      <div><small>Idea</small><span>Stack the same block shape dozens of times, each with its own weights.</span></div>
+      <div><small>Mechanism</small><span>Final norm, LM head projects to vocabulary scores, softmax, sample.</span></div>
+      <div><small>Why / where it fits</small><span>Depth is rounds of revision. The lab below is evidence, not assertion.</span></div>
+    </div>
+    <p class="bridge-line"><b>Recap so far:</b> story, tour, one block, attention, MLP. Now watch the guess sharpen, break parts, and see copying emerge.</p>
+  </section>
   <div class="deep" id="lab">
-    <p class="kicker">Intuition lab</p>
+    <p class="kicker">Part 6 · Intuition lab</p>
     <h2>Why it works, in three experiments</h2>
     <p class="intro">The tour named the parts. These three experiments show what the parts are for. Watch a guess sharpen layer by layer, break the machine one piece at a time, then see how the model learns from your prompt without any training.</p>
 
@@ -790,15 +1039,19 @@
     </section>
   </div>
 
-  <div class="deep" id="history">
-    <p class="kicker">History</p>
-    <h2>How we got the Transformer</h2>
-    <p class="intro">Each step fixed a named problem with the previous design. That pattern is the whole chapter in miniature. For the longer arc, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
-<div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 5 and 6 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
-  </div>
-
+<details class="checkpoint"><summary>Checkpoint, predict first: early layers guess mush, late layers commit. What does that say depth is for?</summary><p>Depth is iterative refinement of the residual stream. No single layer needs the whole answer; each only has to make the note more useful.</p></details>
+<section class="part-signpost" id="numbers-part">
+    <p class="kicker">Part 7 · Notation, numbers, field marks</p><h2>Now price the machine</h2><p class="question">You know the shape. How big is it, what does context cost, how do real models differ?</p>
+    <div class="path-grid">
+      <div><small>Problem</small><span>Intuition without magnitudes misleads: cache and compute bills surprise.</span></div>
+      <div><small>Idea</small><span>Define symbols in plain words, then estimate.</span></div>
+      <div><small>Mechanism</small><span>Notation, typical magnitudes, famous models, KV calculator, variant challenge.</span></div>
+      <div><small>Why / where it fits</small><span>Query heads drive work. Stored KV elements drive memory. That split prices serving.</span></div>
+    </div>
+    <p class="bridge-line"><b>Diagrams before formulas still:</b> read the words column first, symbols second.</p>
+  </section>
   <div class="deep" id="numbers">
-    <p class="kicker">Numbers</p>
+    <p class="kicker">Part 7 · Numbers</p>
     <h2>Back of the envelope: Transformers</h2>
     <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first:</p>
     <div class="card" id="notation">
@@ -848,7 +1101,7 @@
       <p class="small">Closed models such as GPT-4, Claude and Gemini do not publish these internals. Any table that fills them in is guessing, so this page leaves them out rather than inventing numbers.</p>
     </div>
   <div class="deep" id="field-marks">
-    <p class="kicker">Architecture field marks</p>
+    <p class="kicker">Part 7 · Architecture field marks</p>
     <h2>Same skeleton, different plumbing</h2>
     <p class="intro">Real models are easier to read when every one is described on the same axes. Pick a specimen. The marks below come from published configurations and technical reports, not from the hand-set tour.</p>
     <div class="card">
@@ -930,10 +1183,9 @@
   </div>
 
   <div class="deep" id="deep">
-    <p class="kicker">Appendix</p>
-    <h2>The deep dive: same machine, closer up</h2>
-    <p class="intro">The tour gave you the shape. Here is the machinery: the tensors and their sizes, what happens inside self-attention, why the MLP needs a bend, the three architecture families, and the cache that makes generation affordable. Each part starts plain, then gets exact.</p>
-
+    <p class="kicker">Part 8 · Appendix, grouped</p>
+    <h2>Reference depth, in four shelves</h2>
+    <p class="intro">Nothing here is required for the story. Dip in by question: <b>A</b> how tensors and GPUs work, <b>B</b> architecture families, <b>C</b> cache and position, <b>D</b> history and reading. Groups collapse so the chapter ends cleanly. Old anchors still land, and a linked group opens itself.</p>
     <div class="card" style="margin-top:18px">
       <h3>Notation used below</h3>
       <div class="shapes">
@@ -951,8 +1203,8 @@
       <p class="hint">Full card with typical values and complexity reading: <a href="#notation" style="color:var(--coral);font-weight:700">notation before Numbers</a>. Define once, use everywhere.</p>
     </div>
 
-    <section class="deepsec">
-      <p class="kicker">Deep dive 1 · Tensors</p>
+<details class="appendix-group" open><summary>A · Tensors and compute<span>Shapes, matrix multiplies, why GPUs love this architecture.</span></summary>    <section class="deepsec">
+      <p class="kicker">Appendix A1 · Tensors</p>
       <h3>Everything is a tensor, and shapes are the contract</h3>
       <p class="lead">A <b>tensor</b> is just a grid of numbers with a shape: a vector is 1-D, a matrix 2-D, the activations for a whole batch 3-D: <b>[B, T, d]</b>. Almost every bug and every cost in a Transformer can be read off the shapes. Pick a model size and watch every tensor in one block:</p>
       <div class="card">
@@ -972,7 +1224,7 @@
     </section>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 2 · Tensors at work</p>
+      <p class="kicker">Appendix A2 · Tensors at work</p>
       <h3>One multiply, everywhere at once</h3>
       <p class="lead">Here is the secret in one picture. Almost everything a Transformer does is a <b>matrix multiply</b>: the notes for all tokens, times a learned matrix, giving new notes for all tokens. Rows are tokens. Columns are features. Tap any output cell:</p>
       <div class="card">
@@ -991,101 +1243,16 @@
         <input type="range" id="parslider" min="0" max="4" step="1" aria-label="Sequence length">
         <div class="bars" id="parbars"></div>
         <p class="small" id="parnote"></p>
-        <p class="small"><b>The catch:</b> big multiplies also reuse each weight across many tokens, which is what GPUs love. Generating one token at a time reuses almost nothing: the whole model’s weights stream past to produce a single token. That is why generation feels slow, why batching many users together is nearly free, and why the KV cache from Deep dive 6 matters.</p>
+        <p class="small"><b>The catch:</b> big multiplies also reuse each weight across many tokens, which is what GPUs love. Generating one token at a time reuses almost nothing: the whole model’s weights stream past to produce a single token. That is why generation feels slow, why batching many users together is nearly free, and why the KV cache in Appendix C1 matters.</p>
       </div>
       <div class="takeaway">Tensors are not bookkeeping. <b>They are the reason the architecture fits the hardware:</b> one repeated multiply, independent cells, every axis parallel except depth and generation.</div>
     <div class="deep-explain"><div class="panel"><h4>Parallelism comes from independence</h4><p>Matrix multiplication exposes thousands of independent dot products. GPUs win by doing them simultaneously and reusing weights across tokens and batch elements.</p><p>Training is parallel across positions because the correct prefix is known. Generation is serial across positions because each new token changes the next input.</p></div><div class="panel"><h4>Compute-bound versus memory-bound</h4><p>Prefill processes many tokens at once and can saturate arithmetic units. Decode processes one new token per sequence, so reading billions of weights dominates.</p><p>That is why batching helps serving so much: the same weight read can serve many users at once.</p></div></div>
     </section>
 
-
+</details>
+<details class="appendix-group"><summary>B · Architecture families<span>Encoder, decoder, encoder-decoder. Who may attend to whom.</span></summary>
     <section class="deepsec">
-      <p class="kicker">Deep dive 3 · Self-attention</p>
-      <h3>Many heads, one soft lookup each</h3>
-      <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
-      <div class="card">
-        <div class="flow">
-          <div class="box"><b>Note X</b><span>[T, d]: T tokens, each a vector of d numbers</span></div>
-          <div class="arrow">→</div>
-          <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
-          <div class="arrow">→</div>
-          <div class="box"><b style="color:var(--teal)">h heads</b><span>each: softmax(QKᵀ/√d<sub>head</sub>)V on its slice</span></div>
-          <div class="arrow">→</div>
-          <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again, heads vote into one update</span></div>
-        </div>
-        <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
-        <div class="sliderlab"><span>Heads h (splitting d = 768)</span><span id="headlabel"></span></div>
-        <input type="range" id="headslider" min="0" max="4" step="1" aria-label="Number of heads">
-        <div class="flow" id="headboxes"></div>
-        <div class="sliderlab" style="margin-top:14px"><span>Softmax sharpness: “it” listening</span><span id="atttemplabel"></span></div>
-        <input type="range" id="atttempslider" min="0.2" max="2" step="0.1" aria-label="Softmax temperature">
-        <div class="bars" id="attsharp"></div>
-        <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
-        <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
-      </div>
-      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
-    <div class="deep-explain"><div class="panel"><h4>Q, K and V are roles</h4><p>The same token vector is projected three ways. Query says what I need, key says what I contain, value says what I will pass along if selected.</p><p>Separating key from value lets a token be easy to find for one reason and useful for another. That separation is a large part of attention’s expressive power.</p></div><div class="panel"><h4>Why scale by root d</h4><p>Dot products grow with dimension. Without scaling, softmax saturates into near one-hot choices and gradients vanish. Dividing by sqrt(d_head) keeps scores in a range where several positions can share weight and learning can still move them.</p><p>Temperature later plays a similar role at sampling time, but attention scaling is about trainability.</p></div></div>
-    </section>
-
-
-    <section class="deepsec" id="attention-intuition">
-      <p class="kicker">Deep dive 3b · Attention intuition</p>
-      <h3>Ask, advertise, deliver</h3>
-      <p class="lead">Every token plays three roles at once. Its <b>query</b> is a question: what am I looking for? Its <b>key</b> is an advertised label: here is what I contain, match against me. Its <b>value</b> is the content payload delivered if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
-      <div class="card">
-        <div class="flowboxes">
-          <div class="fb coral"><b>Query Q: the question</b><span>From the asking token. “I am a pronoun, find my noun.”</span></div><span class="arr">·</span>
-          <div class="fb teal"><b>Key K: the advertisement</b><span>From each candidate token. “I am a recent singular noun.”</span></div><span class="arr">→</span>
-          <div class="fb violet"><b>Value V: the payload</b><span>What actually flows into the asker, weighted by match.</span></div>
-        </div>
-        <div class="formula">score = Q·K ÷ √d<sub>head</sub> &nbsp;→&nbsp; weights = softmax(scores + mask) &nbsp;→&nbsp; output = Σ weight × V</div>
-        <p class="small"><b>Dot product is compatibility.</b> Q·K is large when question and advertisement point the same way in head space, near zero when unrelated, negative when opposed. Dividing by √d<sub>head</sub> keeps scores from growing with dimension, which would saturate softmax into a hard pick with vanishing gradients. Softmax turns scores into weights summing to 1, and the output is a weighted blend of values, never a single copied token unless one weight wins.</p>
-        <p class="small"><b>Tiny worked example.</b> One query, three keys, scores after scaling: [2, 1, 0]. Softmax gives weights about [0.665, 0.245, 0.090]. If values are [10, 0, −10], output = 0.665×10 + 0.245×0 + 0.090×(−10) ≈ 5.75. Mostly the first payload, a little of the third pulling back. That blend, per head, per layer, is the whole mechanism.</p>
-        <div class="flowboxes">
-          <div class="fb"><b>Multi-head</b><span>h heads ask different questions in parallel subspaces: grammar, meaning, position, copying. Outputs concatenate, W<sub>O</sub> mixes.</span></div>
-          <div class="fb"><b>Causal mask</b><span>Future keys get −∞ before softmax, weight exactly zero. Training stays honest, cache stays exact.</span></div>
-          <div class="fb"><b>Position</b><span>Attention alone is order-blind. RoPE rotates Q and K by position so scores depend on relative gap.</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3 style="font-family:Georgia,serif">Self-attention versus cross-attention</h3>
-        <div class="flowboxes">
-          <div class="fb teal"><b>Self-attention</b><span>Q, K, V all from the same sequence. Decoder-only LLMs: each token reads its own past. Causal mask on.</span></div>
-          <div class="fb coral"><b>Cross-attention</b><span>Q from the decoder, K and V from a source: encoder output, image patches, audio frames. The decoder asks, the source advertises and delivers.</span></div>
-          <div class="fb violet"><b>Where cross lives</b><span>Encoder-decoder translation, Whisper-style speech, vision-language models where text queries read image tokens. Chapter 6 fusion uses this pattern.</span></div>
-        </div>
-        <p class="small"><b>Why cache K and V, never Q?</b> During decode, each new token brings one fresh query, used once and discarded. Past keys and values will be matched against by every future query, and the causal mask guarantees they never change when new tokens arrive. So prefill writes K/V for the whole prompt in parallel, decode appends one K/V pair per step and reuses the rest. Caching Q would store questions nobody asks again.</p>
-        <p class="small"><b>Sharing the cache:</b> MHA stores K/V per query head, GQA shares one KV head across a group of query heads, MQA shares a single KV head across all, MLA caches a compressed latent and expands on use. Query heads drive attention work; stored KV elements drive memory. Field marks above price each variant, and <a href="../inference/" style="color:var(--coral);font-weight:700">Chapter 8</a> shows the serving bill.</p>
-      </div>
-      <div class="takeaway">Attention is a <b>soft dictionary lookup</b>: query asks, keys advertise, values deliver, softmax decides the blend. Self or cross only changes whose dictionary it is.</div>
-    </section>
-
-    <section class="deepsec">
-      <p class="kicker">Deep dive 4 · Activation functions</p>
-      <h3>The bend that makes depth mean something</h3>
-      <p class="lead">Stack linear maps and you just get one bigger linear map. Depth would add nothing. The <b>activation function</b> in the MLP is the bend: it decides, per feature, how much signal passes. Compare the three that matter:</p>
-      <div class="card">
-        <div class="seg" id="actseg">
-          <button data-action="act" data-val="relu">ReLU · 2017</button>
-          <button data-action="act" data-val="gelu">GELU · BERT / GPT</button>
-          <button data-action="act" data-val="silu">SiLU · inside SwiGLU</button>
-        </div>
-        <div class="actplot" id="actplot"></div>
-        <div class="sliderlab"><span>Input x</span><span id="actxlabel"></span></div>
-        <input type="range" id="actxslider" min="-3" max="3" step="0.1" aria-label="Activation input">
-        <div class="partdetail" id="actdetail"></div>
-        <div class="flow" style="margin-top:14px">
-          <div class="box"><b>Classic MLP</b><span>d → 4d, bend, → d. Two matrices.</span></div>
-          <div class="arrow">vs</div>
-          <div class="box"><b style="color:var(--coral)">SwiGLU MLP</b><span>two projections: SiLU(gate) ⊙ up, then → d. Three matrices, hidden ≈ 8d/3.</span></div>
-        </div>
-        <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better, which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
-      </div>
-      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div>
-    <div class="deep-explain"><div class="panel"><h4>The bend creates regions</h4><p>Each hidden unit divides input space with a boundary and contributes on one side. Many units create a patchwork of regions, each with its own local linear behaviour.</p><p>Depth composes those regions. That is how a stack of simple weighted sums becomes a flexible function approximator.</p></div><div class="panel"><h4>Why gated MLPs won</h4><p>SwiGLU lets one projection decide how much of another projection passes. The gate is input-dependent, so the MLP can route features conditionally instead of applying the same bend to everything.</p><p>The cost is three matrices instead of two, usually balanced by a narrower hidden width.</p></div></div>
-    </section>
-
-    <section class="deepsec">
-      <p class="kicker">Deep dive 5 · Encoding &amp; decoding</p>
+      <p class="kicker">Appendix B1 · Encoding and decoding</p>
       <h3>Three families, one block, different masks</h3>
       <p class="lead">The 2017 model had an <b>encoder</b> that reads the input and a <b>decoder</b> that writes the output. Since then the field split the pair three ways. The block barely changes. What changes is <b>who may attend to whom</b>:</p>
       <div class="card">
@@ -1106,9 +1273,10 @@
       <div class="takeaway">Encoder = <b>understand</b> (see everything). Decoder = <b>generate</b> (see only the past). Encoder–decoder = <b>transform</b> one sequence into another. Chat models are decoders because generation is the product.</div>
     <div class="deep-explain"><div class="panel"><h4>The mask is the task definition</h4><p>Encoder, decoder and encoder-decoder models differ less in block design than in what information each position may see. The mask defines whether the job is understanding, generation, or conditional generation.</p><p>Change the mask and you change the learning problem, even if every matrix stays the same shape.</p></div><div class="panel"><h4>Why decoder-only took over</h4><p>One stack, one objective, and prompts can encode the task. That simplicity scales and serves well. Encoders still shine for classification and retrieval, where bidirectional context is valuable and generation is unnecessary.</p></div></div>
     </section>
-
+</details>
+<details class="appendix-group"><summary>C · Cache and position<span>KV cache economics, positional encoding, content versus position.</span></summary>
     <section class="deepsec">
-      <p class="kicker">Deep dive 6 · KV cache</p>
+      <p class="kicker">Appendix C1 · KV cache</p>
       <h3>Never recompute the past</h3>
       <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives, so store them. That store is the <b>KV cache</b>. Step through it:</p>
       <div class="card">
@@ -1135,12 +1303,12 @@
         <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 7, Inference.</p>
       </div>
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
-    <div class="deep-explain"><div class="panel"><h4>Cache trades memory for recomputation</h4><p>The KV cache stores past keys and values so decode only computes the new token. The saving is compute; the bill is memory that grows with layers, KV heads, context and batch.</p><p>At long context, serving becomes a memory allocation problem as much as a model problem.</p></div><div class="panel"><h4>Why GQA and MLA matter</h4><p>Query heads can stay numerous while KV heads shrink, because cache size follows KV storage, not query count. MLA goes further by caching a compressed latent.</p><p>Field marks above put real numbers on that trade.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4>Cache trades memory for recomputation</h4><p>The KV cache stores past keys and values so decode only computes the new token. The saving is compute; the bill is memory that grows with layers, KV heads, context and batch.</p><p>At long context, serving becomes a memory allocation problem as much as a model problem.</p></div><div class="panel"><h4>Why GQA and MLA matter</h4><p>Query heads can stay numerous while KV heads shrink, because cache size follows KV storage, not query count. MLA goes further by caching a compressed latent.</p><p>Part 7 field marks put real numbers on that trade.</p></div></div>
     </section>
   </div>
 
     <section class="deepsec">
-      <p class="kicker">Deep dive 7 · Positional encoding</p>
+      <p class="kicker">Appendix C2 · Positional encoding</p>
       <h3>How the model knows what came first</h3>
       <p class="lead">Attention on its own is order-blind: shuffle the tokens and every lookup returns the same result. So position has to be written into the notes. The clean way to see it: <b>each position gets a pattern, like a barcode, and the pattern is added to the token’s vector.</b></p>
       <div class="card">
@@ -1160,7 +1328,7 @@
 
 
     <section class="deepsec" id="content-not-position">
-      <p class="kicker">Deep dive 8 · Why attention follows content</p>
+      <p class="kicker">Appendix C3 · Why attention follows content</p>
       <h3>Move the decisive word</h3>
       <p class="lead">A fixed-position mixer learns “look at slot 3”. Attention learns “look for the receiver, wherever they stand”. Same question in all three sentences: who got the key? Hand-set weights, labelled as illustration:</p>
       <div class="card">
@@ -1186,8 +1354,17 @@
       <div class="takeaway">Attention matches by content, position marks restore order. <b>Content says who; position says where.</b> Notation for the costs: <a href="#notation" style="color:var(--coral);font-weight:700">the notation card</a>.</div>
     </section>
 
+</details>
+<details class="appendix-group"><summary>D · History<span>How we got here, each step fixing a named problem.</span></summary>  <div class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>How we got the Transformer</h2>
+    <p class="intro">Each step fixed a named problem with the previous design. That pattern is the whole chapter in miniature. For the longer arc, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
+<div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 5 and 6 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
+  </div>
+
+</details>
   <section class="deep reading" id="further-reading">
-    <p class="kicker">Further reading</p>
+    <p class="kicker">Part 8 · Appendix D, continued · Further reading</p>
     <h2>Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
     <h3>Keep exploring</h3>
@@ -1275,7 +1452,7 @@
   var ATTIT = {
     meaning:[.02,.55,.05,.12,.02,.09,.07,.08],
     grammar:[.02,.18,.05,.10,.03,.06,.34,.22],
-    previous:[.005,.04,.02,.03,.005,.06,.72,.12]
+    previous:[.01,.04,.02,.03,.01,.06,.71,.12]
   };
   var HEADNOTE = {
     meaning:"A meaning head: “it” mostly listens to “animal”, because that is who was tired.",
@@ -1307,7 +1484,7 @@
 
   function attentionWeights(qq) {
     var q = (qq === undefined ? S.query : qq), head = S.head, w = [], i;
-    if (q === 7) return ATTIT[head].slice();
+    if (q === 7) { var raw = ATTIT[head].slice(), tot0 = raw.reduce(function(a,b){return a+b;},0); return raw.map(function(x){return x/tot0;}); }
     for (i = 0; i <= q; i++) w.push(0.02);
     if (head === "previous") { if (q > 0) w[q-1] += .68; w[q] += .16; }
     else if (head === "grammar") { w[q] += .3; if (q > 0) w[q-1] += .34; if (q > 1) w[q-2] += .12; }
@@ -2091,7 +2268,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
           + 'style="background:rgba(20,150,135,'+a.toFixed(2)+');color:'+(a>0.55?"#fff":"var(--muted)")+'">'+txt+'</span>';
       });
     });
-    mx += '</div><p class="hint">Each row is one token asking; darker = listens more. The grey × triangle is the future, masked out. Tap a row to inspect it.</p>';
+    mx += '</div><p class="hint">Each row is one token asking; stronger teal = listens more. The grey × triangle is the future, masked out. Tap a row to inspect it.</p>';
     document.getElementById("attmatrix").innerHTML = mx;
     document.getElementById("attnote").textContent =
       "“"+ATT[S.query]+"” is asking. " + (S.query === 7 ? HEADNOTE[S.head] : "Try “it” for the clearest example, or switch heads and watch the same token ask different questions.");
@@ -2255,6 +2432,18 @@ document.getElementById("fieldctxslider").addEventListener("input", function (e)
     if(e.key==="ArrowRight"){var n=document.getElementById("nextbtn");if(n&&!n.disabled)n.click();}
     if(e.key==="ArrowLeft"){var p=document.getElementById("prevbtn");if(p&&!p.disabled)p.click();}
   });
+})();
+</script>
+<script>
+(function(){
+  function openForHash(){
+    if(!location.hash) return;
+    var el=document.querySelector(location.hash);
+    if(!el) return;
+    var d=el.closest ? el.closest("details.appendix-group") : null;
+    if(d && !d.open){ d.open=true; setTimeout(function(){ el.scrollIntoView(); },30); }
+  }
+  window.addEventListener("hashchange",openForHash); openForHash();
 })();
 </script>
 </body>
