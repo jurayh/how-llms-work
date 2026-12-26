@@ -758,7 +758,7 @@ h2,h3{font-family:var(--atlas-sans)!important; letter-spacing:-.02em; text-wrap:
 p,li{line-height:1.65}
 a{color:var(--teal); text-underline-offset:3px; text-decoration-thickness:1px}
 a:hover{color:var(--coral)}
-.kicker,.folio,.resource-type,.paper-year,.nav-num,.route-num,.step-time,.sv-lab,small,.tag,.chip{
+.kicker,.folio,.resource-type,.paper-year,.nav-num,.route-num,.step-time,small,.tag,.chip{
   font-family:var(--atlas-mono)!important; letter-spacing:.09em; text-transform:uppercase;
 }
 .kicker{color:var(--coral)!important; font-size:11px!important; font-weight:600}
@@ -770,6 +770,12 @@ code,kbd,.formula,.num,.stat b,.tile b{font-family:var(--atlas-mono)!important; 
   box-shadow:0 10px 28px -24px var(--shadow);
 }
 .card{position:relative}
+/* Number tiles keep dark fills so white tile text stays readable on every sheet. */
+.tile{background:#171B1A!important; color:#FFFFFF!important}
+.tile:nth-child(2){background:#0E6E6E!important}
+.tile:nth-child(3){background:#4F42B8!important}
+.tile:nth-child(4){background:#A93412!important}
+.tile b,.tile small{color:#FFFFFF!important}
 .card::before{content:none}
 figure{margin-inline:0}
 figcaption,.caption{font-size:12.5px; line-height:1.5; color:var(--muted); border-top:1px solid var(--border); padding-top:7px}
