@@ -816,7 +816,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <circle id="roofDot" cx="330" cy="70" r="9" fill="#c94f2e"/>
 <text x="82" y="52" font-size="14" fill="currentColor">peak compute</text>
 <text x="120" y="205" font-size="14" fill="currentColor">bandwidth slope</text>
-<text x="300" y="285" font-size="13" fill="currentColor">arithmetic intensity, FLOP/byte, log scale</text>
+<text x="335" y="288" text-anchor="middle" font-size="13" fill="currentColor">arithmetic intensity, FLOP/byte, log scale</text>
 <text id="roofLabel" x="345" y="62" font-size="14" font-weight="700" fill="#c94f2e">ridge</text></svg>
 <p>Decode with batch 1 reads every weight to produce one token: intensity near 1 FLOP/byte in bf16, deeply memory-bound. Prefill and training reuse each weight across many tokens: intensity climbs and tensor cores finally matter. That one sentence explains most LLM serving economics from <a href="../inference/">Chapter 8</a>.</p>
 <div class="sysgrid">
@@ -878,7 +878,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <div class="card"><h3>Readouts</h3><p class="readout" id="sysOut"></p><p class="small" id="sysWhy"></p>
 <div class="memstack" id="memBar" role="img" aria-label="Per GPU memory stack"></div>
 <p class="small" id="memWhy"></p>
-<p><b>Predict first:</b> with defaults, does per-GPU memory fit in 80 GB?</p>
+<p><b>Predict first:</b> at the current dials, does per-GPU memory fit in 80 GB?</p>
 <div class="btnrow"><button data-predict="yes">Fits</button><button data-predict="no">Does not fit</button></div>
 <p class="small" id="predictOut" aria-live="polite"></p></div>
 </div></section>
@@ -1046,17 +1046,17 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
   sysOut.textContent='Step '+fmt(r.stepSec)+' s · '+fmt(r.tokensPerSec/1000,1)+'k tokens/s · matmul '+r.bound;
   sysWhy.textContent='Arithmetic intensity '+fmt(r.intensity,1)+' FLOP/byte versus ridge '+fmt(r.ridge,0)+'. Attainable matmul rate '+fmt(r.attainableTflops,0)+' TFLOP/s on the imaginary GPU. Gradient all-reduce moves about '+fmt(r.allreduceGB,1)+' GB per rank before overlap.';
   var stateGB=r.statePerGpu/1e9,actGB=r.actPerGpu/1e9,totalGB=r.totalPerGpu/1e9;
-  memBar.innerHTML='<div style="flex:'+Math.max(stateGB,0.1)+';background:#14665c">state '+fmt(stateGB,1)+' GB</div><div style="flex:'+Math.max(actGB,0.1)+';background:#c94f2e">activations '+fmt(actGB,1)+' GB</div>';
-  memWhy.textContent='Per GPU total '+fmt(totalGB,1)+' GB. '+(r.fits80?'Fits in 80 GB with room for workspace and fragmentation.':'Does not fit in 80 GB. Shard more, checkpoint, shrink microbatch, or add ranks.');
+  memBar.innerHTML='<div style="flex:'+Math.max(stateGB,0.1)+';background:#14665c" title="Optimizer and weight state"></div><div style="flex:'+Math.max(actGB,0.1)+';background:#c94f2e" title="Activations"></div>';memBar.setAttribute('aria-label',predicted===null?'Per GPU memory stack, values hidden until prediction':'Per GPU memory stack: state '+fmt(stateGB,1)+' GB, activations '+fmt(actGB,1)+' GB');
+  memWhy.textContent=predicted===null?'Teal is optimizer and weight state. Coral is activations. Values stay hidden until you predict.':'State '+fmt(stateGB,1)+' GB plus activations '+fmt(actGB,1)+' GB = per-GPU total '+fmt(totalGB,1)+' GB. '+(r.fits80?'Fits in 80 GB with room for workspace and fragmentation.':'Does not fit in 80 GB. Shard more, checkpoint, shrink microbatch, or add ranks.');
   var x=70+Math.min(1,Math.max(0,(Math.log10(r.intensity)+1)/3.5))*530;
   var y=r.intensity>=r.ridge?70:260-(260-70)*(Math.log10(r.intensity)+1)/(Math.log10(r.ridge)+1);
   var dot=document.getElementById('roofDot');dot.setAttribute('cx',x);dot.setAttribute('cy',Math.max(70,Math.min(260,y)));
-  var lab=document.getElementById('roofLabel');lab.setAttribute('x',Math.min(500,x+14));lab.setAttribute('y',Math.max(62,Math.min(250,y-8)));lab.textContent=r.bound+' · '+fmt(r.intensity,0)+' FLOP/B';
+  var lab=document.getElementById('roofLabel');var lx=x>430?Math.min(628,x+14):x+14;lab.setAttribute('text-anchor',x>430?'end':'start');lab.setAttribute('x',lx);lab.setAttribute('y',Math.max(24,Math.min(250,y-10)));lab.textContent=r.bound+' · '+fmt(r.intensity,0)+' FLOP/B';
   if(predicted!==null){var correct=(predicted==='yes')===r.fits80;predictOut.textContent=(correct?'Correct. ':'Not quite. ')+'Per-GPU memory is '+fmt(totalGB,1)+' GB at current dials.';}
  }
- ['params','tokens','gpus','matm','mfu','zero','ckpt'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the new settings.';render();});});
+ ['params','tokens','gpus','matm','mfu','zero','ckpt'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the current dials.';render();});});
  document.querySelectorAll('[data-predict]').forEach(function(b){b.addEventListener('click',function(){predicted=b.dataset.predict;render();});});
  render();
  var strip=document.querySelector('.lifecycle-strip');if(strip){var here=strip.querySelector('.here');if(here){strip.scrollLeft=Math.max(0,here.offsetLeft-strip.clientWidth/2+here.clientWidth/2);}}
 })();
-</script></div></body></html>
+</script></div><style id="nav15-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:158px!important}}</style></body></html>

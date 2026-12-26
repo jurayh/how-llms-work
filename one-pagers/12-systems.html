@@ -152,6 +152,7 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <tr><td>fp8</td><td><span class="chip now">Common now</span></td><td>Half bf16 bytes</td><td>Scaling care</td></tr>
 <tr><td>Tensor parallel</td><td><span class="chip now">Common now</span></td><td>Huge layers fit</td><td>Per-layer collectives</td></tr>
 <tr><td>Hand Triton</td><td><span class="chip niche">Niche</span></td><td>Control hot kernels</td><td>Maintenance burden</td></tr>
+<tr><td>fp4</td><td><span class="chip res">Research</span></td><td>Extreme bandwidth saving</td><td>Accuracy and hardware support settling</td></tr>
 <tr><td>fp32 training</td><td><span class="chip hist">Historical</span></td><td>Reference numerics</td><td>Bytes and idle tensor cores</td></tr></table></div>
 <div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div></section>
 <section class="card full checkpoint"><h2><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain why decode is memory-bound, why 8B Adam does not fit one 80 GB GPU unsharded, and which collective each parallelism split pays.</p></section>
