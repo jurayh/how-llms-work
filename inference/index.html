@@ -506,6 +506,51 @@
     [id] { scroll-margin-top:150px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
 </style>
 
 <body>
@@ -536,14 +581,15 @@
 
   <section class="chapter-map" aria-label="Chapter map">
     <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 9</span></div>
-    <p class="chapter-map-intro">Reading order note: Chapter 7, Post-training, is not written yet, so this chapter jumps ahead. It only assumes Chapters 3 and 5: the Transformer block, the KV cache, and sampling. Tour first, then the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
+    <p class="chapter-map-intro">Reading order note: Chapter 7, Post-training, is not written yet, so this chapter jumps ahead. It only assumes Chapters 3 and 5: the Transformer block, the KV cache, and sampling. Tour first, then prefill up close with diagrams, the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: lifecycle, prefill, decode, cache, batching, tricks</span></span><span class="route-arrow">↓</span></a>
-      <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Inference lab</b><span>Timeline, prefix cache, batching, speculation and memory-fit calculators</span></span><span class="route-arrow">↓</span></a>
-      <a href="#history" data-section="history"><span class="route-num">03</span><span><b>History</b><span>FasterTransformer to disaggregated serving</span></span><span class="route-arrow">↓</span></a>
-      <a href="#numbers" data-section="numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Bandwidth caps, FLOPs, KV rent and cost per million tokens</span></span><span class="route-arrow">↓</span></a>
-      <a href="#deep" data-section="deep"><span class="route-num">05</span><span><b>Appendix</b><span>Paging, prefix trees, scheduling, grammar masks, speculation, quantization</span></span><span class="route-arrow">↓</span></a>
-      <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Docs, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
+      <a href="#prefill-anatomy" data-section="prefill-anatomy"><span class="route-num">02</span><span><b>Prefill up close</b><span>Parallel matrix, causal mask, KV written, TTFT anatomy, chunking</span></span><span class="route-arrow">↓</span></a>
+      <a href="#lab" data-section="lab"><span class="route-num">03</span><span><b>Inference lab</b><span>Timeline, prefix cache, batching, speculation and memory-fit calculators</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>FasterTransformer to disaggregated serving</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Bandwidth caps, FLOPs, KV rent and cost per million tokens</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>Paging, prefix trees, scheduling, grammar masks, speculation, quantization</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Docs, code and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </nav>
   </section>
 
@@ -565,7 +611,11 @@
     <div class="card">
       <div class="stageflow" id="lifecycle"></div>
       <div class="partdetail" id="lifedetail"></div>
-      <p class="small">Notation, kept concrete: <b>B</b> is how many sequences travel together, <b>T</b> is tokens in one sequence, <b>d</b> is how many numbers describe each token. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
+      <p class="small">Notation, kept concrete: <b>P</b> is the number of model parameters, the weights. An 8B model has P = 8 billion. <b>B</b> is how many sequences travel together, <b>T</b> is tokens in one sequence, <b>d</b> is how many numbers describe each token, <b>L</b> is the number of layers. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
+      <div class="diag"><h4>Anatomy of one request</h4>
+      <div class="segbar" role="img" aria-label="Request timeline: queue, tokenize, prefill, sample first token, then decode streaming"><div class="q">Queue</div><div class="tok">Tokenize</div><div class="pre">Prefill: read T prompt tokens</div><div class="sam">Sample token 1</div><div class="dec">Decode: one token per step, streamed</div></div>
+      <div class="bracket"><div style="flex:5.9">TTFT: everything before token 1 is visible</div><div style="flex:4">TPOT: gap between streamed tokens</div></div>
+      <p class="cap">Widths are illustrative, not to scale. The point is the boundary: prefill ends when the first sampled token exists. Everything after that is the serial decode loop.</p></div>
     </div>
     <div class="takeaway">Two clocks run the whole chapter. <b>Time to first token (TTFT)</b> is how long you stare at a blank screen. <b>Time per output token (TPOT)</b> is how fast the answer then streams.</div>
   </section>
@@ -582,7 +632,7 @@
         <button data-action="prefill" data-val="3">Book</button>
       </div>
       <div id="prefillview"></div>
-      <p class="small">Arithmetic: prefill costs about 2P FLOPs per prompt token, where P is parameter count. For 8B that is about 16 GFLOPs per token. The times above assume a GPU delivering about 200 useful TFLOPs per second, a stated assumption, not a measurement. Attention adds a T² term that matters at very long context.</p>
+      <p class="small">Arithmetic: <b>P</b> is the number of model parameters (weights), defined in Step 1 and in the <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3 notation card</a>. Prefill costs about <b>2P FLOPs per prompt token</b>: each weight takes part in roughly one multiply-add per token, and a multiply-add counts as 2 FLOPs. For an 8B model, P = 8 billion, so 2P is about 16 GFLOPs per prompt token, and a T-token prompt costs about 2PT FLOPs. That count ignores the attention term, which grows with T squared and matters at very long context, plus embeddings, norms and sampling. Times above assume a GPU delivering about 200 useful TFLOPs per second, a stated assumption, not a measurement. The anatomy section after the tour opens prefill up.</p>
     </div>
     <div class="takeaway">Prefill is <b>compute-bound</b>: the GPU math units are the bottleneck, so bigger prompts scale linearly in time until attention makes it worse.</div>
   </section>
@@ -600,6 +650,14 @@
       </div>
       <div id="decodeview"></div>
       <p class="small">Assumes 2 TB/s of memory bandwidth, roughly an H100-class GPU, one sequence, no batching. Real systems lose some to kernel overhead and KV reads, and gain some from batching, which is Step 5.</p>
+      <div class="diag"><h4>The decode loop, one lap per token</h4>
+      <div class="flowboxes">
+        <div class="fb coral"><b>Last token in</b><span>One position, shape [B, 1, d]</span></div><span class="arr">→</span>
+        <div class="fb"><b>Forward pass</b><span>Stream all weights, read KV cache, append new K and V</span></div><span class="arr">→</span>
+        <div class="fb violet"><b>Logits, sample</b><span>Pick next token, check stop rules, stream it out</span></div><span class="arr">↺</span>
+        <div class="fb teal"><b>Append and repeat</b><span>The sampled token becomes the next input. No lap can start early.</span></div>
+      </div>
+      <p class="cap">Serial by construction: token n+1 does not exist until token n is sampled. Batching and speculation bend this loop; nothing removes it.</p></div>
     </div>
     <div class="takeaway">Decode is <b>memory-bandwidth-bound</b>. That is why quantization speeds up generation almost in proportion to bytes saved, and why a model that fits in fast memory feels alive.</div>
   </section>
@@ -616,6 +674,10 @@
       </div>
       <div id="cacheview"></div>
       <p class="small">KV size per token by model is priced in <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">Chapter 3 field marks</a>: about 128 KiB per token for a Llama-3.1-8B shape at bf16, far less for DeepSeek-style latent attention.</p>
+      <div class="diag"><h4>Prefix cache: hit path versus miss path</h4>
+      <div class="segbar" role="img" aria-label="Prefix hit reuses shared KV and prefills only the suffix; miss prefills the whole prompt"><div class="hit">Hit: shared prefix, KV reused, no compute</div><div class="suf">Prefill new suffix only</div><div class="sam">Token 1</div></div>
+      <div class="segbar" role="img" aria-label="Prefix miss prefills the entire prompt"><div class="miss">Miss: prefill the entire prompt from scratch</div><div class="sam">Token 1</div></div>
+      <p class="cap">Same prompt, same first token, very different TTFT. The match must be exact, token for token and position for position. One changed token early in the prefix turns the rest into a miss.</p></div>
     </div>
     <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
   </section>
@@ -633,6 +695,10 @@
       </div>
       <div id="batchview"></div>
       <p class="small">Illustrative model, stated plainly: an 8B bf16 model, step time 8 ms at B = 1 growing as 8 × (1 + B/48) ms as KV reads and compute add up. The shape is the lesson: total throughput climbs steeply, per-user speed sags gently, then both bend.</p>
+      <div class="diag"><h4>Batching seats over time, continuous batching</h4>
+      <div class="seats" role="img" aria-label="Sequences join and leave the batch at decode step boundaries"><div class="srow"><span>Seq A</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="srow"><span>Seq B</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i></div><div class="srow"><span>Seq C</span><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i></div><div class="srow"><span>Seq D</span><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i></div></div>
+      <div class="legend2"><span><i style="background:var(--teal)"></i>Decoding in this step</span><span><i style="background:var(--violet)"></i>Joins (prefill first)</span><span><i style="background:var(--coral)"></i>Finishes, seat frees</span></div>
+      <p class="cap">Columns are decode steps. A seat is one sequence slot in the batch. Finished sequences leave at the next step boundary and waiting requests take the seat, after their own prefill. Static batching would hold every seat until the slowest sequence finished.</p></div>
     </div>
     <div class="takeaway"><b>Continuous batching</b> admits and retires sequences every step instead of waiting for a whole batch to finish. It is the single biggest reason LLM serving is economical.</div>
   </section>
@@ -659,6 +725,91 @@
     <span class="where" id="where"></span>
     <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
   </footer>
+
+
+  <section class="deep" id="prefill-anatomy">
+    <p class="kicker">Diagrams</p>
+    <h2>Prefill, up close</h2>
+    <p class="intro">Prefill is one parallel pass over the whole prompt, but parallel does not mean free, instant, or unordered. This section follows a prompt through it, with the prompt length as a knob. Model shape for the numbers: an 8B model, P = 8 billion parameters, L = 32 layers, d = 4,096 numbers per token, 8 KV heads, bf16 KV at 128 KiB per token. Same imaginary GPU as the lab: 200 useful TFLOPs, 2 TB/s. Stated assumptions, not benchmarks.</p>
+
+    <div class="deepsec">
+      <h3>1 · The parallel matrix: tokens across, layers down</h3>
+      <p class="lead">Drag the prompt length. Columns are prompt positions, rows are layer bands. Every filled cell is work done and K and V written for those positions at those layers. The coral column is the last prompt position, the only one whose logits are needed to sample the first output token.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Prompt length T</span><span id="pfalabel"></span></div>
+        <input type="range" id="pfaslider" min="0" max="5" step="1" aria-label="Prompt length for prefill diagram">
+        <div class="matrixwrap"><div class="ylab">Layer 1<br>↓<br>Layer 32</div><div class="pfmatrix" id="pfamatrix" role="img" aria-label="Prefill matrix: prompt positions across, layers down, KV written in every cell"></div></div>
+        <div class="xlab"><span>position 1</span><span id="pfaxlab">position T</span></div>
+        <div class="stats" id="pfastats" style="margin-top:14px"></div>
+        <p class="small" id="pfanote"></p>
+        <p class="small">How to read the arithmetic: <b>P</b> is parameter count, so the dense math is about <b>2PT FLOPs</b>, 2P per token because each weight does roughly one multiply-add, counted as 2 FLOPs, for each token. Attention adds about <b>2 · L · T² · d</b> FLOPs with the causal mask halving the score work, which is why it is a footnote at chat length and the main bill at book length. TTFT readout uses the shared workload model, 2PT term only, so treat it as a floor at very long T.</p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>What actually happens, in order</h4><p><b>Tokenize.</b> Text becomes T token ids, plus special tokens and the chat template. Cheap, but T is decided here and prices everything after. <b>Embed.</b> Each id looks up its row of the embedding table and gains position information, giving activations of shape [1, T, d] for one request. <b>Layers.</b> All T positions flow through each of the L layers together: attention lets each position read earlier positions, the MLP rewrites each position on its own. Matmuls are shaped [T, d] times [d, 4d] and friends, big dense matrices that keep GPU math units busy. That is what compute-bound means here. <b>Write KV.</b> At every layer, every position stores its key and value vectors, per KV head, into the cache. Prefill is as much a memory-writing job as a math job. <b>First token.</b> The final position goes through the output head to vocabulary logits, sampling picks token 1, and TTFT ends. Logits for earlier positions are usually not computed at all, unless logprobs were requested.</p></div>
+        <div class="panel"><h4>Parallel, but still causal</h4><p>All positions compute at once, yet position 50 must not see position 51. The causal mask enforces that inside attention, exactly as in training. Parallelism is across positions and matrix rows, not across time travel.</p>
+        <div class="maskgrid2" role="img" aria-label="Causal mask: each position attends to itself and earlier positions only">
+        <i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+        <i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i>
+        <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <p class="small" style="margin-top:8px">Rows ask, columns are read. Teal means allowed. FlashAttention computes this without writing the full T by T score grid to slow memory, but the allowed pattern is the same.</p></div>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>2 · Why a long prompt delays the first token</h3>
+      <div class="card">
+        <div class="flowboxes">
+          <div class="fb"><b>More tokens</b><span>T grows: a document, a codebase, a book</span></div><span class="arr">→</span>
+          <div class="fb teal"><b>More parallel work</b><span>Dense math grows as 2PT, attention as T²</span></div><span class="arr">→</span>
+          <div class="fb"><b>Fixed GPU rate</b><span>200 useful TFLOPs here, however wide the matrices get</span></div><span class="arr">→</span>
+          <div class="fb coral"><b>Later token 1</b><span>Nothing streams until the whole prompt is read</span></div>
+        </div>
+        <p class="small" style="margin-top:12px">Parallel means the GPU is well used, not that time stops scaling. Double T and the dense prefill math doubles; the attention part roughly quadruples. A 256-token chat prompt is a blink. A 131k book is seconds of pure reading before the model says anything, and it writes about 16 GiB of KV for this 8B shape while doing it. That KV then has to fit beside the weights and every other request sharing the GPU.</p>
+      </div>
+      <div class="diag card"><h4>KV cache growth: a cliff, then steps</h4>
+        <div class="kvgrow" role="img" aria-label="KV cache jumps by the whole prompt during prefill, then grows one token per decode step">
+          <div class="krow"><span>After prefill</span><div class="kbar"><i style="flex:1"></i></div></div>
+          <div class="krow"><span>Decode +1</span><div class="kbar"><i style="flex:1"></i><i class="add"></i></div></div>
+          <div class="krow"><span>Decode +2</span><div class="kbar"><i style="flex:1"></i><i class="add"></i><i class="add"></i></div></div>
+          <div class="krow"><span>Decode +3</span><div class="kbar"><i style="flex:1"></i><i class="add"></i><i class="add"></i><i class="add"></i></div></div>
+        </div>
+        <p class="cap">Teal is the prompt KV written in one prefill pass, T tokens at 128 KiB each for this shape. Coral is one decode token at a time. Admission control is mostly about whether the teal block fits.</p>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>3 · TTFT anatomy: prefill is only one slice</h3>
+      <div class="card">
+        <div class="segbar" role="img" aria-label="TTFT components: queue, tokenize, prefill, sample, network"><div class="q">Queue wait</div><div class="tok">Tokenize</div><div class="pre">Prefill compute</div><div class="sam">Sample</div><div class="net">Network</div></div>
+        <div class="shapes" style="margin-top:14px">
+          <div class="row"><b>Queue</b><div><code>admission and scheduling wait</code><span>Waiting for KV room, a batch seat, or priority. Under load this slice can dwarf prefill, and it is why p95 TTFT tells the truth that averages hide.</span></div></div>
+          <div class="row"><b>Tokenize</b><div><code>text to ids, template applied</code><span>Usually milliseconds on CPU. It still matters: token count T, special tokens and template overhead are fixed here.</span></div></div>
+          <div class="row"><b>Prefill</b><div><code>about 2PT FLOPs plus attention T² term</code><span>The GPU slice. Short prompt, tiny slice. Long prompt or cache miss, the whole story. Prefix reuse deletes most of this slice for shared beginnings.</span></div></div>
+          <div class="row"><b>Sample</b><div><code>logits to token 1</code><span>Temperature, top-k, top-p, grammar masks, stop checks. Small next to prefill, unless constraints are computed slowly on CPU.</span></div></div>
+          <div class="row"><b>Network</b><div><code>request in, first token out</code><span>Round trips, TLS, proxies, streaming flush behaviour. A fast GPU behind a slow path still feels slow.</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deepsec">
+      <h3>4 · Chunked prefill and head-of-line blocking</h3>
+      <div class="card">
+        <p class="small" style="margin-top:0"><b>One long prefill, unchunked.</b> Everyone already streaming waits while it runs:</p>
+        <div class="chunkrow" role="img" aria-label="Unchunked long prefill blocks decode steps"><div class="pre">Long prefill, 32k tokens, GPU monopolized</div><div class="dec">Decode resumes</div></div>
+        <p class="small"><b>Chunked prefill.</b> The same prompt is sliced, and decode steps interleave between chunks:</p>
+        <div class="chunkrow" role="img" aria-label="Chunked prefill interleaved with decode steps"><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div></div>
+        <p class="small">The trade: chunking protects TPOT for requests already streaming, at the cost of a later TTFT for the long prompt itself and some scheduling overhead. Unchunked prefill is the head-of-line problem in GPU form: one big reader blocks many small writers. Schedulers pick chunk sizes to balance the two clocks, and disaggregated fleets sidestep it by giving prefill its own GPUs.</p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Prefill meets batching</h4><p>A joining request cannot decode until its prefill finishes, so every admission is a prefill-shaped interruption. Continuous batching decides each step how much of the step budget goes to new prefills versus ongoing decode. That split is a latency policy, not an implementation detail.</p></div>
+        <div class="panel"><h4>Prefix reuse skips compute, not memory</h4><p>A prefix hit reuses stored KV, so the shared span costs no prefill FLOPs. The KV still occupies memory, still gets read by every decode step, and still had to be written by whoever computed it first. Calculator 2 in the lab prices the saving.</p></div>
+      </div>
+    </div>
+  </section>
 
   <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
@@ -794,10 +945,10 @@
   <section class="deep" id="numbers">
     <p class="kicker">Numbers</p>
     <h2>Back of the envelope, serving edition</h2>
-    <p class="intro">Five formulas price almost every inference decision. P is parameter count, B sequences together, T tokens per sequence, d numbers per token.</p>
+    <p class="intro">Five formulas price almost every inference decision. <b>P</b> is the number of model parameters (weights): P = 8 billion for an 8B model, so 2P is about 16 GFLOPs per token. B is sequences together, T tokens per sequence, d numbers per token. Symbols in full: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3 notation card</a>.</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>Decode cap</b><div><code>tokens/s ≤ bandwidth / weight bytes</code><span>8B at bf16 is 16 GB of weights. At 2 TB/s that caps one sequence near 125 tokens/s before overhead. Int4 weights, 4 GB, cap near 500. Batching shares the stream across users.</span></div></div>
-      <div class="row"><b>Prefill cost</b><div><code>about 2P FLOPs per prompt token</code><span>An 8k prompt into an 8B model is about 131 TFLOPs, roughly 0.65 s at 200 useful TFLOPs. Attention adds a term growing with T², small at chat lengths, serious at book lengths.</span></div></div>
+      <div class="row"><b>Prefill cost</b><div><code>about 2P FLOPs per prompt token, 2PT per prompt</code><span>P is parameter count. Each weight does roughly one multiply-add per token, counted as 2 FLOPs, so an 8B model costs about 16 GFLOPs per prompt token. An 8k prompt is about 131 TFLOPs, roughly 0.65 s at 200 useful TFLOPs. Attention adds about 2 · L · T² · d FLOPs, small at chat lengths, serious at book lengths.</span></div></div>
       <div class="row"><b>Decode cost</b><div><code>about 2P FLOPs per token, mostly wasted</code><span>Same FLOPs as one prefill token, but for B = 1 the GPU math units idle while weights stream. Arithmetic intensity, FLOPs per byte moved, is near 1 in decode and near T in prefill. That one ratio explains the chapter.</span></div></div>
       <div class="row"><b>KV rent</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>Llama-3.1-8B shape: 128 KiB per token. One 128k sequence holds about 16 GiB of cache, as much as the bf16 weights. GQA and MLA exist to cut this line. See <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">field marks</a>.</span></div></div>
       <div class="row"><b>Cost per million</b><div><code>GPU $/hour ÷ (tokens/s × 3600) × 1,000,000</code><span>A $2/hour GPU sustaining 4,000 output tokens/s across its batch makes 14.4M tokens an hour, about $0.14 per million output tokens, before idle time, input tokens and margin. Utilization is the silent multiplier in every price list.</span></div></div>
@@ -939,7 +1090,7 @@
 (function () {
   var defaults = { step:0, life:2, prefillix:1, decodeix:0, cache:"kv", batchix:2, trick:"spec",
     tlmodel:8, tlpromptix:2, tloutix:2, tlbatchix:1, pfpromptix:2, pfshareix:3, pfreqix:2,
-    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4, captions:false, workvariant:"prefill", workpromptix:3, workoutix:0, workbatchix:0, workpick:"", workchecked:false };
+    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4, captions:false, workvariant:"prefill", pfaix:3, workpromptix:3, workoutix:0, workbatchix:0, workpick:"", workchecked:false };
   var S = Object.assign({}, defaults);
   function save(patch){ S=Object.assign({},S,patch); if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}} render(); }
   if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults); if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}}); else if(got)S=Object.assign({},defaults,got);}catch(e){}}
@@ -953,11 +1104,17 @@
 
   /* MODEL:inference-workload */
   function inferenceWorkloadModel(input){
-    var ttft=input.prompt/(200e12/(2*input.paramsB*1e9));
-    var stepMs=(input.paramsB*1e9*2/2e12)*1000*(1+input.batch/48);
+    var P=input.paramsB*1e9;
+    var ttft=input.prompt/(200e12/(2*P));
+    var stepMs=(P*2/2e12)*1000*(1+input.batch/48);
     var decode=input.output*stepMs/1000;
+    var layers=input.layers||0, width=input.width||0;
     return {ttft:ttft,stepMs:stepMs,decode:decode,total:ttft+decode,
       throughput:input.batch/(stepMs/1000),
+      flopsPerToken:2*P,
+      prefillFlops:2*P*input.prompt,
+      attentionFlops:2*layers*input.prompt*input.prompt*width,
+      kvBytes:(input.kvKiBPerToken||0)*1024*input.prompt,
       dominant:Math.abs(ttft-decode)<=0.15*Math.max(ttft,decode)?"tie":(ttft>decode?"prefill":"decode")};
   }
   /* /MODEL:inference-workload */
@@ -1209,7 +1366,35 @@
     document.getElementById("histnext").disabled=i===HIST.length-1;
   }
 
-  function render(){ renderTour(); renderTelemetry(); renderLab(); renderWorkChallenge(); renderHistory(); }
+  var PFA_T=[128,512,2048,8192,32768,131072];
+  function renderPrefillAnatomy(){
+    setSlider("pfaslider",S.pfaix);
+    var T=PFA_T[S.pfaix];
+    var m=inferenceWorkloadModel({paramsB:8,prompt:T,output:1,batch:1,layers:32,width:4096,kvKiBPerToken:128});
+    document.getElementById("pfalabel").textContent=fmt(T)+" tokens";
+    document.getElementById("pfaxlab").textContent="position "+fmt(T)+" (last)";
+    var filled=Math.max(1,Math.round((Math.log2(T)-7)/(17-7)*15));
+    var cells="";
+    for(var r=0;r<8;r++){for(var c=0;c<16;c++){
+      cells+='<i class="'+(c<filled?"on":c===15?"last":"")+'"></i>';
+    }}
+    document.getElementById("pfamatrix").innerHTML=cells;
+    var attnShare=m.attentionFlops/(m.prefillFlops+m.attentionFlops);
+    document.getElementById("pfastats").innerHTML=statHTML([
+      [fmt(T),"prompt tokens T"],
+      [(m.prefillFlops/1e12).toFixed(m.prefillFlops<1e14?1:0)+" TFLOPs","dense prefill math, 2PT"],
+      [(m.attentionFlops/1e12).toFixed(m.attentionFlops<1e13?2:1)+" TFLOPs","attention extra, about "+Math.round(attnShare*100)+"% of prefill"],
+      [(m.kvBytes/1073741824).toFixed(m.kvBytes<1073741824?3:2)+" GiB","KV written, 128 KiB per token"],
+      [secs(m.ttft),"TTFT floor, shared model"],
+      [fmt(m.flopsPerToken/1e9)+" GFLOPs","per prompt token, 2P with P = 8B"]
+    ]);
+    document.getElementById("pfanote").textContent = T<=512
+      ? "What to notice: at chat length prefill is a blink and attention is a rounding error. Queue and network can easily dominate TTFT."
+      : T<=8192
+      ? "What to notice: dense math rules, attention is a visible tax, and the KV written already rivals a small model in memory."
+      : "What to notice: attention grows with T squared and starts to rival or beat the dense term, while KV memory becomes the admission problem. This is where prefix reuse and chunking earn their keep.";
+  }
+  function render(){ renderTour(); renderTelemetry(); renderPrefillAnatomy(); renderLab(); renderWorkChallenge(); renderHistory(); }
 
   document.addEventListener("click",function(e){
     var t=e.target.closest?e.target.closest("[data-action]"):null; if(!t)return;
@@ -1252,7 +1437,7 @@
       if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
     }
   });
-  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"],["workprompt","workpromptix"],["workout","workoutix"],["workbatch","workbatchix"]].forEach(function(pair){
+  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"],["pfaslider","pfaix"],["workprompt","workpromptix"],["workout","workoutix"],["workbatch","workbatchix"]].forEach(function(pair){
     document.getElementById(pair[0]).addEventListener("input",function(e){var patch={workpick:"",workchecked:false};patch[pair[1]]=+e.target.value;save(patch);});
   });
   render();

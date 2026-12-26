@@ -39,4 +39,14 @@ const b1 = work({paramsB:8, prompt:512, output:64, batch:1});
 const b64 = work({paramsB:8, prompt:512, output:64, batch:64});
 assert.ok(b64.throughput > b1.throughput && b64.stepMs > b1.stepMs);
 
+// Prefill anatomy fields: 2PT dense math, attention T^2 term, KV written.
+const pf = work({paramsB:8, prompt:8192, output:1, batch:1, layers:32, width:4096, kvKiBPerToken:128});
+assert.equal(pf.flopsPerToken, 16e9);
+assert.ok(Math.abs(pf.prefillFlops - 2*8e9*8192) < 1);
+assert.ok(Math.abs(pf.attentionFlops - 2*32*8192*8192*4096) < 1);
+assert.equal(pf.kvBytes, 128*1024*8192);
+const pfLong = work({paramsB:8, prompt:131072, output:1, batch:1, layers:32, width:4096, kvKiBPerToken:128});
+assert.ok(pfLong.attentionFlops > pfLong.prefillFlops, 'attention dominates at book length');
+assert.ok([pf,pfLong].every(m => [m.prefillFlops,m.attentionFlops,m.kvBytes].every(Number.isFinite)));
+
 console.log('model tests pass: attention-variant, inference-workload');
