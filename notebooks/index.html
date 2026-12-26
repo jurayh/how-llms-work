@@ -360,21 +360,35 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     .stats { grid-template-columns:repeat(2,1fr); }
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
 </style>
 
 <body>
 <div class="wrap">
   <nav class="site-nav" aria-label="How LLMs Work chapters">
-  <a href="../">Home</a>
-  <a href="../math/"><span class="nav-num">00</span>Math</a>
-  <a href="../neural-networks/"><span class="nav-num">01</span>Neural</a>
-  <a href="../embeddings/"><span class="nav-num">02</span>Embeddings</a>
-  <a href="../transformer/"><span class="nav-num">03</span>Transformer</a>
-  <a href="../tokenization/"><span class="nav-num">04</span>Tokens</a>
-  <a href="../training/"><span class="nav-num">05</span>Training</a>
-  <a href="../multimodal/"><span class="nav-num">06</span>Multimodal</a>
-  <a href="../inference/"><span class="nav-num">08</span>Inference</a>
-  <a href="../notebooks/" aria-current="page">Notebook</a>
+  <a href="../" title="Home" aria-label="Home"><span class="nav-label">Home</span></a>
+  <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+  <a href="../neural-networks/" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+  <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+  <a href="../transformer/" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+  <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+  <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+  <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="../notebooks/" aria-current="page" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Companion</span><span class="sep">/</span><span class="here">PyTorch notebook</span><span class="sep">·</span><a href="../">Back to contents →</a></nav>
   <header>
