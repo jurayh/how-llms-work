@@ -26,11 +26,13 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 @page{size:A4;margin:8mm}
 @media print{body{background:#fff;font-size:8.6pt;line-height:1.32}.sheet{max-width:none;padding:0}.printbtn{display:none}h1{font-size:21pt}.sub{font-size:8.6pt}.tile b{font-size:15pt}.tile{padding:6px 8px}.card{padding:7px 9px;border-radius:8px}.grid{gap:7px}.flow .box{padding:5px 6px}.flow b{font-size:10pt}table{font-size:8pt}.pill{font-size:8pt}footer{font-size:8pt;margin-top:7px}.mantra{margin:7px 0}.tiles{margin-bottom:7px}.flow{margin:6px 0 8px}}
 
-.flow{flex-wrap:wrap}.flow .box{flex:1 1 15%}
+.flow{flex-wrap:wrap}.flow .box{flex:1 1 15%;min-width:0}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-width:0;overflow-wrap:break-word}.tblwrap{overflow-x:auto;max-width:100%}table{min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-width:0}
+@media(max-width:760px){.sheet{padding:18px 14px 14px}.flow{flex-direction:column;flex-wrap:nowrap}.flow .box{flex:none;width:100%}.flow .arr{transform:rotate(90deg);align-self:center;line-height:1}.top{flex-wrap:wrap}.sub{max-width:100%}}
 @media print{body{font-size:8pt}h1{font-size:19pt}}
 </style></head><body><main class="sheet">
 <div class="top"><div><div class="kick">How LLMs Work · Master one-pager</div><h1>The whole machine <em>on one page</em></h1>
-<div class="sub">Lifecycle left to right. Notation and formulas below are the universal kit; each chapter one-pager zooms in.</div></div>
+<div class="sub">Lifecycle in reading order. Notation and formulas below are the universal kit; each chapter one-pager zooms in.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="flow"><div class="box"><b>Math</b><small>price futures</small></div><div class="arr">→</div><div class="box"><b>Neural</b><small>weigh, bend</small></div><div class="arr">→</div><div class="box"><b>Embed</b><small>symbols to places</small></div><div class="arr">→</div><div class="box"><b>Transformer</b><small>route + compute</small></div><div class="arr">→</div><div class="box"><b>Tokens</b><small>chop and pay</small></div><div class="arr">→</div><div class="box"><b>Training</b><small>guess, grade</small></div><div class="arr">→</div><div class="box"><b>Multimodal</b><small>world to tokens</small></div><div class="arr">→</div><div class="box"><b>Post-train</b><small>imitate, prefer</small></div><div class="arr">→</div><div class="box"><b>Inference</b><small>prefill, decode</small></div><div class="arr">→</div><div class="box"><b>Agents</b><small>act in loops</small></div></div>
 <div class="tiles"><div class="tile"><b>6·P·D</b><small>training FLOPs, rough</small></div><div class="tile"><b>2P</b><small>FLOPs per token, forward</small></div><div class="tile"><b>128 KiB</b><small>KV per token, Llama 3.1 8B bf16</small></div><div class="tile"><b>e^loss</b><small>perplexity: options hesitated among</small></div></div>

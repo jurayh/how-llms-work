@@ -477,7 +477,7 @@
   .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
   .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
   .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-  .telemetry b{display:flex;flex-wrap:wrap;gap:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:nowrap}.telemetry .tele-sep{color:var(--muted);margin-right:6px}
+  .telemetry b{display:block;line-height:1.45;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:normal}.telemetry .tele-sep{color:var(--muted);margin:0 5px 0 1px}
   .telemetry .focus-labels b{color:var(--coral)}
   .tele-actions{display:flex;gap:6px}
   .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
@@ -519,13 +519,13 @@
   .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
   .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
   .segbar{display:flex;gap:3px;margin:10px 0 6px}
-  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:normal;word-break:normal}
   .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
   .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
   .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
   .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
   .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
-  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right;white-space:nowrap}
   .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
   .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
   .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
@@ -551,7 +551,7 @@
   .chunkrow{display:flex;gap:3px;margin:8px 0}
   .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
   .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
-  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:58px minmax(0,1fr)}.xlab{margin-left:66px;flex-wrap:wrap}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar{flex-wrap:wrap}.segbar div{font-size:10.5px;padding:7px 4px;flex:1 1 28%!important;text-align:center}.bracket{flex-wrap:wrap}.bracket div{flex:1 1 45%!important}}
 
   /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
   @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
@@ -563,7 +563,7 @@
   .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
   .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
   .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
-  .anim-paused *{animation-play-state:paused !important}
+  .anim-paused *{animation-play-state:paused !important}.anim-paused .pfmatrix i,.anim-paused .drip i,.anim-paused .seats i,.anim-paused .kvgrow .kbar i{opacity:1 !important;transform:none !important}
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Top nav with Chapter 7: eleven destinations, six columns on phones,
@@ -855,7 +855,7 @@
         <div class="sliderlab"><span>Batch B, sequences sharing the stream</span><span id="dcablabel"></span></div>
         <input type="range" id="dcabslider" min="0" max="4" step="1" aria-label="Batch size for decode diagram">
         <div class="segbar" id="dcabar" role="img" aria-label="Per step bytes: weight stream versus KV cache read"></div>
-        <div class="legend2"><span><i style="background:var(--coral)"></i>Weight bytes read per step, shared by the batch</span><span><i style="background:var(--teal)"></i>KV bytes read per step, grows with context and batch</span></div>
+        <div class="legend2"><span><i style="background:var(--coral)"></i>Weight bytes read per step, shared by the batch</span><span><i style="background:var(--teal)"></i>KV bytes read per step, grows with context and batch</span></div><p class="small" id="dcabnote"></p>
         <div class="stats" id="dcastats" style="margin-top:14px"></div>
         <p class="small" id="dcanote"></p>
         <p class="small">Assumptions, stated: 8B model, P = 8 billion, bf16 weights 16 GB, bandwidth 2 TB/s, prompt already prefilled at 2,048 tokens, KV 128 KiB per token per sequence. The bandwidth floor for one step is 16 GB divided by 2 TB/s, about <b>8 ms</b>, before KV reads and overhead. The shared workload model adds its stated (1 + B/48) step growth. Arithmetic intensity is the deep reason: decode does about 2P FLOPs while moving about 2P bytes of bf16 weights, near <b>1 FLOP per byte</b> at B = 1, so math units starve waiting on memory. Prefill reuses each weight byte for T tokens, intensity near T. Batching raises decode intensity toward B, which is the whole trick.</p>
@@ -1461,7 +1461,7 @@
     document.getElementById("dcablabel").textContent="B = "+B;
     var weightGB=16, kvGB=B*128*1024*(2048+out/2)/1e9;
     var wPct=Math.max(4,Math.min(96,100*weightGB/(weightGB+kvGB)));
-    document.getElementById("dcabar").innerHTML='<div class="miss" style="flex:'+wPct+'">Weights '+weightGB+' GB</div><div class="hit" style="flex:'+(100-wPct)+'">KV read '+kvGB.toFixed(2)+' GB</div>';
+    var kvPct=100-wPct;document.getElementById("dcabar").innerHTML='<div class="miss" style="flex:'+wPct+'">Weights '+weightGB+' GB</div><div class="hit" style="flex:'+kvPct+'">'+(kvPct>=18?("KV read "+kvGB.toFixed(2)+" GB"):"")+'</div>';document.getElementById("dcabnote").textContent="Per step: weights "+weightGB+" GB shared by the batch, KV read "+kvGB.toFixed(2)+" GB ("+kvPct.toFixed(1)+"% of bytes). The KV slice is drawn to scale, so its label lives here when the slice is thin.";
     document.getElementById("dcastats").innerHTML=statHTML([
       [m.stepMs.toFixed(1)+" ms","TPOT, per step, shared model"],
       [secs(m.decode),"decode total for "+fmt(out)+" tokens"],
