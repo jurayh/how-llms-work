@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -109,4 +109,19 @@ assert.equal(decodeTile.bound,'memory-bound');
 const unsharded = sys({paramsB:8,tokens:524288,gpus:64,matm:4096,mfu:0.45,zero:0,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3});
 assert.equal(unsharded.fits80,false);
 assert.ok([sy.stepSec,sy.tokensPerSec,sy.totalPerGpu,sy.intensity,sy.allreduceGB].every(Number.isFinite));
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems');
+
+const ev = extract('evaluation/index.html', 'evaluation');
+const evm = ev({n:500,pA:0.62,pB:0.58,k:8,costPerAttempt:0.40,judgeFlip:0.15,trueWin:0.60});
+assert.ok(Math.abs(evm.passA-(1-Math.pow(0.38,8)))<1e-12);
+assert.ok(Math.abs(evm.judgeObserved-0.57)<1e-9);
+assert.equal(evm.excludesZero,false);
+assert.ok(evm.ciLow<0 && evm.ciHigh>0.09);
+assert.ok(Math.abs(evm.costSuccessA-3.2/evm.passA)<1e-9);
+const evBig = ev({n:5000,pA:0.62,pB:0.58,k:1,costPerAttempt:0.40,judgeFlip:0,trueWin:0.5});
+assert.equal(evBig.excludesZero,true);
+const loc = sys({paramsB:8,tokens:524288,gpus:64,matm:4096,mfu:0.45,zero:3,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3,localParamsB:8,localBits:4.5,localKvKiB:128,localContext:32768,localBatch:1,localRamGB:16,localBandwidthGBs:400});
+assert.ok(Math.abs(loc.localWeightsGB-4.725)<1e-9);
+assert.ok(Math.abs(loc.localKvGB-4.295)<0.01);
+assert.equal(loc.localFits,true);
+assert.ok(loc.localDecodeCeiling>80 && loc.localDecodeCeiling<90);
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation');

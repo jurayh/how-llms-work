@@ -742,12 +742,12 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <a href="../agents/"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
 <a href="../state-of-llms/"><span class="nav-num">11</span><span class="nav-label">State</span></a>
 <a href="./" aria-current="page"><span class="nav-num">12</span><span class="nav-label">Systems</span></a>
-<a href="../notebooks/"><span class="nav-label">Notebook</span></a>
+<a href="../evaluation/"><span class="nav-num">13</span><span class="nav-label">Eval</span></a><a href="../notebooks/"><span class="nav-label">Notebook</span></a>
 </nav>
-<nav class="lifecycle-strip" aria-label="Guide lifecycle"><a href="../math/">0 Math</a><a href="../neural-networks/">1 Neural</a><a href="../core-ml/">Core</a><a href="../embeddings/">2 Embed</a><a href="../transformer/">3 Transf.</a><a href="../tokenization/">4 Tokens</a><a href="../training/">5 Train</a><a href="../multimodal/">6 Multi</a><a href="../post-training/">7 Post</a><a href="../inference/">8 Infer</a><a href="../reasoning/">9 Reason</a><a href="../agents/">10 Agents</a><a href="../state-of-llms/">11 State</a><a href="./" class="here" aria-current="page">12 Systems</a><a href="../glossary/">Glossary</a></nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle"><a href="../math/">0 Math</a><a href="../neural-networks/">1 Neural</a><a href="../core-ml/">Core</a><a href="../embeddings/">2 Embed</a><a href="../transformer/">3 Transf.</a><a href="../tokenization/">4 Tokens</a><a href="../training/">5 Train</a><a href="../multimodal/">6 Multi</a><a href="../post-training/">7 Post</a><a href="../inference/">8 Infer</a><a href="../reasoning/">9 Reason</a><a href="../agents/">10 Agents</a><a href="../state-of-llms/">11 State</a><a href="./" class="here" aria-current="page">12 Systems</a><a href="../evaluation/">13 Eval</a><a href="../glossary/">Glossary</a></nav>
 
 <header>
-<div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 12 of 13</b> · Systems</span></div>
+<div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 12 of 14</b> · Systems</span></div>
 <p class="kicker">Systems · tensors, GPUs, parallelism</p>
 <h1>The math is easy. <em>Moving it is hard.</em></h1>
 <p class="sub">A Transformer is mostly matrix multiplies. Whether those multiplies run fast depends on where numbers live, how often they travel, how many workers share them, and how often workers must stop and agree. This chapter is the machine under the model.</p>
@@ -883,6 +883,38 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <p class="small" id="predictOut" aria-live="polite"></p></div>
 </div></section>
 
+
+<section id="local-models"><p class="kicker">Local models · explicit fit</p><h2>What fits on your machine, and at what quality?</h2>
+<p class="lead">Local inference is a memory equation first: weights plus KV cache plus runtime reserve. Decode speed is then mostly memory bandwidth divided by weight bytes read per token.</p>
+<div class="formula">weights GB about params in billions x bits per weight / 8 x 1.05 overhead &nbsp;·&nbsp; KV GB = KiB per token x context x batch / 1,000,000</div>
+<div class="card"><h3>Fit calculator</h3><p class="small">Defaults: 8B model, Q4-class 4.5 bits per weight, 128 KiB KV per token, 32k context, batch 1, 24 GB memory, 400 GB/s bandwidth. Reserve is 1.5 GB for runtime, activations and fragmentation. Real files vary by embeddings, scales and architecture.</p>
+<div class="labgrid"><div>
+<label class="slider">Parameters <span><output id="locPOut"></output><span>billion</span></span><input id="locParams" type="range" min="1" max="140" step="1" value="8"></label>
+<label class="slider">Bits per weight <span><output id="locBOut"></output><span>effective</span></span><input id="locBits" type="range" min="3" max="16" step="0.5" value="4.5"></label>
+<label class="slider">Context <span><output id="locCOut"></output><span>tokens</span></span><input id="locContext" type="range" min="4096" max="262144" step="4096" value="32768"></label>
+<label class="slider">Batch <span><output id="locBatchOut"></output><span>sequences</span></span><input id="locBatch" type="range" min="1" max="16" step="1" value="1"></label>
+<label class="slider">Memory budget <span><output id="locRamOut"></output><span>GB</span></span><input id="locRam" type="range" min="8" max="128" step="8" value="24"></label>
+<label class="slider">Memory bandwidth <span><output id="locBwOut"></output><span>GB/s</span></span><input id="locBw" type="range" min="50" max="3000" step="10" value="400"></label>
+<label class="slider">KV per token <span><select id="locKv"><option value="32">32 KiB, small or MLA-like</option><option value="64">64 KiB</option><option value="128" selected>128 KiB, 8B GQA example</option><option value="256">256 KiB</option><option value="512">512 KiB, large MHA</option></select></span></label>
+</div><div><p class="readout" id="locOut"></p><p class="small" id="locWhy"></p><div class="memstack" id="locBar" role="img" aria-label="Local memory stack: weights, KV cache and reserve"></div><p class="small">Teal weights, coral KV cache, violet reserve. Decode ceiling ignores KV reads, sampling, kernel inefficiency and thermal limits, so real tokens per second are lower.</p></div></div></div>
+<h3>What fits, weights only before KV and reserve</h3><p class="scrollcue">Table scrolls sideways on phones. First column stays put.</p><div class="optwrap"><table><tr><th>Memory</th><th>Q4-class weights</th><th>Q8 weights</th><th>bf16 weights</th><th>Practical reading</th></tr>
+<tr><td>8 GB</td><td>3B to 7B tight</td><td>3B</td><td>1B to 3B tight</td><td>Small chat, classifiers, embeddings. Context budget is precious.</td></tr>
+<tr><td>16 GB</td><td>7B to 14B</td><td>7B to 8B</td><td>7B tight</td><td>Sweet spot for 8B Q4 or Q5 with useful context.</td></tr>
+<tr><td>24 GB</td><td>14B to 32B tight</td><td>14B</td><td>8B</td><td>32B Q4 fits weights, KV and reserve decide comfort.</td></tr>
+<tr><td>32 GB</td><td>32B</td><td>14B to 24B</td><td>14B tight</td><td>Unified-memory laptops run larger models, bandwidth sets speed.</td></tr>
+<tr><td>64 GB</td><td>70B tight</td><td>32B</td><td>24B to 32B tight</td><td>70B Q4 is a capacity fit, not automatically a speed fit.</td></tr></table></div>
+<h3>Quantization formats and quality</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / quality risk</th></tr>
+<tr><td>Q8</td><td><span class="chip now">Common now</span></td><td>About 8 bits per weight with scales</td><td class="pros">Near-lossless for most tasks</td><td class="cons">Twice Q4 memory and decode traffic</td></tr>
+<tr><td>Q5 / Q5_K_M</td><td><span class="chip now">Common now</span></td><td>About 5 to 6 effective bits, mixed tensors</td><td class="pros">Small quality loss, safer than Q4</td><td class="cons">Still task and language dependent</td></tr>
+<tr><td>Q4 / Q4_K_M</td><td><span class="chip now">Common now</span></td><td>About 4.5 effective bits, block scales</td><td class="pros">Local default, big capacity win</td><td class="cons">Perplexity and narrow-task drops can matter</td></tr>
+<tr><td>Q3 and below</td><td><span class="chip niche">Niche</span></td><td>Aggressive low-bit weights</td><td class="pros">Fits otherwise impossible models</td><td class="cons">Visible reasoning, code and recall damage</td></tr>
+<tr><td>GGUF</td><td><span class="chip now">Common now</span></td><td>File format for llama.cpp family runtimes, CPU and GPU offload</td><td class="pros">Portable, mmap, partial offload</td><td class="cons">Format is not a quality guarantee</td></tr>
+<tr><td>MLX</td><td><span class="chip now">Common now</span></td><td>Apple silicon arrays and quantized checkpoints</td><td class="pros">Unified memory, strong Mac integration</td><td class="cons">Apple-only ecosystem</td></tr>
+<tr><td>AWQ / GPTQ</td><td><span class="chip now">Common now</span></td><td>Calibration-aware weight-only GPU quantization</td><td class="pros">Fast GPU kernels, activation-aware scales</td><td class="cons">Calibration set and kernel support matter</td></tr>
+<tr><td>CPU offload</td><td><span class="chip niche">Niche</span></td><td>Some layers in system RAM, rest on GPU</td><td class="pros">Capacity beyond VRAM</td><td class="cons">PCIe and RAM bandwidth can dominate decode</td></tr></table></div>
+<p><b>Quality rule:</b> perplexity is a smoke alarm, not the building inspection. Evaluate the quantized checkpoint on your tasks, languages, context lengths and tool formats. Q8 is usually near-lossless, Q5 is often close, Q4 is the practical frontier, Q3 needs evidence. See <a href="../evaluation/#metrics">Chapter 13 metrics</a>.</p>
+<p><b>Unified memory</b> lets CPU and GPU share one pool, so capacity is generous but bandwidth is shared with the whole system. <b>Discrete VRAM</b> is smaller and much faster. <b>Offload</b> trades speed for fit: prefill may tolerate it, decode usually exposes every byte moved.</p>
+</section>
 <section id="options"><p class="kicker">Options tables</p><h2>Precision, parallelism and kernels, dated honestly</h2>
 <p class="scrollcue">Tables scroll sideways on phones. First column stays put.</p>
 <h3>Precision</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
@@ -961,7 +993,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 
 <nav class="chapter-pager" aria-label="Chapter pager">
 <a href="../state-of-llms/"><small>← Previous</small><b>Chapter 11: State of LLMs</b><span class="bridge">Compare, contextualize, choose.</span></a>
-<a class="pager-next" href="../one-pagers/master.html"><small>Next →</small><b>Master one-pager</b><span class="bridge">The whole guide on one page.</span></a>
+<a class="pager-next" href="../evaluation/"><small>Next →</small><b>Chapter 13: Evaluation</b><span class="bridge">Measure, compare, decide.</span></a>
 </nav>
 
 <script>
@@ -1033,7 +1065,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
   var ridge=peak/bw;
   var attainable=Math.min(peak,bw*intensity);
   var allreduceBytes=2*(o.gpus-1)/o.gpus*grads;
-  return {flops:flops,stepSec:stepSec,tokensPerSec:tokensPerSec,statePerGpu:statePerGpu,actPerGpu:actPerGpu,totalPerGpu:totalPerGpu,fits80:totalPerGpu<=80e9,intensity:intensity,ridge:ridge,attainableTflops:attainable/1e12,bound:intensity<ridge?'memory-bound':'compute-bound',allreduceGB:allreduceBytes/1e9,bytesPerParam:16};
+  var lp=o.localParamsB||8,lb=o.localBits||4.5,lkv=o.localKvKiB||128,lctx=o.localContext||32768,lbatch=o.localBatch||1,lram=o.localRamGB||24,lbw=o.localBandwidthGBs||400;var localWeightsGB=lp*lb/8*1.05;var localKvGB=lkv*1024*lctx*lbatch/1e9;var localTotalGB=localWeightsGB+localKvGB+1.5;return {flops:flops,stepSec:stepSec,tokensPerSec:tokensPerSec,statePerGpu:statePerGpu,actPerGpu:actPerGpu,totalPerGpu:totalPerGpu,fits80:totalPerGpu<=80e9,intensity:intensity,ridge:ridge,attainableTflops:attainable/1e12,bound:intensity<ridge?'memory-bound':'compute-bound',allreduceGB:allreduceBytes/1e9,bytesPerParam:16,localWeightsGB:localWeightsGB,localKvGB:localKvGB,localTotalGB:localTotalGB,localFits:localTotalGB<=lram,localDecodeCeiling:lbw/localWeightsGB};
  }
  /* /MODEL:systems */
 
@@ -1056,7 +1088,10 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
  }
  ['params','tokens','gpus','matm','mfu','zero','ckpt'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the current dials.';render();});});
  document.querySelectorAll('[data-predict]').forEach(function(b){b.addEventListener('click',function(){predicted=b.dataset.predict;render();});});
+ 
+ function renderLocal(){var o={paramsB:8,tokens:524288,gpus:64,matm:4096,mfu:.45,zero:3,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3,localParamsB:+locParams.value,localBits:+locBits.value,localContext:+locContext.value,localBatch:+locBatch.value,localRamGB:+locRam.value,localBandwidthGBs:+locBw.value,localKvKiB:+locKv.value};var r=systemsModel(o);locPOut.textContent=locParams.value+'B';locBOut.textContent=(+locBits.value).toFixed(1);locCOut.textContent=(+locContext.value).toLocaleString();locBatchOut.textContent=locBatch.value;locRamOut.textContent=locRam.value+' GB';locBwOut.textContent=locBw.value;locOut.textContent=(r.localFits?'Fits':'Does not fit')+': '+r.localTotalGB.toFixed(1)+' GB total, decode ceiling about '+Math.round(r.localDecodeCeiling)+' tok/s at batch 1.';locWhy.textContent='Weights '+r.localWeightsGB.toFixed(1)+' GB plus KV '+r.localKvGB.toFixed(1)+' GB plus 1.5 GB reserve against '+locRam.value+' GB. Longer context and batch grow KV linearly; quantization shrinks weights and decode traffic.';locBar.innerHTML='<div style="flex:'+Math.max(r.localWeightsGB,.1)+';background:#14665c" title="Weights"></div><div style="flex:'+Math.max(r.localKvGB,.1)+';background:#c94f2e" title="KV cache"></div><div style="flex:1.5;background:#5b5f97" title="Reserve"></div>';}
+ ['locParams','locBits','locContext','locBatch','locRam','locBw','locKv'].forEach(function(id){document.getElementById(id).addEventListener('input',renderLocal);});renderLocal();
  render();
  var strip=document.querySelector('.lifecycle-strip');if(strip){var here=strip.querySelector('.here');if(here){strip.scrollLeft=Math.max(0,here.offsetLeft-strip.clientWidth/2+here.clientWidth/2);}}
 })();
-</script></div><style id="nav15-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:158px!important}}</style></body></html>
+</script></div><style id="nav15-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:158px!important}}</style><style id="nav16-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:178px!important}}</style></body></html>

@@ -81,7 +81,8 @@ filters.
    pass@k, thinking-budget, search-size and verifier-threshold calculators, plus reasoning effort (low/medium/high/xhigh/adaptive), thinking-token costs, routing, overthinking, and provider parameter caveats.
 10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
-J. **[Systems](systems/)**: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels and MFU. *Move → Multiply → Synchronize.*
+J. **[Systems](systems/)**: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels, MFU and local-model fit. *Move → Multiply → Synchronize.*
+K. **[Evaluation](evaluation/)**: construct validity, datasets and contamination, metrics, judges, harness fairness, statistics, agent traces, safety, online feedback and benchmark lifecycle. *Measure → Compare → Decide.*
 
 **Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
 self-supervised, unsupervised and reinforcement paradigms, features and
@@ -405,3 +406,12 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Megatron-LM](https://arxiv.org/abs/1909.08053): tensor parallelism.
 - [NVIDIA performance guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html): arithmetic intensity and occupancy.
 - [PyTorch profiler](https://pytorch.org/docs/stable/profiler.html): timeline-first optimization.
+
+### Chapter 13: Evaluation
+
+- [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685): judge bias and agreement.
+- [SWE-bench](https://arxiv.org/abs/2310.12823): executable agent grading.
+- [Anthropic statistical approach to model evals](https://www.anthropic.com/research/statistical-approach-to-model-evals): intervals and design.
+- [METR time horizons](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/): long-task success and uncertainty.
+
+Local models, fine-tuning, classifiers and agent memory are covered explicitly in Systems, Inference, State of LLMs, Post-training and Agents, with glossary and notebook builds.
