@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -145,4 +145,14 @@ const fu = fut({compute:80,algo:70,data:60,verify:45,robot:35,gov:50});
 assert.ok(Math.abs(fu.capability-71.5)<1e-12); assert.equal(fu.bottleneck,'robotics'); assert.equal(fu.deployable,50);
 const fuVerify = fut({compute:100,algo:100,data:100,verify:20,robot:90,gov:90});
 assert.equal(fuVerify.bottleneck,'verification'); assert.ok(fuVerify.loopGain<1);
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag, production, futures');
+const dm = extract('data/index.html', 'data');
+const mix = dm({budgetT:10, code:15, math:7});
+assert(Math.abs(mix.tokens.code-1.5)<1e-9 && Math.abs(mix.epochs.code-5)<1e-9, 'mix epochs');
+assert(Math.abs(Object.values(mix.shares).reduce((a,b)=>a+b,0)-1)<1e-9, 'shares sum to 1');
+assert.equal(mix.verdict,'repetition heavy');
+const preM = extract('pretraining/index.html', 'pretraining');
+const prr = preM({paramsB:8,tokensT:2,context:8192,batch:128,docTokens:900});
+assert(Math.abs(prr.ratio-250)<1e-9 && Math.abs(prr.flops-6*8e9*2e12)<1e6, 'pretraining scale');
+assert(prr.steps>1900000 && prr.steps<1920000, 'steps '+prr.steps);
+assert(prr.padWaste>0.88 && prr.padWaste<0.9, 'padding waste');
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag, production, futures, data, pretraining');

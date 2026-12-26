@@ -90,6 +90,13 @@ labels, train/validation/test splits and leakage, epoch/batch/step identity,
 bias-variance, regularization, confusion-matrix metrics, parameters versus
 hyperparameters. *Data → Objective → Generalize.*
 
+**Interludes: [Data](data/) and [Pretraining](pretraining/)** (between Chapters 4
+and 5): sources, cleaning, deduplication, mixture design, record formats
+across pretraining, mid-training, SFT, preference and RLVR, synthetic data
+and provenance; then the next-token task, shifted labels, packing, scale
+arithmetic, annealing and base models. *Source → Clean → Mix* and
+*Predict → Pack → Anneal.*
+
 **Interlude: [Principles Atlas](principles/)**: seven principles across the
 whole guide: representation, composition, inductive bias, optimization,
 generalization, scale and uncertainty, each shown in neural networks,
@@ -99,13 +106,13 @@ bias, failure museum and scale ladder.
 ## One-pagers
 
 Printable one-page summaries live in [one-pagers/](one-pagers/): one per
-chapter (00 to 16 plus Core ML and Principles), an index, and a master sheet for the
+chapter (00 to 16 plus Core ML, Data, Pretraining and Principles), an index, and a master sheet for the
 whole guide. Each sheet opens with a visual spine diagram and four mini diagrams, designed to scan in 10 seconds, 1 minute, or 5 minutes. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Quiz
 
-Concept questions live in [quiz/](quiz/): 76 multiple-choice questions, four or five per
-chapter plus Core ML and Principles, testing mechanisms, tradeoffs and
+Concept questions live in [quiz/](quiz/): 84 multiple-choice questions, four or five per
+chapter plus Core ML, Data, Pretraining and Principles, testing mechanisms, tradeoffs and
 calculations rather than trivia. Choose all chapters, the first chapters up to
 a point, a coherent range, custom chapters, or only questions missed before.
 Learn mode gives hints and immediate explanations; test mode scores at the
