@@ -299,11 +299,10 @@
 
   /* Top nav with Chapter 7: eleven destinations, six columns on phones,
      Notebook spans two so the second row fills exactly. */
-  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
   @media (max-width:640px) {
     .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
     .site-nav a { font-size:10.5px; padding:4px 1px; }
-    .site-nav a:last-child { grid-column:span 2; }
     .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10px; } }
@@ -322,6 +321,7 @@
   <a href="multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
   <a href="post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="reasoning/" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
   <a href="notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Vol. I · Foundations</span></div>
@@ -414,8 +414,14 @@
       <p>Reading is fast, writing is serial: prefill and TTFT, decode bandwidth, KV and prefix caching, continuous batching, speculative decoding, quantization and cost per million tokens. Prefill → cache → decode.</p></span>
       <span class="status">Read →</span>
     </a>
-    <div class="chapter soon">
+    <a class="chapter live" href="reasoning/">
       <span class="num">09</span>
+      <span><h3>Reasoning</h3>
+      <p>The answer is cheap, thinking is the budget: scratchpad serial compute, chain-of-thought, self-consistency voting, search with verifiers, training reasoning traces, and test-time compute scaling. Think → check → choose.</p></span>
+      <span class="status">Read →</span>
+    </a>
+    <div class="chapter soon">
+      <span class="num">10</span>
       <span><h3>Agents</h3>
       <p>What changes when the model gets tools, memory and a loop with the world, and how we know if it is any good.</p></span>
       <span class="status">Coming soon</span>
@@ -486,6 +492,7 @@
       <a href="multimodal/#further-reading"><span class="resource-type">Chapter 6</span><span><span class="resource-title">Multimodal shelf →</span><span class="resource-why">CLIP, Whisper, LLaVA and diffusion explainers; papers from LeNet and ViT to Flamingo and Chameleon.</span></span></a>
       <a href="post-training/#further-reading"><span class="resource-type">Chapter 7</span><span><span class="resource-title">Post-training shelf →</span><span class="resource-why">TRL recipes and Constitutional AI; papers from InstructGPT and DPO to GRPO, DeepSeek-R1, LoRA and QLoRA.</span></span></a>
       <a href="inference/#further-reading"><span class="resource-type">Chapter 8</span><span><span class="resource-title">Inference shelf →</span><span class="resource-why">vLLM and SGLang docs, Raschka KV cache, Huyen and Kamath; papers from FlashAttention and Orca to PagedAttention and Mooncake.</span></span></a>
+      <a href="reasoning/#further-reading"><span class="resource-type">Chapter 9</span><span><span class="resource-title">Reasoning shelf →</span><span class="resource-why">o1 post and DeepSeek-R1 repo; papers from chain-of-thought and STaR to process rewards, test-time compute and budget forcing.</span></span></a>
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Companion to Chapter 7 Post-training; seed for coming RAG and Evals chapters. A 2024 lifecycle map; update agents and reasoning from newer sources.</span></span></a>
       <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book · seed</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Seed for the coming Evals chapter and companion to Chapter 8 Inference: evaluation, RAG, dataset engineering, latency and cost. Print ISBN 9781098166304.</span></span></a>
       <a href="https://aaryan1524.github.io/Visualize/" target="_blank" rel="noopener"><span class="resource-type">Inspiration</span><span><span class="resource-title">Visualize: lessons, not walls of text ↗</span><span class="resource-source">Aaryan Gajula, open-source skill</span><span class="resource-why">One tested model drives scene, telemetry and challenge, with fact and design reviewers. Desktop-first and heavy; this guide borrows the discipline, not the 3D engine. Code: github.com/Aaryan1524/Visualize.</span></span></a>
@@ -509,7 +516,7 @@
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 0–8 are live; Agents (9) is on the way.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 0–9 are live; Agents (10) is on the way.</footer>
 </div>
 
 <script>
@@ -535,7 +542,7 @@
     {year:2023,cat:"attention",title:"Open decoders refine the block",short:"Llama and GQA",body:"RoPE, RMSNorm, SwiGLU and grouped-query attention settle into a widely copied open-model recipe.",why:"The 2017 skeleton gets better plumbing and a cheaper KV cache.",href:"transformer/#field-marks",link:"Field marks"},
     {year:2023,cat:"scale",title:"PagedAttention and continuous batching",short:"vLLM serving",body:"Orca-style iteration scheduling plus vLLM paging turn the KV cache into allocatable memory. Serving many users from one GPU becomes an engineering discipline of its own.",why:"Inference physics, prefill versus decode, starts deciding product cost and latency.",href:"inference/",link:"Chapter 8"},
     {year:2024,cat:"scale",title:"MoE and MLA at frontier scale",short:"DeepSeek V3",body:"DeepSeek V3 combines mixture-of-experts capacity with multi-head latent attention, caching a compressed latent instead of full keys and values.",why:"Total parameters, active compute and cache memory become separate budgets.",href:"transformer/#field-marks",link:"Field marks"},
-    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"Reasoning traces make inference compute a budget you spend per answer. See Chapters 7 and 8.",href:"post-training/",link:"Chapter 7"}
+    {year:2025,cat:"scale",title:"Reasoning becomes trainable",short:"RLVR and inference compute",body:"Verifiable rewards and longer inference-time computation turn reasoning traces into a training and serving axis, not just a prompting trick.",why:"Reasoning traces make inference compute a budget you spend per answer. See Chapters 7, 8 and 9.",href:"reasoning/",link:"Chapter 9"}
   ];
   var RANGES = {story:[1943,2025],real:[1943,2025],roots:[1943,2012],attention:[2012,2020],scale:[2020,2025]};
   var state = {filter:"all",scale:"story",selected:10};
@@ -626,6 +633,10 @@
     ["Continuous batching","Chapter 8","inference/#lab","batch scheduling Orca throughput latency admission preemption"],
     ["Speculative decoding","Chapter 8","inference/#lab","draft verify acceptance Medusa EAGLE speedup"],
     ["PagedAttention","Chapter 8 appendix","inference/#deep","vLLM KV cache paging blocks eviction fragmentation"],
+    ["Reasoning","Chapter 9","reasoning/","chain-of-thought CoT scratchpad self-consistency voting search verifier PRM test-time compute thinking tokens"],
+    ["pass@k and voting","Chapter 9 lab","reasoning/#lab","majority vote binomial samples verifier ceiling"],
+    ["Thinking budget","Chapter 9 lab","reasoning/#lab","test-time compute token budget latency cost per correct overthinking"],
+    ["Faithfulness","Chapter 9 appendix","reasoning/#deep","trace honesty rationalization monitorability hidden reasoning"],
     ["PyTorch lab follow-through","Companion","notebooks/lab/","hands-on PyTorch primer tutorial predict run checkpoint tensors training loop RMSNorm residuals KV cache sampling BPE CLIP"]
   ];
   var input=document.getElementById("guidesearch"),out=document.getElementById("searchresults");

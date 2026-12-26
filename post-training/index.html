@@ -604,11 +604,10 @@
 
   /* Top nav with Chapter 7: eleven destinations, six columns on phones,
      Notebook spans two so the second row fills exactly. */
-  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
   @media (max-width:640px) {
     .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
     .site-nav a { font-size:10.5px; padding:4px 1px; }
-    .site-nav a:last-child { grid-column:span 2; }
     .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10px; } }
@@ -628,6 +627,7 @@
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
   <a href="./" aria-current="page" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="../reasoning/" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 7</span><span class="sep">/</span><span class="here">Post-training</span><span class="sep">·</span><a href="../inference/">Next: Inference →</a></nav>
@@ -644,7 +644,7 @@
   </header>
 
   <section class="chapter-map" aria-label="Chapter map">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 7 of 9</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 7 of 10</span></div>
     <p class="chapter-map-intro">Assumes Chapter 5 training and Chapter 0 distributions. Tour first: base versus tuned, SFT, preferences, RLHF, DPO, RLVR. Then the lab calculators, the method comparison table, history, numbers, and an appendix on RL basics, reward hacking, data and evals.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Base, SFT, preferences, RLHF, DPO, RLVR</span></span><span class="route-arrow">↓</span></a>

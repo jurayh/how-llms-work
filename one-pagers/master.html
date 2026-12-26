@@ -62,7 +62,7 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <div class="top"><div><div class="kick">How LLMs Work · Master one-pager</div><h1>The whole machine <em>on one page</em></h1>
 <div class="sub">Lifecycle in reading order. Notation and formulas below are the universal kit; each chapter one-pager zooms in.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
-<div class="flow"><div class="box"><b>Math</b><small>price futures</small></div><div class="arr">→</div><div class="box"><b>Neural</b><small>weigh, bend</small></div><div class="arr">→</div><div class="box"><b>Embed</b><small>symbols to places</small></div><div class="arr">→</div><div class="box"><b>Transformer</b><small>route + compute</small></div><div class="arr">→</div><div class="box"><b>Tokens</b><small>chop and pay</small></div><div class="arr">→</div><div class="box"><b>Training</b><small>guess, grade</small></div><div class="arr">→</div><div class="box"><b>Multimodal</b><small>world to tokens</small></div><div class="arr">→</div><div class="box"><b>Post-train</b><small>imitate, prefer</small></div><div class="arr">→</div><div class="box"><b>Inference</b><small>prefill, decode</small></div><div class="arr">→</div><div class="box"><b>Agents</b><small>act in loops</small></div></div>
+<div class="flow"><div class="box"><b>Math</b><small>price futures</small></div><div class="arr">→</div><div class="box"><b>Neural</b><small>weigh, bend</small></div><div class="arr">→</div><div class="box"><b>Embed</b><small>symbols to places</small></div><div class="arr">→</div><div class="box"><b>Transformer</b><small>route + compute</small></div><div class="arr">→</div><div class="box"><b>Tokens</b><small>chop and pay</small></div><div class="arr">→</div><div class="box"><b>Training</b><small>guess, grade</small></div><div class="arr">→</div><div class="box"><b>Multimodal</b><small>world to tokens</small></div><div class="arr">→</div><div class="box"><b>Post-train</b><small>imitate, prefer</small></div><div class="arr">→</div><div class="box"><b>Inference</b><small>prefill, decode</small></div><div class="arr">→</div><div class="box"><b>Reasoning</b><small>think, check, choose</small></div><div class="arr">→</div><div class="box"><b>Agents</b><small>act in loops</small></div></div>
 <div class="tiles"><div class="tile"><b>6·P·D</b><small>training FLOPs, rough</small></div><div class="tile"><b>2P</b><small>FLOPs per token, forward</small></div><div class="tile"><b>128 KiB</b><small>KV per token, Llama 3.1 8B bf16</small></div><div class="tile"><b>e^loss</b><small>perplexity: options hesitated among</small></div></div>
 <div class="grid">
 <section class="card z-violet"><h2><span class="dot"></span>Universal notation</h2><dl>
@@ -74,7 +74,8 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <li>Loss is average surprise. Training is blame assignment at scale.</li>
 <li>Residual stream is the notebook; blocks add edits, norm resets volume.</li>
 <li>Prefill computes in parallel; decode writes serially, bandwidth-bound.</li>
-<li>Post-training shapes behavior; verifiers beat vibes where available.</li></ul></section>
+<li>Post-training shapes behavior; verifiers beat vibes where available.</li>
+<li>Reasoning spends decode budget: tokens buy serial steps, checking buys selection.</li></ul></section>
 <section class="card z-coral"><h2><span class="dot"></span>Failure modes</h2><ul class="conf">
 <li><b>Hallucination:</b> fluent continuation, weak grounding.</li>
 <li><b>Reward hacking:</b> score optimized, goal missed.</li>
@@ -84,7 +85,7 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <section class="card wide z-amber"><h2><span class="dot"></span>Core formulas</h2>
 <span class="pill">Attn = softmax(QKᵀ/√d_h)·V</span><span class="pill">loss = −ln p(true)</span><span class="pill">perplexity = e^loss</span>
 <span class="pill">layer params ≈ 12d²</span><span class="pill">KV/token = 2·L·h_kv·d_h·bytes</span><span class="pill">train ≈ 6PD FLOPs</span>
-<span class="pill">prefill ≈ 2P·T</span><span class="pill">decode floor = weight bytes / bandwidth</span><span class="pill">RLHF: E[r] − β·KL</span>
+<span class="pill">prefill ≈ 2P·T</span><span class="pill">decode floor = weight bytes / bandwidth</span><span class="pill">RLHF: E[r] − β·KL</span><span class="pill">pass@k = 1 − (1−p)^k</span>
 <div class="worked"><b>Worked:</b> 8B model, d=4096, L=32, h_kv=8. KV/token 128 KiB; T=8192, B=4 cache 4 GiB. Weights bf16 16 GB; at 2 TB/s decode floor ≈ 8 ms/step. Training on 15T tokens ≈ 7.2e23 FLOPs by 6PD. Assumptions stated; attention T² term excluded.</div></section>
 <section class="card z-teal"><h2><span class="dot"></span>Magnitudes to carry</h2><ul>
 <li>d 2048–16384, L 24–126, V 32k–256k in famous open models.</li>
@@ -100,6 +101,6 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <tr><td>Agents</td><td><span class="chip hist">Prompt chains</span></td><td><span class="chip now">Tool use, MCP-style protocols</span></td><td><span class="chip res">Long-horizon autonomy</span></td></tr>
 </table></div><div class="legend">Agents chapter is preview only in this guide; the rest link to full chapters.</div></section>
 </div>
-<footer><div><a href="index.html">All one-pagers</a> · <a href="../math/">Math</a> · <a href="../transformer/#notation">Notation</a> · <a href="../transformer/#famous-models">Famous models</a> · <a href="../post-training/#methods">RL methods</a> · <a href="../inference/#numbers">Inference numbers</a></div>
+<footer><div><a href="index.html">All one-pagers</a> · <a href="../math/">Math</a> · <a href="../transformer/#notation">Notation</a> · <a href="../transformer/#famous-models">Famous models</a> · <a href="../post-training/#methods">RL methods</a> · <a href="../inference/#numbers">Inference numbers</a> · <a href="../reasoning/">Reasoning</a></div>
 <div class="note">Orientation magnitudes, assumptions stated. Hand-set examples labelled in chapters.</div></footer>
 </main></body></html>

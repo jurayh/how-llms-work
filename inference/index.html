@@ -571,11 +571,10 @@
 
   /* Top nav with Chapter 7: eleven destinations, six columns on phones,
      Notebook spans two so the second row fills exactly. */
-  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
   @media (max-width:640px) {
     .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
     .site-nav a { font-size:10.5px; padding:4px 1px; }
-    .site-nav a:last-child { grid-column:span 2; }
     .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10px; } }
@@ -594,6 +593,7 @@
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
   <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="./" aria-current="page" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="../reasoning/" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 8</span><span class="sep">/</span><span class="here">Inference</span><span class="sep">·</span><a href="../post-training/">Previous: Post-training</a></nav>
@@ -610,7 +610,7 @@
   </header>
 
   <section class="chapter-map" aria-label="Chapter map">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 9</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 10</span></div>
     <p class="chapter-map-intro">It assumes Chapters 3, 5 and 7: the Transformer block, the KV cache, and sampling. Tour first, then prefill up close with diagrams, the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: lifecycle, prefill, decode, cache, batching, tricks</span></span><span class="route-arrow">↓</span></a>
@@ -1146,7 +1146,7 @@
 
   <nav class="chapter-pager" aria-label="Chapter navigation">
     <a href="../post-training/"><small>Previous · Chapter 7</small><b>← Post-training</b></a>
-    <a class="pager-next" href="../notebooks/"><small>Companion · Chapter 9 Agents coming</small><b>PyTorch notebook →</b><span class="bridge">The lifecycle is complete. The notebook rebuilds it by hand; Agents is next.</span></a>
+    <a class="pager-next" href="../reasoning/"><small>Next · Chapter 9</small><b>Reasoning →</b><span class="bridge">Serving priced every token. Next, deciding how many thinking tokens to buy.</span></a>
   </nav>
   <p class="fineprint">Tour and lab numbers are computed live from the stated assumptions beside each calculator: one imaginary GPU, 200 useful TFLOPs, 2 TB/s bandwidth, bf16 unless labelled. They teach shape and scale, not a benchmark of any real system. KV-per-token figures follow published model shapes from Chapter 3 field marks.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Field marks</a> · <a href="../training/#sampling" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 5 · Sampling</a></p>
 </div>

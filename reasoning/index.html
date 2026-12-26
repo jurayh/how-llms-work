@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9: Reasoning · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 9: chain-of-thought, self-consistency, search, verifiers, reasoning training and test-time compute. Think, check, choose.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{display:block;line-height:1.45;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:normal}.telemetry .tele-sep{color:var(--muted);margin:0 5px 0 1px}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar{flex-wrap:wrap}.segbar div{flex:1 1 30%!important;overflow-wrap:anywhere;min-width:0;text-align:center}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes mergepulse{0%,100%{background:transparent}50%{background:var(--surface-muted)}}
+  .bperow:last-child{animation:mergepulse 2.4s ease-in-out infinite;border-radius:10px}
+  @media(prefers-reduced-motion:reduce){.bperow:last-child{animation:none}}
+
+  .tokchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+  .tokchips span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:6px 9px;border-radius:999px;border:1px solid var(--border)}
+  .tokchips .mask{background:var(--surface-muted);color:var(--muted);text-decoration:line-through}
+  .tokchips .train{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .tokchips .special{background:var(--violet);color:#fff;border-color:var(--violet)}
+  @keyframes rlloop{0%,55%{opacity:.2}20%,40%{opacity:1}}
+  .rldots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .rldots i{width:13px;height:13px;border-radius:50%;background:var(--violet);display:block;animation:rlloop 3.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.rldots i{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
+
+  /* Reasoning diagrams */
+  nav.steps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @media (max-width:640px){ nav.steps{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .scratch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .scratch span{border:1px solid var(--border);background:var(--surface-muted);border-radius:8px;padding:6px 9px;animation:scratchin 4.8s ease-in-out infinite}
+  .scratch span.ans{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .scratch span.direct{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;animation:none}
+  @keyframes scratchin{0%,18%{opacity:.25;transform:translateY(3px)}38%,88%{opacity:1;transform:none}100%{opacity:.25}}
+  .fanout{display:grid;gap:7px;margin:14px 0}
+  .fanout .lane{display:grid;grid-template-columns:74px 1fr 64px;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
+  .fanout .lane b{color:var(--text)}
+  .fanout .dots{display:flex;gap:4px}
+  .fanout .dots i{width:11px;height:11px;border-radius:50%;background:var(--surface-muted);border:1px solid var(--border);display:block;animation:fanpulse 3.6s ease-in-out infinite}
+  .fanout .lane.win .dots i{background:var(--teal);border-color:var(--teal)}
+  @keyframes fanpulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+  .tree{display:grid;gap:6px;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .tree .lvl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tree .lvl small{width:58px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .tree .node{border:1px solid var(--border);border-radius:8px;padding:5px 9px;background:var(--surface-muted)}
+  .tree .node.keep{border-color:var(--teal);color:var(--teal);font-weight:700;animation:fanpulse 3.6s ease-in-out infinite}
+  .tree .node.prune{opacity:.38;text-decoration:line-through}
+  .curve{display:flex;align-items:flex-end;gap:8px;height:150px;margin:16px 0 6px;border-bottom:2px solid var(--border);padding:0 4px}
+  .curve .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .curve .col i{display:block;width:100%;max-width:54px;border-radius:8px 8px 0 0;background:var(--teal);animation:fanpulse 4.4s ease-in-out infinite}
+  .curve .col.hot i{background:var(--coral)}
+  .curve .col small{color:var(--muted);font-size:11px;text-align:center}
+  .anim-paused *{animation-play-state:paused !important;opacity:1 !important}
+  @media(prefers-reduced-motion:reduce){.scratch span,.fanout .dots i,.tree .node.keep,.curve .col i{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../" title="Home" aria-label="Home"><span class="nav-label">None</span></a>
+  <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+  <a href="../neural-networks/" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+  <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+  <a href="../transformer/" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+  <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+  <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+  <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
+  <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="./" aria-current="page" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
+  <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">None</span></a>
+  </nav>
+
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 9</span><span class="sep">/</span><span class="here">Reasoning</span><span class="sep">·</span><span>Next: Agents (10), coming</span></nav>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/09-reasoning.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a> <span style="color:var(--muted)">· Stage: Thinking ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="color:var(--teal);font-weight:700;text-decoration:none">Master sheet</a></p>
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 09 · Reasoning</span></div>
+    <h1>The answer is cheap. <em>Thinking is the budget.</em></h1>
+    <p class="sub">Chapter 7 trained behaviour, Chapter 8 priced serving it. Reasoning is where the two meet: spend extra tokens, samples and search at answer time, and hard problems get easier. This chapter is how that trade works, and where it stops working.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Think</b></div>
+      <div class="m2"><small>II</small><b>Check</b></div>
+      <div class="m3"><small>III</small><b>Choose</b></div>
+    </div>
+  </header>
+
+  <section class="chapter-map" aria-label="Chapter map">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 9 of 10</span></div>
+    <p class="chapter-map-intro">Assumes Chapter 7 post-training (RLVR, verifiers) and Chapter 8 inference (decode cost). Tour first: scratchpad, chain-of-thought, voting, search, training reasoning, test-time budgets. Then lab calculators, the method table, history, numbers, and an appendix on faithfulness, overthinking and eval.</p>
+    <nav class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Scratchpad, CoT, voting, search, training, budgets</span></span><span class="route-arrow">↓</span></a>
+      <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Reasoning lab</b><span>pass@k and voting, thinking budget, search size, verifier threshold</span></span><span class="route-arrow">↓</span></a>
+      <a href="#methods" data-section="methods"><span class="route-num">03</span><span><b>Method table</b><span>CoT prompting to budget forcing, era chips, pros, cons, failure modes</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>Chain-of-thought to DeepSeek-R1</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Token budgets, vote math, cost per correct answer</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>Faithfulness, overthinking, contamination, when thinking hurts</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
+    </nav>
+  </section>
+
+  <div id="tour"></div>
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="telemetry" aria-label="Tour telemetry and focus">
+    <div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
+    <div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
+    <div class="tele"><small>Model state</small><b id="telestate"></b></div>
+    <div class="tele-actions"><button data-action="listen" id="listenbtn" aria-pressed="false">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
+  </div>
+  <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · Direct versus scratchpad</p>
+    <h2>Tokens buy serial steps</h2>
+    <p class="lead">One forward pass has fixed depth: L layers, then an answer token. A hard problem may need more sequential computation than L layers hold. <b>Writing intermediate tokens buys more serial steps</b>, because each new token gets a fresh pass through all L layers, with the scratchpad as working memory in context.</p>
+    <div class="card">
+      <p class="small"><b>Direct:</b> question, then answer. All the work must fit inside one pass.</p>
+      <div class="scratch"><span>17 × 24 = ?</span><span class="direct">408</span></div>
+      <p class="small"><b>Scratchpad:</b> decompose, compute pieces, combine. Each token is one more serial step, hand-set illustration.</p>
+      <div class="scratch"><span>17 × 24</span><span>= 17 × 20 + 17 × 4</span><span>= 340 + 68</span><span class="ans">= 408</span></div>
+      <p class="small">This is why reasoning traces exist at all. The model is not stalling. It is renting depth, one token at a time, and Chapter 8 set the rent: decode is serial and bandwidth-bound.</p>
+    </div>
+    <div class="takeaway">Direct answering spends <b>depth</b>. Scratchpad answering spends <b>tokens to buy depth</b>. Reasoning methods are ways to spend that budget well.</div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · Chain-of-thought</p>
+    <h2>Ask for the work, get the work</h2>
+    <p class="lead">Chain-of-thought (CoT) prompting shows or requests intermediate steps before the answer. Few-shot CoT puts worked examples in the prompt. Zero-shot CoT is the famous trick: append <b>“think step by step”</b> and accuracy on arithmetic and logic jumps, no training required.</p>
+    <div class="card">
+      <div class="flowbox">
+        <div class="fb coral"><b>Prompt</b><span>Question plus worked examples, or one instruction to go stepwise.</span></div><span class="arr">→</span>
+        <div class="fb"><b>Trace</b><span>Decomposition, sub-results, checks. Each step conditions the next.</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>Answer</b><span>Read off the end of the trace instead of guessed in one pass.</span></div>
+      </div>
+      <p class="small">Why it works: decomposition turns one hard prediction into several easier ones, and errors become local instead of total. Why it fails: a wrong early step poisons everything after it, and fluent traces can rationalize a wrong answer. CoT is elicitation, not new capability. The skill was latent in pretraining; the prompt gives it room.</p>
+    </div>
+    <div class="takeaway">CoT is the cheapest reasoning upgrade ever found: <b>same weights, more serial steps</b>, paid in output tokens.</div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · Self-consistency</p>
+    <h2>Sample many, vote once</h2>
+    <p class="lead">One trace is one path, and paths wander. Self-consistency samples many traces at temperature, extracts each final answer, and takes the <b>majority vote</b>. Correct reasoning tends to converge; wrong reasoning scatters. Hand-set illustration:</p>
+    <div class="card">
+      <div class="fanout" role="img" aria-label="Nine sampled traces voting: six for 408, two for 398, one for 418">
+        <div class="lane win"><b>408</b><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>6 votes</span></div>
+        <div class="lane"><b>398</b><span class="dots"><i></i><i></i></span><span>2 votes</span></div>
+        <div class="lane"><b>418</b><span class="dots"><i></i></span><span>1 vote</span></div>
+      </div>
+      <p class="small">The vote only helps if samples are diverse enough to disagree and accurate enough that the right answer is the mode. Correlated errors, same wrong shortcut in every sample, vote confidently for wrong. The lab computes the exact binomial math: majority accuracy and pass@k, the chance at least one of k samples is right.</p>
+    </div>
+    <div class="takeaway">Voting trades <b>parallel samples</b> for reliability. It is Chapter 8 batching turned into an accuracy knob.</div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · Search and verifiers</p>
+    <h2>Branch, score, prune</h2>
+    <p class="lead">Voting waits until the end. Search intervenes mid-trace: branch into candidate next steps, score them, prune the weak. Tree of Thoughts and beam search are the classic shapes. The scorer is a <b>verifier</b>: an outcome reward model (ORM) grades finished answers, a process reward model (PRM) grades each step.</p>
+    <div class="card">
+      <div class="tree" role="img" aria-label="Search tree: three branches, verifier prunes two, one path continues">
+        <div class="lvl"><small>Start</small><span class="node keep">problem</span></div>
+        <div class="lvl"><small>Branch</small><span class="node keep">split cases</span><span class="node prune">guess formula</span><span class="node keep">draw diagram</span></div>
+        <div class="lvl"><small>Verify</small><span class="node keep">case A checks</span><span class="node prune">case B contradicts</span><span class="node keep">diagram consistent</span></div>
+        <div class="lvl"><small>Choose</small><span class="node keep">answer</span></div>
+      </div>
+      <p class="small">Search multiplies cost by branching factor to the depth, so pruning quality is everything. A weak verifier prunes the right path early and search becomes expensive confidence. A strong verifier, tests that run, answers that check, is the same signal Chapter 7 used for RLVR, now spent at answer time instead of training time.</p>
+    </div>
+    <div class="takeaway">Think generates candidates. <b>Check</b> is what makes search better than sampling blindly.</div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · Training reasoning</p>
+    <h2>Teach the trace, not just the answer</h2>
+    <p class="lead">Prompting elicits reasoning. Training installs it. Four routes, all Chapter 7 machinery pointed at traces: <b>SFT on reasoning traces</b>, <b>rejection sampling</b> (STaR: sample, keep verified traces, fine-tune, repeat), <b>distillation</b> from a stronger teacher, and <b>RLVR</b> where verifiable rewards grow long traces on their own.</p>
+    <div class="card">
+      <div class="flowbox">
+        <div class="fb coral"><b>Sample</b><span>Many traces per problem, temperature up.</span></div><span class="arr">→</span>
+        <div class="fb"><b>Verify</b><span>Keep traces whose answer checks. Discard or learn from failures.</span></div><span class="arr">→</span>
+        <div class="fb"><b>Train</b><span>SFT on winners, or RL against the verifier directly.</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>Repeat</b><span>Harder problems enter reach. Traces lengthen. Backtracking appears.</span></div>
+      </div>
+      <p class="small">DeepSeek-R1 is the public landmark: large-scale RLVR produced self-checking, backtracking behaviour, then SFT and preference stages polished it, and distillation carried it into smaller models. The catch is data: verified reasoning problems are finite, and training on traces can narrow diversity until every sample thinks alike.</p>
+    </div>
+    <div class="takeaway">Training moves reasoning from <b>prompt trick to default behaviour</b>, at data and rollout cost.</div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · Test-time compute and limits</p>
+    <h2>More thinking, diminishing returns</h2>
+    <p class="lead">Test-time compute is the budget: thinking tokens, samples, search nodes, spent per answer. Accuracy rises with budget, then flattens, then can fall as traces wander, second-guess, and talk themselves out of right answers. Hand-set shape:</p>
+    <div class="card">
+      <div class="curve" role="img" aria-label="Accuracy rises with thinking tokens then flattens">
+        <div class="col"><i style="height:34%"></i><small>direct</small></div>
+        <div class="col"><i style="height:58%"></i><small>256 tok</small></div>
+        <div class="col"><i style="height:76%"></i><small>1k tok</small></div>
+        <div class="col"><i style="height:86%"></i><small>4k tok</small></div>
+        <div class="col"><i style="height:90%"></i><small>16k tok</small></div>
+        <div class="col hot"><i style="height:88%"></i><small>64k tok</small></div>
+      </div>
+      <p class="small">Every point on that curve is latency and money from Chapter 8: decode steps, KV growth, batch seats. And the trace is not a window into the model. Faithfulness studies show stated reasoning can omit or invent the real drivers. Treat traces as useful work product, not sworn testimony. The appendix goes deeper.</p>
+    </div>
+    <div class="takeaway">Reasoning is a <b>budget allocation problem</b>: spend thinking where uncertainty is high and checking is cheap.</div>
+  </section>
+
+  <div class="btnrow" id="stepbtns">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </div>
+
+  <section class="deep" id="lab">
+    <p class="kicker">Hands on</p>
+    <h2>Reasoning lab</h2>
+    <p class="intro">Four calculators, one shared tested model. Vote and pass@k math is exact binomial arithmetic. Budget numbers use Chapter 8 assumptions: 8B model, bf16, 128 KiB KV per token, 8 ms decode floor per token. Accuracy curves are hand-set and labelled. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
+
+    <div class="deepsec"><h3>1 · pass@k and majority vote</h3>
+      <div class="card">
+        <p class="small">One sample is right with probability p. pass@k is the chance at least one of k samples is right, the ceiling a perfect verifier could pick from. Majority vote is what self-consistency actually gets. The gap between them is the value of checking.</p>
+        <div class="sliderlab"><span>Single-sample accuracy p</span><span id="votelabel"></span></div>
+        <input type="range" id="vote" min="0" max="4" step="1" aria-label="Single sample accuracy and sample count">
+        <div class="bars" id="votebars"></div>
+        <div class="stats" id="votestats"></div>
+        <p class="small" id="votenote"></p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>2 · Thinking-token budget</h3>
+      <div class="card">
+        <p class="small">Thinking tokens are decode tokens. Samples run in parallel in one batch, so latency follows tokens per trace, while total tokens and KV follow samples times tokens. Accuracy is a hand-set saturating curve, shape only.</p>
+        <div class="sliderlab"><span>Thinking tokens per trace, samples</span><span id="budgetlabel"></span></div>
+        <input type="range" id="budget" min="0" max="4" step="1" aria-label="Thinking token budget">
+        <div class="bars" id="budgetbars"></div>
+        <div class="stats" id="budgetstats"></div>
+        <p class="small" id="budgetnote"></p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>3 · Search branching</h3>
+      <div class="card">
+        <p class="small">Branching factor b, depth d: full tree nodes grow as b to the d. Beam search keeps only the best w paths per level, so verifier calls stay near w times b times d. Pruning is the whole game.</p>
+        <div class="sliderlab"><span>Branching, depth, beam width</span><span id="searchlabel"></span></div>
+        <input type="range" id="search" min="0" max="4" step="1" aria-label="Search branching">
+        <div class="stats" id="searchstats"></div>
+        <p class="small" id="searchnote"></p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>4 · Verifier threshold</h3>
+      <div class="card">
+        <p class="small">Verifier scores for good and bad answers overlap, hand-set normal distributions. Move the acceptance threshold: stricter raises precision, the share of accepted answers that are truly good, and lowers recall, the share of good answers kept.</p>
+        <div class="sliderlab"><span>Acceptance threshold</span><span id="threshlabel"></span></div>
+        <input type="range" id="thresh" min="0" max="4" step="1" aria-label="Verifier threshold">
+        <div class="bars" id="threshbars"></div>
+        <div class="stats" id="threshstats"></div>
+        <p class="small" id="threshnote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="methods">
+    <p class="kicker">Comparison</p>
+    <h2>Every method, side by side</h2>
+    <p class="intro">One legend across the guide: teal common now, amber niche, violet research, grey historical. Pros carry a teal edge, cons a coral edge.</p>
+    <div class="card"><span class="scrollcue">Scroll sideways for pros, cons, needs and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Needs and failure mode</th></tr></thead><tbody>
+    <tr><td><b>Few-shot CoT prompting</b><br><span class="chip hist">Historical</span></td><td>Worked examples in the prompt show stepwise solutions, model imitates the format.</td><td class="pros">No training, instant, the 2022 breakthrough that started the field.</td><td class="cons">Prompt tokens every request, brittle to example choice, superseded by trained reasoning.</td><td class="cons">Needs: good exemplars. Failure: format copied, logic not.</td></tr>
+    <tr><td><b>Zero-shot CoT</b><br><span class="chip niche">Niche</span></td><td>Append think step by step, or a system instruction to reason before answering.</td><td class="pros">One line, works on base and chat models, still a useful probe.</td><td class="cons">Uncontrolled length and quality, weak versus trained traces.</td><td class="cons">Needs: nothing. Failure: rambling rationalization.</td></tr>
+    <tr><td><b>Self-consistency voting</b><br><span class="chip common">Common now</span></td><td>Sample k traces, majority-vote the final answer.</td><td class="pros">Simple, robust gains, embarrassingly parallel in one batch.</td><td class="cons">k times the decode cost, correlated errors vote wrong together.</td><td class="cons">Needs: extractable answers, temperature diversity. Failure: confident wrong mode.</td></tr>
+    <tr><td><b>Tree / Graph of Thoughts</b><br><span class="chip research">Research</span></td><td>Branch candidate steps, score states, search with backtracking.</td><td class="pros">Explores alternatives CoT cannot revisit, strong on planning puzzles.</td><td class="cons">Expensive, orchestration-heavy, scorer quality caps everything.</td><td class="cons">Needs: state scorer, search infra. Failure: pruning the right branch early.</td></tr>
+    <tr><td><b>ORM / PRM verifiers</b><br><span class="chip common">Common now</span></td><td>Outcome model grades answers, process model grades each step, used to rank or prune.</td><td class="pros">Turns sampling into selection, PRM catches right answer wrong reasoning.</td><td class="cons">Step labels costly, verifier biases become selection biases.</td><td class="cons">Needs: labelled steps or rollouts. Failure: gaming the verifier style.</td></tr>
+    <tr><td><b>STaR / rejection sampling</b><br><span class="chip common">Common now</span></td><td>Sample traces, keep verified, fine-tune on winners, repeat on harder problems.</td><td class="pros">Bootstraps from the model own distribution, no teacher required.</td><td class="cons">Wastes samples, diversity narrows each round.</td><td class="cons">Needs: verifier, problems with checkable answers. Failure: mode collapse.</td></tr>
+    <tr><td><b>Trace distillation</b><br><span class="chip common">Common now</span></td><td>Train a smaller model on a stronger teacher reasoning traces.</td><td class="pros">Reasoning at small-model serving cost, fast to deploy.</td><td class="cons">Student inherits teacher blind spots, licence and provenance questions.</td><td class="cons">Needs: teacher traces at scale. Failure: fluent mimicry without the skill.</td></tr>
+    <tr><td><b>RLVR reasoning RL</b><br><span class="chip common">Common now</span></td><td>RL against verifiable rewards, GRPO-style, traces lengthen and self-check.</td><td class="pros">Strongest known reasoning gains, behaviour generalises beyond training tasks.</td><td class="cons">Rollout compute heavy, only where answers verify, length explosion.</td><td class="cons">Needs: verifiable tasks, RL infra. Failure: verifier gaming, overthinking.</td></tr>
+    <tr><td><b>Budget forcing</b><br><span class="chip research">Research</span></td><td>Force longer thinking by appending wait tokens, or cap it for easy questions.</td><td class="pros">Direct control of the accuracy-latency dial per request.</td><td class="cons">Crude, forced continuation can derail correct traces.</td><td class="cons">Needs: trace format control. Failure: thinking past the answer.</td></tr>
+    <tr><td><b>Hidden / latent reasoning</b><br><span class="chip research">Research</span></td><td>Reason in hidden states or compressed tokens instead of readable text.</td><td class="pros">Faster, no token tax, no trace to leak answers.</td><td class="cons">Uninspectable, training methods immature, faithfulness unknowable.</td><td class="cons">Needs: new architectures or training. Failure: silent wrong computation.</td></tr>
+    </tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
+  </section>
+
+  <section class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>From prompt trick to training axis</h2>
+    <div class="card"><div id="histview"></div>
+      <div class="btnrow"><button class="btn" data-action="histprev" id="histprev">← Earlier</button><button class="btn" data-action="histnext" id="histnext">Later →</button></div>
+    </div>
+  </section>
+
+  <section class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope, reasoning edition</h2>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>pass@k</b><div><code>1 − (1 − p)^k</code><span>p = 0.3, k = 8 gives 94 percent at least one right. That ceiling is why verifiers matter: voting captures only part of it.</span></div></div>
+      <div class="row"><b>Majority vote</b><div><code>binomial tail above k/2</code><span>p = 0.6, k = 9 lifts accuracy to about 73 percent. Below p = 0.5 voting hurts: the wrong mode wins more reliably.</span></div></div>
+      <div class="row"><b>Thinking latency</b><div><code>tokens × 8 ms floor</code><span>Chapter 8 assumptions, 8B bf16 at 2 TB/s. A 4k-token trace is at least 32 seconds of serial decode before batching relief.</span></div></div>
+      <div class="row"><b>KV rent</b><div><code>128 KiB per token</code><span>16k thinking tokens hold about 2 GiB of KV for one sequence. Long reasoning is a memory decision too.</span></div></div>
+      <div class="row"><b>Search size</b><div><code>b^d nodes, beam w·b·d calls</code><span>Branching 4, depth 6 is 4,096 leaves. Beam width 8 needs about 192 verifier calls. Pruning is a 20x saving.</span></div></div>
+      <div class="row"><b>Cost per correct</b><div><code>total tokens / accuracy</code><span>The honest metric. Doubling samples for 2 points of accuracy doubles cost per correct answer unless errors were expensive.</span></div></div>
+    </div></div>
+    <div class="takeaway">Reasoning budgets are <b>decode budgets</b>. Every accuracy point has a token price, and Chapter 8 wrote the price list.</div>
+  </section>
+
+  <section class="deep" id="deep">
+    <p class="kicker">Appendix · The deep dive</p>
+    <h2>Where reasoning breaks</h2>
+    <p class="intro">Faithfulness, overthinking, contamination, and the cases where thinking makes answers worse.</p>
+
+    <section class="deepsec"><h3>Deep dive 1 · Faithfulness: traces are not testimony</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4>Stated versus actual</h4><p>Models can produce plausible traces that omit the real driver of the answer, for example a hint planted in the prompt that the trace never mentions. Turpin and colleagues showed biased hints change answers while traces argue as if they did not. The trace is generated text, subject to the same next-token pressures as any other text.</p></div>
+        <div class="panel"><h4>What traces are good for</h4><p>Debugging, partial credit, verifier input, and user trust calibration, used with care. A trace that checks its own work and catches an error is evidence. A fluent trace with no checks is mostly evidence of fluency.</p></div>
+        <div class="panel"><h4>Hidden traces</h4><p>Frontier systems often hide raw reasoning, for safety monitoring, distillation defence, and product reasons. That removes user auditability while keeping internal monitoring possible. The trade is real in both directions.</p></div>
+        <div class="panel"><h4>Monitorability</h4><p>If traces are the safety signal, training them to look clean destroys the signal. Keep raw traces monitorable, penalise outcomes, and be careful what the reward touches.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 2 · Overthinking and length</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4>Length is not effort well spent</h4><p>RLVR rewards correct answers, not short ones, so traces grow: repeated checking, restating, exploring dead ends. Past a point accuracy flattens while latency and cost keep climbing. Length penalties and budget forcing are the counterweights, each with its own failure mode.</p></div>
+        <div class="panel"><h4>Easy questions, hard treatment</h4><p>Reasoning models spend thousands of tokens on questions a direct answer nails, and occasionally talk themselves out of the right answer. Adaptive budgets, estimate difficulty first, spend accordingly, are the serving answer.</p></div>
+        <div class="panel"><h4>Second-guessing</h4><p>Self-checking helps when checks are independent. When the same misconception drives both solution and check, the trace just agrees with itself at length.</p></div>
+        <div class="panel"><h4>When direct wins</h4><p>Recall, classification, translation, style tasks: extra reasoning adds latency and drift. Reasoning is for multi-step, verifiable, high-uncertainty work.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 3 · Contamination and eval</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Benchmark leakage</b><div><code>problems in training traces</code><span>Math and code benchmarks are small and public. Traces distilled or RL-trained on near-duplicates inflate scores without capability. Private, refreshed problem sets are the fix.</span></div></div>
+        <div class="row"><b>pass@k versus pass@1</b><div><code>report the budget with the score</code><span>A model at pass@64 and a model at pass@1 are different products at different prices. Scores without sample and token budgets are marketing.</span></div></div>
+        <div class="row"><b>Verifier coverage</b><div><code>checked domains improve fastest</code><span>Math, code and formal tasks have verifiers, so reasoning gains concentrate there. Open-ended judgement improves slower and measures worse.</span></div></div>
+        <div class="row"><b>Judge-graded reasoning</b><div><code>style beats substance</code><span>LLM judges reward long, structured, confident traces. Grade final answers and checkable steps where possible, Chapter 7 judge warnings apply double.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 4 · Bridge to Agents</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4>Reasoning inside a loop</h4><p>Agents interleave thinking with tool calls: plan, act, observe, replan. Every tool result is a verifier of sorts, grounding the trace in the world instead of its own fluency.</p></div>
+        <div class="panel"><h4>Budget becomes policy</h4><p>How long to think before acting, when to sample alternatives, when to stop and ask: Chapter 10 territory, built on this chapter budget math.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> for posts and code. <b>Landmark papers</b> for primary sources, in historical order.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener"><span class="resource-type">Research post</span><span><span class="resource-title">Learning to Reason with LLMs ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The o1 announcement: RL-trained reasoning, test-time compute scaling curves, and what longer thinking buys.</span></span></a>
+      <a href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener"><span class="resource-type">Code + weights</span><span><span class="resource-title">DeepSeek-R1 repository ↗</span><span class="resource-source">DeepSeek, GitHub</span><span class="resource-why">Open reasoning model, distilled variants, and the training recipe summary. Read the usage notes on temperature and prompts.</span></span></a>
+      <a href="../post-training/#methods" ><span class="resource-type">Chapter 7</span><span><span class="resource-title">Method table: RLVR and process rewards →</span><span class="resource-source">This guide</span><span class="resource-why">The training side of this chapter, side by side with SFT, RLHF and DPO.</span></span></a>
+      <a href="../inference/#numbers" ><span class="resource-type">Chapter 8</span><span><span class="resource-title">Inference numbers: decode floor and KV rent →</span><span class="resource-source">This guide</span><span class="resource-why">The price list every thinking token pays.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <div class="paper-list">
+      <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models ↗</span><span class="paper-authors">Wei et al., Google</span><span class="paper-why">Worked examples unlock stepwise reasoning at scale. The founding result of this chapter.</span><span class="paper-read"><b>How to read it:</b> Emergence curves and failure examples.</span></span></a>
+      <a href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">STaR: Bootstrapping Reasoning With Reasoning ↗</span><span class="paper-authors">Zelikman et al.</span><span class="paper-why">Sample traces, keep verified, fine-tune, repeat. The rejection-sampling loop behind modern trace training.</span><span class="paper-read"><b>How to read it:</b> The rationalization trick for hard problems.</span></span></a>
+      <a href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Self-Consistency Improves Chain of Thought Reasoning ↗</span><span class="paper-authors">Wang et al., Google</span><span class="paper-why">Sample many traces, majority-vote. Parallel compute as an accuracy knob.</span><span class="paper-read"><b>How to read it:</b> Gains versus sample count.</span></span></a>
+      <a href="https://arxiv.org/abs/2205.11916" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Large Language Models are Zero-Shot Reasoners ↗</span><span class="paper-authors">Kojima et al.</span><span class="paper-why">Think step by step: one instruction, large gains. Elicitation in its purest form.</span><span class="paper-read"><b>How to read it:</b> The two-stage extract-answer setup.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.04388" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Language Models Don't Always Say What They Think ↗</span><span class="paper-authors">Turpin et al.</span><span class="paper-why">Biased hints change answers, traces hide it. The faithfulness warning label.</span><span class="paper-read"><b>How to read it:</b> Hint experiments and what traces omit.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.10601" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Tree of Thoughts ↗</span><span class="paper-authors">Yao et al.</span><span class="paper-why">Branch, evaluate, backtrack: search over reasoning states instead of one chain.</span><span class="paper-read"><b>How to read it:</b> Game of 24 search setup.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Let's Verify Step by Step ↗</span><span class="paper-authors">Lightman et al., OpenAI</span><span class="paper-why">Process reward models beat outcome models for math supervision and selection.</span><span class="paper-read"><b>How to read it:</b> PRM versus ORM comparison.</span></span></a>
+      <a href="https://arxiv.org/abs/2408.03314" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">Scaling LLM Test-Time Compute Optimally ↗</span><span class="paper-authors">Snell et al.</span><span class="paper-why">How to allocate inference budget by difficulty: search versus revision, compute-optimal curves.</span><span class="paper-read"><b>How to read it:</b> Difficulty-adaptive allocation results.</span></span></a>
+      <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener"><span class="paper-year">2025</span><span><span class="paper-title">DeepSeek-R1: Incentivizing Reasoning Capability via RL ↗</span><span class="paper-authors">DeepSeek</span><span class="paper-why">Large-scale RLVR grows long self-checking traces, then distillation spreads them.</span><span class="paper-read"><b>How to read it:</b> R1-Zero aha moment, critically.</span></span></a>
+      <a href="https://arxiv.org/abs/2501.19393" target="_blank" rel="noopener"><span class="paper-year">2025</span><span><span class="paper-title">s1: Simple Test-Time Scaling ↗</span><span class="paper-authors">Muennighoff et al.</span><span class="paper-why">Budget forcing with wait tokens: crude, effective control of thinking length.</span><span class="paper-read"><b>How to read it:</b> Forcing and truncation ablations.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Chapter navigation">
+    <a href="../inference/"><small>Previous · Chapter 8</small><b>← Inference</b><span class="bridge">Serving priced every token. Reasoning decides how many to buy.</span></a>
+    <a class="pager-next" href="../notebooks/"><small>Companion · Chapter 10 Agents coming</small><b>PyTorch notebook →</b><span class="bridge">Thinking inside a loop with tools is next. The notebook rebuilds the vote math by hand.</span></a>
+  </nav>
+  <p class="fineprint">Tour illustrations and accuracy curves marked hand-set show shape, not measurements. Vote, pass@k, search and budget arithmetic is real under the stated assumptions. One shared tested model drives the lab readouts.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+
+</div>
+
+<script>
+(function(){
+  var defaults={step:0,hist:4,captions:false,animpaused:false,voteix:2,budgetix:2,searchix:2,threshix:2};
+  var S=Object.assign({},defaults);
+  function save(patch){S=Object.assign({},S,patch);if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}}render();}
+  if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults);if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}});else if(got)S=Object.assign({},defaults,got);}catch(e){}}
+  window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state){S=Object.assign({},defaults,e.detail.state);render();}});
+  var STEPNAMES=["Scratchpad","Chain-of-thought","Voting","Search","Training","Budgets"];
+  function fmt(n){return Math.round(n).toLocaleString("en-US");}
+  /* MODEL:reasoning */
+  function reasoningModel(input){
+    function binom(n,k){var r=1;for(var i=1;i<=k;i++){r=r*(n-k+i)/i;}return r;}
+    function majority(p,k){var s=0;for(var i=Math.floor(k/2)+1;i<=k;i++){s+=binom(k,i)*Math.pow(p,i)*Math.pow(1-p,k-i);}return s;}
+    function normCdf(x){var t=1/(1+0.2316419*Math.abs(x));var d=0.3989422804014327*Math.exp(-x*x/2);var pr=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-pr:pr;}
+    var passAtK=1-Math.pow(1-input.p,input.k);
+    var vote=majority(input.p,input.k);
+    var totalTokens=input.thinkTokens*input.samples;
+    var latencySec=input.thinkTokens*input.msPerToken/1000;
+    var kvGiB=totalTokens*input.kvKiBPerToken/1048576;
+    var acc=input.baseAcc+input.gain*(1-Math.exp(-input.thinkTokens/input.tau));
+    var nodes=0;for(var d=0;d<=input.depth;d++){nodes+=Math.pow(input.branch,d);}
+    var beamCalls=input.beam*input.branch*input.depth;
+    var recall=1-normCdf((input.threshold-input.goodMean)/input.goodStd);
+    var falseAccept=1-normCdf((input.threshold-input.badMean)/input.badStd);
+    var precision=(input.baseRate*recall)/Math.max(1e-12,input.baseRate*recall+(1-input.baseRate)*falseAccept);
+    return {passAtK:passAtK,vote:vote,totalTokens:totalTokens,latencySec:latencySec,kvGiB:kvGiB,
+      acc:acc,costPerCorrect:totalTokens/Math.max(1e-9,acc),nodes:nodes,beamCalls:beamCalls,
+      recall:recall,falseAccept:falseAccept,precision:precision};
+  }
+  /* /MODEL:reasoning */
+  var TOURFOCUS=[["Depth","Tokens"],["Trace","Decompose"],["Samples","Vote"],["Branch","Verify"],["Traces","Reward"],["Budget","Returns"]];
+  var TOURCAPTIONS=[
+    "Step 1. Direct answers spend depth. Scratchpad tokens buy serial steps, one fresh pass per token.",
+    "Step 2. Chain-of-thought elicits decomposition. Same weights, more steps, paid in output tokens.",
+    "Step 3. Self-consistency samples many traces and majority-votes. Parallel samples buy reliability.",
+    "Step 4. Search branches candidate steps and a verifier prunes. Checking makes search beat blind sampling.",
+    "Step 5. Training installs reasoning: trace SFT, rejection sampling, distillation, RLVR.",
+    "Step 6. Test-time compute is a budget. Accuracy saturates, latency and KV rent do not."
+  ];
+  function setTele(id,text){document.getElementById(id).innerHTML=String(text).split(" \u00b7 ").map(function(part,i){return '<span class="tele-part">'+(i?'<span class="tele-sep" aria-hidden="true">\u00b7</span>':'')+part+'</span>';}).join("");}
+  var speaking=false;
+  function setListenState(on){speaking=!!on;var lb=document.getElementById("listenbtn");lb.classList.toggle("on",speaking);lb.setAttribute("aria-pressed",speaking?"true":"false");lb.textContent=speaking?"Stop":"Listen";}
+  function statHTML(items){return items.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");}
+  function setSlider(id,ix){var el=document.getElementById(id);if(el&&+el.value!==ix)el.value=ix;}
+  var HIST=[
+    [2022,"Chain-of-thought prompting","Wei and colleagues show worked examples elicit stepwise reasoning, with gains that emerge at scale. Reasoning starts as a prompting trick."],
+    [2022,"Self-consistency and STaR","Voting over sampled traces lifts accuracy without training. STaR closes the loop: verified traces become training data."],
+    [2022,"Think step by step","Zero-shot CoT: one instruction unlocks decomposition in ordinary chat models. Elicitation goes mainstream."],
+    [2023,"Search and process rewards","Tree of Thoughts branches and backtracks. Let's Verify Step by Step shows process rewards beat outcome rewards for selection."],
+    [2024,"o1 and test-time compute","OpenAI o1 trains reasoning with RL and scales inference compute per answer. Thinking budget becomes a product dial."],
+    [2025,"DeepSeek-R1, open reasoning","Large-scale RLVR grows self-checking traces in the open, distillation spreads them to small models, budget forcing appears."]
+  ];
+  var VOTE=[[0.3,5],[0.3,9],[0.5,9],[0.6,9],[0.6,25]];
+  var BUDGET=[[0,1],[256,1],[1024,4],[4096,8],[16384,16]];
+  var SEARCH=[[2,4,4],[3,5,6],[4,6,8],[5,7,8],[8,8,16]];
+  var THRESH=[0.3,0.45,0.6,0.75,0.9];
+  function modelNow(){var v=VOTE[S.voteix],b=BUDGET[S.budgetix],s=SEARCH[S.searchix];
+    return reasoningModel({p:v[0],k:v[1],thinkTokens:b[0],samples:b[1],msPerToken:8,kvKiBPerToken:128,
+      baseAcc:0.45,gain:0.45,tau:1500,branch:s[0],depth:s[1],beam:s[2],
+      threshold:THRESH[S.threshix],goodMean:0.75,goodStd:0.15,badMean:0.45,badStd:0.2,baseRate:0.5});}
+  function bar(label,pct,cls,val){return '<div class="bar"><span class="word">'+label+'</span><div class="track"><div class="fill '+(cls||"")+'" style="width:'+Math.max(0,Math.min(100,pct))+'%"></div></div><span class="pct">'+val+'</span></div>';}
+  function render(){
+    document.querySelector(".wrap").classList.toggle("anim-paused",!!S.animpaused);
+    var ab=document.getElementById("animbtn");ab.textContent=S.animpaused?"Play diagram animation":"Pause diagram animation";ab.setAttribute("aria-pressed",S.animpaused?"true":"false");
+    document.getElementById("stepnav").innerHTML=STEPNAMES.map(function(n,i){return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';}).join("");
+    document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("on",+p.dataset.panel===S.step);});
+    document.getElementById("where").textContent="Step "+(S.step+1)+" of 6 · "+STEPNAMES[S.step];
+    document.getElementById("prevbtn").disabled=S.step===0;
+    document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
+    var m=modelNow();
+    var readouts=["tokens buy steps","decompose, then answer","vote "+Math.round(m.vote*100)+"% at p "+VOTE[S.voteix][0],"beam calls "+fmt(m.beamCalls),"verify, then train",fmt(m.totalTokens)+" tokens, "+m.latencySec.toFixed(1)+" s floor"];
+    var states=["serial compute","elicitation","parallel samples","verifier prunes","trace training","budget allocation"];
+    setTele("focuslabels",TOURFOCUS[S.step].join(" · "));setTele("telereadout",readouts[S.step]);setTele("telestate",states[S.step]);
+    var cap=document.getElementById("tourcaption");cap.textContent=TOURCAPTIONS[S.step];cap.classList.toggle("on",!!S.captions);
+    var cb=document.getElementById("captionbtn");cb.classList.toggle("on",!!S.captions);cb.setAttribute("aria-pressed",S.captions?"true":"false");
+    document.querySelectorAll("section.panel").forEach(function(panel){var primary=panel.querySelector(".card");panel.querySelectorAll(".card,.takeaway").forEach(function(el){el.classList.toggle("focus-primary",el===primary);el.classList.toggle("focus-secondary",el!==primary);});});
+    setSlider("vote",S.voteix);setSlider("budget",S.budgetix);setSlider("search",S.searchix);setSlider("thresh",S.threshix);
+    var v=VOTE[S.voteix];
+    document.getElementById("votelabel").textContent="p = "+v[0]+", k = "+v[1];
+    document.getElementById("votebars").innerHTML=bar("Single",v[0]*100,"",Math.round(v[0]*100)+"%")+bar("Majority vote",m.vote*100,"amber",Math.round(m.vote*100)+"%")+bar("pass@"+v[1],m.passAtK*100,"violet",Math.round(m.passAtK*100)+"%");
+    document.getElementById("votestats").innerHTML=statHTML([[Math.round(v[0]*100)+"%","single sample accuracy"],[Math.round(m.vote*100)+"%","majority vote, exact binomial"],[Math.round(m.passAtK*100)+"%","pass@"+v[1]+", verifier ceiling"],[v[1]+"x","decode cost versus single"]]);
+    document.getElementById("votenote").textContent=v[0]<0.5?"What to notice: p below one half, voting locks in the wrong mode. Fix the trace quality or add a verifier before buying samples.":v[0]===0.5?"What to notice: coin-flip samples vote like a coin flip, while pass@k climbs. Selection, not voting, is where the value sits.":"What to notice: voting gains are real and bounded. The pass@k gap above the vote is what a good verifier could still capture.";
+    var b=BUDGET[S.budgetix];
+    document.getElementById("budgetlabel").textContent=fmt(b[0])+" tokens × "+b[1]+" samples";
+    document.getElementById("budgetbars").innerHTML=bar("Accuracy",m.acc*100,"",Math.round(m.acc*100)+"%")+bar("Latency floor",Math.min(100,m.latencySec/131*100),"coral",m.latencySec.toFixed(1)+" s");
+    document.getElementById("budgetstats").innerHTML=statHTML([[fmt(m.totalTokens),"total thinking tokens"],[m.latencySec.toFixed(1)+" s","serial latency floor, 8 ms/token"],[m.kvGiB.toFixed(2)+" GiB","KV held, 128 KiB/token"],[fmt(m.costPerCorrect),"tokens per correct answer, hand-set acc"]]);
+    document.getElementById("budgetnote").textContent=b[0]===0?"What to notice: direct answer, zero thinking tokens. Cheapest and, on hard problems, often wrong.":b[0]>=16384?"What to notice: accuracy has saturated on the hand-set curve while latency, KV and cost keep scaling linearly. This is overthinking territory.":"What to notice: samples parallelise in the batch, trace length does not. Latency follows tokens per trace, cost follows total tokens.";
+    var s=SEARCH[S.searchix];
+    document.getElementById("searchlabel").textContent="b = "+s[0]+", depth "+s[1]+", beam "+s[2];
+    document.getElementById("searchstats").innerHTML=statHTML([[fmt(m.nodes),"full tree nodes"],[fmt(m.beamCalls),"beam verifier calls"],[Math.round(m.nodes/Math.max(1,m.beamCalls))+"x","pruning saving"],[s[2],"paths kept per level"]]);
+    document.getElementById("searchnote").textContent="What to notice: nodes explode with branching and depth, beam calls grow gently. Search quality is verifier quality, because pruning decides what survives.";
+    document.getElementById("threshlabel").textContent="threshold "+THRESH[S.threshix].toFixed(2);
+    document.getElementById("threshbars").innerHTML=bar("Precision",m.precision*100,"",Math.round(m.precision*100)+"%")+bar("Recall",m.recall*100,"amber",Math.round(m.recall*100)+"%")+bar("Bad accepted",m.falseAccept*100,"coral",Math.round(m.falseAccept*100)+"%");
+    document.getElementById("threshstats").innerHTML=statHTML([[Math.round(m.precision*100)+"%","precision, accepted truly good"],[Math.round(m.recall*100)+"%","recall, good kept"],[Math.round(m.falseAccept*100)+"%","bad answers accepted"],["50%","base rate, hand-set"]]);
+    document.getElementById("threshnote").textContent=THRESH[S.threshix]>=0.75?"What to notice: strict gate, clean accepted set, many good answers thrown away. Right when wrong answers are expensive.":THRESH[S.threshix]<=0.45?"What to notice: loose gate keeps almost everything, including much of the bad. Selection barely selects.":"What to notice: the useful middle depends on error costs. Precision and recall trade along one dial.";
+    var h=HIST[Math.max(0,Math.min(HIST.length-1,S.hist))];
+    document.getElementById("histview").innerHTML='<p class="kicker">'+h[0]+' · '+(S.hist+1)+' of '+HIST.length+'</p><h3 style="font-family:Georgia,serif;font-weight:600;font-size:22px;margin:0 0 8px">'+h[1]+'</h3><p class="small" style="font-size:15.5px">'+h[2]+'</p>';
+    document.getElementById("histprev").disabled=S.hist===0;
+    document.getElementById("histnext").disabled=S.hist===HIST.length-1;
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("[data-action]"):null;if(!t)return;
+    var a=t.dataset.action,v=t.dataset.val;
+    if(a==="goto")save({step:+v});
+    else if(a==="prev")save({step:Math.max(0,S.step-1)});
+    else if(a==="next"){if(S.step<5)save({step:S.step+1});else{var lab=document.getElementById("lab");if(lab)lab.scrollIntoView({behavior:"smooth"});return;}}
+    else if(a==="histprev")save({hist:Math.max(0,S.hist-1)});
+    else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
+    else if(a==="animtoggle")save({animpaused:!S.animpaused});
+    else if(a==="captions")save({captions:!S.captions});
+    else if(a==="listen"){
+      if(speaking){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);}
+      else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]);u.onend=function(){setListenState(false);};u.onerror=function(){setListenState(false);};setListenState(true);window.speechSynthesis.speak(u);save({captions:true});}
+      else save({captions:true});
+    }
+    if(a==="goto"||a==="next"||a==="prev"){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);
+      var nav=document.getElementById("stepnav");if(nav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=nav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}}
+  });
+  [["vote","voteix"],["budget","budgetix"],["search","searchix"],["thresh","threshix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={};patch[pair[1]]=+e.target.value;save(patch);});
+  });
+  render();
+})();
+</script>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll(".route a[data-section]"));if(!("IntersectionObserver" in window))return;var byId={};links.forEach(function(a){byId[a.dataset.section]=a;});var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){links.forEach(function(a){a.removeAttribute("aria-current");});if(byId[entry.target.id])byId[entry.target.id].setAttribute("aria-current","location");}});},{rootMargin:"-25% 0px -65% 0px"});links.forEach(function(a){var el=document.getElementById(a.dataset.section);if(el)observer.observe(el);});})();
+</script>
+<script>
+(function(){var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();})();
+</script>
+
+</body>
+</html>

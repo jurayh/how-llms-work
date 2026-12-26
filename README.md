@@ -73,7 +73,13 @@ filters.
    parallelism, disaggregation and cost per million tokens, with timeline,
    prefix-cache, batching, speculation and memory-fit calculators.
 
-9. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
+9. **[Reasoning](reasoning/)**: the answer is cheap, thinking is the
+   budget. *Think → Check → Choose.* Scratchpad serial compute,
+   chain-of-thought, self-consistency voting, search with outcome and
+   process verifiers, training reasoning traces (SFT, STaR, distillation,
+   RLVR), test-time compute scaling, faithfulness and overthinking, with
+   pass@k, thinking-budget, search-size and verifier-threshold calculators.
+10. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
 **Interlude: [Principles Atlas](principles/)**: seven principles across the
@@ -85,7 +91,7 @@ bias, failure museum and scale ladder.
 ## One-pagers
 
 Printable one-page summaries live in [one-pagers/](one-pagers/): one per
-chapter (00 to 08 plus Principles), an index, and a master sheet for the
+chapter (00 to 09 plus Principles), an index, and a master sheet for the
 whole guide. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Running it
@@ -330,3 +336,20 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2025**, [DeepSeek-R1](https://arxiv.org/abs/2501.12948), DeepSeek. Large-scale RLVR reasoning.
 - **2021**, [LoRA](https://arxiv.org/abs/2106.09685), Hu et al.. Low-rank adapters.
 - **2023**, [QLoRA](https://arxiv.org/abs/2305.14314), Dettmers et al.. 4-bit base plus adapters.
+
+### Chapter 9: Reasoning
+
+**Keep exploring**
+
+- [Learning to Reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/) (Research post, OpenAI): o1, RL-trained reasoning and test-time compute scaling.
+- [DeepSeek-R1 repository](https://github.com/deepseek-ai/DeepSeek-R1) (Code + weights, DeepSeek): open reasoning model and distilled variants.
+
+**Landmark papers**
+
+- **2022**, [Chain-of-Thought Prompting](https://arxiv.org/abs/2201.11903), Wei et al.. Worked examples elicit stepwise reasoning.
+- **2022**, [Self-Consistency](https://arxiv.org/abs/2203.11171), Wang et al.. Sample many traces, majority-vote.
+- **2022**, [STaR](https://arxiv.org/abs/2203.14465), Zelikman et al.. Verified traces become training data.
+- **2023**, [Tree of Thoughts](https://arxiv.org/abs/2305.10601), Yao et al.. Search over reasoning states.
+- **2023**, [Language Models Don't Always Say What They Think](https://arxiv.org/abs/2305.04388), Turpin et al.. Trace faithfulness limits.
+- **2024**, [Scaling LLM Test-Time Compute Optimally](https://arxiv.org/abs/2408.03314), Snell et al.. Difficulty-adaptive inference budgets.
+- **2025**, [s1: Simple Test-Time Scaling](https://arxiv.org/abs/2501.19393), Muennighoff et al.. Budget forcing with wait tokens.

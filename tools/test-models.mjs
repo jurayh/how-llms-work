@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -64,4 +64,21 @@ assert.ok(hacked.proxyReward > leashed.proxyReward && hacked.trueQuality < pm.tr
 const flat = post({...base, rewards:[1,1,1,1]});
 assert.ok(flat.advantages.every(a=>a===0), 'no spread, no signal');
 
-console.log('model tests pass: attention-variant, inference-workload, post-training');
+const rea = extract('reasoning/index.html', 'reasoning');
+const rbase = {p:0.3,k:8,thinkTokens:4096,samples:8,msPerToken:8,kvKiBPerToken:128,baseAcc:0.45,gain:0.45,tau:1500,branch:4,depth:6,beam:8,threshold:0.6,goodMean:0.75,goodStd:0.15,badMean:0.45,badStd:0.2,baseRate:0.5};
+const rm = rea(rbase);
+assert.ok(Math.abs(rm.passAtK - (1-Math.pow(0.7,8))) < 1e-12);
+assert.ok(rm.vote < 0.1 && rm.passAtK > 0.94, 'verifier ceiling far above vote at p=0.3');
+const voteGood = rea({...rbase, p:0.6, k:9});
+assert.ok(Math.abs(voteGood.vote - 0.7334) < 1e-3, 'majority lifts p=0.6');
+assert.equal(rm.totalTokens, 32768);
+assert.ok(Math.abs(rm.latencySec - 32.768) < 1e-9);
+assert.ok(Math.abs(rm.kvGiB - 4) < 1e-9);
+assert.equal(rm.nodes, 5461);
+assert.equal(rm.beamCalls, 192);
+const strict = rea({...rbase, threshold:0.9});
+const loose = rea({...rbase, threshold:0.3});
+assert.ok(strict.precision > loose.precision && strict.recall < loose.recall, 'threshold tradeoff');
+assert.ok([rm,voteGood,strict,loose].every(m => [m.passAtK,m.vote,m.acc,m.precision,m.recall].every(Number.isFinite)));
+
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning');
