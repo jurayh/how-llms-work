@@ -650,7 +650,7 @@
   .bar .word{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.25}
   @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
 
-/* Agents chapter */
+/* <a href="../glossary/#agent">Agents</a> chapter */
 .site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
 @media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
 .agentloop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;margin:8px 0}
@@ -736,7 +736,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <p><a class="deeplink" href="../one-pagers/15-production.html">Open the Chapter 15 one-pager →</a> · <a class="deeplink" href="../notebooks/lab/#step-29">Simulate the loop in the lab →</a></p></header>
 
 <section class="card" id="eli5"><p class="kicker">ELI5 · plain words first</p><h2>A restaurant, not a recipe</h2><p class="lead">A recipe can be perfect once in your kitchen. A restaurant must serve every table, every night, fast, safely and at a price. It watches orders, complaints and waste, then changes the menu carefully, a few tables at a time.</p><div class="deep-explain"><div class="panel"><h4>Analogy</h4><p>Routing sends easy orders to a fast cook and hard orders to the chef. Caching reuses a dish already made. Guardrails are food-safety checks. Feedback is what diners actually ate, not only what they said.</p></div><div class="panel"><h4>Limit</h4><p>Software copies instantly and fails identically everywhere. A bad prompt, model or policy can harm every user at once, so staged release and rollback matter more than in a kitchen.</p></div></div>
-<p class="small"><b>Where we are:</b> RAG grounded answers in evidence. Production keeps grounded, agentic and plain chat systems alive under real traffic. <b>You need:</b> inference cost from Chapter 8, agents from Chapter 10, evaluation from Chapter 13.</p></section>
+<p class="small"><b>Where we are:</b> RAG grounded answers in evidence. Production keeps grounded, agentic and plain chat systems alive under real traffic. <b>You need:</b> inference cost from Chapter 8, agents from Chapter 10, <a href="../glossary/#construct-validity">evaluation</a> from Chapter 13.</p></section>
 
 <section class="chapter-map" id="map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 15 of 17</span></div><p class="chapter-map-intro">Release first, then serving economics, observation, feedback, learning and incidents. Each step feeds the next.</p><div class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Guided tour</b><span>Ship, route, observe, listen, learn, operate.</span></span><span class="route-arrow">→</span></a>
