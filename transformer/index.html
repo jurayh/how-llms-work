@@ -508,8 +508,8 @@
 
   /* Chapter 3 reading path: story, signposts, checkpoints, appendix groups */
   [id]{scroll-margin-top:142px} #notation{scroll-margin-top:142px}
-  .mini-toc{position:sticky;top:72px;z-index:55;display:flex;gap:6px;overflow-x:auto;padding:7px;margin:18px 0 8px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow-soft);scrollbar-width:none}
-  .mini-toc::-webkit-scrollbar{display:none}
+  .mini-toc{position:sticky;top:72px;z-index:55;display:flex;gap:6px;overflow-x:auto;padding:7px 34px 7px 7px;scroll-padding-right:34px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);margin:18px 0 8px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow-soft);scrollbar-width:thin}
+  .mini-toc::-webkit-scrollbar{height:4px}.mini-toc::after{content:"›";position:sticky;right:0;align-self:center;color:var(--coral);font-weight:900;padding:0 2px}
   .mini-toc a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:750;padding:7px 11px;border-radius:999px;white-space:nowrap}
   .mini-toc a:hover{background:var(--surface-muted);color:var(--text)}
   .mini-toc b{color:var(--coral);font-family:ui-monospace,Menlo,monospace;font-size:10px;margin-right:4px}
@@ -589,6 +589,7 @@
     </div>
   </header>
 
+<section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">Every token keeps a notebook. Attention lets tokens copy useful notes from earlier tokens. The MLP then thinks alone. Repeat many layers, then guess the next token.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> Group notes, then private thinking, repeated. <span style="color:var(--coral)">Limit: notes are vectors, not words, and copying is weighted blending.</span></p></section>
 <nav class="chapter-map" aria-label="In this chapter">
     <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 10</span></div>
     <p class="chapter-map-intro">Read top to bottom and each part earns the next. <b>Parts 1 to 2 are the whole chapter.</b> Parts 3 to 6 zoom into one block. Part 7 prices it. Part 8 is reference depth you can dip into. One running example throughout: the token <b>it</b> in “The animal didn’t cross the street because it was tired.”</p>
@@ -1342,7 +1343,6 @@
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
     <div class="deep-explain"><div class="panel"><h4>Cache trades memory for recomputation</h4><p>The KV cache stores past keys and values so decode only computes the new token. The saving is compute; the bill is memory that grows with layers, KV heads, context and batch.</p><p>At long context, serving becomes a memory allocation problem as much as a model problem.</p></div><div class="panel"><h4>Why GQA and MLA matter</h4><p>Query heads can stay numerous while KV heads shrink, because cache size follows KV storage, not query count. MLA goes further by caching a compressed latent.</p><p>Part 7 field marks put real numbers on that trade.</p></div></div>
     </section>
-  </div>
 
     <section class="deepsec">
       <p class="kicker">Appendix C2 · Positional encoding</p>
@@ -1392,16 +1392,15 @@
     </section>
 
 </details>
-<details class="appendix-group"><summary>D · History<span>How we got here, each step fixing a named problem.</span></summary>  <div class="deep" id="history">
-    <p class="kicker">History</p>
+<details class="appendix-group"><summary>D · History and reading<span>How we got here, each step fixing a named problem, then where to read next.</span></summary>  <div class="deep" id="history">
+    <p class="kicker">Appendix D1 · History</p>
     <h2>How we got the Transformer</h2>
     <p class="intro">Each step fixed a named problem with the previous design. That pattern is the whole chapter in miniature. For the longer arc, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
 <div class="card"><div class="shapes"><div class="row"><b>2014</b><div><code>Seq2seq + attention</code><span>Translation models squeeze a sentence into one vector, then decode. Bahdanau attention lets the decoder look back at every input word. The bottleneck cracks.</span></div></div><div class="row"><b>2017</b><div><code>Attention is all you need</code><span>Vaswani et al. drop recurrence entirely: attention plus the Chapter 1 parts, stacked. Training parallelises across the whole sequence, and GPUs take it from there.</span></div></div><div class="row"><b>2018</b><div><code>BERT and GPT split the family</code><span>BERT keeps the encoder and reads both ways. GPT keeps the decoder and predicts next tokens. Same block, opposite bets. Generation won.</span></div></div><div class="row"><b>2020</b><div><code>GPT-3 and scaling laws</code><span>175B parameters, trained to just predict text, starts doing tasks from examples in the prompt. Loss falls predictably with scale, so scale becomes a strategy.</span></div></div><div class="row"><b>2022</b><div><code>ChatGPT</code><span>Instruction tuning plus RLHF turns a text predictor into an assistant. The architecture barely changes; the training recipe does. Chapters 5 and 6 tell that story.</span></div></div><div class="row"><b>Now</b><div><code>The block, refined</code><span>Pre-norm, RoPE, SwiGLU, grouped-query attention, mixture of experts. The 2017 skeleton with better plumbing, which is what the blueprint toggle shows.</span></div></div></div></div>
   </div>
 
-</details>
   <section class="deep reading" id="further-reading">
-    <p class="kicker">Part 8 · Appendix D, continued · Further reading</p>
+    <p class="kicker">Appendix D2 · Further reading</p>
     <h2>Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
     <h3>Keep exploring</h3>
@@ -1434,6 +1433,7 @@
       <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">GQA: Training Generalized Multi-Query Transformer Models ↗</span><span class="paper-authors">Ainslie et al.</span><span class="paper-why">Grouped-query attention shrinks the KV cache while preserving most of multi-head quality.</span><span class="paper-read"><b>How to read it:</b> Read the quality-versus-speed trade-off and uptraining method.</span></span></a>
     </div>
   </section>
+</details>
 
   <nav class="chapter-pager" aria-label="Previous and next">
     <a href="../embeddings/"><small>Previous · Chapter 2</small><b>← Embeddings</b></a>
@@ -1684,17 +1684,17 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
       [220,330,132,30,"Add & Norm","","var(--amber)","add",3],
       [220,274,132,44,"Feed","Forward","var(--coral)","mlp",3],
       [220,232,132,30,"Add & Norm","","var(--amber)","add",3],
-      [220,188,132,30,"Linear","","var(--violet)","lmhead",4],
-      [220,146,132,30,"Softmax","","var(--teal)","softmax",4]
+      [220,170,132,28,"Linear","","var(--violet)","lmhead",4],
+      [220,128,132,28,"Softmax","","var(--teal)","softmax",4]
     ];
     var out = '<svg viewBox="0 0 380 700" role="img" aria-label="Full 2017 Transformer, encoder and decoder">';
     function arrow(x,y1,y2){ return '<path d="M'+x+','+y1+' L'+x+','+y2+'" stroke="var(--muted)" stroke-width="1.5"/><path d="M'+(x-4)+','+(y2+6)+' L'+x+','+y2+' L'+(x+4)+','+(y2+6)+'" fill="none" stroke="var(--muted)" stroke-width="1.5"/>'; }
     function bypass(x,y1,y2){ return '<path d="M'+x+','+y1+' L'+(x-16)+','+y1+' L'+(x-16)+','+y2+' L'+x+','+y2+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>'; }
     // stack outlines + Nx
     out += '<rect x="16" y="318" width="156" height="208" rx="14" fill="none" stroke="var(--border)" stroke-width="1.5"/>';
-    out += '<text x="8" y="428" class="side">N×</text>';
+    out += '<text x="14" y="428" text-anchor="middle" class="side">N×</text>';
     out += '<rect x="208" y="220" width="156" height="306" rx="14" fill="none" stroke="var(--border)" stroke-width="1.5"/>';
-    out += '<text x="368" y="380" class="side">N×</text>';
+    out += '<text x="366" y="380" text-anchor="middle" class="side">N×</text>';
     out += '<text x="94" y="306" text-anchor="middle" class="s" font-weight="700">ENCODER</text>';
     out += '<text x="286" y="208" text-anchor="middle" class="s" font-weight="700">DECODER</text>';
     // cross-attention bridge
@@ -1704,7 +1704,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     out += '<text x="188" y="336" text-anchor="middle" class="s">K, V</text>';
     // vertical flow arrows
     [[94,596,560],[94,560,526],[94,470,458],[94,428,416],[94,372,360],
-     [286,596,560],[286,560,526],[286,470,458],[286,428,416],[286,372,360],[286,330,318],[286,274,262],[286,232,218],[286,188,176],[286,146,118]
+     [286,596,560],[286,560,526],[286,470,458],[286,428,416],[286,372,360],[286,330,318],[286,274,262],[286,232,198],[286,170,156],[286,128,112]
     ].forEach(function (a) { out += arrow(a[0],a[1],a[2]); });
     // residual bypasses
     out += bypass(28,526,443) + bypass(28,416,345) + bypass(220,526,443) + bypass(220,416,345) + bypass(220,318,247);
@@ -1732,8 +1732,8 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     out += '<text x="94" y="656" text-anchor="middle" class="t" font-size="14">Inputs</text>';
     out += '<text x="286" y="656" text-anchor="middle" class="t" font-size="14">Outputs</text>';
     out += '<text x="286" y="674" text-anchor="middle" class="s">(shifted right)</text>';
-    out += '<text x="286" y="104" text-anchor="middle" class="t" font-size="14">Output</text>';
-    out += '<text x="286" y="88" text-anchor="middle" class="t" font-size="14">Probabilities</text>';
+    out += '<text x="286" y="96" text-anchor="middle" class="t" font-size="14">Output</text>';
+    out += '<text x="286" y="80" text-anchor="middle" class="t" font-size="14">Probabilities</text>';
     out += '</svg>';
     document.getElementById("blueprint").innerHTML = out;
     document.getElementById("fullguide").innerHTML =
@@ -1768,7 +1768,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     // repeated-block bracket
     var by1 = pos[bp.blockStart] - 7, by2 = pos[bp.blockEnd] + bp.items[bp.blockEnd].h + 7;
     out += '<path d="M312,'+by1+' L326,'+by1+' L326,'+by2+' L312,'+by2+'" fill="none" stroke="var(--violet)" stroke-width="2"/>';
-    out += '<text x="336" y="'+((by1+by2)/2)+'" class="side">× N</text>';
+    out += '<text x="352" y="'+((by1+by2)/2)+'" text-anchor="middle" class="side">× N</text>';
     bp.items.forEach(function (it, i) {
       var yy = pos[i], sel = S.part === it.id;
       if (i > 0) out += '<path d="M'+(x+w/2)+','+(yy-14)+' L'+(x+w/2)+','+yy+'" stroke="var(--muted)" stroke-width="1.5"/><path d="M'+(x+w/2-4)+','+(yy-5)+' L'+(x+w/2)+','+yy+' L'+(x+w/2+4)+','+(yy-5)+'" fill="none" stroke="var(--muted)" stroke-width="1.5"/>';

@@ -98,7 +98,7 @@ bias, failure museum and scale ladder.
 
 Printable one-page summaries live in [one-pagers/](one-pagers/): one per
 chapter (00 to 09 plus Core ML and Principles), an index, and a master sheet for the
-whole guide. Each chapter page links its own one-pager under the breadcrumb.
+whole guide. Each sheet opens with a visual spine diagram and four mini diagrams, designed to scan in 10 seconds, 1 minute, or 5 minutes. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Running it
 
