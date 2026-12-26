@@ -641,7 +641,7 @@
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/07-post-training.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Learning ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 07 · Post-training</span></div>
-    <h1>Pretraining teaches language. <em>Post-training teaches behaviour.</em></h1>
+    <h1>Pretraining teaches language. <em>Post-training teaches behavior.</em></h1>
     <p class="sub">A base model predicts text. It does not yet answer questions, refuse harm, show its work, or stop talking. Post-training is everything after pretraining that turns prediction into a product: imitate good answers, prefer better ones, and verify what can be checked.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Imitate</b></div>
@@ -650,6 +650,8 @@
     </div>
   </header>
 <section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">Pretraining teaches the model language. Post-training teaches it manners: copy good answers, prefer better answers, and practice where answers can be checked.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> School first, then job training. <span style="color:var(--coral)">Limit: preferred answers are not always true answers.</span></p></section>
+<section id="coherence" aria-label="Where we are" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Behavior</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Pretraining made a text continuer. Now shape it into an assistant.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Training loop, Core ML metrics, preference idea.</span></div></section>
+
 <section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Imitate, prefer, verify</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Copy demonstrations, learn preferences, then optimize checkable rewards.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Preference is not truth; verifiers only cover what can be checked.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">KL leash</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">RLHF pulls toward reward while a leash limits drift from the base model.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The leash is a divergence penalty, not a safety guarantee.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Exam with answer key</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">RLVR grades sampled answers against tests or exact answers.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Models can game the key; hidden tests and process checks matter.</span></div></div></section>
 
 
@@ -689,9 +691,9 @@
         <div class="fb coral"><b>RLVR</b><span>Verify what can be checked: tests pass, answer matches.</span></div><span class="arr">→</span>
         <div class="fb"><b>Eval, ship, monitor</b><span>Measure, watch failures, feed data back.</span></div>
       </div>
-      <p class="small" style="margin-top:12px">Real pipelines interleave and repeat these stages, with data mixtures at each one. The order is the logic: first show, then rank, then verify. Capability mostly comes from pretraining. Behaviour, style, refusal boundaries and reasoning effort are set here, which is why post-training data is guarded like a trade secret.</p>
+      <p class="small" style="margin-top:12px">Real pipelines interleave and repeat these stages, with data mixtures at each one. The order is the logic: first show, then rank, then verify. Capability mostly comes from pretraining. Behavior, style, refusal boundaries and reasoning effort are set here, which is why post-training data is guarded like a trade secret.</p>
     </div>
-    <div class="takeaway">Post-training is <b>behavioural engineering on a fixed knowledge base</b>. It can unlock, steer and suppress. It rarely teaches deep new facts.</div>
+    <div class="takeaway">Post-training is <b>behavioral engineering on a fixed knowledge base</b>. It can unlock, steer and suppress. It rarely teaches deep new facts.</div>
   </section>
 
   <section class="panel" data-panel="1">
@@ -732,7 +734,7 @@
     <div class="card">
       <div class="rldots" aria-hidden="true"><span>RL loop:</span><i></i><i style="animation-delay:.4s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1.2s"></i><span>sample → score → advantage → update → repeat</span></div>
       <div class="formula">objective ≈ reward(answer) − β · KL(policy ‖ reference)</div>
-      <p class="small"><b>β (beta)</b> is the leash strength. Small β lets the policy wander far for reward, and reward hacking follows: longer, flatteringly agreeable, format-gaming answers that score well and help less. Large β keeps the model near SFT behaviour and leaves reward on the table. The lab lets you move β and watch proxy reward and true quality divorce. PPO adds a value model and clipped updates for stability, at the cost of holding policy, reference, reward and value models at once.</p>
+      <p class="small"><b>β (beta)</b> is the leash strength. Small β lets the policy wander far for reward, and reward hacking follows: longer, flatteringly agreeable, format-gaming answers that score well and help less. Large β keeps the model near SFT behavior and leaves reward on the table. The lab lets you move β and watch proxy reward and true quality divorce. PPO adds a value model and clipped updates for stability, at the cost of holding policy, reference, reward and value models at once.</p>
     </div>
     <div class="takeaway">RLHF trades <b>drift for score</b>. The KL term is not decoration; it is the admission that the reward model is a proxy.</div>
   </section>
@@ -863,12 +865,12 @@
     <div class="card"><div class="shapes">
       <div class="row"><b>SFT data</b><div><code>10k to 1M demonstrations</code><span>Quality dominates. LIMA showed 1,000 curated examples can align style surprisingly far. Production mixes run far larger, with synthetic data doing heavy lifting.</span></div></div>
       <div class="row"><b>Preference pairs</b><div><code>10k to 500k pairs</code><span>InstructGPT used tens of thousands. Annotator agreement, often 70 to 80 percent, caps signal cleanliness before scale helps.</span></div></div>
-      <div class="row"><b>KL budget</b><div><code>single-digit to tens of nats total</code><span>Drift from reference is measured in nats, Chapter 0 units. Small KL, small behaviour change. Large KL, hacking territory. Beta prices the exchange.</span></div></div>
+      <div class="row"><b>KL budget</b><div><code>single-digit to tens of nats total</code><span>Drift from reference is measured in nats, Chapter 0 units. Small KL, small behavior change. Large KL, hacking territory. Beta prices the exchange.</span></div></div>
       <div class="row"><b>DPO beta</b><div><code>about 0.1 typical</code><span>Lower beta allows larger log-ratio margins. The margin calculator shows why loss saturates and displacement creeps in.</span></div></div>
       <div class="row"><b>GRPO group</b><div><code>G = 8 to 64 samples per prompt</code><span>Rollout generation dominates RLVR compute. Inference, Chapter 8, is the training bottleneck here.</span></div></div>
       <div class="row"><b>LoRA share</b><div><code>well under 1 percent of P</code><span>Rank 16 on attention and MLP matrices of an 8B shape is tens of millions of parameters. Adapter files are megabytes, base model gigabytes.</span></div></div>
     </div></div>
-    <div class="takeaway">Post-training budgets are <b>data and rollout budgets</b>. Pretraining bought capability with FLOPs; this stage buys behaviour with judgement.</div>
+    <div class="takeaway">Post-training budgets are <b>data and rollout budgets</b>. Pretraining bought capability with FLOPs; this stage buys behavior with judgement.</div>
   </section>
 
   <section class="deep" id="deep">
@@ -932,13 +934,14 @@
       <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Direct Preference Optimization ↗</span><span class="paper-authors">Rafailov et al.</span><span class="paper-why">Preference learning as classification. Deleted the reward model and sampling loop from RLHF.</span><span class="paper-read"><b>How to read it:</b> The derivation that the policy implies a reward.</span></span></a>
       <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Let's Verify Step by Step ↗</span><span class="paper-authors">Lightman et al., OpenAI</span><span class="paper-why">Process rewards beat outcome rewards for math reasoning supervision.</span><span class="paper-read"><b>How to read it:</b> Process versus outcome comparison.</span></span></a>
       <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning ↗</span><span class="paper-authors">Shao et al., DeepSeek</span><span class="paper-why">Introduces GRPO: group-relative advantages, no value model.</span><span class="paper-read"><b>How to read it:</b> GRPO versus PPO section.</span></span></a>
-      <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener"><span class="paper-year">2025</span><span><span class="paper-title">DeepSeek-R1: Incentivizing Reasoning Capability via RL ↗</span><span class="paper-authors">DeepSeek</span><span class="paper-why">Large-scale RLVR produces long reasoning behaviour, then SFT and preference stages polish it.</span><span class="paper-read"><b>How to read it:</b> Training pipeline and the aha moment discussion, critically.</span></span></a>
+      <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener"><span class="paper-year">2025</span><span><span class="paper-title">DeepSeek-R1: Incentivizing Reasoning Capability via RL ↗</span><span class="paper-authors">DeepSeek</span><span class="paper-why">Large-scale RLVR produces long reasoning behavior, then SFT and preference stages polish it.</span><span class="paper-read"><b>How to read it:</b> Training pipeline and the aha moment discussion, critically.</span></span></a>
       <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">LoRA: Low-Rank Adaptation ↗</span><span class="paper-authors">Hu et al.</span><span class="paper-why">Train thin low-rank updates, freeze the base. Adapters became the default fine-tuning unit.</span><span class="paper-read"><b>How to read it:</b> Rank ablation and merge-at-inference argument.</span></span></a>
       <a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">QLoRA: Efficient Finetuning of Quantized LLMs ↗</span><span class="paper-authors">Dettmers et al.</span><span class="paper-why">4-bit frozen base plus LoRA adapters: 65B fine-tuning on one GPU.</span><span class="paper-read"><b>How to read it:</b> NF4 and double quantization sections.</span></span></a>
     </div>
   </section>
 
-  <nav class="chapter-pager" aria-label="Chapter navigation">
+  <section id="recap" aria-label="Chapter recap" style="margin:26px 0 8px;border:2px solid var(--ink);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker">Recap · what unlocked</p><p style="font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:6px 0">SFT, preference methods, RLHF, DPO and verifiable rewards.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Next question:</b> How do we serve this model fast enough to use?</p></section>
+<nav class="chapter-pager" aria-label="Chapter navigation">
     <a href="../multimodal/"><small>Previous · Chapter 6</small><b>← Multimodal</b></a>
     <a class="pager-next" href="../inference/"><small>Next · Chapter 8</small><b>Inference →</b><span class="bridge">The model is tuned. Next, serving it fast enough to use.</span></a>
   </nav>
@@ -976,9 +979,9 @@
       loraParams:loraParams,loraShare:loraParams/(input.paramsB*1e9)};
   }
   /* /MODEL:post-training */
-  var TOURFOCUS=[["Base","Behaviour"],["Mask","Format"],["Chosen","Rejected"],["Reward","KL leash"],["Margin","Log-ratio"],["Group","Verifier"]];
+  var TOURFOCUS=[["Base","Behavior"],["Mask","Format"],["Chosen","Rejected"],["Reward","KL leash"],["Margin","Log-ratio"],["Group","Verifier"]];
   var TOURCAPTIONS=[
-    "Step 1. Pretraining teaches language. Post-training teaches behaviour: imitate, prefer, verify.",
+    "Step 1. Pretraining teaches language. Post-training teaches behavior: imitate, prefer, verify.",
     "Step 2. SFT imitates demonstrations and grades only completion tokens. Prompt tokens are masked.",
     "Step 3. Preference pairs train a reward model: compressed taste that generalizes, and can be wrong.",
     "Step 4. RLHF optimizes reward with a KL leash to the reference. Beta prices drift against score.",
@@ -997,7 +1000,7 @@
     [2022,"Constitutional AI","Anthropic replaces much human harmlessness labelling with principles and AI feedback. Feedback starts to scale."],
     [2023,"DPO deletes the reward model","Direct preference optimization shows the KL-regularized optimum in closed form. Preference tuning becomes a classification loss anyone can run."],
     [2024,"GRPO and verifiable rewards","DeepSeekMath introduces group-relative advantages. Math and code RL scale without value models, powered by verifiers."],
-    [2025,"DeepSeek-R1 and reasoning RL","Large-scale RLVR grows long reasoning chains, then SFT and preference stages polish behaviour. Open weights make the recipe inspectable."]
+    [2025,"DeepSeek-R1 and reasoning RL","Large-scale RLVR grows long reasoning chains, then SFT and preference stages polish behavior. Open weights make the recipe inspectable."]
   ];
   var BETAS=[0.01,0.03,0.1,0.3,1,3];
   var LOGR=[-4,-2,-1,0,1,2,4];
@@ -1015,7 +1018,7 @@
     document.getElementById("prevbtn").disabled=S.step===0;
     document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
     var readouts=["Imitate · Prefer · Verify","completion tokens only","chosen beats rejected","beta = "+BETAS[S.klbetaix],"margin = "+modelNow().margin.toFixed(1),"group mean = "+modelNow().groupMean.toFixed(2)];
-    var states=["behaviour stage","masked loss","reward model","KL leash","offline pairs","verifier scores"];
+    var states=["behavior stage","masked loss","reward model","KL leash","offline pairs","verifier scores"];
     setTele("focuslabels",TOURFOCUS[S.step].join(" · "));setTele("telereadout",readouts[S.step]);setTele("telestate",states[S.step]);
     var cap=document.getElementById("tourcaption");cap.textContent=TOURCAPTIONS[S.step];cap.classList.toggle("on",!!S.captions);
     var cb=document.getElementById("captionbtn");cb.classList.toggle("on",!!S.captions);cb.setAttribute("aria-pressed",S.captions?"true":"false");
@@ -1023,7 +1026,7 @@
     segOn("sftseg","val",S.sft);
     document.getElementById("sftview").innerHTML = S.sft==="chat"
       ? '<div class="tokchips"><span class="special">&lt;system&gt;</span><span class="mask">You are helpful</span><span class="special">&lt;user&gt;</span><span class="mask">Explain KV cache</span><span class="special">&lt;assistant&gt;</span><span class="train">Keys and values</span><span class="train">stored per layer</span><span class="train">so decode</span><span class="train">never recomputes</span><span class="special">&lt;end&gt;</span></div><p class="small">Grey struck-through tokens are masked: seen as context, not graded. Teal completion tokens carry the loss. The end token is trained, so the model learns to stop.</p>'
-      : '<div class="tokchips"><span class="train">Question:</span><span class="train">Explain KV cache</span><span class="train">Answer:</span><span class="train">Keys and values stored</span><span class="train">Question:</span><span class="train">Next question follows</span></div><p class="small">Raw text training grades everything, including the next question. That is pretraining behaviour. Masking and format are what turn completion into answering.</p>';
+      : '<div class="tokchips"><span class="train">Question:</span><span class="train">Explain KV cache</span><span class="train">Answer:</span><span class="train">Keys and values stored</span><span class="train">Question:</span><span class="train">Next question follows</span></div><p class="small">Raw text training grades everything, including the next question. That is pretraining behavior. Masking and format are what turn completion into answering.</p>';
     // KL lab
     setSlider("klbeta",S.klbetaix);setSlider("dpoch",S.dpochix);setSlider("dporej",S.dporejix);setSlider("passk",S.passkix);setSlider("lorar",S.lorarix);setSlider("loram",S.loramix);setSlider("sftshare",S.sftshareix||0);
     var m=modelNow();
@@ -1031,7 +1034,7 @@
     document.getElementById("klbars").innerHTML=bar("Proxy reward",m.proxyReward*100,"",m.proxyReward.toFixed(2))+bar("True quality",Math.max(0,m.trueQuality)*100,"coral",m.trueQuality.toFixed(2));
     document.getElementById("klstats").innerHTML=statHTML([[m.kl.toFixed(1)+" nats","drift from reference, KL"],[m.proxyReward.toFixed(2),"proxy reward, hand-set curve"],[m.trueQuality.toFixed(2),"true quality, hand-set curve"],["β = "+BETAS[S.klbetaix],"leash strength"]]);
     document.getElementById("klnote").textContent = BETAS[S.klbetaix]<=0.03 ? "What to notice: leash nearly off. Proxy reward is maxed and true quality has collapsed into hacking. This is Goodhart with a gradient."
-      : BETAS[S.klbetaix]>=1 ? "What to notice: leash tight. Behaviour barely moves from SFT, safe and unambitious. Reward left on the table."
+      : BETAS[S.klbetaix]>=1 ? "What to notice: leash tight. Behavior barely moves from SFT, safe and unambitious. Reward left on the table."
       : "What to notice: the useful middle. Real pipelines tune beta, or a KL budget, against held-out human evaluation, not proxy reward.";
     document.getElementById("dpochlabel").textContent=LOGR[S.dpochix].toFixed(1);
     document.getElementById("dporejlabel").textContent=LOGR[S.dporejix].toFixed(1);
