@@ -546,6 +546,18 @@
   .flowboxes .arr{align-self:center;color:var(--muted);font-weight:900;flex:0 0 auto}
   @media(max-width:760px){.path-grid{grid-template-columns:1fr 1fr}}
   @media(max-width:640px){[id]{scroll-margin-top:198px}#notation{scroll-margin-top:198px}.mini-toc{top:102px;margin-left:-4px;margin-right:-4px}.story,.overall-diagram{padding:19px}.path-grid{grid-template-columns:1fr}.flowboxes .fb{flex-basis:100%}.flowboxes .arr{display:none}.appendix-group{padding:4px 15px 16px}}
+
+  .dataflow{margin:22px 0 6px;border:1px solid var(--border);border-radius:18px;padding:18px;background:var(--surface-muted)}
+  .dataflow-track{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
+  .dataflow-stage{border:1.5px solid var(--border);background:var(--surface);border-radius:12px;padding:10px 6px;text-align:center;min-width:0;transition:border-color .25s,transform .25s,opacity .25s;opacity:.62}
+  .dataflow-stage b{display:block;font-size:12.5px;line-height:1.3}.dataflow-stage span{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+  .dataflow-stage.on{opacity:1;border-color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--coral);transform:translateY(-3px)}
+  .dataflow-token{font-family:Georgia,serif;font-size:20px;text-align:center;min-height:34px}
+  .dataflow-token b{color:var(--coral)}
+  .dataflow-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .dataflow-controls input{flex:1 1 160px}
+  @media(max-width:640px){.dataflow-track{grid-template-columns:repeat(2,1fr)}.dataflow-stage:last-child{grid-column:1/-1}}
+  @media(prefers-reduced-motion:reduce){.dataflow-stage{transition:none}}
 </style>
 
 <body>
@@ -569,7 +581,7 @@
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 03 · The Transformer</span></div>
     <h1>How a Transformer <em>thinks.</em></h1>
-    <p class="sub">One idea, repeated many times: tokens communicate, then compute, then repeat. This chapter builds that idea gradually, one problem at a time. Start with the 60-second story and the overall diagram. Everything after only zooms in.</p>
+    <p class="sub">Spine question: how does information move, change and accumulate until the last token can predict the next? Tokens communicate, compute, and accumulate edits in a residual stream, repeated many times. This chapter builds that idea gradually, one problem at a time. Start with the 60-second story and the overall diagram. Everything after only zooms in.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Communicate</b></div>
       <div class="m2"><small>II</small><b>Compute</b></div>
@@ -594,7 +606,7 @@
 <section class="story" id="story">
     <p class="kicker">Part 1 · The story in 60 seconds</p>
     <h2>Tokens take notes, compare notes, revise</h2>
-    <p class="lead">A Transformer predicts the next token. To do that well, each token needs context: <b>it</b> only makes sense once it has found <b>animal</b>. So the model gives every token a list of numbers, its note, then repeats two moves. First tokens <b>communicate</b>: each one gathers useful information from earlier tokens. Then each token <b>computes alone</b>: it turns what it gathered into new features. Repeat dozens of times and the final note scores every possible next token.</p>
+    <p class="lead"><b>How does information move, change and accumulate until the last token can predict the next?</b> A Transformer predicts the next token. To do that well, each token needs context: <b>it</b> only makes sense once it has found <b>animal</b>. So the model gives every token a list of numbers, its note, then repeats two moves. First tokens <b>communicate</b>: each one gathers useful information from earlier tokens. Then each token <b>computes alone</b>: it turns what it gathered into new features. Repeat dozens of times and the final note scores every possible next token.</p>
     <div class="flow">
       <div class="box"><b>Tokens</b><span>“The animal … because it”</span></div><div class="arrow">→</div>
       <div class="box"><b style="color:var(--teal)">Communicate</b><span>attention: “it” gathers “animal”</span></div><div class="arrow">→</div>
@@ -630,10 +642,32 @@
       <a href="#stack-output"><b>LM head</b><span>project d numbers to a score for every vocabulary token</span></a><div class="down">↓</div>
       <a href="#stack-output"><b>Softmax, then choose</b><span>probabilities over the next token. Append it and repeat</span></a>
     </div>
-    <p class="small">The 2017 original had two stacks: an encoder that reads the input both ways, and a decoder with cross-attention into the encoder. Modern chat LLMs keep only the decoder stack above. The tour, Step 5, has the tappable blueprint and the full 2017 figure. Appendix B1 compares the three families.</p>
+<div class="dataflow" id="dataflow">
+      <h3 style="font-family:Georgia,serif;margin:0 0 4px">Watch one token move through the machine</h3>
+      <p class="small">Follow <b>it</b>. Press play, step, or scrub. The highlighted piece is active; the readout says what its note contains and what shape it has. Hand-set illustration, shapes use d = 4,096, L = 32.</p>
+      <div class="dataflow-token" id="dataflow-token" aria-live="polite"></div>
+      <div class="dataflow-track" id="dataflow-track"></div>
+      <div class="dataflow-controls">
+        <button class="btn primary" id="dataflow-play" aria-pressed="false">Play</button>
+        <button class="btn" id="dataflow-step">Step →</button>
+        <input type="range" id="dataflow-scrub" min="0" max="6" step="1" value="0" aria-label="Scrub data flow stage">
+      </div>
+      <p class="small" id="dataflow-readout" aria-live="polite"></p>
+    </div>
+        <p class="small">The 2017 original had two stacks: an encoder that reads the input both ways, and a decoder with cross-attention into the encoder. Modern chat LLMs keep only the decoder stack above. The tour, Step 5, has the tappable blueprint and the full 2017 figure. Appendix B1 compares the three families.</p>
   </section>
 
-  <nav class="mini-toc" aria-label="Chapter 3 parts">
+<section class="story" id="lenses">
+    <p class="kicker">Choose your lens</p><h2>Same mechanism, six translations</h2>
+    <p class="lead">No single metaphor is the machine. Pick the lens that clicks, then notice where it stops being true.</p>
+    <div class="seg teal" id="lensseg" role="tablist" aria-label="Intuition lenses">
+      <button data-lens="notebook" class="on">Notebook</button><button data-lens="routing">Routing / writing</button><button data-lens="lookup">Soft lookup</button><button data-lens="commute">Communicate / compute</button><button data-lens="shapes">Tensor shapes</button><button data-lens="circuit">Algorithm / circuit</button>
+    </div>
+    <div class="partdetail" id="lenspanel" aria-live="polite"></div>
+    <p class="small"><b>Metaphor limits, stated:</b> notes are vectors, not words. Looking is weighted addition, not eyes. Memory lookup blends many entries, not one retrieved fact. Circuits are learned and distributed, not hand-written code. Use metaphors to predict, then check against the mechanism.</p>
+  </section>
+
+    <nav class="mini-toc" aria-label="Chapter 3 parts">
     <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
   </nav>
 <section class="part-signpost" id="tour-part">
@@ -863,6 +897,17 @@
       <h3>Ask, advertise, deliver</h3>
       <p class="lead">Every token plays three roles at once. Its <b>query</b> is a question: what am I looking for? Its <b>key</b> is an advertised label: here is what I contain, match against me. Its <b>value</b> is the content payload delivered if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
       <div class="card">
+        <h3 style="font-family:Georgia,serif">Earn attention by failures</h3>
+        <div class="flow">
+          <div class="box"><b>Average everyone</b><span>context, but “it” gets the whole sentence equally. Too blunt.</span></div><div class="arrow">→</div>
+          <div class="box"><b>Selective match</b><span>Q·K scores relevance. “Animal” wins for “it”.</span></div><div class="arrow">→</div>
+          <div class="box"><b>Mask future</b><span>no peeking at “tired” during training.</span></div><div class="arrow">→</div>
+          <div class="box"><b>Add position</b><span>order and distance enter Q/K.</span></div><div class="arrow">→</div>
+          <div class="box"><b>Many heads</b><span>meaning, grammar, copying in parallel.</span></div>
+        </div>
+        <p class="small">That chain is the design logic: averaging is the seed, Q/K/V makes it selective, mask makes it honest, position makes it ordered, heads make it plural. MLP and residual/norm, Part 5, make the stack computable and trainable.</p>
+      </div>
+      <div class="card">
         <div class="flowboxes">
           <div class="fb coral"><b>Query Q: the question</b><span>From the asking token. “I am a pronoun, find my noun.”</span></div><span class="arr">·</span>
           <div class="fb teal"><b>Key K: the advertisement</b><span>From each candidate token. “I am a recent singular noun.”</span></div><span class="arr">→</span>
@@ -875,6 +920,14 @@
           <div class="fb"><b>Multi-head</b><span>h heads ask different questions in parallel subspaces: grammar, meaning, position, copying. Outputs concatenate, W<sub>O</sub> mixes.</span></div>
           <div class="fb"><b>Causal mask</b><span>Future keys get −∞ before softmax, weight exactly zero. Training stays honest, cache stays exact.</span></div>
           <div class="fb"><b>Position</b><span>Attention alone is order-blind. RoPE rotates Q and K by position so scores depend on relative gap.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-family:Georgia,serif">Routing versus writing: QK decides where, OV decides what</h3>
+        <div class="flowboxes">
+          <div class="fb teal"><b>QK circuit: routing</b><span>Query-key matching decides which positions send information, and how much. Attention pattern lives here.</span></div>
+          <div class="fb coral"><b>OV circuit: writing</b><span>Value and output projection decide what vector gets written into the asker’s residual stream.</span></div>
+          <div class="fb violet"><b>Why split it?</b><span>A head can route to “animal” for one reason and write “subject, animate, singular” for another. Where and what are separate learned choices.</span></div>
         </div>
       </div>
       <div class="card">
@@ -957,7 +1010,7 @@
 <div class="deep-explain">
     <div class="panel"><h4>Residual: add the edit</h4><p><b>Problem:</b> deep stacks lose signal. <b>Idea:</b> output = input + update. If the update is near zero, the note passes through unchanged, so a new layer can start harmless and learn a small correction. The identity path also carries gradients back through dozens of layers.</p></div>
     <div class="panel"><h4>Norm: reset the volume</h4><p><b>Problem:</b> note sizes drift across layers until training destabilizes. <b>Idea:</b> RMSNorm divides each note by its root-mean-square size. Direction, the pattern of features, stays. Overall volume returns to a standard level, then a learned gain per feature rescales. Modern models norm <b>before</b> each sub-layer, pre-norm, with a final norm before the LM head.</p></div>
-    <div class="panel wide"><h4>Where “it” is now</h4><p>Attention added “animal” into the note for “it”. The MLP, seeing that enriched note alone, can now fire features like “subject of clause” and “tiredness is about to be predicated”. No other token is consulted in this half of the block. That split, communicate then compute, is the whole rhythm.</p></div>
+    <div class="panel wide"><h4>Where “it” is now</h4><p>Attention added “animal” into the note for “it”. The MLP, seeing that enriched note alone, can now fire features like “subject of clause” and “tiredness is about to be predicated”. No other token is consulted in this half of the block. That split, communicate then compute, is the whole rhythm.</p><p><b>Pattern-response lens, with caveat:</b> Geva and colleagues read MLP layers as key-value memories: input patterns trigger stored responses, which is why factual recall often localizes there. Useful lens, not a literal database. Responses are distributed, context-dependent, and edited by every surrounding layer.</p></div>
   </div>
 <details class="checkpoint"><summary>Checkpoint, predict first: if the MLP were removed, what would still work and what would break?</summary><p>Tokens could still gather context, so copying and reference could partly work. But per-token feature computation and most stored knowledge would vanish. Predictions would get shallow fast. Part 6 breaks it live.</p></details>
 <section class="part-signpost" id="stack-output">
@@ -968,7 +1021,7 @@
       <div><small>Mechanism</small><span>Final norm, LM head projects to vocabulary scores, softmax, sample.</span></div>
       <div><small>Why / where it fits</small><span>Depth is rounds of revision. The lab below is evidence, not assertion.</span></div>
     </div>
-    <p class="bridge-line"><b>Recap so far:</b> story, tour, one block, attention, MLP. Now watch the guess sharpen, break parts, and see copying emerge.</p>
+    <p class="bridge-line"><b>Logits</b>, defined: raw vocabulary scores before softmax turns them into probabilities. <b>Recap so far:</b> story, tour, one block, attention, MLP. Now watch the guess sharpen, break parts, and see copying emerge.</p>
   </section>
   <div class="deep" id="lab">
     <p class="kicker">Part 6 · Intuition lab</p>
@@ -1186,23 +1239,7 @@
     <p class="kicker">Part 8 · Appendix, grouped</p>
     <h2>Reference depth, in four shelves</h2>
     <p class="intro">Nothing here is required for the story. Dip in by question: <b>A</b> how tensors and GPUs work, <b>B</b> architecture families, <b>C</b> cache and position, <b>D</b> history and reading. Groups collapse so the chapter ends cleanly. Old anchors still land, and a linked group opens itself.</p>
-    <div class="card" style="margin-top:18px">
-      <h3>Notation used below</h3>
-      <div class="shapes">
-        <div class="row"><b>B</b><div><code>batch</code><span>sequences processed in parallel</span></div></div>
-        <div class="row"><b>T</b><div><code>sequence length</code><span>tokens in the context so far</span></div></div>
-        <div class="row"><b>d</b><div><code>d_model</code><span>numbers per token vector, the length of each token’s vector at every layer</span></div></div>
-        <div class="row"><b>h · d_head</b><div><code>heads · head width</code><span>usually h × d_head = d</span></div></div>
-        <div class="row"><b>d_ff</b><div><code>MLP hidden width</code><span>often ≈ 4d, or ≈ 8d/3 when gated</span></div></div>
-        <div class="row"><b>L</b><div><code>layers</code><span>stacked blocks; Llama 8B L = 32</span></div></div>
-        <div class="row"><b>h_kv</b><div><code>KV heads</code><span>stored key/value heads; Llama 8B h_kv = 8 vs h = 32</span></div></div>
-        <div class="row"><b>V</b><div><code>vocabulary size</code><span>how many tokens the model can output; Llama 8B V = 128,256</span></div></div>
-        <div class="row"><b>P / N</b><div><code>parameters</code><span>total learned numbers; scaling laws write N, serving math writes P</span></div></div>
-        <div class="row"><b>D</b><div><code>training tokens</code><span>tokens seen in training; cost about 6 · P · D FLOPs</span></div></div>
-      </div>
-      <p class="hint">Full card with typical values and complexity reading: <a href="#notation" style="color:var(--coral);font-weight:700">notation before Numbers</a>. Define once, use everywhere.</p>
-    </div>
-
+<p class="small">Notation is defined once in <a href="#notation" style="color:var(--coral);font-weight:700">Part 7</a>. Appendix formulas reuse B, T, d, L, h, h<sub>kv</sub>, V, P and D with those meanings.</p>
 <details class="appendix-group" open><summary>A · Tensors and compute<span>Shapes, matrix multiplies, why GPUs love this architecture.</span></summary>    <section class="deepsec">
       <p class="kicker">Appendix A1 · Tensors</p>
       <h3>Everything is a tensor, and shapes are the contract</h3>
@@ -2444,6 +2481,60 @@ document.getElementById("fieldctxslider").addEventListener("input", function (e)
     if(d && !d.open){ d.open=true; setTimeout(function(){ el.scrollIntoView(); },30); }
   }
   window.addEventListener("hashchange",openForHash); openForHash();
+  var LENSES={
+    notebook:"<b>Notebook / residual stream.</b> Each token carries a note. Attention and MLP only add edits. Depth accumulates a richer note. Limit: the note is a vector in superposition, many features sharing dimensions, not readable handwriting.",
+    routing:"<b>Routing / writing.</b> QK matching routes information from earlier positions. OV writes a chosen vector into the residual stream. Limit: routing is soft and parallel, not a switch sending one packet.",
+    lookup:"<b>Weighted average / soft memory lookup.</b> Keys are addresses, values are contents, softmax blends contents by match. Limit: no single memory is retrieved; the output is a weighted sum, then projected.",
+    commute:"<b>Communicate / compute / accumulate.</b> Attention moves information between tokens. MLP transforms each token alone. Residual adds accumulate both. Limit: real heads and MLPs blur the split; some computation happens inside attention projections too.",
+    shapes:"<b>Matrix / tensor shapes.</b> Notes are [B,T,d]. Attention makes [B,h,T,T] weights. MLP widens d to about 4d and back. Shapes predict cost and bugs. Limit: shapes say size, not meaning.",
+    circuit:"<b>Algorithm / circuit.</b> Heads compose into circuits: previous-token heads plus induction heads copy patterns from context. Limit: circuits are learned, overlapping and polysemantic, not clean subroutines with named variables."
+  };
+  var lensPanel=document.getElementById("lenspanel");
+  function setLens(k){ if(!lensPanel)return; lensPanel.innerHTML=LENSES[k]||LENSES.notebook;
+    document.querySelectorAll("#lensseg button").forEach(function(b){b.classList.toggle("on",b.dataset.lens===k);}); }
+  document.querySelectorAll("#lensseg button").forEach(function(b){b.addEventListener("click",function(){setLens(b.dataset.lens);});});
+  setLens("notebook");
+  var FLOW=[
+    ["Tokens","ids","“it” is token 8. Shape: [T] ids.","Token ids enter. No meaning yet, only dictionary indices."],
+    ["Embedding","+ position","Note: pronoun, position 8. Shape: [T, d].","Embedding lookup plus position gives every token a vector of d numbers."],
+    ["Attention","gather","“it” gathers “animal”. Weights sum to 1.","QK routes: “it” matches “animal” strongly. OV writes animate-subject features into its note."],
+    ["Residual add","accumulate","Note += attention update. Shape stays [T, d].","The old note is preserved. Context is added, not substituted."],
+    ["MLP","compute alone","Features: subject, verb coming. d → about 4d → d.","Per-token compute turns gathered context into new features and recalled patterns."],
+    ["Stack × L","repeat","32 rounds of communicate, compute, accumulate.","Each block refines the residual stream a little. Depth is iteration."],
+    ["Logits","score vocab","“was” high, “is” lower. Shape: [V] scores.","Final norm plus LM head scores every vocabulary token. Softmax, choose, append, repeat."]
+  ];
+  var flowIx=0, flowTimer=null;
+  var flowTrack=document.getElementById("dataflow-track");
+  function renderFlow(){
+    if(!flowTrack)return;
+    flowTrack.innerHTML=FLOW.map(function(st,i){return '<div class="dataflow-stage'+(i===flowIx?" on":"")+'"><b>'+st[0]+'</b><span>'+st[1]+'</span></div>';}).join("");
+    document.getElementById("dataflow-token").innerHTML="Token <b>it</b> · stage "+(flowIx+1)+" of "+FLOW.length+": "+FLOW[flowIx][0];
+    document.getElementById("dataflow-readout").innerHTML="<b>"+FLOW[flowIx][2]+"</b> "+FLOW[flowIx][3];
+    var scrub=document.getElementById("dataflow-scrub"); if(+scrub.value!==flowIx)scrub.value=flowIx;
+  }
+  function stopFlow(){ if(flowTimer){clearInterval(flowTimer);flowTimer=null;}
+    var b=document.getElementById("dataflow-play"); if(b){b.textContent="Play";b.setAttribute("aria-pressed","false");} }
+  var playBtn=document.getElementById("dataflow-play");
+  if(playBtn)playBtn.addEventListener("click",function(){
+    if(flowTimer){stopFlow();return;}
+    var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced){flowIx=(flowIx+1)%FLOW.length;renderFlow();return;}
+    playBtn.textContent="Pause";playBtn.setAttribute("aria-pressed","true");
+    flowTimer=setInterval(function(){flowIx=(flowIx+1)%FLOW.length;renderFlow();if(flowIx===FLOW.length-1)stopFlow();},1400);
+  });
+  var stepBtn=document.getElementById("dataflow-step");
+  if(stepBtn)stepBtn.addEventListener("click",function(){stopFlow();flowIx=(flowIx+1)%FLOW.length;renderFlow();});
+  var scrubEl=document.getElementById("dataflow-scrub");
+  if(scrubEl)scrubEl.addEventListener("input",function(e){stopFlow();flowIx=+e.target.value;renderFlow();});
+  renderFlow();
+
+  if("IntersectionObserver" in window){
+    var tocLinks={}; document.querySelectorAll(".mini-toc a").forEach(function(a){tocLinks[a.getAttribute("href").slice(1)]=a;});
+    var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;
+      Object.keys(tocLinks).forEach(function(k){tocLinks[k].style.background="";tocLinks[k].style.color="";});
+      var a=tocLinks[e.target.id]; if(a){a.style.background="var(--surface-muted)";a.style.color="var(--text)";}});},{rootMargin:"-30% 0px -60% 0px"});
+    ["story","overall-diagram","tour","one-block","attention-intuition","mlp-residual-norm","stack-output","numbers","deep"].forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el);});
+  }
 })();
 </script>
 </body>
