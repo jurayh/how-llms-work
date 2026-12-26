@@ -799,7 +799,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <p class="small"><b>Assumptions:</b> 2,000 tokens per document, 1,024 embedding dimensions, 2 bytes per dimension, 25 percent index overhead, 500 output tokens, input price $2 per million tokens, output $8 per million, rerank $0.002 per query.</p>
 <div class="btnrow"><button class="btn" data-predict="fits">Predict: fits 8k</button><button class="btn" data-predict="over">Predict: over 8k</button></div>
 <p id="predictOut" class="small" aria-live="polite">Prediction hidden until you choose.</p>
-<div id="labResults" style="visibility:hidden"><div class="bars"><div class="bar"><span class="word">Recall*</span><span class="track"><span class="fill" id="recallBar" style="display:block"></span></span><span class="pct" id="recallOut"></span></div><div class="bar"><span class="word">Context</span><span class="track"><span class="fill coral" id="contextBar" style="display:block"></span></span><span class="pct" id="contextOut"></span></div></div>
+<div id="labResults" hidden><div class="bars"><div class="bar"><span class="word">Recall*</span><span class="track"><span class="fill" id="recallBar" style="display:block"></span></span><span class="pct" id="recallOut"></span></div><div class="bar"><span class="word">Context</span><span class="track"><span class="fill coral" id="contextBar" style="display:block"></span></span><span class="pct" id="contextOut"></span></div></div>
 <p class="small" id="readout"></p></div></div></div></div></section>
 
 <section id="choices" class="deep"><p class="kicker">Choose the mechanism</p><h2>RAG, long context, fine-tuning or graph?</h2>
@@ -876,13 +876,13 @@ function ragModel(o){
  document.getElementById('prev').onclick=function(){show(step-1)};document.getElementById('next').onclick=function(){show(step+1)};
  function val(id){return +document.getElementById(id).value}
  function render(){
-  var packEl=document.getElementById('pack'); packEl.max=val('topk'); if(val('pack')>val('topk'))packEl.value=val('topk');
+  var packEl=document.getElementById('pack'); packEl.max=Math.min(32,val('topk')); if(val('pack')>+packEl.max)packEl.value=packEl.max;
   var m=ragModel({docs:val('docs'),docTokens:2000,chunkTokens:val('chunk'),overlap:val('overlap')/100,embedDim:1024,topK:val('topk'),packed:val('pack'),hybrid:true,outputTokens:500,inputPrice:2,outputPrice:8,rerankCost:0.002});
   docsOut.textContent=val('docs').toLocaleString();chunkOut.textContent=val('chunk');overlapOut.textContent=val('overlap')+'%';topkOut.textContent=val('topk');packOut.textContent=val('pack');
   recallBar.style.width=(m.recall*100)+'%';recallOut.textContent=Math.round(m.recall*100)+'%';
   contextBar.style.width=Math.min(100,m.contextTokens/8192*100)+'%';contextOut.textContent=m.contextTokens.toLocaleString();
   readout.textContent=m.chunks.toLocaleString()+' chunks · packed '+m.packedEffective+' of shortlist '+val('topk')+' · index '+m.indexGB.toFixed(2)+' GB with overhead · context '+m.contextTokens.toLocaleString()+' tokens · $'+m.costPer1000.toFixed(2)+' per 1,000 queries under stated prices.';
-  document.getElementById('labResults').style.visibility=predicted?'visible':'hidden'; if(predicted){var ok=(predicted==='fits')===m.fits8k;predictOut.textContent=(ok?'Correct. ':'Not quite. ')+(m.fits8k?'Packed evidence fits the 8,192 token budget.':'Packed evidence exceeds the 8,192 token budget.');}
+  document.getElementById('labResults').hidden=!predicted; if(predicted){var ok=(predicted==='fits')===m.fits8k;predictOut.textContent=(ok?'Correct. ':'Not quite. ')+(m.fits8k?'Packed evidence fits the 8,192 token budget.':'Packed evidence exceeds the 8,192 token budget.');}
  }
  ['docs','chunk','overlap','topk','pack'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the current dials.';render();});});
  document.querySelectorAll('[data-predict]').forEach(function(b){b.onclick=function(){predicted=b.dataset.predict;render();};});

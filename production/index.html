@@ -798,8 +798,8 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <p class="small"><b>Assumptions:</b> small model $0.002 per request, large model $0.02, cache cost ignored, review takes 2 minutes per item, latency SLO is 2 seconds, cache and small routes meet it and large routes do not in this toy.</p>
 <div class="btnrow"><button class="btn" data-predict="under">Predict: under $5k/day</button><button class="btn" data-predict="over">Predict: over $5k/day</button></div>
 <p id="predictOut" class="small" aria-live="polite">Prediction hidden until you choose.</p>
-<div class="bars"><div class="bar"><span class="word">Success*</span><span class="track"><span class="fill" id="successBar" style="display:block"></span></span><span class="pct" id="successOut"></span></div><div class="bar"><span class="word">SLO met</span><span class="track"><span class="fill coral" id="sloBar" style="display:block"></span></span><span class="pct" id="sloOut"></span></div></div>
-<p class="small" id="readout"></p></div></div></div></section>
+<div id="labResults" hidden><div class="bars"><div class="bar"><span class="word">Success*</span><span class="track"><span class="fill" id="successBar" style="display:block"></span></span><span class="pct" id="successOut"></span></div><div class="bar"><span class="word">SLO met</span><span class="track"><span class="fill coral" id="sloBar" style="display:block"></span></span><span class="pct" id="sloOut"></span></div></div>
+<p class="small" id="readout"></p></div></div></div></div></section>
 
 <section id="choices" class="deep"><p class="kicker">Choose the control</p><h2>Which lever fixes which failure?</h2>
 <div class="card"><div class="flow"><div class="box"><b>Too expensive</b><span>route, cache, cap tokens, batch</span></div><div class="box"><b>Too slow</b><span>stream, smaller model, prefix cache</span></div><div class="box"><b>Wrong facts</b><span>RAG fix, abstain, human review</span></div><div class="box"><b>Unsafe action</b><span>permissions, confirmation, sandbox</span></div><div class="box"><b>Quiet regression</b><span>slice evals, canary, rollback</span></div></div>
@@ -879,6 +879,7 @@ function productionModel(o){
   successBar.style.width=(m.success*100)+'%';successOut.textContent=Math.round(m.success*100)+'%';
   sloBar.style.width=(m.sloMet*100)+'%';sloOut.textContent=Math.round(m.sloMet*100)+'%';
   readout.textContent='$'+Math.round(m.costDay).toLocaleString()+' model cost per day · cache saves $'+Math.round(m.cacheSaving).toLocaleString()+' · $'+m.costPerSuccess.toFixed(4)+' per successful request · '+Math.round(m.labels).toLocaleString()+' usable feedback items · '+Math.round(m.reviews).toLocaleString()+' reviews, '+m.reviewHours.toFixed(1)+' reviewer hours per day.';
+  document.getElementById('labResults').hidden=!predicted;
   if(predicted){var ok=(predicted==='under')===m.under5k;predictOut.textContent=(ok?'Correct. ':'Not quite. ')+(m.under5k?'Daily model cost is under $5,000 at the current dials.':'Daily model cost is over $5,000 at the current dials.');}
  }
  ['req','cache','small','feed','review'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the current dials.';render();});});

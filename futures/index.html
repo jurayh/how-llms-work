@@ -799,8 +799,8 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <p class="small"><b>Assumptions:</b> capability is a weighted index. Deployability cannot exceed the weakest of verification, embodiment and governance by more than 15 points in this toy. Loop gain above 1 means research automation compounds under these assumptions.</p>
 <div class="btnrow"><button class="btn" data-predict="verification">Predict: verification</button><button class="btn" data-predict="robotics">Predict: robotics</button><button class="btn" data-predict="governance">Predict: governance</button><button class="btn" data-predict="capability">Predict: capability</button></div>
 <p id="predictOut" class="small" aria-live="polite">Prediction hidden until you choose.</p>
-<div class="bars"><div class="bar"><span class="word">Capability*</span><span class="track"><span class="fill" id="capBar" style="display:block"></span></span><span class="pct" id="capOut"></span></div><div class="bar"><span class="word">Deployable*</span><span class="track"><span class="fill coral" id="depBar" style="display:block"></span></span><span class="pct" id="depOut"></span></div></div>
-<p class="small" id="readout"></p></div></div></div></section>
+<div id="labResults" hidden><div class="bars"><div class="bar"><span class="word">Capability*</span><span class="track"><span class="fill" id="capBar" style="display:block"></span></span><span class="pct" id="capOut"></span></div><div class="bar"><span class="word">Deployable*</span><span class="track"><span class="fill coral" id="depBar" style="display:block"></span></span><span class="pct" id="depOut"></span></div></div>
+<p class="small" id="readout"></p></div></div></div></div></section>
 
 <section id="choices" class="deep"><p class="kicker">Scenario set</p><h2>Four futures, no single prophecy</h2>
 <div class="card"><div class="flow"><div class="box"><b>Steady diffusion</b><span>capability grows, workflows absorb slowly</span></div><div class="box"><b>Agent acceleration</b><span>research and office loops compound</span></div><div class="box"><b>Physical wave</b><span>robots and labs unlock atoms</span></div><div class="box"><b>Constraint shock</b><span>energy, chips, law or trust bind hard</span></div></div>
@@ -876,6 +876,7 @@ function futuresModel(o){
   capBar.style.width=m.capability+'%';capOut.textContent=Math.round(m.capability);
   depBar.style.width=m.deployable+'%';depOut.textContent=Math.round(m.deployable);
   readout.textContent='Bottleneck: '+m.bottleneck+' · loop gain '+m.loopGain.toFixed(2)+' under toy assumptions · nearest scenario: '+m.scenario+'. Indices are hand-set, not forecasts.';
+  document.getElementById('labResults').hidden=!predicted;
   if(predicted){predictOut.textContent=(predicted===m.bottleneck?'Correct. ':'Not quite. ')+'The bottleneck is '+m.bottleneck+' at the current dials.';}
  }
  ['compute','algo','data','verify','robot','gov'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the current dials.';render();});});
