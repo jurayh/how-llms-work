@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../principles/">← Principles Atlas</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager ◆</div><h1>Principles Atlas <em>at a glance</em></h1><div class="sub">Seven principles, one machine: the ideas underneath every chapter.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Represent</span><b>→</b><span>Compose</span><b>→</b><span>Generalize</span></div><div class="flow"><div class="box"><b>Representation</b><small>geometry of meaning</small></div><div class="arr">→</div><div class="box"><b>Composition</b><small>features of features</small></div><div class="arr">→</div><div class="box"><b>Generalization</b><small>beyond the data</small></div></div><div class="tiles"><div class="tile"><b>7</b><small>principles</small></div><div class="tile"><b>1</b><small>machine</small></div><div class="tile"><b>bias</b><small>is a feature, chosen</small></div><div class="tile"><b>scale</b><small>buys capability, costs energy</small></div></div>

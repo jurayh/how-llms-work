@@ -313,6 +313,12 @@
   .site-nav .nav-num{font-size:9px;margin-right:2px}
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+  .onepager-card{background:linear-gradient(135deg,var(--surface),#fff4e8);border:2px solid var(--coral);border-radius:18px;padding:24px 20px!important;margin:14px 0;box-shadow:0 10px 30px rgba(217,79,48,.14)}
+  .onepager-card .num{font-size:26px!important}
+  .onepager-card h3{font-size:29px!important}
+  .onepager-card .status{background:var(--coral);color:#fff!important;border-radius:999px;padding:8px 13px}
+  @media(max-width:640px){.onepager-card{padding:20px 16px!important}.onepager-card .status{justify-self:start}}
 </style>
 </head>
 <body>
@@ -437,11 +443,17 @@
 
   <h2>Companion</h2>
   <div class="index">
-    <a class="chapter live" href="one-pagers/">
+    <a class="chapter live onepager-card" href="one-pagers/">
       <span class="num">▤</span>
       <span><h3>One-pagers</h3>
-      <p>Printable one-page summaries for every chapter, plus a master sheet for the whole guide. Print, pin, or review before an interview.</p></span>
-      <span class="status">Open →</span>
+      <p><strong>Start here for a glance:</strong> printable one-page summaries for Chapters 0 to 9 and Principles, plus a master sheet for the whole guide. Principles, notation, numbers and formulas on one page each.</p></span>
+      <span class="status">Open one-pagers →</span>
+    </a>
+    <a class="chapter live" href="one-pagers/master.html">
+      <span class="num">★</span>
+      <span><h3>Master one-pager</h3>
+      <p>The whole machine on one page: lifecycle, universal notation, core formulas, magnitudes and failure modes.</p></span>
+      <span class="status">Open master →</span>
     </a>
     <a class="chapter live" href="notebooks/">
       <span class="num">⌘</span>

@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../math/">← Chapter 0 · Math</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 00</div><h1>Math Foundations <em>at a glance</em></h1><div class="sub">Probability is the native language of LLMs: every output is a priced list of futures.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Count</span><b>→</b><span>Weigh</span><b>→</b><span>Surprise</span></div><div class="flow"><div class="box"><b>Distribution</b><small>all futures, priced</small></div><div class="arr">→</div><div class="box"><b>Condition</b><small>context narrows it</small></div><div class="arr">→</div><div class="box"><b>Sample / score</b><small>act, or grade</small></div></div><div class="tiles"><div class="tile"><b>−ln p</b><small>surprise, in nats</small></div><div class="tile"><b>0.693</b><small>nats in 1 bit</small></div><div class="tile"><b>e^loss</b><small>perplexity</small></div><div class="tile"><b>√n</b><small>noise shrinks this fast</small></div></div>

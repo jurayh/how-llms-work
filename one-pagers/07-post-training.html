@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../post-training/">← Chapter 7 · Post-training</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 07</div><h1>Post-training <em>at a glance</em></h1><div class="sub">Pretraining makes a model that continues text. Post-training makes one that follows instructions and tries to be helpful.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Imitate</span><b>→</b><span>Prefer</span><b>→</b><span>Verify</span></div><div class="flow"><div class="box"><b>SFT</b><small>copy good answers</small></div><div class="arr">→</div><div class="box"><b>Preference</b><small>chosen beats rejected</small></div><div class="arr">→</div><div class="box"><b>RL</b><small>optimize reward</small></div></div><div class="tiles"><div class="tile"><b>β</b><small>KL leash strength</small></div><div class="tile"><b>pass@k</b><small>any of k tries correct</small></div><div class="tile"><b>r − mean(r)</b><small>group advantage, GRPO</small></div><div class="tile"><b>LoRA r</b><small>adapter rank, often 8–64</small></div></div>

@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../reasoning/">← Chapter 9 · Reasoning</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 09</div><h1>Reasoning <em>at a glance</em></h1><div class="sub">The answer is cheap, thinking is the budget. Spend tokens, samples and search where uncertainty is high and checking is cheap.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Think</span><b>→</b><span>Check</span><b>→</b><span>Choose</span></div><div class="flow"><div class="box"><b>Scratchpad</b><small>tokens buy serial steps</small></div><div class="arr">→</div><div class="box"><b>Sample / search</b><small>many paths, branch and prune</small></div><div class="arr">→</div><div class="box"><b>Verify + vote</b><small>choose what survives checking</small></div></div><div class="tiles"><div class="tile"><b>pass@k</b><small>1 − (1−p)^k, verifier ceiling</small></div><div class="tile"><b>8 ms/token</b><small>decode floor, 8B bf16 at 2 TB/s</small></div><div class="tile"><b>128 KiB</b><small>KV rent per thinking token</small></div><div class="tile"><b>b^d</b><small>search nodes, beam prunes to w·b·d</small></div></div>

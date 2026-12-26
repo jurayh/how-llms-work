@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../">← Guide chapters</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work</div><h1>One-pagers <em>at a glance</em></h1>
 <div class="sub">Principles, notation, concepts, numbers and back-of-envelope formulas per chapter. Each prints on one A4 or Letter page. Start with the master sheet, then zoom into a chapter.</div></div></div>
 <div class="idx"><a href="master.html"><b>Master sheet</b><small>Whole lifecycle, notation, formulas, failures.</small></a><a href="00-math.html"><b>00 Math</b><small>Count, weigh, surprise.</small></a><a href="01-neural-networks.html"><b>01 Neural Networks</b><small>Weigh, bend, learn.</small></a><a href="02-embeddings.html"><b>02 Embeddings</b><small>Lookup, locate, contextualize.</small></a><a href="03-transformer.html"><b>03 Transformer</b><small>Communicate, compute, repeat.</small></a><a href="04-tokenization.html"><b>04 Tokenization</b><small>Chop, count, pay.</small></a><a href="05-training.html"><b>05 Training</b><small>Guess, grade, nudge.</small></a><a href="06-multimodal.html"><b>06 Multimodal</b><small>Sense, tokenize, align.</small></a><a href="07-post-training.html"><b>07 Post-training</b><small>Imitate, prefer, verify.</small></a><a href="08-inference.html"><b>08 Inference</b><small>Prefill, cache, decode.</small></a><a href="09-reasoning.html"><b>09 Reasoning</b><small>Think, check, choose.</small></a><a href="principles.html"><b>Principles</b><small>Represent, compose, generalize.</small></a></div>

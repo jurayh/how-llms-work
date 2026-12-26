@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../embeddings/">← Chapter 2 · Embeddings</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 02</div><h1>Embeddings <em>at a glance</em></h1><div class="sub">Symbols become places: each token starts as a learned vector, then context rewrites it.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Lookup</span><b>→</b><span>Locate</span><b>→</b><span>Contextualize</span></div><div class="flow"><div class="box"><b>Token id</b><small>an integer</small></div><div class="arr">→</div><div class="box"><b>Embedding row</b><small>starting vector</small></div><div class="arr">→</div><div class="box"><b>Transformer</b><small>context rewrite</small></div></div><div class="tiles"><div class="tile"><b>V × d</b><small>embedding table size</small></div><div class="tile"><b>128k × 4096</b><small>≈ 525M params, Llama-scale</small></div><div class="tile"><b>cos θ</b><small>similarity ruler</small></div><div class="tile"><b>1 lookup</b><small>no compute, just fetch</small></div></div>

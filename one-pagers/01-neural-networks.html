@@ -54,7 +54,17 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .tblwrap td::before{content:none!important}
 .chip{white-space:normal}
 }
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
 </style></head><body><main class="sheet">
+<nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../neural-networks/">← Chapter 1 · Neural</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 01</div><h1>Neural Networks <em>at a glance</em></h1><div class="sub">Layers of simple units, bent by nonlinearities, trained by blame assignment.</div></div>
 <button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Weigh</span><b>→</b><span>Bend</span><b>→</b><span>Learn</span></div><div class="flow"><div class="box"><b>Inputs x</b><small>numbers in</small></div><div class="arr">→</div><div class="box"><b>Hidden layers</b><small>features of features</small></div><div class="arr">→</div><div class="box"><b>Output</b><small>scores out</small></div></div><div class="tiles"><div class="tile"><b>w·x + b</b><small>one neuron</small></div><div class="tile"><b>d²</b><small>width cost grows</small></div><div class="tile"><b>1 + dF/dx</b><small>residual gradient path</small></div><div class="tile"><b>16 B/param</b><small>Adam training memory, rough</small></div></div>
