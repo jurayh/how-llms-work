@@ -414,4 +414,17 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Anthropic statistical approach to model evals](https://www.anthropic.com/research/statistical-approach-to-model-evals): intervals and design.
 - [METR time horizons](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/): long-task success and uncertainty.
 
+L. **[RAG](rag/)**: indexing, chunking, hybrid retrieval, reranking, citations, GraphRAG, evaluation, security and cost. *Find → Ground → Cite.*
+
 Local models, fine-tuning, classifiers and agent memory are covered explicitly in Systems, Inference, State of LLMs, Post-training and Agents, with glossary and notebook builds.
+
+
+### Chapter 14: RAG
+
+- [Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401): Lewis et al.
+- [Dense Passage Retrieval](https://arxiv.org/abs/2004.04906): Karpukhin et al.
+- [HNSW](https://arxiv.org/abs/1603.09320): approximate nearest neighbor graph search.
+- [HyDE](https://arxiv.org/abs/2212.10496): hypothetical document embeddings.
+- [Lost in the Middle](https://arxiv.org/abs/2307.03172): evidence position in long context.
+- [GraphRAG](https://arxiv.org/abs/2404.16130): local to global graph retrieval.
+- [Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval): Anthropic engineering guide.

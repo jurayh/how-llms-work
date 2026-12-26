@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -124,4 +124,12 @@ assert.ok(Math.abs(loc.localWeightsGB-4.725)<1e-9);
 assert.ok(Math.abs(loc.localKvGB-4.295)<0.01);
 assert.equal(loc.localFits,true);
 assert.ok(loc.localDecodeCeiling>80 && loc.localDecodeCeiling<90);
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation');
+const rag = extract('rag/index.html', 'rag');
+const rg = rag({docs:100000,docTokens:2000,chunkTokens:512,overlap:0.1,embedDim:1024,topK:50,packed:8,hybrid:true,outputTokens:500,inputPrice:2,outputPrice:8,rerankCost:0.002});
+assert.equal(rg.chunks,434028);
+assert.ok(Math.abs(rg.indexGB-1.111)<0.01,'rag index '+rg.indexGB);
+assert.equal(rg.contextTokens,4096); assert.equal(rg.fits8k,true);
+assert.ok(rg.recall>0.8 && rg.recall<0.95);
+const rgBig = rag({docs:100000,docTokens:2000,chunkTokens:2048,overlap:0,embedDim:1024,topK:5,packed:8,hybrid:false,outputTokens:500,inputPrice:2,outputPrice:8,rerankCost:0.002});
+assert.equal(rgBig.fits8k,false); assert.ok(rgBig.recall<rg.recall);
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag');
