@@ -434,6 +434,13 @@
     .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10px; } }
+
+  /* Nav fit: 12 destinations, labels must not ellipsize at wide width */
+  .site-nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:4px}
+  .site-nav a{font-size:11px;padding:6px 1px;min-width:0}
+  .site-nav .nav-num{font-size:9px;margin-right:2px}
+  .site-nav .nav-label{overflow:visible;text-overflow:clip}
+  @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
 </style>
 
 <body>
