@@ -552,6 +552,9 @@
   .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
   .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
   @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:58px minmax(0,1fr)}.xlab{margin-left:66px;flex-wrap:wrap}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar{flex-wrap:wrap}.segbar div{font-size:10.5px;padding:7px 4px;flex:1 1 28%!important;text-align:center}.bracket{flex-wrap:wrap}.bracket div{flex:1 1 45%!important}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar div,.chunkrow div{overflow-wrap:anywhere;min-width:0}.chunkrow{flex-wrap:wrap}.chunkrow div{flex:1 1 21%!important;font-size:10.5px;padding:7px 3px}.segbar div{flex:1 1 30%!important}}
 
   /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
   @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
@@ -641,6 +644,7 @@
       <p class="small">Notation, kept concrete: <b>P</b> is the number of model parameters, the weights. An 8B model has P = 8 billion. <b>B</b> is how many sequences travel together, <b>T</b> is tokens in one sequence, <b>d</b> is how many numbers describe each token, <b>L</b> is the number of layers. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
       <div class="diag"><h4>Anatomy of one request</h4>
       <div class="segbar" role="img" aria-label="Request timeline: queue, tokenize, prefill, sample first token, then decode streaming"><div class="q">Queue</div><div class="tok">Tokenize</div><div class="pre">Prefill: read T prompt tokens</div><div class="sam">Sample token 1</div><div class="dec">Decode: one token per step, streamed</div></div>
+      <div class="seglegend"><span><i style="background:var(--muted)"></i>Queue</span><span><i style="background:var(--violet)"></i>Tokenize</span><span><i style="background:var(--teal)"></i>Prefill</span><span><i style="background:var(--coral)"></i>Sample token 1, then Decode</span></div>
       <div class="bracket"><div style="flex:5.9">TTFT: everything before token 1 is visible</div><div style="flex:4">TPOT: gap between streamed tokens</div></div>
       <p class="cap">Widths are illustrative, not to scale. The point is the boundary: prefill ends when the first sampled token exists. Everything after that is the serial decode loop.</p></div>
     </div>
@@ -813,6 +817,7 @@
       <h3>3 · TTFT anatomy: prefill is only one slice</h3>
       <div class="card">
         <div class="segbar" role="img" aria-label="TTFT components: queue, tokenize, prefill, sample, network"><div class="q">Queue wait</div><div class="tok">Tokenize</div><div class="pre">Prefill compute</div><div class="sam">Sample</div><div class="net">Network</div></div>
+        <div class="seglegend"><span><i style="background:var(--muted)"></i>Queue wait</span><span><i style="background:var(--violet)"></i>Tokenize</span><span><i style="background:var(--teal)"></i>Prefill compute</span><span><i style="background:var(--coral)"></i>Sample</span><span><i style="background:var(--amber)"></i>Network</span></div>
         <div class="shapes" style="margin-top:14px">
           <div class="row"><b>Queue</b><div><code>admission and scheduling wait</code><span>Waiting for KV room, a batch seat, or priority. Under load this slice can dwarf prefill, and it is why p95 TTFT tells the truth that averages hide.</span></div></div>
           <div class="row"><b>Tokenize</b><div><code>text to ids, template applied</code><span>Usually milliseconds on CPU. It still matters: token count T, special tokens and template overhead are fixed here.</span></div></div>
@@ -830,6 +835,7 @@
         <div class="chunkrow" role="img" aria-label="Unchunked long prefill blocks decode steps"><div class="pre">Long prefill, 32k tokens, GPU monopolized</div><div class="dec">Decode resumes</div></div>
         <p class="small"><b>Chunked prefill.</b> The same prompt is sliced, and decode steps interleave between chunks:</p>
         <div class="chunkrow" role="img" aria-label="Chunked prefill interleaved with decode steps"><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div><div class="dec">Decode</div><div class="pre">Chunk</div></div>
+        <div class="seglegend"><span><i style="background:var(--teal)"></i>Prefill chunk</span><span><i style="background:var(--coral)"></i>Decode step</span></div>
         <p class="small">The trade: chunking protects TPOT for requests already streaming, at the cost of a later TTFT for the long prompt itself and some scheduling overhead. Unchunked prefill is the head-of-line problem in GPU form: one big reader blocks many small writers. Schedulers pick chunk sizes to balance the two clocks, and disaggregated fleets sidestep it by giving prefill its own GPUs.</p>
       </div>
       <div class="deep-explain">

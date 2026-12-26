@@ -552,6 +552,9 @@
   .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
   .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
   @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar{flex-wrap:wrap}.segbar div{flex:1 1 30%!important;overflow-wrap:anywhere;min-width:0;text-align:center}}
 
   /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
   @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
@@ -761,7 +764,7 @@
   <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
     <h2>Post-training lab</h2>
-    <p class="intro">Five calculators, one shared tested model, hand-set teaching curves labelled as such. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
+    <p class="intro">Five calculators, one shared tested model, hand-set teaching curves labelled as such. Jump to <a href="#sft-calculator" style="color:var(--coral);font-weight:700">calculator 5, the SFT mask calculator</a> at the end of the lab, just before the method comparison. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
 
     <div class="deepsec"><h3>1 · KL beta and reward hacking</h3>
       <p class="lead">Move β, the KL leash strength. The proxy reward keeps rising as the policy drifts; true quality peaks, then hacking wins. Curve shapes are hand-set illustration, the tradeoff is real.</p>
@@ -816,12 +819,13 @@
       </div>
     </div>
 
-    <div class="deepsec"><h3>5 · SFT mask calculator</h3>
+    <div class="deepsec" id="sft-calculator"><h3>5 · SFT mask calculator: prompt masked, completion trained</h3>
       <p class="lead">One example, 512 tokens. Slide the prompt share and watch how many tokens actually carry loss. Masked prompt tokens are context, not homework.</p>
       <div class="card">
         <div class="sliderlab"><span>Prompt share of the example</span><span id="sftsharelabel"></span></div>
         <input type="range" id="sftshare" min="0" max="4" step="1" aria-label="Prompt share">
         <div class="segbar" id="sftbar" role="img" aria-label="Prompt tokens masked, completion tokens trained"></div>
+        <div class="seglegend"><span><i style="background:var(--muted)"></i>Prompt tokens, masked, no loss</span><span><i style="background:var(--teal)"></i>Completion tokens, trained</span></div>
         <div class="stats" id="sftstats"></div>
         <p class="small">Long prompts with short answers are mostly reading. That is fine for teaching format, but the learning signal per example is the teal slice, so dataset builders count completion tokens, not just examples.</p>
       </div>

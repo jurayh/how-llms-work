@@ -28,7 +28,7 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 
 .flow{flex-wrap:wrap}.flow .box{flex:1 1 15%;min-width:0}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-width:0;overflow-wrap:break-word}.tblwrap{overflow-x:auto;max-width:100%}table{min-width:0}.pill{white-space:normal;overflow-wrap:anywhere}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-width:0}
-@media(max-width:760px){.sheet{padding:18px 14px 14px}.flow{flex-direction:column;flex-wrap:nowrap}.flow .box{flex:none;width:100%}.flow .arr{transform:rotate(90deg);align-self:center;line-height:1}.top{flex-wrap:wrap}.sub{max-width:100%}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.card.wide{grid-column:auto}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:18px 14px 14px}.flow{flex-direction:column;flex-wrap:nowrap}.flow .box{flex:none;width:100%}.flow .arr{transform:rotate(90deg);align-self:center;line-height:1}.top{flex-wrap:wrap}.sub{max-width:100%}}
 @media print{body{font-size:8pt}h1{font-size:19pt}}
 </style></head><body><main class="sheet">
 <div class="top"><div><div class="kick">How LLMs Work · Master one-pager</div><h1>The whole machine <em>on one page</em></h1>
