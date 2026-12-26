@@ -11,7 +11,7 @@ const end = html.indexOf('/* /QUIZ-BANK */');
 assert(start >= 0 && end > start, 'quiz bank markers missing');
 const code = html.slice(start, end);
 const QUESTIONS = new Function(code + '; return QUESTIONS;')();
-assert(Array.isArray(QUESTIONS) && QUESTIONS.length >= 70, 'bank too small: ' + QUESTIONS.length);
+assert(Array.isArray(QUESTIONS) && QUESTIONS.length === 76, 'bank must contain 76 questions: ' + QUESTIONS.length);
 assert(!html.includes('—'), 'em dash found in quiz page');
 
 const chapters = ['0','1','core','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','principles'];
@@ -58,13 +58,15 @@ for (const q of QUESTIONS) {
   const file = m[1] + '/index.html';
   assert(existsSync(new URL(file, root)), q.id + ' target file missing: ' + file);
   assert(idsIn(file).has(m[2]), q.id + ' anchor #' + m[2] + ' not found in ' + file);
+  const broadAnchors = new Set(['tour','deep','lab','options','canonical','appendix','methods','numbers','where','eli5','recap']);
+  assert(!broadAnchors.has(m[2]), q.id + ' pointer anchor #' + m[2] + ' is too broad; link the concrete section');
   const blob = JSON.stringify(q);
   assert(!blob.includes('—'), q.id + ' contains em dash');
 }
 
 for (const ch of chapters) {
-  const want = (ch === 'core' || ch === 'principles') ? 3 : 4;
-  assert((counts[ch] || 0) >= want, 'chapter ' + ch + ' has ' + (counts[ch] || 0) + ' questions, want >= ' + want);
+  const want = ch === '3' ? 5 : ch === 'core' ? 4 : ch === 'principles' ? 3 : 4;
+  assert((counts[ch] || 0) === want, 'chapter ' + ch + ' has ' + (counts[ch] || 0) + ' questions, want ' + want);
 }
 const total = QUESTIONS.length;
 positions.forEach((n, i) => {

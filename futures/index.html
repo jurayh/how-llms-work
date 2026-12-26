@@ -755,18 +755,18 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <div class="progress"><div id="prog" style="width:16.7%"></div></div>
 <p class="small" id="telemetry" aria-live="polite"></p>
 
-<section class="panel on" data-panel="0"><p class="kicker">Step 1 · recursive improvement</p><h2>RSI is a loop-gain question</h2><p class="lead"><b>Recursive self-improvement</b>, RSI, means AI systems materially speed up creating better AI systems: research ideas, code, experiments, chip design, data curation and evaluation. A <b>singularity</b> claim adds that the loop becomes fast and hard to control.</p>
+<section class="panel on" data-panel="0" id="recursive-improvement"><p class="kicker">Step 1 · recursive improvement</p><h2>RSI is a loop-gain question</h2><p class="lead"><b>Recursive self-improvement</b>, RSI, means AI systems materially speed up creating better AI systems: research ideas, code, experiments, chip design, data curation and evaluation. A <b>singularity</b> claim adds that the loop becomes fast and hard to control.</p>
 <div class="card"><div class="formula">loop gain ≈ research automation × verification speed × compute growth ÷ bottlenecks</div>
 <div class="deep-explain"><div class="panel"><h4>Observed</h4><p>Models already help write code, search literature, design experiments and grade outputs. Agent time horizons and coding assistance keep rising in public evals.</p></div><div class="panel"><h4>Speculative</h4><p>Full autonomy across the research stack, with experiments and fabrication keeping pace, remains unproven. Ideas are cheaper than validated results.</p></div></div>
 <p class="small">Signposts: share of frontier-lab research tasks done end to end by agents, experiment cycle time, verified algorithmic gains per compute doubling, and whether evals stay ahead of capabilities.</p></div>
 <div class="takeaway">Ask how strong the loop is, not only whether it exists.</div></section>
 
-<section class="panel" data-panel="1"><p class="kicker">Step 2 · world models</p><h2>Predict the world, then plan inside the prediction</h2><p class="lead">A <b>world model</b> predicts how a state changes after an action: video frames, robot joints, market variables or lab outcomes. Planning searches inside that learned simulator before spending real time, money or safety.</p>
+<section class="panel" data-panel="1" id="world-models"><p class="kicker">Step 2 · world models</p><h2>Predict the world, then plan inside the prediction</h2><p class="lead">A <b>world model</b> predicts how a state changes after an action: video frames, robot joints, market variables or lab outcomes. Planning searches inside that learned simulator before spending real time, money or safety.</p>
 <div class="card"><div class="flow"><div class="box"><b>Observe</b><span>pixels, sensors, text, state</span></div><span class="arrow">→</span><div class="box"><b>Compress</b><span>latent state that keeps causes</span></div><span class="arrow">→</span><div class="box"><b>Imagine</b><span>roll out candidate actions</span></div><span class="arrow">→</span><div class="box"><b>Choose</b><span>value, risk and uncertainty</span></div><span class="arrow">→</span><div class="box"><b>Act</b><span>compare prediction with reality</span></div></div>
 <p class="small">Failure mode: beautiful video, wrong physics. A model can predict plausible pixels while missing contact forces, hidden state or long-horizon consequences. Evaluate world models by decision quality under intervention, not only by frame quality.</p></div>
 <div class="takeaway">A simulator earns trust by improving actions, not by looking real.</div></section>
 
-<section class="panel" data-panel="2"><p class="kicker">Step 3 · robotics and VLA</p><h2>Language meets hands</h2><p class="lead"><b>VLA</b> means vision-language-action: a model sees images, reads instructions and outputs robot actions. Embodiment adds friction, latency, wear, safety and irreversible contact with the physical world.</p>
+<section class="panel" data-panel="2" id="robotics"><p class="kicker">Step 3 · robotics and VLA</p><h2>Language meets hands</h2><p class="lead"><b>VLA</b> means vision-language-action: a model sees images, reads instructions and outputs robot actions. Embodiment adds friction, latency, wear, safety and irreversible contact with the physical world.</p>
 <div class="card"><div class="bigstats"><div><b>Data</b><span>robot trajectories are slower and pricier than text</span></div><div><b>Control</b><span>millisecond loops cannot wait for giant reasoning</span></div><div><b>Safety</b><span>force limits, geofences, human override</span></div></div>
 <p class="small">Likely path: narrow, supervised, high-value tasks first, with teleoperation data, simulation and foundation-model priors. General home robots need reliability across clutter, children, pets and broken objects. Signposts: cost per successful task, intervention rate, mean time between failures, and transfer across homes without retraining.</p></div>
 <div class="takeaway">Robots turn benchmark points into bruises, bills and trust.</div></section>
@@ -830,7 +830,7 @@ select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);colo
 <section id="analogy-lenses" class="deep"><p class="kicker">Analogy lenses</p><h2>Three ways to see the future</h2>
 <div class="deep-explain"><div class="panel"><h4>Weather system</h4><p>Scenarios, confidence, signposts. Limit: AI actors react to forecasts.</p></div><div class="panel"><h4>Chain of bottlenecks</h4><p>Weakest link sets flow. Limit: links can substitute, route around or leapfrog.</p></div><div class="panel"><h4>Option portfolio</h4><p>Prepare moves that pay across scenarios. Limit: some risks need prevention, not hedging.</p></div></div></section>
 
-<section id="appendix" class="deep"><p class="kicker">Appendix</p><h2>Signpost dashboard</h2>
+<section id="appendix" class="deep"><p class="kicker">Appendix</p><h2 id="signpost-dashboard">Signpost dashboard</h2>
 <div class="deep-explain"><div class="panel"><h4>Capability</h4><p>Verified task horizon, cost per successful task, research automation share, algorithmic gain per compute.</p></div><div class="panel"><h4>Verification</h4><p>Eval coverage, judge agreement, incident rate, proof and replication throughput.</p></div><div class="panel"><h4>Embodiment</h4><p>Robot intervention rate, cost per task, failure severity, transfer across sites.</p></div><div class="panel"><h4>Governance</h4><p>Standards with teeth, insurance, procurement rules, open versus closed diffusion.</p></div></div>
 <div class="card"><h3>Preparation checklist</h3><p class="small">Name scenarios · assign rough weights · list signposts · set review dates · keep model choice swappable · own evals and data rights · train human accountability · rehearse incident and rollback paths.</p></div></section>
 
@@ -885,4 +885,4 @@ function futuresModel(o){
  var hash=location.hash.replace('#','');var map={rsi:0,worlds:1,robots:2,learning:3,science:4,govern:5};
  if(hash in map)show(map[hash]);
 })();
-</script></body></html>
+</script><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body></html>
