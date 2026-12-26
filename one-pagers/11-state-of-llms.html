@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>State of LLMs one-pager · How LLMs Work</title><style>
+:root{--bg:#faf6ee;--ink:#1d1a16;--mut:#6b6257;--card:#fffdf8;--line:#e3d9c8;--coral:#d94f30;--teal:#0f766e;--violet:#6d5bd0;--amber:#b45309;--grey:#8a8175}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,'Segoe UI',Roboto,sans-serif}
+.sheet{max-width:1060px;margin:0 auto;padding:22px 20px 16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.kick{font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+h1{font-family:Georgia,serif;font-size:34px;line-height:1.05;margin:4px 0 2px}h1 em{color:var(--teal)}
+.sub{color:var(--mut);max-width:640px}.printbtn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.mantra{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mantra span{border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;background:#fff}.mantra b{color:var(--coral)}
+.flow{display:flex;align-items:stretch;gap:6px;margin:10px 0 14px}.flow .box{flex:1;background:var(--card);border:1.5px solid var(--line);border-top:5px solid var(--teal);border-radius:10px;padding:8px 10px;text-align:center}.flow .box:nth-child(3){border-top-color:var(--violet)}.flow .box:nth-child(5){border-top-color:var(--coral)}.flow .arr{align-self:center;color:var(--coral);font-weight:900;font-size:18px}.flow b{display:block;font-size:15px}.flow small{color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.tile{background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px}.tile:nth-child(2){background:var(--teal)}.tile:nth-child(3){background:var(--violet)}.tile:nth-child(4){background:var(--coral)}.tile b{font-size:24px;display:block;line-height:1.1}.tile small{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;break-inside:avoid}.card.wide{grid-column:span 2}.card.full{grid-column:1/-1}
+.card h2{font:700 11px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin:0 0 7px;display:flex;gap:7px;align-items:center}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.z-teal h2{color:var(--teal)}.z-teal .dot{background:var(--teal)}.z-violet h2{color:var(--violet)}.z-violet .dot{background:var(--violet)}.z-coral h2{color:var(--coral)}.z-coral .dot{background:var(--coral)}.z-amber h2{color:var(--amber)}.z-amber .dot{background:var(--amber)}
+ul{margin:0;padding-left:17px}li{margin:3px 0}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}dt{font-family:ui-monospace,monospace;font-weight:700;color:var(--violet)}dd{margin:0}
+.pill{display:inline-block;background:#f3e9d7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-family:ui-monospace,monospace;font-size:12.5px;margin:2px 2px 2px 0}
+.worked{background:#fdf3e3;border-left:4px solid var(--amber);border-radius:8px;padding:8px 10px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;font:700 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:4px 6px;border-bottom:2px solid var(--line)}td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}
+.chip{font:700 10px ui-monospace,monospace;padding:2px 7px;border-radius:999px;white-space:nowrap}.now{background:#ccfbf1;color:#115e59}.hist{background:#e7e2d9;color:#57534e}.niche{background:#fef3c7;color:#92400e}.res{background:#ede9fe;color:#5b21b6}
+.legend{font-size:11px;color:var(--mut);margin-top:6px}.conf li b{color:var(--coral)}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:9px;border-top:2px solid var(--ink);font-size:12.5px}
+a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}.note{color:var(--mut);font-size:11.5px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}.idx a{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--teal);border-radius:14px;padding:16px;color:var(--ink)}.idx a:nth-child(3n){border-top-color:var(--coral)}.idx a:nth-child(3n+2){border-top-color:var(--violet)}.idx b{font-family:Georgia,serif;font-size:20px;display:block}.idx small{color:var(--mut)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.tiles{grid-template-columns:1fr 1fr}.flow{flex-direction:column}.flow .arr{transform:rotate(90deg)}h1{font-size:27px}.tblwrap{overflow-x:auto}td:first-child{white-space:normal}}
+@page{size:A4;margin:8mm}
+@media print{body{background:#fff;font-size:8.6pt;line-height:1.32}.sheet{max-width:none;padding:0}.printbtn{display:none}h1{font-size:21pt}.sub{font-size:8.6pt}.tile b{font-size:15pt}.tile{padding:6px 8px}.card{padding:7px 9px;border-radius:8px}.grid{gap:7px}.flow .box{padding:5px 6px}.flow b{font-size:10pt}table{font-size:8pt}.pill{font-size:8pt}footer{font-size:8pt;margin-top:7px}.mantra{margin:7px 0}.tiles{margin-bottom:7px}.flow{margin:6px 0 8px}}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-width:0;overflow-wrap:break-word}.tblwrap{overflow-x:auto;max-width:100%}.pill{white-space:normal;overflow-wrap:anywhere}.flow .box{min-width:0}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.card.wide{grid-column:auto}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .arr{align-self:center}}
+
+/* Narrow tables: stack rows as cards so no column sits offscreen */
+@media(max-width:760px){
+.tblwrap{overflow:visible;max-width:100%}
+.tblwrap table,.tblwrap tbody,.tblwrap tr,.tblwrap td{display:block;width:100%;max-width:100%}
+.tblwrap tr:first-child{display:none}
+.tblwrap tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#fff}
+.tblwrap td{border-bottom:0;padding:3px 0;overflow-wrap:anywhere;word-break:normal}
+.tblwrap td:first-child{font-size:13.5px;padding-bottom:5px}
+.tblwrap td:not(:first-child)::before{font:700 9.5px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:6px}
+.tblwrap td:nth-child(2)::before{content:"Status"}
+.tblwrap td:nth-child(3)::before{content:"Pros"}
+.tblwrap td:nth-child(4)::before{content:"Cons"}
+.tblwrap .hist-table td:nth-child(2)::before{content:"Then"}
+.tblwrap .hist-table td:nth-child(3)::before{content:"Now"}
+.tblwrap .hist-table td:nth-child(4)::before{content:"Watch"}
+.chip{white-space:normal;overflow-wrap:anywhere;display:inline-block;line-height:1.35}
+}
+@media print{
+.tblwrap{overflow:visible}
+.tblwrap table{display:table;width:100%}
+.tblwrap tbody{display:table-row-group}
+.tblwrap tr{display:table-row;border:0;padding:0;margin:0;background:transparent}
+.tblwrap tr:first-child{display:table-row}
+.tblwrap td{display:table-cell;width:auto;border-bottom:1px solid var(--line);padding:5px 6px}
+.tblwrap td::before{content:none!important}
+.chip{white-space:normal}
+}
+
+.sheetnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.sheetnav a{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-decoration:none}
+.sheetnav a.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.sheetnav a:hover{border-color:var(--coral);color:var(--coral)}
+.sheetnav a.primary:hover{color:#fff;filter:brightness(.94)}
+.sheetnav a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:560px){.sheetnav a{flex:1 1 42%;justify-content:center;text-align:center;padding:8px 9px}}
+@media print{.sheetnav{display:none!important}}
+
+/* Visual one-pager system: spine first, mini diagrams, scan hierarchy */
+.spine{background:linear-gradient(180deg,#fffdf8,#fdf3e3);border:2px solid var(--ink);border-radius:16px;padding:10px 12px 6px;margin:10px 0 8px}
+.spine-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.spine-head span{font:700 10px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}.spine-head b{font-family:Georgia,serif;font-size:19px}.spine-head small{color:var(--mut)}
+.spine-scroll{overflow-x:auto}.spine svg{display:block;width:100%;min-width:660px;height:auto}
+.sv-lab{font:700 17px -apple-system,'Segoe UI',Roboto,sans-serif;fill:#1d1a16}.sv-sub{font:13px -apple-system,'Segoe UI',Roboto,sans-serif;fill:#6b6257}.sv-loop{font:italic 13px Georgia,serif;fill:#6b6257}.sv-mini-lab{font:700 12px ui-monospace,monospace}
+.scan{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin:0 0 10px}.scan div{border-radius:12px;padding:8px 11px;background:#1d1a16;color:#fff}.scan div:nth-child(2){background:var(--teal)}.scan div:nth-child(3){background:#fff;color:var(--ink);border:1.5px solid var(--line)}.scan b{display:block;font:700 10px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;opacity:.85}.scan span{font-weight:650}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.mini{margin:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:12px;padding:7px 8px 8px;min-width:0}.mini:nth-child(2){border-top-color:var(--violet)}.mini:nth-child(3){border-top-color:var(--coral)}.mini:nth-child(4){border-top-color:var(--amber)}.mini svg{display:block;width:100%;height:auto}.mini figcaption b{display:block;font-size:12.5px;line-height:1.2}.mini figcaption span{color:var(--mut);font-size:11.5px;line-height:1.25;display:block}
+.idx .thumb{display:block;margin-bottom:8px}.idx .thumb svg{display:block;width:100%;height:34px}
+.spine-stack{display:none}
+@media(max-width:760px){.scan{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.spine-scroll{display:none}
+.spine-stack{display:block;margin-top:8px}
+.spine-stack ol{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;margin:0;padding:0}
+.spine-stack li{border:1.5px solid var(--border,#d8cdb6);border-top:5px solid var(--teal,#0f766e);border-radius:12px;background:#fffdf8;padding:9px 10px;min-width:0}
+.spine-stack li b{display:block;font-size:14px;line-height:1.25;overflow-wrap:break-word}
+.spine-stack li span{display:block;color:var(--mut);font-size:12px;line-height:1.35;margin-top:2px}
+.spine-loop-note{margin:9px 2px 4px;font:italic 13px Georgia,serif;color:var(--mut);text-align:center}}
+@media print{.spine-stack{display:none!important}.spine-scroll{display:block!important}}
+@media(max-width:420px){.minis{grid-template-columns:1fr 1fr}.mini figcaption span{font-size:11px}}
+@media print{
+ body{font-size:7.9pt;line-height:1.26}.mantra{display:none}.sheet{padding:0}
+ .top{padding-bottom:5px}h1{font-size:18pt}.sub{font-size:7.9pt}
+ .spine{padding:5px 7px 2px;margin:5px 0 5px;border-radius:10px}.spine svg{min-width:0;max-height:104px}.spine-head b{font-size:12pt}
+ .scan{margin-bottom:5px;gap:5px}.scan div{padding:4px 7px;border-radius:8px}
+ .minis{margin-bottom:6px;gap:5px}.mini{padding:4px 5px;border-radius:8px}.mini svg{max-height:52px}.mini figcaption b{font-size:7.8pt}.mini figcaption span{font-size:7.2pt}
+ .tiles{margin-bottom:6px;gap:5px}.tile{padding:5px 7px;border-radius:8px}.tile b{font-size:13pt}
+ .grid{gap:6px}.card{padding:6px 8px;border-radius:8px}.card h2{margin-bottom:4px}li{margin:1.5px 0}
+ table{font-size:7.4pt}td{padding:3.5px 5px}.worked{padding:5px 7px;margin-top:5px}.legend{margin-top:3px}
+ footer{margin-top:5px;padding-top:5px;font-size:7.4pt}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* Narrow spine override: chapter sheets stack as numbered 2-column cards */
+@media screen and (max-width:760px){
+.sheet section.spine>.spine-scroll{display:none!important}
+.sheet section.spine>.spine-stack{display:block!important;margin-top:8px}
+.sheet section.spine>.spine-stack>ol{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+.sheet section.spine>.spine-stack li{min-width:0;overflow-wrap:anywhere}
+.sheet section.spine>.spine-stack li b,.sheet section.spine>.spine-stack li span{display:block;clear:both}
+.sheet section.spine .spine-head small{flex-basis:100%}
+}
+</style></head><body><main class="sheet">
+<div class="top"><div><div class="kick">Chapter 11 · One-pager · Snapshot Dec 26, 2026</div><h1>State of LLMs: <em>compare systems</em></h1><div class="sub">ELI5: rent the flagship workshop, own some tools, or mix both. Route by privacy, difficulty and verification. Prices and names are date-stamped.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="mantra"><span><b>01</b> Compare</span><span><b>02</b> Contextualize</span><span><b>03</b> Choose</span><span>Scan: 10 sec ELI5 · 1 min spine + tiles · 5 min full sheet</span></div>
+<div class="flow" role="img" aria-label="Five access levels: closed API, hosted open weights, downloadable weights, permissive license, open source"><div class="box"><b>Closed API</b><small>provider runs it</small></div><span class="arr">→</span><div class="box"><b>Hosted open</b><small>third party runs it</small></div><span class="arr">→</span><div class="box"><b>Downloadable</b><small>you run weights</small></div><span class="arr">→</span><div class="box"><b>Permissive</b><small>license clear</small></div><span class="arr">→</span><div class="box"><b>Open source</b><small>data + code + evals</small></div></div>
+<div class="tiles"><div class="tile"><b>1M</b><small>common advertised context in Dec 2026 examples</small></div><div class="tile"><b>11.2 mo</b><small>Epoch average small-open frontier lag</small></div><div class="tile"><b>5 to 7 mo</b><small>coding and STEM lag; recall about 28 mo</small></div><div class="tile"><b>27 h</b><small>METR verifiable TH2 horizon at 50 percent success</small></div></div>
+<div class="grid">
+<section class="card wide z-teal"><h2><span class="dot"></span>Families in snapshot</h2><table><tr><th>Family</th><th>Access</th><th>Signal</th><th>Caveat</th></tr>
+<tr><td>OpenAI GPT-6</td><td>Closed</td><td>Astra / Sol / Luna ladder; Sol $2/$10 per 1M</td><td>Specs undisclosed; thinking bill matters</td></tr>
+<tr><td>Claude 5.6</td><td>Closed</td><td>Opus and Sonnet; vendor coding strength</td><td>xhigh vendor table; safeguards redirect</td></tr>
+<tr><td>Gemini 4</td><td>Closed</td><td>Helium 1M context, $1.50/$7.50; routing</td><td>Complex tiers and effort labels</td></tr>
+<tr><td>Meta Muse</td><td>Mixed</td><td>Closed Spark family; Glimmer 1.5 30B open</td><td>Do not infer undisclosed tier specs</td></tr>
+<tr><td>Mistral 5</td><td>Open</td><td>Nano 95B/6.7B active; Flash 422B/24.1B</td><td>Preview; custom license</td></tr>
+<tr><td>Qwen4 / DeepSeek</td><td>Mixed / open</td><td>Sparse, long context, hosted plus weights</td><td>Stored size and serving cost still large</td></tr>
+<tr><td>Grok / Kimi / MiniMax / Inkling</td><td>Mixed</td><td>Major watchlist families included</td><td>Evidence status varies; no naked ranking</td></tr></table></section>
+<section class="card z-violet"><h2><span class="dot"></span>Evidence labels</h2><ul><li><b>Primary spec:</b> provider doc or model card.</li><li><b>Vendor result:</b> useful, selected, harness attached.</li><li><b>Independent:</b> Epoch and METR, with uncertainty.</li><li><b>Secondary:</b> existence and access only.</li><li><b>Speculation:</b> scenarios, never facts.</li></ul></section>
+<section class="card z-coral"><h2><span class="dot"></span>Benchmark traps</h2><ul><li>Effort mismatch: xhigh versus default.</li><li>Tools and harness differ.</li><li>50 percent success is not reliability.</li><li>Contamination and saturation.</li><li>Accuracy without cost per success.</li></ul></section>
+<section class="card z-amber"><h2><span class="dot"></span>Whole-job cost</h2><p><span class="pill">input + cached</span><span class="pill">thinking</span><span class="pill">output</span><span class="pill">tools</span><span class="pill">retries</span><span class="pill">review</span><span class="pill">failure</span></p><div class="worked"><b>Worked:</b> a model half the token price but twice the retries and thinking tokens is not half the job price.</div></section>
+<section class="card z-teal"><h2><span class="dot"></span>Choose by constraint</h2><ul><li><b>Hardest:</b> frontier tier + verifier.</li><li><b>Private:</b> self-hosted or local open.</li><li><b>Volume:</b> efficient tier, cache, batch.</li><li><b>Latency:</b> small model, low effort.</li><li><b>Research:</b> permissive open weights.</li></ul></section>
+<section class="card full z-violet"><h2><span class="dot"></span>Trends and scenarios</h2><table><tr><th>Trend</th><th>Now</th><th>Watch</th></tr><tr><td>Reasoning</td><td><span class="chip now">Effort dials</span></td><td>Adaptive routing quality</td></tr><tr><td>Agents</td><td><span class="chip now">Computer use</span></td><td>Reliability at long horizon</td></tr><tr><td>Open ecosystem</td><td><span class="chip now">Sparse long-context</span></td><td>Factual recall lag</td></tr><tr><td>2027</td><td><span class="chip res">Scenarios</span></td><td>Routing, faster agents, open catch-up, constraints</td></tr></table><div class="legend">No ranking without task, effort, harness, privacy boundary and failure cost.</div></section>
+</div>
+<footer><div><a href="../state-of-llms/">Chapter 11</a> · <a href="../state-of-llms/#criteria">Inclusion criteria</a> · <a href="../state-of-llms/#families">Families</a> · <a href="../state-of-llms/#tradeoffs">Routing lab</a> · <a href="master.html">Master sheet</a></div><div class="note">Snapshot Dec 26, 2026. Undisclosed means not published in source checked.</div></footer>
+</main></body></html>

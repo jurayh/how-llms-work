@@ -81,6 +81,7 @@ filters.
    pass@k, thinking-budget, search-size and verifier-threshold calculators, plus reasoning effort (low/medium/high/xhigh/adaptive), thinking-token costs, routing, overthinking, and provider parameter caveats.
 10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
+11. **[State of LLMs](state-of-llms/)**: a date-stamped December 26, 2026 snapshot. *Compare → Contextualize → Choose.* Explicit inclusion criteria, frontier and open-weight families, strengths and weaknesses with evidence labels, benchmark caveats, deployment tradeoffs, trends and uncertain scenarios. No ranking without task and context.
 
 **Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
 self-supervised, unsupervised and reinforcement paradigms, features and
@@ -375,6 +376,20 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2022**, [ReAct](https://arxiv.org/abs/2210.03629), Yao et al.
 - **2023**, [Toolformer](https://arxiv.org/abs/2302.04761), Schick et al.; [Reflexion](https://arxiv.org/abs/2303.11366), Shinn et al.; [Generative Agents](https://arxiv.org/abs/2304.03442), Park et al.; [SWE-bench](https://arxiv.org/abs/2310.06770), Jimenez et al.
 - **2024**, [SWE-agent](https://arxiv.org/abs/2405.15793), Yang et al.; [tau-bench](https://arxiv.org/abs/2406.12045), Yao et al.
+
+
+### Chapter 11: State of LLMs (December 26, 2026 snapshot)
+
+**Primary and independent sources**
+
+- [OpenAI, Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/): tier prices and vendor claims.
+- [Anthropic, Claude Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6): vendor benchmark table and safeguards.
+- [Google, Introducing Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/): context, price and routing claims.
+- [Meta, Introducing Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/): multimodal reasoning and multi-agent positioning.
+- [Mistral 5 Nano and Flash release notes](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview): public specs, prices and license.
+- [DeepSeek API changelog](https://api-docs.deepseek.com/updates/): V4.1 Flash-1214 update.
+- [Epoch AI, laptop open models](https://epoch.ai/data-insights/laptop-open-models-eci-gap): independent open-model lag analysis.
+- [METR capability update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/): time-horizon method and uncertainty.
 
 
 **[Glossary](glossary/)**: every load-bearing term defined once, linked from first uses, with the running animal-and-street example threaded through the guide.

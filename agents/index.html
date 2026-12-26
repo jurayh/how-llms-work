@@ -651,7 +651,7 @@
   @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
 
 /* Agents chapter */
-.site-nav{grid-template-columns:repeat(13,minmax(0,1fr))!important}
+.site-nav{grid-template-columns:repeat(14,minmax(0,1fr))!important}
 @media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
 .agentloop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;margin:8px 0}
 .loopnode{flex:1 1 104px;border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:12px 10px;text-align:center;animation:looppulse 5s ease-in-out infinite}
@@ -714,9 +714,9 @@
 <a href="../inference/"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
 <a href="../reasoning/"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
 <a href="./" aria-current="page"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
-<a href="../notebooks/"><span class="nav-label">Notebook</span></a>
+<a href="../state-of-llms/"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="../notebooks/"><span class="nav-label">Notebook</span></a>
 </nav>
-<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="here" aria-current="page">10 Agents</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 10</span><span class="sep">/</span><span class="here">Agents</span><span class="sep">·</span><span>Final chapter</span></nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="here" aria-current="page">10 Agents</a><a href="../state-of-llms/">11 State</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 10</span><span class="sep">/</span><span class="here">Agents</span><span class="sep">·</span><span>Final chapter</span></nav>
 <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/10-agents.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Acting ·</span> <a href="../notebooks/lab/#step-20" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 10 · Agents</span></div>
@@ -735,7 +735,7 @@
 <div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Relay race</b><span style="color:var(--muted);font-size:13.5px;display:block;line-height:1.5">Specialists hand off artifacts: plan, code, review, test report. Handoffs compress context and focus tools.</span><span style="color:var(--coral);font-size:12.5px;display:block;margin-top:6px"><b>Limit:</b> Every handoff can drop the one detail that mattered.</span></div>
 </div></section>
 
-<section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 11</span></div>
+<section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 12</span></div>
 <p class="chapter-map-intro">Tour first: loop, planning, tools, memory, guardrails, evaluation. Then a reliability lab, three options tables, history, numbers, and an appendix on failure taxonomy, security, and multi-agent design.</p>
 <nav class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Loop, ReAct planning, schemas and MCP, memory and RAG, guardrails, evals</span></span><span class="route-arrow">↓</span></a>
@@ -939,7 +939,7 @@
 <section id="recap" style="margin:26px 0 8px;border:2px solid var(--ink,#1d1a16);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker">Recap · what unlocked</p><p style="font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:6px 0">A model becomes an agent when a harness lets it act, observe, verify, and stop with evidence.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Next question:</b> How do all eleven chapters compose into one machine? The master one-pager and lifecycle spine are the map back.</p></section>
 <nav class="chapter-pager" aria-label="Chapter navigation">
 <a href="../reasoning/"><small>Previous · Chapter 9</small><b>← Reasoning</b><span class="bridge">Thinking was a budget. Acting is a budget with consequences.</span></a>
-<a class="pager-next" href="../one-pagers/master.html"><small>Companion · Whole guide</small><b>Master one-pager →</b><span class="bridge">The full lifecycle on one page, now ending in verified action.</span></a>
+<a class="pager-next" href="../state-of-llms/"><small>Next · Chapter 11</small><b>State of LLMs →</b><span class="bridge">A December 2026 snapshot: families, access, evidence and tradeoffs.</span></a>
 </nav>
 <p class="fineprint">Tour examples are hand-set illustrations. Lab arithmetic is real under stated independence and recovery assumptions. One shared tested model drives lab readouts and the prediction challenge.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
