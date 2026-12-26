@@ -78,7 +78,7 @@ filters.
    chain-of-thought, self-consistency voting, search with outcome and
    process verifiers, training reasoning traces (SFT, STaR, distillation,
    RLVR), test-time compute scaling, faithfulness and overthinking, with
-   pass@k, thinking-budget, search-size and verifier-threshold calculators.
+   pass@k, thinking-budget, search-size and verifier-threshold calculators, plus reasoning effort (low/medium/high/xhigh/adaptive), thinking-token costs, routing, overthinking, and provider parameter caveats.
 10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
 

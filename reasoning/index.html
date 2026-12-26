@@ -696,11 +696,12 @@
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Scratchpad, CoT, voting, search, training, budgets</span></span><span class="route-arrow">↓</span></a>
       <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Reasoning lab</b><span>pass@k and voting, thinking budget, search size, verifier threshold</span></span><span class="route-arrow">↓</span></a>
-      <a href="#methods" data-section="methods"><span class="route-num">03</span><span><b>Method table</b><span>CoT prompting to budget forcing, era chips, pros, cons, failure modes</span></span><span class="route-arrow">↓</span></a>
-      <a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>Chain-of-thought to DeepSeek-R1</span></span><span class="route-arrow">↓</span></a>
-      <a href="#numbers" data-section="numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Token budgets, vote math, cost per correct answer</span></span><span class="route-arrow">↓</span></a>
-      <a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>Faithfulness, overthinking, contamination, when thinking hurts</span></span><span class="route-arrow">↓</span></a>
-      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
+      <a href="#effort" data-section="effort"><span class="route-num">03</span><span><b>Reasoning effort</b><span>Low to xhigh, thinking tokens, adaptive routing, provider caveats</span></span><span class="route-arrow">↓</span></a>
+      <a href="#methods" data-section="methods"><span class="route-num">04</span><span><b>Method table</b><span>CoT prompting to budget forcing, era chips, pros, cons, failure modes</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">05</span><span><b>History</b><span>Chain-of-thought to DeepSeek-R1</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">06</span><span><b>Numbers</b><span>Token budgets, vote math, cost per correct answer</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">07</span><span><b>Appendix</b><span>Faithfulness, overthinking, contamination, when thinking hurts</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">08</span><span><b>Further reading</b><span>Docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </nav>
   </section>
 
@@ -861,6 +862,48 @@
         <p class="small" id="threshnote"></p>
       </div>
     </div>
+  </section>
+
+
+  <section class="deep" id="effort">
+    <p class="kicker">Reasoning effort</p>
+    <h2>Low, medium, high, xhigh: one dial, four bills</h2>
+    <p class="intro"><b>Reasoning effort</b> is a control that asks a reasoning model to spend more or less test-time compute before answering. <b>Thinking tokens</b> are the generated reasoning tokens spent doing that work. They may be hidden from the user, summarized, or shown as a trace depending on the product, but they still consume decode steps, latency, context or KV capacity, and often billable output tokens. A visible summary is a compressed report, not necessarily the raw chain-of-thought.</p>
+    <div class="card">
+      <div class="flowboxes" role="img" aria-label="Effort routing diagram: classify difficulty and risk, choose effort, generate thinking tokens, verify, then answer or escalate">
+        <div class="fb coral"><b>Classify</b><span>Difficulty, uncertainty, stakes, checkability</span></div><span class="arr">→</span>
+        <div class="fb"><b>Choose effort</b><span>Low, medium, high, xhigh, or adaptive</span></div><span class="arr">→</span>
+        <div class="fb"><b>Think</b><span>Hidden or summarized reasoning tokens decode serially</span></div><span class="arr">→</span>
+        <div class="fb"><b>Verify</b><span>Tests, tools, verifier, self-check</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>Answer / escalate</b><span>Stop, retry harder, or ask a human</span></div>
+      </div>
+      <h3>Try the dial</h3>
+      <p class="small">Illustrative calculator, not a provider benchmark. Token budgets and accuracy index are hand-set to show shape. Latency uses Chapter 8 assumptions: 8 ms per decode token floor. KV uses 128 KiB per thinking token. Relative cost counts thinking tokens only.</p>
+      <div class="seg teal" id="effortseg" aria-label="Reasoning effort">
+        <button data-effort="low">Low</button><button data-effort="medium" class="on">Medium</button><button data-effort="high">High</button><button data-effort="xhigh">xhigh</button><button data-effort="adaptive">Adaptive</button>
+      </div>
+      <div class="sliderlab"><span>Task difficulty and stakes</span><span id="effort-difficulty-label">Moderate</span></div>
+      <input type="range" id="effort-difficulty" min="0" max="3" step="1" value="1" aria-label="Task difficulty and stakes">
+      <div class="bars" id="effort-bars"></div>
+      <div class="stats" id="effort-stats"></div>
+      <p class="small" id="effort-note" aria-live="polite"></p>
+    </div>
+    <div class="card"><span class="scrollcue">Scroll sideways for the effort table →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Effort</th><th>Good for</th><th>Thinking tokens</th><th>Tradeoff</th><th>Failure mode</th></tr></thead><tbody>
+      <tr><td><b>Low</b></td><td class="pros">Recall, formatting, classification, routine tool choice</td><td>Hundreds</td><td class="pros">Fastest, cheapest, least KV pressure</td><td class="cons">Underthinks multi-step or ambiguous work</td></tr>
+      <tr><td><b>Medium</b></td><td class="pros">Default coding, analysis, ordinary planning</td><td>About 1k in this illustration</td><td class="pros">Balanced accuracy, latency, cost</td><td class="cons">Still misses hard search and edge cases</td></tr>
+      <tr><td><b>High</b></td><td class="pros">Hard math, debugging, research synthesis, high stakes</td><td>Several thousand</td><td class="pros">More checking and backtracking</td><td class="cons">Serial latency, cost, second-guessing</td></tr>
+      <tr><td><b>xhigh</b></td><td class="pros">Rare, expensive-to-fail, verifier-backed tasks</td><td>Ten-thousand scale here</td><td class="pros">Maximum search and repair room</td><td class="cons">Overthinking, timeout, budget burn, diminishing returns</td></tr>
+      <tr><td><b>Adaptive</b></td><td class="pros">Mixed traffic where difficulty varies</td><td>Chosen per request or step</td><td class="pros">Spends where uncertainty and stakes are high</td><td class="cons">Router can misjudge difficulty or hide cost variance</td></tr>
+    </tbody></table></div></div>
+    <div class="deep-explain">
+      <div class="panel"><h4>Adaptive effort and routing</h4><p>Route by predicted difficulty, stakes, uncertainty, and whether the answer can be checked. Start low, verify, escalate only on failure or low confidence. In agents, vary effort by step: low for routine calls, high for planning, recovery, and final verification. See <a href="../agents/#numbers">Agents numbers</a>.</p></div>
+      <div class="panel"><h4>Overthinking</h4><p>More tokens can reduce accuracy when the model revisits a solved problem, invents objections, or follows a wrong branch longer. Cap effort, require a check, and compare against a direct answer on easy tasks.</p></div>
+      <div class="panel"><h4>Budget forcing</h4><p>Budget forcing controls trace length directly, for example by appending a continuation cue such as “wait” or by stopping thinking at a token cap. It is cruder than a trained effort control and can derail a correct trace.</p></div>
+      <div class="panel"><h4>Interleaved thinking and tools</h4><p>Thinking need not be one block before action. A model can think, call a tool, read the result, then think again with new evidence. That is the agent loop in <a href="../agents/#tour">Chapter 10</a>, with effort chosen at each turn.</p></div>
+      <div class="panel"><h4>Provider parameter caveats</h4><p>Names and values are provider-specific and change. APIs may expose an effort enum, a thinking-token budget, an adaptive or dynamic mode, or no direct control. Defaults, maximums, whether <b>xhigh</b> exists, hidden-token billing, summary visibility, and interaction with temperature or tool choice all vary. Treat low/medium/high as relative labels inside one provider and model, never as portable token counts. Check current provider docs before coding against them.</p></div>
+      <div class="panel"><h4>Serving bill</h4><p>Thinking tokens are decode tokens: serial latency, KV growth, batch seats, and timeout risk. Chapter 8 prices the mechanism in <a href="../inference/#lab">Inference lab</a> and the decode sections.</p></div>
+    </div>
+    <div class="takeaway">Effort is not intelligence. <b>Effort is purchased serial compute.</b> Buy it where uncertainty is high, stakes justify it, and checking can tell whether it worked.</div>
   </section>
 
   <section class="deep" id="methods">
@@ -1109,5 +1152,36 @@
 (function(){var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();})();
 </script>
 
-</body>
+<style>/* Lifecycle scroll cue */
+.lifecycle-strip{position:relative;scroll-padding-inline:28px;mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.lifecycle-strip::after{content:"›";position:sticky;right:0;flex:0 0 22px;align-self:stretch;display:grid;place-items:center;margin:-7px -7px -7px 0;background:linear-gradient(to right,transparent,var(--surface) 45%);color:var(--coral);font-size:22px;font-weight:900;pointer-events:none}
+.lifecycle-strip.at-end{mask-image:none;-webkit-mask-image:none}.lifecycle-strip.at-end::after{opacity:0}
+</style><script>(function(){function init(){document.querySelectorAll(".lifecycle-strip").forEach(function(strip){var active=strip.querySelector(".here,[aria-current='page']");function cue(){strip.classList.toggle("at-end",strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4);}if(active){strip.scrollLeft=Math.max(0,active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);}cue();strip.addEventListener("scroll",cue,{passive:true});window.addEventListener("resize",cue);});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script><script>(function(){
+var levels={low:{label:"Low",tokens:256,acc:72},medium:{label:"Medium",tokens:1024,acc:82},high:{label:"High",tokens:4096,acc:88},xhigh:{label:"xhigh",tokens:16384,acc:90}};
+var diffs=["Easy / low stakes","Moderate","Hard","Very hard / high stakes"];
+var routed=["low","medium","high","xhigh"];
+var effort="medium",difficulty=1;
+function fmt(n){return n.toLocaleString("en-US");}
+function render(){
+ var chosen=effort==="adaptive"?routed[difficulty]:effort;
+ var m=levels[chosen];
+ document.querySelectorAll("[data-effort]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-effort")===effort);b.setAttribute("aria-pressed",b.getAttribute("data-effort")===effort?"true":"false");});
+ document.getElementById("effort-difficulty-label").textContent=diffs[difficulty];
+ document.getElementById("effort-difficulty").value=difficulty;
+ function bar(label,val,max,cls,suffix){return '<div class="bar"><span class="word">'+label+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+Math.max(2,100*val/max)+'%"></span></span><span class="pct">'+suffix+'</span></div>';}
+ document.getElementById("effort-bars").innerHTML=
+  bar("Accuracy index",m.acc,100,"",m.acc)+
+  bar("Thinking tokens",Math.log2(m.tokens),14,"coral",fmt(m.tokens))+
+  bar("Latency floor",Math.log2(m.tokens*8),17,"violet",Math.round(m.tokens*8/1000)+" s");
+ var kvGiB=m.tokens*128/1024/1024;
+ document.getElementById("effort-stats").innerHTML="<b>"+(effort==="adaptive"?"Adaptive routed to ":"")+m.label+"</b> · "+fmt(m.tokens)+" thinking tokens · latency floor "+(m.tokens*8/1000).toFixed(1)+" s · KV about "+kvGiB.toFixed(2)+" GiB · relative thinking cost "+(m.tokens/256)+"× low · hand-set accuracy index "+m.acc+".";
+ var rec=routed[difficulty];
+ document.getElementById("effort-note").textContent=effort==="adaptive"?"Adaptive routing chose "+m.label+" for "+diffs[difficulty].toLowerCase()+" work. Escalate after a failed check rather than starting every request at xhigh.":
+  (chosen===rec?"This matches the illustrative route for "+diffs[difficulty].toLowerCase()+" work.":
+   (["low","medium","high","xhigh"].indexOf(chosen)<["low","medium","high","xhigh"].indexOf(rec)?"Below the illustrative route: faster and cheaper, with underthinking risk.":"Above the illustrative route: more checking room, with overthinking, latency, and cost risk."));
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-effort]");if(b){effort=b.getAttribute("data-effort");render();}});
+document.getElementById("effort-difficulty").addEventListener("input",function(e){difficulty=+e.target.value;render();});
+render();
+})();</script></body>
 </html>

@@ -2670,7 +2670,8 @@ function render(){
  order.forEach(function(i){if(acc<topp){keep[i]=true;acc+=probs[i];}});
  var keptMass=order.filter(function(i){return keep[i];}).reduce(function(a,i){return a+probs[i];},0);
  el("tj-probs").innerHTML=cand.map(function(x,i){var pr=keep[i]?probs[i]/keptMass:0;return '<div class="bar'+(keep[i]?"":" blocked")+'"><span class="word">'+x[0]+'</span><span class="track"><span class="fill '+(i===0?"":"violet")+'" style="display:block;width:'+(100*pr)+'%"></span></span><span class="pct">'+(100*pr).toFixed(1)+'%</span></div>';}).join("");
- el("tj-compare").textContent="A: "+p.name+" focus “"+p.tokens[p.focus]+"” top logit "+p.logits[0][0]+". B: "+PRESETS[S.compare].name+" focus “"+PRESETS[S.compare].tokens[PRESETS[S.compare].focus]+"” top logit "+PRESETS[S.compare].logits[0][0]+". Same stages, different evidence routing.";
+ var topProb=Math.max.apply(null,probs), topIx=probs.indexOf(topProb);
+ el("tj-compare").textContent="A: "+p.name+", selected token “"+p.tokens[q]+"” (position "+q+"), next-token leader “"+cand[topIx][0]+"” at "+(100*topProb).toFixed(1)+"% before top-p filtering. B: "+PRESETS[S.compare].name+", focus “"+PRESETS[S.compare].tokens[PRESETS[S.compare].focus]+"”, top logit “"+PRESETS[S.compare].logits[0][0]+"”. Same stages, different evidence routing.";
  // masks
  var masks=[["Causal",function(r,c){return c<=r;}],["Bidirectional",function(){return true;}],["Cross",function(r,c){return c<5;}],["Prefix",function(r,c){return c<3||c<=r;}]];
  el("tj-masks").innerHTML='<div class="tj-masks">'+masks.map(function(m){var cells="";for(var r=0;r<5;r++)for(var c=0;c<5;c++)cells+='<span class="'+(m[1](r,c)?"on":"")+'"></span>';return '<div><b>'+m[0]+'</b><div class="tj-mask">'+cells+'</div></div>';}).join("")+'</div>';
@@ -2698,5 +2699,9 @@ el("tj-topp").addEventListener("input",function(e){S.topp=+e.target.value;render
 render();
 })();
 </script>
-</body>
+<style>/* Lifecycle scroll cue */
+.lifecycle-strip{position:relative;scroll-padding-inline:28px;mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.lifecycle-strip::after{content:"›";position:sticky;right:0;flex:0 0 22px;align-self:stretch;display:grid;place-items:center;margin:-7px -7px -7px 0;background:linear-gradient(to right,transparent,var(--surface) 45%);color:var(--coral);font-size:22px;font-weight:900;pointer-events:none}
+.lifecycle-strip.at-end{mask-image:none;-webkit-mask-image:none}.lifecycle-strip.at-end::after{opacity:0}
+</style><script>(function(){function init(){document.querySelectorAll(".lifecycle-strip").forEach(function(strip){var active=strip.querySelector(".here,[aria-current='page']");function cue(){strip.classList.toggle("at-end",strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4);}if(active){strip.scrollLeft=Math.max(0,active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);}cue();strip.addEventListener("scroll",cue,{passive:true});window.addEventListener("resize",cue);});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script></body>
 </html>

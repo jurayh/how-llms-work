@@ -1094,5 +1094,9 @@
 <script>
 (function(){var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();})();
 </script>
-</body>
+<style>/* Lifecycle scroll cue */
+.lifecycle-strip{position:relative;scroll-padding-inline:28px;mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.lifecycle-strip::after{content:"›";position:sticky;right:0;flex:0 0 22px;align-self:stretch;display:grid;place-items:center;margin:-7px -7px -7px 0;background:linear-gradient(to right,transparent,var(--surface) 45%);color:var(--coral);font-size:22px;font-weight:900;pointer-events:none}
+.lifecycle-strip.at-end{mask-image:none;-webkit-mask-image:none}.lifecycle-strip.at-end::after{opacity:0}
+</style><script>(function(){function init(){document.querySelectorAll(".lifecycle-strip").forEach(function(strip){var active=strip.querySelector(".here,[aria-current='page']");function cue(){strip.classList.toggle("at-end",strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4);}if(active){strip.scrollLeft=Math.max(0,active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);}cue();strip.addEventListener("scroll",cue,{passive:true});window.addEventListener("resize",cue);});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script></body>
 </html>

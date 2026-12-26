@@ -687,6 +687,18 @@
 .statediff span{border:1px solid var(--border);border-radius:99px;padding:5px 10px;background:var(--surface)}
 .statediff .bad{border-color:var(--coral);color:var(--coral)}.statediff .good{border-color:var(--teal);color:var(--teal);font-weight:800}
 @media(max-width:640px){.memlayer{grid-template-columns:104px 1fr 70px;font-size:12px}}
+</style><style>/* Diagram sequence: arrows never orphan at a wrap */
+.agentloop,.gateflow,.flowboxes{flex-wrap:nowrap}
+.agentloop .loopnode,.gateflow .gatebox{min-width:0}
+.gate-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:2.4 1 0;min-width:0}
+.rag-flow{display:grid;gap:7px;margin:12px 0}.rag-flow div{border:1.5px dashed var(--teal);border-radius:12px;padding:9px 12px;background:var(--surface);font-size:13.5px}.rag-flow b{color:var(--teal)}
+@media(max-width:760px){
+ .agentloop,.gateflow,.flowboxes{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+ .agentloop .loopnode,.gateflow .gatebox,.flowboxes .fb{flex:none;width:100%}
+ .agentloop .looparr,.gateflow .looparr,.flowboxes .arr{align-self:center;transform:rotate(90deg);line-height:1}
+ .gate-outcomes{grid-template-columns:1fr;flex:none;width:100%}
+ .loopback{order:99}
+}
 </style></head><body>
 <div class="wrap">
 <nav class="site-nav" aria-label="How LLMs Work chapters">
@@ -774,7 +786,7 @@
 <div class="card"><div class="formula">{"tool": "run_tests", "arguments": {"path": "tests/test_parser.py", "timeout_s": 60}}</div>
 <div class="grid2"><div><h3>Schema is a contract</h3><p class="small">Names, descriptions, required fields, enums, ranges, and examples teach the model what exists and constrain what can be asked. Vague tools get vague calls. Dangerous tools need narrow arguments, dry runs, and approval gates.</p></div>
 <div><h3>Errors are observations</h3><p class="small">Validation failures, timeouts, empty results, and permission denials should return as readable observations the model can repair from, not as silent truncation or a crashed run.</p></div></div>
-<figure class="viz" role="img" aria-label="Three tool cards with schemas and risk levels, flowing from model proposal through harness validation to execution and observation">
+<figure class="viz" role="img" aria-label="Four tool cards with schemas and risk levels, flowing from model proposal through harness validation to execution and observation">
 <div class="toolcards">
 <div class="toolcard"><b>read_file</b><code>path: string (required)<br>max_bytes: int ≤ 200000</code><span class="risk low">Read only · auto-allow</span></div>
 <div class="toolcard write"><b>edit_file</b><code>path, old_text, new_text<br>must match exactly once</code><span class="risk med">Writes · branch + diff</span></div>
@@ -796,7 +808,10 @@
 <div class="memlayer"><b>Working context</b><span class="track"><span class="fill" style="width:100%;background:var(--coral)"></span></span><span>minutes · $$$$</span></div>
 <div class="memlayer"><b>Episodic trace</b><span class="track"><span class="fill" style="width:62%;background:var(--violet)"></span></span><span>one run · $$</span></div>
 <div class="memlayer"><b>Long-term store</b><span class="track"><span class="fill" style="width:34%;background:var(--teal)"></span></span><span>persistent · $</span></div>
-<figcaption>Bar length is cost per token kept close. RAG is the read arrow from store into context; writing and forgetting are separate policies.</figcaption></figure>
+<div class="rag-flow" aria-label="Memory read and write arrows">
+<div><b>Long-term store ── RAG retrieve ──▶ Working context</b><br>Relevant chunks are copied into the prompt for this call. Retrieval does not move or update the store.</div>
+<div><b>Working context ── write decision / evidence ──▶ Episodic trace or long-term store</b><br>Only selected facts survive. Expiry and deletion are the forgetting policy.</div></div>
+<figcaption>Bars show relative cost of keeping tokens close, not flow direction. The arrows above show flow: RAG reads upward into working context; writing is a separate, deliberate step.</figcaption></figure>
 <p class="small">Context engineering: compress bulk, keep decisions and evidence, pin permissions and success criteria. Stale or poisoned retrieved text is an attack surface, not ground truth.</p></div>
 <div class="takeaway">Memory is not a bigger window. <b>Memory is write policy, read policy, and forgetting policy.</b></div></section>
 
@@ -805,10 +820,11 @@
 <div class="card"><figure class="viz" role="img" aria-label="Permission gate state diagram: proposed action is validated, then allowed in sandbox, sent to a human, or denied">
 <div class="gateflow">
 <div class="gatebox"><b>Proposed</b><span>exact action + target</span></div><span class="looparr">→</span>
-<div class="gatebox"><b>Validate</b><span>schema · policy · budget · reversibility</span></div><span class="looparr">→</span>
+<div class="gatebox"><b>Validate</b><span>schema · policy · budget · reversibility</span></div><span class="looparr" aria-hidden="true">→</span>
+<div class="gate-outcomes" aria-label="Three possible gate outcomes">
 <div class="gatebox allow"><b>Allow</b><span>read-only or sandboxed, logged</span></div>
 <div class="gatebox ask"><b>Ask human</b><span>irreversible, costly, ambiguous</span></div>
-<div class="gatebox deny"><b>Deny</b><span>forbidden target or budget spent</span></div>
+<div class="gatebox deny"><b>Deny</b><span>forbidden target or budget spent</span></div></div>
 </div>
 <figcaption>Approval card rule: show the exact action, target, and consequence. A vague summary trains rubber-stamping.</figcaption></figure>
 <div class="grid2">
@@ -834,7 +850,7 @@
 <label class="sliderlab"><span>Recovery after a failed step</span><b id="reclabel"></b></label><input type="range" id="recovery" min="0" max="95" step="5">
 <label class="sliderlab"><span>Cost per attempt</span><b id="costlabel"></b></label><input type="range" id="cost" min="1" max="100" step="1">
 <div class="bars" id="relbars"></div><figure class="viz" role="img" aria-label="Reliability curve: end-to-end success versus number of steps, with and without recovery"><div id="relcurve"></div><figcaption>Coral: no recovery, p to the n. Teal: with recovery, q to the n. Marker is the current horizon. Same shared model as the bars above.</figcaption></figure><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
-<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite"></p></div>
+<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite">Answer hidden until you predict. Choose above or below to reveal the lab result.</p></div>
 </div></section>
 
 <section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2>Architectures, memory, guardrails</h2>
@@ -873,6 +889,7 @@
 <div class="row"><b>Recovery</b><div><code>q = p + (1-p) r</code><span>If failed steps recover with probability r, effective step success q replaces p. Detection quality is the hidden variable.</span></div></div>
 <div class="row"><b>Context rent</b><div><code>tokens reread ≈ n C0 + s n(n-1)/2</code><span>Initial context C0 plus observation size s each step. Naive transcripts make later steps quadratically more expensive in reread tokens. Prefix caching, Chapter 8, softens the bill.</span></div></div>
 <div class="row"><b>Cost per success</b><div><code>expected cost / success probability</code><span>The honest unit economics. Cheap runs that fail are expensive. Report cost per verified success.</span></div></div>
+<div class="row"><b>Reasoning effort</b><div><code>effort per step × steps</code><span>Route effort by step risk: low for routine tool choice, high for planning, recovery, and final verification. See <a href="../reasoning/#effort" style="color:var(--teal);font-weight:700">Chapter 9 reasoning effort</a>. Interleaved thinking can pause for a tool result, then resume with fresh evidence.</span></div></div>
 <div class="row"><b>Latency</b><div><code>steps × (model + tool) latency</code><span>Serial loops add. Parallel subtasks and speculative tool calls help only where dependencies allow.</span></div></div>
 </div></div></section>
 
@@ -929,7 +946,7 @@
 
 <script>
 (function(){
-var defaults={step:0,hist:5,captions:false,animpaused:false,steps:20,pstep:95,recovery:50,cost:10,predict:""};
+var defaults={step:0,hist:5,captions:false,animpaused:false,steps:20,pstep:95,recovery:50,cost:10,predict:"",predictTouched:false};
 var S=Object.assign({},defaults);
 function save(patch){S=Object.assign({},S,patch);if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}}render();}
 if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults);if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}});else if(got)S=Object.assign({},defaults,got);}catch(e){}}
@@ -992,14 +1009,15 @@ function render(){
   document.getElementById("reclabel").textContent=S.recovery+"%";
   document.getElementById("costlabel").textContent=money(S.cost/100);
   function bar(label,val,cls){return '<div class="bar"><span class="word">'+label+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+Math.max(1,100*val)+'%"></span></span><span class="pct">'+pct(val)+'</span></div>';}
-  document.getElementById("relbars").innerHTML=bar("No recovery",m.successNoRecovery,"coral")+bar("With recovery",m.success,"")+bar("Effective step",m.effectiveStep,"violet");
-  (function(){var p=+S.pstep/100,q=m.effectiveStep,n=+S.steps,W=640,H=190,L=42,B=28;
+  var revealed=!!S.predict;
+  document.getElementById("relbars").innerHTML=revealed?(bar("No recovery",m.successNoRecovery,"coral")+bar("With recovery",m.success,"")+bar("Effective step",m.effectiveStep,"violet")):'<p class="small"><b>Result hidden.</b> Predict below to reveal success, cost, latency, and context readouts.</p>';
+  if(revealed){(function(){var p=+S.pstep/100,q=m.effectiveStep,n=+S.steps,W=640,H=190,L=42,B=28;
   function pts(base){var a=[];for(var i=1;i<=50;i++){a.push((L+(W-L-12)*(i-1)/49).toFixed(1)+","+(12+(H-B-12)*(1-Math.pow(base,i))).toFixed(1));}return a.join(" ");}
   var mx=L+(W-L-12)*(n-1)/49,my=12+(H-B-12)*(1-m.success);
-  document.getElementById("relcurve").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Success probability falls as steps grow; recovery lifts the curve"><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-12)+'" y2="'+(H-B)+'" stroke="var(--border)"/><line x1="'+L+'" y1="12" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--border)"/><text x="4" y="20" font-size="11" fill="var(--muted)">100%</text><text x="14" y="'+(H-B+4)+'" font-size="11" fill="var(--muted)">0%</text><text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">1 step</text><text x="'+(W-64)+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">50 steps</text><polyline fill="none" stroke="var(--coral)" stroke-width="2.5" points="'+pts(p)+'"/><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="'+pts(q)+'"/><circle cx="'+mx+'" cy="'+my+'" r="5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/><text x="'+Math.min(mx+9,W-150)+'" y="'+Math.max(my-8,16)+'" font-size="12" font-weight="700" fill="var(--text)">'+n+' steps: '+pct(m.success)+'</text></svg>';})();
-  document.getElementById("relstats").innerHTML="<b>Expected attempts</b> "+m.expectedAttempts.toFixed(1)+" · <b>Expected cost</b> "+money(m.expectedCost)+" · <b>Cost per success</b> "+money(m.costPerSuccess)+" · <b>Latency floor</b> "+Math.round(m.latencySec)+" s at 8 s per attempt.";
-  document.getElementById("relnote").textContent="Context grows to "+m.contextTokens.toLocaleString("en-US")+" tokens. Naive rereading totals about "+Math.round(m.rereadTokens).toLocaleString("en-US")+" tokens before prefix caching. Independence is optimistic: real failures correlate.";
-  if(!S.predict){document.getElementById("predictnote").textContent="Settings changed. Predict again at the new settings.";}
+  document.getElementById("relcurve").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Success probability falls as steps grow; recovery lifts the curve"><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-12)+'" y2="'+(H-B)+'" stroke="var(--border)"/><line x1="'+L+'" y1="12" x2="'+L+'" y2="'+(H-B)+'" stroke="var(--border)"/><text x="4" y="20" font-size="11" fill="var(--muted)">100%</text><text x="14" y="'+(H-B+4)+'" font-size="11" fill="var(--muted)">0%</text><text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">1 step</text><text x="'+(W-64)+'" y="'+(H-6)+'" font-size="11" fill="var(--muted)">50 steps</text><polyline fill="none" stroke="var(--coral)" stroke-width="2.5" points="'+pts(p)+'"/><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="'+pts(q)+'"/><circle cx="'+mx+'" cy="'+my+'" r="5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/><text x="'+Math.min(mx+9,W-150)+'" y="'+Math.max(my-8,16)+'" font-size="12" font-weight="700" fill="var(--text)">'+n+' steps: '+pct(m.success)+'</text></svg>';})();}else{document.getElementById("relcurve").innerHTML='<p class="small">Reliability curve hidden until prediction.</p>';}
+  document.getElementById("relstats").innerHTML=revealed?("<b>Expected attempts</b> "+m.expectedAttempts.toFixed(1)+" · <b>Expected cost</b> "+money(m.expectedCost)+" · <b>Cost per success</b> "+money(m.costPerSuccess)+" · <b>Latency floor</b> "+Math.round(m.latencySec)+" s at 8 s per attempt."):"";
+  document.getElementById("relnote").textContent=revealed?("Context grows to "+m.contextTokens.toLocaleString("en-US")+" tokens. Naive rereading totals about "+Math.round(m.rereadTokens).toLocaleString("en-US")+" tokens before prefix caching. Independence is optimistic: real failures correlate."):"";
+  if(!S.predict){document.getElementById("predictnote").textContent=S.predictTouched?"Settings changed. Answer hidden again. Predict at the new settings.":"Answer hidden until you predict. Choose above or below to reveal the lab result.";}
   if(S.predict){var above=m.success>0.5;var right=(S.predict==="above")===above;
     document.getElementById("predictnote").textContent=(right?"Correct. ":"Not quite. ")+"Success with recovery is "+pct(m.success)+", so it is "+(above?"above":"below")+" 50%. Recovery and step quality move the exponent base, horizon sets the exponent.";}
 }
@@ -1020,9 +1038,13 @@ document.addEventListener("click",function(e){
 });
 document.getElementById("prevbtn").addEventListener("click",function(){save({step:Math.max(0,S.step-1)});document.getElementById("stepnav").scrollIntoView({behavior:"smooth"});});
 document.getElementById("nextbtn").addEventListener("click",function(){if(S.step>=5){document.getElementById("lab").scrollIntoView({behavior:"smooth"});}else{save({step:S.step+1});document.getElementById("stepnav").scrollIntoView({behavior:"smooth"});}});
-["steps","pstep","recovery","cost"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){var p={predict:""};p[id]=+e.target.value;save(p);});});
+["steps","pstep","recovery","cost"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){var p={predict:"",predictTouched:true};p[id]=+e.target.value;save(p);});});
 render();
 })();
 </script>
 
-</body></html>
+<style>/* Lifecycle scroll cue */
+.lifecycle-strip{position:relative;scroll-padding-inline:28px;mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.lifecycle-strip::after{content:"›";position:sticky;right:0;flex:0 0 22px;align-self:stretch;display:grid;place-items:center;margin:-7px -7px -7px 0;background:linear-gradient(to right,transparent,var(--surface) 45%);color:var(--coral);font-size:22px;font-weight:900;pointer-events:none}
+.lifecycle-strip.at-end{mask-image:none;-webkit-mask-image:none}.lifecycle-strip.at-end::after{opacity:0}
+</style><script>(function(){function init(){document.querySelectorAll(".lifecycle-strip").forEach(function(strip){var active=strip.querySelector(".here,[aria-current='page']");function cue(){strip.classList.toggle("at-end",strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4);}if(active){strip.scrollLeft=Math.max(0,active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);}cue();strip.addEventListener("scroll",cue,{passive:true});window.addEventListener("resize",cue);});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script></body></html>
