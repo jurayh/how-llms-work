@@ -665,7 +665,8 @@
 .challenge{margin-top:16px;border:2px dashed var(--violet);border-radius:14px;padding:14px 16px}
 .anim-paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.loopnode{animation:none}}
-</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style></head><body>
+</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}nav.steps{grid-template-columns:repeat(6,minmax(0,1fr))}nav.steps button{white-space:normal;overflow-wrap:break-word;hyphens:auto;line-height:1.2}@media(max-width:640px){nav.steps{grid-template-columns:repeat(3,minmax(0,1fr))}nav.steps button{font-size:12px;padding:8px 4px;text-align:center}}
+</style></head><body>
 <div class="wrap">
 <nav class="site-nav" aria-label="How LLMs Work chapters">
 <a href="../"><span class="nav-label">Home</span></a>
@@ -789,7 +790,7 @@
 <label class="sliderlab"><span>Recovery after a failed step</span><b id="reclabel"></b></label><input type="range" id="recovery" min="0" max="95" step="5">
 <label class="sliderlab"><span>Cost per attempt</span><b id="costlabel"></b></label><input type="range" id="cost" min="1" max="100" step="1">
 <div class="bars" id="relbars"></div><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
-<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote"></p></div>
+<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite"></p></div>
 </div></section>
 
 <section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2>Architectures, memory, guardrails</h2>
@@ -942,6 +943,7 @@ function render(){
   document.getElementById("relbars").innerHTML=bar("No recovery",m.successNoRecovery,"coral")+bar("With recovery",m.success,"")+bar("Effective step",m.effectiveStep,"violet");
   document.getElementById("relstats").innerHTML="<b>Expected attempts</b> "+m.expectedAttempts.toFixed(1)+" · <b>Expected cost</b> "+money(m.expectedCost)+" · <b>Cost per success</b> "+money(m.costPerSuccess)+" · <b>Latency floor</b> "+Math.round(m.latencySec)+" s at 8 s per attempt.";
   document.getElementById("relnote").textContent="Context grows to "+m.contextTokens.toLocaleString("en-US")+" tokens. Naive rereading totals about "+Math.round(m.rereadTokens).toLocaleString("en-US")+" tokens before prefix caching. Independence is optimistic: real failures correlate.";
+  if(!S.predict){document.getElementById("predictnote").textContent="Settings changed. Predict again at the new settings.";}
   if(S.predict){var above=m.success>0.5;var right=(S.predict==="above")===above;
     document.getElementById("predictnote").textContent=(right?"Correct. ":"Not quite. ")+"Success with recovery is "+pct(m.success)+", so it is "+(above?"above":"below")+" 50%. Recovery and step quality move the exponent base, horizon sets the exponent.";}
 }

@@ -446,15 +446,15 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Lab</span></div>
     <h1>Follow along, <em>hands on keys.</em></h1>
-    <p class="sub">A three-step PyTorch primer, three math steps for Chapter 0, then fourteen builds matching the notebook, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
+    <p class="sub">A three-step PyTorch primer, three math steps for Chapter 0, then the Karpathy ladder: micrograd, makemore, attention, tiny GPT, sampling and KV, post-training and agent builds, in order. For each one: predict, run the cell, notice the result, answer the checkpoint, tick it off. Progress is saved in this browser.</p>
     <p style="margin:18px 0 0"><a class="deeplink" href="https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Open in Colab →</a> <a class="deeplink" href="../pytorch-intuition.ipynb" download>Download notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read on GitHub →</a></p>
     <p class="small" style="margin-top:12px">Local run: <code>pip install torch jupyter</code>, then open the notebook. CPU only, no downloads, full notebook executes in well under two minutes. Total guided time about 2 hours with experiments; the primer alone is about 30 minutes.</p>
     <div class="lab-progress" aria-label="Progress"><div id="progress-bar"></div></div>
     <p class="small" id="progress-label">0 of 20 steps done</p>
     <section class="build-map" aria-label="Build map">
       <h2>The whole build, on one map</h2>
-      <p class="small">Primer first, then the Chapter 0 math steps, then fourteen builds in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
-      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Math foundations</b><div class="build-steps"><button data-goto="step-m1" data-mapstep="m1">M1 Distributions</button><button data-goto="step-m2" data-mapstep="m2">M2 Sequences and surprise</button><button data-goto="step-m3" data-mapstep="m3">M3 Gradients through chance</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div><div class="build-group"><b>Post-training</b><div class="build-steps"><button data-goto="step-15" data-mapstep="15">15 SFT mask</button><button data-goto="step-16" data-mapstep="16">16 DPO loss</button><button data-goto="step-17" data-mapstep="17">17 GRPO advantage</button></div></div><div class="build-group"><b>Reasoning</b><div class="build-steps"><button data-goto="step-18" data-mapstep="18">18 Vote + pass@k</button></div></div><div class="build-group"><b>Agents</b><div class="build-steps"><button data-goto="step-20" data-mapstep="20">20 Agent loop</button></div></div><div class="build-group"><b>Assignment</b><div class="build-steps"><button data-goto="step-21" data-mapstep="21">21 Gates</button></div></div></div>
+      <p class="small">Primer first, then the Chapter 0 math steps, then ladder rungs and builds in dependency order. ELI5 first, analogy with its limit, gates: predict, implement, assert, measure, ablate, explain. One running sentence returns at embedding, attention, tiny GPT, sampling and agent rungs. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
+      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Math foundations</b><div class="build-steps"><button data-goto="step-m1" data-mapstep="m1">M1 Distributions</button><button data-goto="step-m2" data-mapstep="m2">M2 Sequences and surprise</button><button data-goto="step-m3" data-mapstep="m3">M3 Gradients through chance</button></div></div><div class="build-group"><b>Karpathy ladder</b><div class="build-steps"><button data-goto="step-l1" data-mapstep="l1">L1 micrograd</button><button data-goto="step-l2" data-mapstep="l2">L2 makemore</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div><div class="build-group"><b>Post-training</b><div class="build-steps"><button data-goto="step-15" data-mapstep="15">15 SFT mask</button><button data-goto="step-16" data-mapstep="16">16 DPO loss</button><button data-goto="step-17" data-mapstep="17">17 GRPO advantage</button></div></div><div class="build-group"><b>Reasoning</b><div class="build-steps"><button data-goto="step-18" data-mapstep="18">18 Vote + pass@k</button></div></div><div class="build-group"><b>Agents</b><div class="build-steps"><button data-goto="step-20" data-mapstep="20">20 Agent loop</button></div></div><div class="build-group"><b>Assignment</b><div class="build-steps"><button data-goto="step-21" data-mapstep="21">21 Gates</button></div></div></div>
       <p class="small" id="buildmap-note"></p>
     </section>
 
@@ -630,7 +630,58 @@ print(a, cat.log_prob(a))          # score function uses this instead</pre>
   </div>
  </section>
 
- <section class="card step-card" id="step-1" data-step="1">
+ <section class="card step-card" id="step-l1" data-step="l1">
+<div class="step-head"><p class="kicker">Rung L1 · micrograd · Chapter 1</p><span class="step-time">8 min</span></div>
+<h3>Scalar autograd: blame flows backward</h3><p><b>Goal:</b> ELI5: every number remembers its parents; blame multiplies by local slopes on the way home. Analogy: blame relay. Limit: real autograd tracks tensors, not just scalars.</p>
+<div class="predict"><b>Predict before you run:</b> Sign of dL/da for (2*-3+10).tanh()? What changes without tanh?</div>
+<p class="code-label">Notebook rung L1 · <a href="../../neural-networks/">chapter</a> · <a href="../../one-pagers/">one-pagers</a></p>
+<pre><code id="code-l1">import math
+
+class Value:
+    &quot;&quot;&quot;One scalar that remembers its parents and local slopes.&quot;&quot;&quot;
+    def __init__(self, data, parents=(), slopes=()):
+        self.data, self.grad = data, 0.0
+        self._parents, self._slopes = parents, slopes
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        return Value(self.data + other.data, (self, other), (1.0, 1.0))
+    __radd__ = __add__
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        return Value(self.data * other.data, (self, other), (other.data, self.data))
+    __rmul__ = __mul__
+    def tanh(self):
+        t = math.tanh(self.data)
+        return Value(t, (self,), (1 - t * t,))
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):
+            if id(v) in seen: return
+            seen.add(id(v))
+            for p in v._parents: visit(p)
+            order.append(v)
+        visit(self); self.grad = 1.0
+        for v in reversed(order):
+            for p, slope in zip(v._parents, v._slopes):
+                p.grad += slope * v.grad  # chain rule, accumulated
+
+a, b, c = Value(2.0), Value(-3.0), Value(10.0)
+L = (a * b + c).tanh(); L.backward()
+print(&quot;L&quot;, round(L.data, 4), &quot;dL/da&quot;, round(a.grad, 4), &quot;dL/db&quot;, round(b.grad, 4))
+# Assert against PyTorch, the same graph with tensors
+ta = torch.tensor(2.0, requires_grad=True); tb = torch.tensor(-3.0, requires_grad=True)
+((ta * tb + 10.0).tanh()).backward()
+assert abs(a.grad - ta.grad.item()) &lt; 1e-6 and abs(b.grad - tb.grad.item()) &lt; 1e-6
+print(&quot;assert ok: hand-built autograd matches PyTorch&quot;)
+# Ablate: no tanh, blame flows undamped
+a2, b2 = Value(2.0), Value(-3.0); L2 = a2 * b2 + 10.0; L2.backward()
+print(&quot;ablated dL/da&quot;, a2.grad, &quot;versus tanh-damped&quot;, round(a.grad, 4))
+# Explain: gradients are local slopes multiplied along every path home.
+</code></pre><button class="copybtn" data-copy="code-l1">Copy code</button>
+<details id="answer-l1"><summary>Checkpoint answer</summary><p>dL/da is about -0.004: tanh saturates near 1, so blame is damped. Without tanh it is -3. Assert matches PyTorch.</p></details>
+<label class="done-row"><input type="checkbox" class="done-check" data-step="l1"> I ran this and can explain it</label>
+<div class="lab-nav"><button data-goto="step-m3">← Previous step</button><button class="primary" data-goto="step-1">Next step →</button></div></section>
+<section class="card step-card" id="step-1" data-step="1">
   <div class="step-head"><p class="kicker">Build 1 of 14 · Chapter 1</p><span class="step-time">5 min</span></div>
   <h3>Tensors and autograd</h3>
   <p><b>Goal:</b> Feel that a tensor remembers operations so gradients come free.</p>
@@ -719,7 +770,48 @@ opt.zero_grad(); loss.backward(); opt.step()</pre>
   </div>
  </section>
 
- <section class="card step-card" id="step-5" data-step="5">
+ <section class="card step-card" id="step-l2" data-step="l2">
+<div class="step-head"><p class="kicker">Rung L2 · makemore · Chapters 4 and 5</p><span class="step-time">8 min</span></div>
+<h3>Bigram counts, then an MLP</h3><p><b>Goal:</b> ELI5: tally which letter follows which, then let a tiny net generalize the tally. Limit: one letter of context cannot resolve it in the running sentence; attention fixes that next.</p>
+<div class="predict"><b>Predict before you run:</b> Counts or MLP, which loss is lower? Shapes of counts and logits?</div>
+<p class="code-label">Notebook rung L2 · <a href="../../training/">chapter</a> · <a href="../../one-pagers/">one-pagers</a></p>
+<pre><code id="code-l2">names = [&quot;animal&quot;, &quot;street&quot;, &quot;tired&quot;, &quot;cross&quot;, &quot;because&quot;, &quot;river&quot;, &quot;stone&quot;,
+         &quot;garden&quot;, &quot;window&quot;, &quot;morning&quot;, &quot;letter&quot;, &quot;bridge&quot;, &quot;cloud&quot;, &quot;forest&quot;] * 8
+chars = [&quot;.&quot;] + sorted(set(&quot;&quot;.join(names))); stoi = {c: i for i, c in enumerate(chars)}
+V = len(chars); print(&quot;vocab&quot;, V, &quot;names&quot;, len(names))
+# Bigram counts with add-one smoothing: rows are P(next | current)
+counts = torch.ones(V, V)
+for w in names:
+    s = &quot;.&quot; + w + &quot;.&quot;
+    for x, y in zip(s, s[1:]): counts[stoi[x], stoi[y]] += 1
+P = counts / counts.sum(1, keepdim=True)
+pairs = [(stoi[x], stoi[y]) for w in names for x, y in zip(&quot;.&quot;+w+&quot;.&quot;, (&quot;.&quot;+w+&quot;.&quot;)[1:])]
+bigram_nll = -torch.log(P[[p[0] for p in pairs], [p[1] for p in pairs]]).mean()
+print(&quot;bigram NLL&quot;, round(bigram_nll.item(), 3), &quot;random&quot;, round(math.log(V), 3))
+# MLP: one-hot in, hidden bend, logits out. Same task, learned smoothly.
+torch.manual_seed(0)
+X = torch.zeros(len(pairs), V); X[torch.arange(len(pairs)), [p[0] for p in pairs]] = 1
+Y = torch.tensor([p[1] for p in pairs])
+mlp = nn.Sequential(nn.Linear(V, 64), nn.Tanh(), nn.Linear(64, V))
+opt = torch.optim.AdamW(mlp.parameters(), lr=0.05)
+for step in range(300):
+    loss = F.cross_entropy(mlp(X), Y)
+    opt.zero_grad(); loss.backward(); opt.step()
+print(&quot;MLP shapes&quot;, tuple(X.shape), &quot;-&gt;&quot;, tuple(mlp(X).shape), &quot;loss&quot;, round(loss.item(), 3))
+assert mlp(X).shape == (len(pairs), V) and loss.item() &lt; math.log(V)
+g = torch.Generator().manual_seed(1); ix = 0; out = []
+for _ in range(20):
+    ix = torch.multinomial(P[ix], 1, generator=g).item()
+    if ix == 0: break
+    out.append(chars[ix])
+print(&quot;bigram sample:&quot;, &quot;&quot;.join(out) or &quot;(empty)&quot;)
+# Ablate: shuffle targets and the MLP can only learn the base rates.
+# Explain: counts memorize pairs; the MLP shares strength across similar inputs.
+</code></pre><button class="copybtn" data-copy="code-l2">Copy code</button>
+<details id="answer-l2"><summary>Checkpoint answer</summary><p>Bigram NLL about 1.83, MLP about 1.57, random 2.94. Counts [19,19], logits [760,19].</p></details>
+<label class="done-row"><input type="checkbox" class="done-check" data-step="l2"> I ran this and can explain it</label>
+<div class="lab-nav"><button data-goto="step-4">← Previous step</button><button class="primary" data-goto="step-5">Next step →</button></div></section>
+<section class="card step-card" id="step-5" data-step="5">
   <div class="step-head"><p class="kicker">Build 5 of 14 · Chapter 2</p><span class="step-time">5 min</span></div>
   <h3>Embeddings are a lookup</h3>
   <p><b>Goal:</b> See nn.Embedding as a matrix whose rows are trained weights.</p>

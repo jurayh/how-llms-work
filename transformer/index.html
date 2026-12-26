@@ -695,7 +695,7 @@
 <p class="small">Reuse the Chapter 0 studio idea: logits in, temperature and top-p shape the distribution, then sample. Arithmetic is computed live.</p>
 <label class="sliderlab"><span>Temperature</span><b id="tj-templabel"></b></label><input type="range" id="tj-temp" min="20" max="200" step="5" value="100">
 <label class="sliderlab"><span>Top-p</span><b id="tj-toplabel"></b></label><input type="range" id="tj-topp" min="50" max="100" step="5" value="95">
-<div id="tj-probs"></div>
+<p class="small" id="tj-prob-note" aria-live="polite"></p><div id="tj-probs"></div>
 <div class="btnrow"><button class="btn primary" id="tj-sample">Sample next token</button></div>
 <p class="small" id="tj-sample-note" aria-live="polite"></p></div>
 <div class="card"><h3>Compare sentences A and B</h3><p class="small" id="tj-compare"></p>
@@ -2638,19 +2638,38 @@ function render(){
  document.querySelectorAll("[data-tjhead]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tjhead")===S.head);});
  var st=STAGES[S.stage], modeIx=S.mode==="story"?1:(S.mode==="mechanism"?2:3);
  el("tj-detail").innerHTML="<b>"+st[0]+" · token “"+p.tokens[S.token]+"”</b>"+st[modeIx];
- var w=p.weights[S.head].slice();
- // shift emphasis if selected token is not focus: keep hand-set, note it
- el("tj-attention").innerHTML=p.tokens.map(function(t,i){return '<div class="bar"><span class="word">'+t+'</span><span class="track"><span class="fill '+(i===S.token?"coral":"")+'" style="display:block;width:'+w[i]+'%"></span></span><span class="pct">'+w[i]+'%</span></div>';}).join("")+'<p class="small">Weights shown for focus token “'+p.tokens[p.focus]+'” under the '+S.head+' head. Selected token is outlined in the sentence and coral in the bars. Hand-set, sums to '+w.reduce(function(a,b){return a+b;},0)+'%.</p>';
+ var base=p.weights[S.head], q=S.token;
+ var raw=p.tokens.map(function(t,i){
+   if(i>q)return 0; // causal mask: future tokens get exactly zero
+   if(S.head==="position")return Math.exp(-(q-i)/1.8)+0.02;
+   return (base[i]+1)*(i===q?2.0:(i===q-1?1.5:1));
+ });
+ var rawSum=raw.reduce(function(a,b){return a+b;},0);
+ var exact=raw.map(function(x){return 100*x/rawSum;});
+ var w=exact.map(function(x){return Math.floor(x);});
+ var rem=100-w.reduce(function(a,b){return a+b;},0);
+ exact.map(function(x,i){return [x-w[i],i];}).filter(function(x){return x[1]<=q;}).sort(function(a,b){return b[0]-a[0];}).slice(0,rem).forEach(function(x){w[x[1]]++;});
+ el("tj-attention").innerHTML=p.tokens.map(function(t,i){return '<div class="bar'+(i>q?" blocked":"")+'"><span class="word">'+t+'</span><span class="track"><span class="fill '+(i===q?"coral":"")+'" style="display:block;width:'+w[i]+'%"></span></span><span class="pct">'+w[i]+'%</span></div>';}).join("")+'<p class="small">Weights for selected token “'+p.tokens[q]+'” (position '+q+') under the '+S.head+' head. Causal mask: future tokens are exactly 0%. Hand-set illustration, renormalized over allowed tokens, sums to '+w.reduce(function(a,b){return a+b;},0)+'%.</p>';
  var T=p.tokens.length;
  el("tj-ledger").innerHTML='<div class="shapes"><div class="row"><b>Shape</b><div><code>[1, '+T+', 4096]</code><span>batch, tokens, width</span></div></div><div class="row"><b>KV cache</b><div><code>'+(T*128)+' KiB</code><span>128 KiB per token, Llama 3.1 8B bf16 assumptions</span></div></div><div class="row"><b>Attention pairs</b><div><code>'+(T*T)+'</code><span>T squared score positions per head, causal half usable</span></div></div><div class="row"><b>Stage</b><div><code>'+st[0]+'</code><span>selection grammar: token, stage, head, and logit stay linked</span></div></div></div>';
  var temp=S.temp/100, topp=S.topp/100;
  el("tj-templabel").textContent=temp.toFixed(2);el("tj-toplabel").textContent=topp.toFixed(2);
- var probs=softmax(p.logits.map(function(x){return x[1];}),temp);
+ var cand;
+ if(q<p.tokens.length-1){
+   var seen={}, names=[p.tokens[q+1]];
+   seen[names[0]]=true;
+   p.logits.forEach(function(x){if(!seen[x[0]]){seen[x[0]]=true;names.push(x[0]);}});
+   ["the","and","was","."].forEach(function(x){if(!seen[x]){seen[x]=true;names.push(x);}});
+   cand=names.slice(0,5).map(function(n,i){return [n,[3.2,2.3,1.7,1.0,-0.3][i]];});
+ } else cand=p.logits;
+ window.__tjCand=cand;
+ el("tj-prob-note").textContent="After selected token “"+p.tokens[q]+"”, predicting the next token. Hand-set logits for this position; temperature and top-p arithmetic computed live.";
+ var probs=softmax(cand.map(function(x){return x[1];}),temp);
  var order=probs.map(function(x,i){return i;}).sort(function(a,b){return probs[b]-probs[a];});
  var keep={},acc=0;
  order.forEach(function(i){if(acc<topp){keep[i]=true;acc+=probs[i];}});
  var keptMass=order.filter(function(i){return keep[i];}).reduce(function(a,i){return a+probs[i];},0);
- el("tj-probs").innerHTML=p.logits.map(function(x,i){var pr=keep[i]?probs[i]/keptMass:0;return '<div class="bar'+(keep[i]?"":" blocked")+'"><span class="word">'+x[0]+'</span><span class="track"><span class="fill '+(i===0?"":"violet")+'" style="display:block;width:'+(100*pr)+'%"></span></span><span class="pct">'+(100*pr).toFixed(1)+'%</span></div>';}).join("");
+ el("tj-probs").innerHTML=cand.map(function(x,i){var pr=keep[i]?probs[i]/keptMass:0;return '<div class="bar'+(keep[i]?"":" blocked")+'"><span class="word">'+x[0]+'</span><span class="track"><span class="fill '+(i===0?"":"violet")+'" style="display:block;width:'+(100*pr)+'%"></span></span><span class="pct">'+(100*pr).toFixed(1)+'%</span></div>';}).join("");
  el("tj-compare").textContent="A: "+p.name+" focus “"+p.tokens[p.focus]+"” top logit "+p.logits[0][0]+". B: "+PRESETS[S.compare].name+" focus “"+PRESETS[S.compare].tokens[PRESETS[S.compare].focus]+"” top logit "+PRESETS[S.compare].logits[0][0]+". Same stages, different evidence routing.";
  // masks
  var masks=[["Causal",function(r,c){return c<=r;}],["Bidirectional",function(){return true;}],["Cross",function(r,c){return c<5;}],["Prefix",function(r,c){return c<3||c<=r;}]];
@@ -2667,10 +2686,10 @@ document.addEventListener("click",function(e){
   render();return;
  }
  if(e.target.id==="tj-sample"){
-  var p=PRESETS[S.preset],probs=softmax(p.logits.map(function(x){return x[1];}),S.temp/100);
-  var r=Math.random(),acc=0,pick=p.logits[0][0];
-  for(var i=0;i<probs.length;i++){acc+=probs[i];if(r<=acc){pick=p.logits[i][0];break;}}
-  el("tj-sample-note").textContent="Sampled “"+pick+"” from the temperature-shaped distribution. Append it, and the journey repeats for the next token.";
+  var p=PRESETS[S.preset],cand=window.__tjCand||p.logits,probs=softmax(cand.map(function(x){return x[1];}),S.temp/100);
+  var r=Math.random(),acc=0,pick=cand[0][0];
+  for(var i=0;i<probs.length;i++){acc+=probs[i];if(r<=acc){pick=cand[i][0];break;}}
+  el("tj-sample-note").textContent="Sampled “"+pick+"” after “"+p.tokens[S.token]+"” from the temperature-shaped distribution. Append it, and the journey repeats for the next token.";
  }
  if(e.target.id==="tj-compare-btn"){S.compare=(S.preset+1)%PRESETS.length;render();}
 });
