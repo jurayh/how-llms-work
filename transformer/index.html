@@ -558,7 +558,7 @@
   .dataflow-controls input{flex:1 1 160px}
   @media(max-width:640px){.dataflow-track{grid-template-columns:repeat(2,1fr)}.dataflow-stage:last-child{grid-column:1/-1}}
   @media(prefers-reduced-motion:reduce){.dataflow-stage{transition:none}}
-<style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style>
+<style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}<style>/* Token Journey */.tj-sentence{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.tj-token{min-height:48px;padding:9px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.tj-token small{display:block;color:var(--muted);font-size:10px}.tj-token.on{border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}.tj-token.focus{background:var(--surface-muted)}.tj-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:start}.tj-stages{display:grid;gap:4px}.tj-stage{text-align:left;min-height:56px;padding:11px 13px;border:1.5px solid var(--border);border-left:6px solid var(--teal);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}.tj-stage b{display:block}.tj-stage span{color:var(--muted);font-size:13px;line-height:1.4}.tj-stage.on{border-color:var(--coral);border-left-color:var(--coral)}.tj-down{text-align:center;color:var(--coral);font-weight:900;line-height:1}.tj-ledger{margin-top:14px}.tj-masks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-mask{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}.tj-mask span{aspect-ratio:1;border-radius:4px;background:var(--surface-muted)}.tj-mask span.on{background:var(--teal)}@media(max-width:760px){.tj-grid{grid-template-columns:1fr}.tj-token{flex:1 1 28%}}</style>
 
 <body>
 <div class="wrap">
@@ -594,7 +594,7 @@
 <section id="coherence" aria-label="Where we are" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Architecture</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Embeddings give each token a starting note. Now the rounds that revise it.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Embeddings, residual stream, softmax from Chapter 0.</span></div></section>
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 10</span></div>
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 11</span></div>
     <p class="chapter-map-intro">Read top to bottom and each part earns the next. <b>Parts 1 to 2 are the whole chapter.</b> Parts 3 to 6 zoom into one block. Part 7 prices it. Part 8 is reference depth you can dip into. One running example throughout: the token <b>it</b> in “The animal didn’t cross the street because it was tired.”</p>
     <div class="route">
       <a href="#story" data-section="story"><span class="route-num">01</span><span><b>The story in 60 seconds</b><span>The whole machine before any detail</span><span><b>1 min · start here</b></span></span><span class="route-arrow">↓</span></a>
@@ -671,8 +671,75 @@
     <p class="small"><b>Metaphor limits, stated:</b> notes are vectors, not words. Looking is weighted addition, not eyes. Memory lookup blends many entries, not one retrieved fact. Circuits are learned and distributed, not hand-written code. Use metaphors to predict, then check against the mechanism.</p>
   </section>
 
-    <nav class="mini-toc" aria-label="Chapter 3 parts">
-    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
+    <section class="story" id="token-journey">
+<p class="kicker">Flagship · Token Journey</p>
+<h2>Tap a token. Follow it through the machine.</h2>
+<p class="lead">One vertical journey: token, embedding, attention heads, MLP, residual ledger, stack, logits, probability studio. Tap, do not hover. Attention weights and logits are <b>hand-set illustrations</b>; softmax, temperature, and top-p arithmetic in the probability studio is <b>tiny computed</b> live from those logits.</p>
+<div class="seg teal" id="tj-presets" aria-label="Sentence presets"></div>
+<p class="small" id="tj-preset-note"></p>
+<div class="tj-sentence" id="tj-sentence" aria-label="Tap a token"></div>
+<div class="tj-grid">
+<div>
+<div class="tj-stages" id="tj-stages" aria-label="Journey stages"></div>
+<div class="card tj-ledger"><h3>Resource ledger, always on</h3><div id="tj-ledger"></div></div>
+</div>
+<div>
+<div class="seg" id="tj-modes" aria-label="Explanation mode">
+<button data-tjmode="story" class="on">Story</button><button data-tjmode="mechanism">Mechanism</button><button data-tjmode="numbers">Numbers</button>
+</div>
+<div class="partdetail" id="tj-detail" aria-live="polite"></div>
+<div class="card" id="tj-attention-card"><h3>Attention heads, linked selection</h3>
+<div class="seg teal" id="tj-heads"><button data-tjhead="meaning" class="on">Meaning head</button><button data-tjhead="grammar">Grammar head</button><button data-tjhead="position">Position head</button></div>
+<div id="tj-attention"></div></div>
+<div class="card" id="tj-probability"><h3>Probability studio</h3>
+<p class="small">Reuse the Chapter 0 studio idea: logits in, temperature and top-p shape the distribution, then sample. Arithmetic is computed live.</p>
+<label class="sliderlab"><span>Temperature</span><b id="tj-templabel"></b></label><input type="range" id="tj-temp" min="20" max="200" step="5" value="100">
+<label class="sliderlab"><span>Top-p</span><b id="tj-toplabel"></b></label><input type="range" id="tj-topp" min="50" max="100" step="5" value="95">
+<div id="tj-probs"></div>
+<div class="btnrow"><button class="btn primary" id="tj-sample">Sample next token</button></div>
+<p class="small" id="tj-sample-note" aria-live="polite"></p></div>
+<div class="card"><h3>Compare sentences A and B</h3><p class="small" id="tj-compare"></p>
+<div class="btnrow"><button class="btn" id="tj-compare-btn">Compare with next preset</button></div></div>
+</div></div>
+</section>
+
+<section class="story" id="university-patterns">
+<p class="kicker">University patterns</p>
+<h2>Desiderata, derivations, and assignment gates</h2>
+<p class="lead">How a good course would grade the architecture, derive Q/K/V, and assign the notebook.</p>
+<h3>Desiderata scorecard</h3>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Desideratum</th><th>RNN</th><th>CNN</th><th>Attention alone</th><th>Transformer</th></tr></thead><tbody>
+<tr><td><b>Parallel training</b></td><td class="cons">Serial by time</td><td class="pros">Parallel over positions</td><td class="pros">Parallel matrix work</td><td class="pros">Parallel, GPU friendly</td></tr>
+<tr><td><b>Long-range path</b></td><td class="cons">Many steps, fading</td><td class="cons">Receptive field grows slowly</td><td class="pros">One hop to any past token</td><td class="pros">One hop per layer</td></tr>
+<tr><td><b>Order awareness</b></td><td class="pros">Built in</td><td class="pros">Local order built in</td><td class="cons">Needs position encoding</td><td class="pros">RoPE or learned position</td></tr>
+<tr><td><b>Memory at decode</b></td><td class="pros">Fixed state</td><td class="pros">Fixed window state</td><td class="cons">KV grows with context</td><td class="cons">KV rent, priced in Chapter 8</td></tr>
+<tr><td><b>Content routing</b></td><td class="cons">Compressed bottleneck</td><td class="cons">Fixed kernels</td><td class="pros">Weights depend on content</td><td class="pros">Heads specialize by relation</td></tr>
+</tbody></table></div>
+<div class="grid2">
+<div class="card"><h3>Why Q, K, V must separate</h3><p class="small">Start with one vector per token doing three jobs: ask, advertise, deliver. A pronoun needs to ask for a noun, advertise itself as subject, and deliver pronoun features. One projection cannot optimize all three roles independently. Three learned projections, Wq, Wk, Wv, let the same residual note be read three ways. Scores come from QK matching, content comes from V, output projection writes the result back. Role separation is the derivation, not decoration.</p><div class="formula">Attention(Q,K,V) = softmax(QK^T / sqrt(d_head) + mask) V</div></div>
+<div class="card"><h3>Mask policy visual</h3><p class="small">Rows query, columns source. Teal can attend, grey cannot.</p><div id="tj-masks"></div><p class="small">Causal for decoder generation, bidirectional for encoders, cross for decoder reading a source, prefix for shared prompt plus causal answer.</p></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Paper reading questions</h3><ul class="small">
+<li>Which problem did attention remove, and which new cost did it introduce?</li>
+<li>Where does order enter, and what breaks if position is removed?</li>
+<li>Why divide by sqrt(d_head)? Predict variance before checking.</li>
+<li>Which claims are architecture, which are learned behavior?</li>
+<li>What would you ablate first: heads, depth, width, or mask?</li></ul></div>
+<div class="card"><h3>Dataset record card</h3><div class="formula" style="text-align:left;white-space:pre-wrap">{"text": "The animal did not cross...", "tokens": [464, 3190, ...], "labels": shifted tokens, "loss_mask": 1 on answer span, "source": "curated", "dedup": "near-duplicate checked"}</div><p class="small">A training record is text plus tokenization, labels, mask, provenance, and decontamination state. Chapter 5 prices it, Core ML grades it honestly.</p></div>
+</div>
+<div class="card"><h3>Notebook assignment gates</h3><div class="flowboxes">
+<div class="fb coral"><b>Predict</b><span>Write expected shape and outcome first.</span></div><span class="arr">→</span>
+<div class="fb"><b>Implement</b><span>Tiny attention from scratch.</span></div><span class="arr">→</span>
+<div class="fb"><b>Assert</b><span>Mask, row sums, shape checks.</span></div><span class="arr">→</span>
+<div class="fb"><b>Measure</b><span>Time, memory, loss.</span></div><span class="arr">→</span>
+<div class="fb"><b>Ablate</b><span>Remove mask, heads, position.</span></div><span class="arr">→</span>
+<div class="fb teal"><b>Explain</b><span>One paragraph, mechanism first.</span></div></div>
+<p class="small">Lab Build 21 runs these gates on a tiny causal attention block.</p></div>
+</section>
+
+<nav class="mini-toc" aria-label="Chapter 3 parts">
+    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#token-journey"><b>★</b>Journey</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
   </nav>
 <section class="part-signpost" id="tour-part">
     <p class="kicker">Part 2 · Guided tour</p><h2>Walk the whole machine once</h2><p class="question">What happens to “it”, from raw token to next-token scores?</p>
@@ -2539,6 +2606,77 @@ document.getElementById("fieldctxslider").addEventListener("input", function (e)
       var a=tocLinks[e.target.id]; if(a){a.style.background="var(--surface-muted)";a.style.color="var(--text)";}});},{rootMargin:"-30% 0px -60% 0px"});
     ["story","overall-diagram","tour","one-block","attention-intuition","mlp-residual-norm","stack-output","numbers","deep"].forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el);});
   }
+})();
+</script>
+<script>
+(function(){
+var PRESETS=[
+{name:"Ambiguous pronoun",note:"It could be animal or street. Context and the word tired resolve it toward animal.",tokens:["The","animal","did","not","cross","the","street","because","it","was","tired","."],focus:8,weights:{meaning:[2,55,3,2,6,1,12,4,10,3,2,0],grammar:[4,18,10,4,14,3,10,16,12,6,3,0],position:[1,3,4,5,7,9,14,20,25,8,4,0]},logits:[["tired",3.2],["hungry",2.4],["afraid",1.8],["late",1.1],["open",-0.4]]},
+{name:"Trophy and suitcase",note:"Classic Winograd style ambiguity. Fit makes trophy the thing that is too big, suitcase too small in the twin sentence.",tokens:["The","trophy","does","not","fit","in","the","suitcase","because","it","is","too","big","."],focus:9,weights:{meaning:[2,48,3,2,10,1,2,18,4,6,2,1,1,0],grammar:[4,16,10,4,14,3,3,14,12,8,5,3,3,1],position:[1,2,3,4,6,7,9,13,18,22,7,4,3,1]},logits:[["big",3.0],["small",2.2],["heavy",1.6],["full",0.9],["open",-0.2]]},
+{name:"Translation cross-attention",note:"Decoder token il asks in French, keys and values come from the English source. Cross-attention is routing across streams.",tokens:["The","animal","crossed","the","street","→","L'animal","a","traversé","la","rue"],focus:6,weights:{meaning:[3,58,12,2,14,1,6,2,1,1,0],grammar:[6,24,20,4,16,2,10,8,5,3,2],position:[12,18,14,8,10,4,16,8,5,3,2]},logits:[["a",3.1],["est",2.0],["était",1.7],["va",0.8],["rue",-0.5]]},
+{name:"Code dependency",note:"Return expression must bind tax to the parameter, not to a nearby name. Attention is variable lookup with soft edges.",tokens:["def","total","(","price",",","tax",")",":","return","price","+","tax"],focus:11,weights:{meaning:[2,8,1,18,1,52,1,1,6,4,2,4],grammar:[8,14,4,10,2,16,4,6,16,6,8,6],position:[1,2,2,4,3,8,5,7,14,18,20,16]},logits:[["tax",2.9],["price",2.1],["total",1.2],["0",0.4],["return",-0.6]]},
+{name:"Long-distance dependency",note:"Are must agree with keys across a long relative clause. One attention hop crosses the distance.",tokens:["The","keys","that","the","landlord","left","under","the","mat","yesterday","are","gone"],focus:10,weights:{meaning:[3,52,5,2,10,6,2,1,7,3,5,4],grammar:[5,30,12,4,12,8,3,2,6,4,10,4],position:[1,2,3,4,5,6,8,10,14,22,18,7]},logits:[["gone",3.0],["here",2.3],["missing",2.0],["old",0.7],["is",-0.8]]}];
+var STAGES=[
+["Token","Text becomes an id. Meaning has not happened yet.","Tokenizer maps the chunk to an integer id. Same spelling, same id, every time.","Id is one integer. Vocabulary V can be 128k or more."],
+["Embedding","The id selects a starting note, a learned vector.","Lookup row E[token] plus position signal. Context-free until layers rewrite it.","Vector length d. At d=4096, 4,096 numbers per token."],
+["Attention heads","The token asks earlier tokens for evidence.","Queries match keys, softmax weights mix values, heads run in parallel subspaces.","Scores are T by T per head. Causal mask blocks future columns."],
+["MLP","Alone with gathered evidence, the token computes features.","Widen, bend with a nonlinearity, project back. Pattern detectors write associations.","Often about 4d wide inside, d numbers back out."],
+["Residual ledger","Every edit is added to the running note, nothing is erased outright.","Note equals embedding plus sum of attention and MLP writes across layers.","Shape stays [B,T,d] through the whole stack."],
+["Stack","Rounds repeat. Early layers gather local facts, later layers compose.","Each block reads the ledger, communicates, computes, and adds an edit.","L blocks. Depth is serial rounds, width is room per note."],
+["Logits","Final note scores every possible next token.","LM head projects d numbers to V scores. High logit means plausible continuation.","One score per vocabulary token."],
+["Probability studio","Scores become a priced list of futures. Temperature sets risk.","Softmax with temperature, top-p keeps the smallest set covering p mass, then sample.","Probabilities sum to 1 after filtering and renormalizing."]];
+var S={preset:0,token:8,stage:2,mode:"story",head:"meaning",temp:100,topp:95,compare:1};
+function el(id){return document.getElementById(id);}
+function softmax(logits,temp){var m=Math.max.apply(null,logits);var ex=logits.map(function(x){return Math.exp((x-m)/temp);});var s=ex.reduce(function(a,b){return a+b;},0);return ex.map(function(x){return x/s;});}
+function render(){
+ var p=PRESETS[S.preset];
+ el("tj-presets").innerHTML=PRESETS.map(function(x,i){return '<button data-tjpreset="'+i+'" class="'+(i===S.preset?"on":"")+'">'+x.name+'</button>';}).join("");
+ el("tj-preset-note").textContent=p.note+" Hand-set attention weights, normalized to 100%.";
+ el("tj-sentence").innerHTML=p.tokens.map(function(t,i){return '<button data-tjtoken="'+i+'" class="tj-token'+(i===S.token?" on":"")+(i===p.focus?" focus":"")+'" aria-pressed="'+(i===S.token)+'">'+t+'<small>'+i+'</small></button>';}).join("");
+ el("tj-stages").innerHTML=STAGES.map(function(s,i){return '<button data-tjstage="'+i+'" class="tj-stage'+(i===S.stage?" on":"")+'"><b>'+(i+1)+' · '+s[0]+'</b><span>'+s[1]+'</span></button>'+(i<STAGES.length-1?'<div class="tj-down">↓</div>':"");}).join("");
+ document.querySelectorAll("[data-tjmode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tjmode")===S.mode);});
+ document.querySelectorAll("[data-tjhead]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tjhead")===S.head);});
+ var st=STAGES[S.stage], modeIx=S.mode==="story"?1:(S.mode==="mechanism"?2:3);
+ el("tj-detail").innerHTML="<b>"+st[0]+" · token “"+p.tokens[S.token]+"”</b>"+st[modeIx];
+ var w=p.weights[S.head].slice();
+ // shift emphasis if selected token is not focus: keep hand-set, note it
+ el("tj-attention").innerHTML=p.tokens.map(function(t,i){return '<div class="bar"><span class="word">'+t+'</span><span class="track"><span class="fill '+(i===S.token?"coral":"")+'" style="display:block;width:'+w[i]+'%"></span></span><span class="pct">'+w[i]+'%</span></div>';}).join("")+'<p class="small">Weights shown for focus token “'+p.tokens[p.focus]+'” under the '+S.head+' head. Selected token is outlined in the sentence and coral in the bars. Hand-set, sums to '+w.reduce(function(a,b){return a+b;},0)+'%.</p>';
+ var T=p.tokens.length;
+ el("tj-ledger").innerHTML='<div class="shapes"><div class="row"><b>Shape</b><div><code>[1, '+T+', 4096]</code><span>batch, tokens, width</span></div></div><div class="row"><b>KV cache</b><div><code>'+(T*128)+' KiB</code><span>128 KiB per token, Llama 3.1 8B bf16 assumptions</span></div></div><div class="row"><b>Attention pairs</b><div><code>'+(T*T)+'</code><span>T squared score positions per head, causal half usable</span></div></div><div class="row"><b>Stage</b><div><code>'+st[0]+'</code><span>selection grammar: token, stage, head, and logit stay linked</span></div></div></div>';
+ var temp=S.temp/100, topp=S.topp/100;
+ el("tj-templabel").textContent=temp.toFixed(2);el("tj-toplabel").textContent=topp.toFixed(2);
+ var probs=softmax(p.logits.map(function(x){return x[1];}),temp);
+ var order=probs.map(function(x,i){return i;}).sort(function(a,b){return probs[b]-probs[a];});
+ var keep={},acc=0;
+ order.forEach(function(i){if(acc<topp){keep[i]=true;acc+=probs[i];}});
+ var keptMass=order.filter(function(i){return keep[i];}).reduce(function(a,i){return a+probs[i];},0);
+ el("tj-probs").innerHTML=p.logits.map(function(x,i){var pr=keep[i]?probs[i]/keptMass:0;return '<div class="bar'+(keep[i]?"":" blocked")+'"><span class="word">'+x[0]+'</span><span class="track"><span class="fill '+(i===0?"":"violet")+'" style="display:block;width:'+(100*pr)+'%"></span></span><span class="pct">'+(100*pr).toFixed(1)+'%</span></div>';}).join("");
+ el("tj-compare").textContent="A: "+p.name+" focus “"+p.tokens[p.focus]+"” top logit "+p.logits[0][0]+". B: "+PRESETS[S.compare].name+" focus “"+PRESETS[S.compare].tokens[PRESETS[S.compare].focus]+"” top logit "+PRESETS[S.compare].logits[0][0]+". Same stages, different evidence routing.";
+ // masks
+ var masks=[["Causal",function(r,c){return c<=r;}],["Bidirectional",function(){return true;}],["Cross",function(r,c){return c<5;}],["Prefix",function(r,c){return c<3||c<=r;}]];
+ el("tj-masks").innerHTML='<div class="tj-masks">'+masks.map(function(m){var cells="";for(var r=0;r<5;r++)for(var c=0;c<5;c++)cells+='<span class="'+(m[1](r,c)?"on":"")+'"></span>';return '<div><b>'+m[0]+'</b><div class="tj-mask">'+cells+'</div></div>';}).join("")+'</div>';
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-tjpreset],[data-tjtoken],[data-tjstage],[data-tjmode],[data-tjhead]");
+ if(b){
+  if(b.hasAttribute("data-tjpreset")){S.preset=+b.getAttribute("data-tjpreset");S.token=PRESETS[S.preset].focus;}
+  if(b.hasAttribute("data-tjtoken"))S.token=+b.getAttribute("data-tjtoken");
+  if(b.hasAttribute("data-tjstage"))S.stage=+b.getAttribute("data-tjstage");
+  if(b.hasAttribute("data-tjmode"))S.mode=b.getAttribute("data-tjmode");
+  if(b.hasAttribute("data-tjhead"))S.head=b.getAttribute("data-tjhead");
+  render();return;
+ }
+ if(e.target.id==="tj-sample"){
+  var p=PRESETS[S.preset],probs=softmax(p.logits.map(function(x){return x[1];}),S.temp/100);
+  var r=Math.random(),acc=0,pick=p.logits[0][0];
+  for(var i=0;i<probs.length;i++){acc+=probs[i];if(r<=acc){pick=p.logits[i][0];break;}}
+  el("tj-sample-note").textContent="Sampled “"+pick+"” from the temperature-shaped distribution. Append it, and the journey repeats for the next token.";
+ }
+ if(e.target.id==="tj-compare-btn"){S.compare=(S.preset+1)%PRESETS.length;render();}
+});
+el("tj-temp").addEventListener("input",function(e){S.temp=+e.target.value;render();});
+el("tj-topp").addEventListener("input",function(e){S.topp=+e.target.value;render();});
+render();
 })();
 </script>
 </body>
