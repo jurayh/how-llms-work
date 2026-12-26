@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PyTorch intuition lab · How LLMs Work</title>
-<meta name="description" content="A runnable PyTorch notebook companion to How LLMs Work, in the Karpathy style: build it tiny, print the shapes, break it on purpose.">
+<meta name="description" content="A runnable PyTorch notebook companion to How LLMs Work, built as a ladder from scalars to a tiny GPT: build it tiny, print the shapes, break it on purpose.">
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -414,22 +414,22 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Companion · Notebook</span></div>
     <h1>Build it tiny, <em>in PyTorch.</em></h1>
-    <p class="sub">The chapters explain; this notebook makes your hands learn it. Style borrowed from Andrej Karpathy’s teaching repos, micrograd, makemore and nanoGPT: build from scratch, keep it tiny, print the shapes, break it on purpose.</p>
+    <p class="sub">The chapters explain; this notebook makes your hands learn it. A build ladder from scalars to a tiny GPT: build from scratch, keep it tiny, print the shapes, break it on purpose.</p>
     <p style="margin:18px 0 0"><a class="deeplink" href="pytorch-intuition.ipynb" download>Download the notebook ↓</a> <a class="deeplink" href="https://github.com/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Read it on GitHub →</a> <a class="deeplink" href="https://colab.research.google.com/github/jurayh/how-llms-work/blob/main/notebooks/pytorch-intuition.ipynb">Open in Colab →</a> <a class="deeplink" href="lab/">Guided lab follow-through →</a></p>
     <p class="small" style="margin-top:12px">Executed end to end on CPU in about 20 seconds (75 cells) with PyTorch 2.16; guided follow-through takes about 2 hours with experiments, primer and math steps included. Local: <code>pip install torch jupyter</code>, then open the notebook, or use Colab.</p>
   </header>
 
   <div class="deep">
     <p class="kicker">Inside</p>
-    <h2>The Karpathy ladder: micrograd, makemore, attention, tiny GPT</h2><p class="small">ELI5: build a tiny brain one brick at a time. Every rung gates on predict, implement, assert, measure, ablate, explain, with shapes printed and one running sentence returning across rungs. Analogy limit: learned pieces fit statistically, not like LEGO. Chapter and <a href="../one-pagers/">one-pager</a> links sit at each rung.</p>
+    <h2>The Build Ladder: from scalars to a tiny GPT</h2><p class="small">ELI5: build a tiny brain one brick at a time. Every rung gates on predict, implement, assert, measure, ablate, explain, with shapes printed and one running sentence returning across rungs. Analogy limit: learned pieces fit statistically, not like LEGO. Chapter and <a href="../one-pagers/">one-pager</a> links sit at each rung.</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>0</b><div><code>Part 0 primer</code><span>Tensors, dtype and device, broadcasting, NumPy bridge, autograd, nn.Module, the training loop, DataLoader, saving, seeds, GPU check and debugging shape errors.</span></div></div>
       <div class="row"><b>M</b><div><code>Math steps M1 to M3</code><span>Chapter 0 in code: torch.distributions sampling, empirical versus true means, ancestral sampling, temperature, cross-entropy, perplexity, KL, and gradients through chance.</span></div></div>
-      <div class="row"><b>L1</b><div><code>micrograd scalar autograd</code><span>Value graph, chain rule by hand, asserted against PyTorch. Chapter 1.</span></div></div><div class="row"><b>1</b><div><code>Autograd</code><span>A tensor that remembers. Predict a gradient by hand, check PyTorch agrees.</span></div></div>
+      <div class="row"><b>L1</b><div><code>Scalar autograd</code><span>Value graph, chain rule by hand, asserted against PyTorch. Chapter 1.</span></div></div><div class="row"><b>1</b><div><code>Autograd</code><span>A tensor that remembers. Predict a gradient by hand, check PyTorch agrees.</span></div></div>
       <div class="row"><b>2</b><div><code>One neuron</code><span>The rain neuron from Chapter 1, raw tensors, manual gradient step.</span></div></div>
       <div class="row"><b>3</b><div><code>Train the ring</code><span>The Chapter 1 playground as real PyTorch. Vary hidden size, learning rate, batch size; break each in turn.</span></div></div>
       <div class="row"><b>4</b><div><code>Loss is surprise</code><span>Cross-entropy and perplexity, computed, not asserted.</span></div></div>
-      <div class="row"><b>L2</b><div><code>makemore bigram + MLP</code><span>Count table, then a char MLP that generalizes it. Chapters 4 and 5.</span></div></div><div class="row"><b>5</b><div><code>Embeddings</code><span>A lookup table whose rows are weights. V × d, counted.</span></div></div>
+      <div class="row"><b>L2</b><div><code>Bigram counts + MLP</code><span>Count table, then a char MLP that generalizes it. Chapters 4 and 5.</span></div></div><div class="row"><b>5</b><div><code>Embeddings</code><span>A lookup table whose rows are weights. V × d, counted.</span></div></div>
       <div class="row"><b>6</b><div><code>Attention in ten lines</code><span>Q, K, V, the T×T score grid, the causal mask. Remove the mask and you have an encoder.</span></div></div>
       <div class="row"><b>7</b><div><code>Tiny language model</code><span>Embeddings, positions, one attention block, MLP, Adam, generation. The whole series in one cell.</span></div></div>
       <div class="row"><b>8</b><div><code>RMSNorm from scratch</code><span>Square, mean, root, divide. Matched against nn.RMSNorm.</span></div></div>
@@ -440,7 +440,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
       <div class="row"><b>13</b><div><code>BPE merges</code><span>Byte-pair encoding one merge at a time.</span></div></div>
       <div class="row"><b>14</b><div><code>Patches and CLIP</code><span>Image patch tokens plus a contrastive alignment loss.</span></div></div>
     </div></div>
-    <div class="takeaway">The pattern to steal from Karpathy: <b>if you cannot build it tiny, you do not understand it yet.</b></div>
+    <div class="takeaway">The working rule: <b>if you cannot build it tiny, you do not understand it yet.</b></div>
   </div>
 
   <div class="deep">

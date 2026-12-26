@@ -117,7 +117,7 @@ neatly labelled.
 ## Companion notebook
 
 **[PyTorch intuition lab](notebooks/pytorch-intuition.ipynb)**: a runnable
-notebook in the Karpathy style (micrograd, makemore, nanoGPT): build it
+notebook built as a ladder from scalars to a tiny GPT: build it
 tiny, print the shapes, break it on purpose. Part 0 is a PyTorch primer:
 tensors, broadcasting, autograd, modules, the training loop, DataLoader,
 saving, seeds, devices and debugging. Math steps cover
