@@ -213,6 +213,7 @@
   .chapter-pager .pager-next { text-align:right; }
   .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
   .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
   @media (max-width:640px) {
     [id] { scroll-margin-top:170px; }
     nav.steps { grid-template-columns:repeat(3,1fr); }
@@ -627,7 +628,7 @@
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 7</span><span class="sep">/</span><span class="here">Post-training</span><span class="sep">·</span><a href="../inference/">Next: Inference →</a></nav>
-  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/07-post-training.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/07-post-training.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a> <span style="color:var(--muted)">· Stage: Learning ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="color:var(--teal);font-weight:700;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 07 · Post-training</span></div>
     <h1>Pretraining teaches language. <em>Post-training teaches behaviour.</em></h1>
@@ -914,7 +915,7 @@
 
   <nav class="chapter-pager" aria-label="Chapter navigation">
     <a href="../multimodal/"><small>Previous · Chapter 6</small><b>← Multimodal</b></a>
-    <a class="pager-next" href="../inference/"><small>Next · Chapter 8</small><b>Inference →</b></a>
+    <a class="pager-next" href="../inference/"><small>Next · Chapter 8</small><b>Inference →</b><span class="bridge">The model is tuned. Next, serving it fast enough to use.</span></a>
   </nav>
   <p class="fineprint">Lab curves marked hand-set are teaching illustrations. Calculator arithmetic is real under the stated assumptions. One shared tested model drives the lab readouts.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>

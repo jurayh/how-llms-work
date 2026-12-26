@@ -118,6 +118,7 @@ td{color:var(--muted)}td b{color:var(--text)}
 .chapter-pager .pager-next{text-align:right}
 .chapter-pager small{display:block;margin-bottom:5px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .chapter-pager b{font-family:Georgia,serif;font-size:19px}
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
 .fineprint{border-top:1px solid var(--border);padding-top:14px;color:var(--muted);font-size:12.5px;margin-top:18px}
 a.inline{color:var(--coral);font-weight:700}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
@@ -182,7 +183,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Chapter 0</span><span>/</span><span class="here">Math Foundations</span></nav>
-  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/00-math.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/00-math.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="color:var(--teal);font-weight:700;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 00 · Math Foundations</span></div>
 <h1>Chance, counted <em>honestly.</em></h1>
@@ -282,14 +283,25 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <section class="panel" data-panel="5">
 <p class="kicker">Step 06 · Geometry and gradients</p>
 <h2 class="sec">Dots measure agreement, gradients point uphill</h2>
-<p class="lead">A <b>vector</b> is a list of numbers, a point or an arrow. The <b>dot product</b> multiplies matching entries and sums: large when vectors point the same way. Divide by both lengths, the <b>norms</b>, and you get <b>cosine similarity</b>, pure angle between −1 and 1. Attention scores, embedding neighbours and the output head are all dot products.</p>
+<p class="lead">A <b>vector</b> is a list of numbers, a point or an arrow. It carries two separate facts: <b>direction</b>, the relative pattern of its entries, and <b>length</b>, how big the numbers are overall. The <b>dot product</b> multiplies matching entries and sums, so it mixes both facts: large when vectors point the same way <i>and</i> are long. Divide by both lengths, the <b>norms</b>, and length cancels, leaving <b>cosine similarity</b>, pure angle between −1 and 1. Attention scores, embedding neighbours and the output head are all dot products, which is why keeping length under control matters so much.</p>
 <div class="card">
 <div class="sliderlab"><span>Angle between two unit vectors, degrees</span><span id="angval"></span></div>
 <input type="range" id="angle" min="0" max="180" value="35">
 <div class="stats" id="angstats"></div>
 <p class="small">A <b>matrix</b> is a stack of dot products, a linear transformation that rotates, stretches and projects. The <b>gradient</b> of a loss is the vector of partial derivatives, pointing uphill fastest. The <b>Jacobian</b> generalizes it to vector outputs, the <b>Hessian</b> to curvature, second derivatives that say how sharply the valley bends. Chapter 1 builds descent and backprop on exactly these objects.</p>
 </div>
-<div class="takeaway">Mean, variance and RMS from Step 1 return as <b>normalization</b>: RMSNorm divides a vector by its root mean square, resetting its scale while keeping its direction.</div>
+<div class="card">
+<h3>RMSNorm: a volume knob for vectors</h3>
+<p class="small">Think of a token vector as a song and its overall size as the volume. <b>Root mean square</b>, shortened to RMS, measures that volume: square every entry so signs stop cancelling, average the squares, then take the square root to get back to the original units. The result is the <b>typical size of one entry</b>, ignoring sign. RMSNorm divides every entry by that typical size. The song is unchanged, the relative pattern is unchanged, but the volume is reset so a typical entry is near 1. That is the whole trick, and it is why the name reads backward: <b>root</b> of the <b>mean</b> of the <b>squares</b>.</p>
+<div class="formula">x = [3, 4], one token vector with d = 2 entries<br>rms(x) = sqrt((3² + 4²) / 2) = sqrt(12.5) ≈ 3.54<br>RMSNorm(x) = [3 / 3.54, 4 / 3.54] ≈ [0.85, 1.13]<br>Check: rms([0.85, 1.13]) ≈ 1, and 4 / 3 = 1.13 / 0.85, same direction</div>
+<p class="small">Why divide at all? Because dot products grow with length. If one token vector quietly becomes ten times longer than its neighbours, its attention scores and output logits swell for a reason that has nothing to do with meaning. Dividing by RMS hands the next layer a vector whose scale it can predict, so scores reflect direction, the part that carries meaning. It is automatic gain control: keep the signal audible, do not rewrite the song.</p>
+<div class="sliderlab"><span>Multiply [3, 4] by this factor, then RMSNorm it</span><span id="rmsval"></span></div>
+<input type="range" id="rmsscale" min="-20" max="20" step="1" value="0" aria-label="Scale factor before RMSNorm">
+<div class="stats" id="rmsstats"></div>
+<p class="small">Drag it. The input and its RMS grow or shrink together, so their ratio never moves: RMSNorm output is <b>scale invariant</b> for any positive factor. A negative factor would flip the direction, and RMSNorm faithfully keeps that flip, because direction is signal. Two honest limits: one huge outlier entry inflates the RMS and squeezes every other entry toward zero, and a constant added to every entry changes the direction, so RMSNorm does not remove it. LayerNorm subtracts that constant first. Chapter 1 compares the two side by side.</p>
+<p class="small">The full formula adds two small parts. A learned gain <b>γ</b> (gamma), one number per entry, lets training turn selected features back up or down after the reset, like per-channel volume sliders set by learning rather than by hand. A tiny <b>ε</b> (epsilon) inside the square root prevents division by zero when the vector is all zeros. In symbols, with x<sub>i</sub> the i-th of d entries: y<sub>i</sub> = γ<sub>i</sub> · x<sub>i</sub> / sqrt((x<sub>1</sub>² + … + x<sub>d</sub>²) / d + ε). Every symbol is now accounted for: x in, y out, d entries, γ learned gain, ε safety margin.</p>
+</div>
+<div class="takeaway">Mean, variance and RMS return as <b>normalization</b>: RMSNorm resets a vector volume while keeping its direction, so depth cannot quietly amplify or erase the signal. <a href="../neural-networks/#deep">Chapter 1 deep dive</a> puts it inside the residual stream, next to LayerNorm and the other options.</div>
 </section>
 
 <footer class="nav">
@@ -473,7 +485,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="deep-explain">
 <div class="panel"><h4>Matrices transform, then bend</h4><p>A linear map sends vectors to vectors and preserves straight lines through the origin. Neural layers alternate matrix multiplies with elementwise bends, activations, because stacked linear maps collapse into one. Rank, the number of independent directions a matrix can express, is why low-rank adapters like LoRA can work.</p></div>
 <div class="panel"><h4>Jacobian and Hessian</h4><p>The Jacobian stacks gradients of every output with respect to every input. Backprop multiplies Jacobians efficiently without forming them. The Hessian stacks second derivatives and describes curvature: sharp valleys demand small steps, flat directions tolerate large ones. Optimizers from momentum to Adam are curvature coping strategies.</p></div>
-<div class="panel"><h4>Mean, variance, RMS</h4><p>Mean centers, variance spreads, RMS measures typical magnitude including the mean. LayerNorm subtracts mean and divides by standard deviation. RMSNorm skips centering and divides by root mean square. Both reset scale so depth does not amplify or erase signal.</p></div>
+<div class="panel wide"><h4>Mean, variance, RMS: three different questions</h4><p>These three summaries sound alike and answer different questions about a vector x with d entries. The <b>mean</b> asks where the entries sit on average, their center. The <b>variance</b> asks how far entries spread around that center, and its square root, the standard deviation σ, states that spread in the original units. The <b>RMS</b> asks a simpler question: how big is a typical entry, sign ignored, center included. Squaring before averaging is what makes big entries count extra and stops positive and negative entries cancelling.</p><p>That difference is exactly the LayerNorm versus RMSNorm choice. <b>LayerNorm</b> subtracts the mean, then divides by σ: it recenters and rescales. <b>RMSNorm</b> skips the recentering and divides by RMS: it only resets volume. If every entry grows by the same constant, LayerNorm erases that shift and RMSNorm keeps it as part of the direction. Modern decoders mostly use RMSNorm, betting that scale control is the part that matters and the mean carries a little signal worth keeping. The bet pays off in practice and the operation is a touch cheaper.</p><p>Connections worth carrying: RMS is the vector length divided by sqrt(d), so RMSNorm and cosine similarity are cousins, both removing length so direction can speak. And because the output ignores positive rescaling of the input, gradients through RMSNorm push on direction rather than raw size, one reason deep stacks train more calmly with it. Worked example and scale slider live in Step 6 above; placement inside the residual stream lives in <a href="../neural-networks/#deep">Chapter 1, Deep dive 1</a>.</p></div>
 <div class="panel"><h4>Expectation over batches</h4><p>A minibatch gradient is a Monte Carlo estimate of the full-data gradient. Batch size trades estimate noise against step count, exactly the 1/sqrt(n) law from the lab, wearing training clothes.</p></div>
 </div>
 </div>
@@ -512,7 +524,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <nav class="chapter-pager" aria-label="Chapter pager">
 <a href="../"><small>Previous · Contents</small><b>← All chapters</b></a>
-<a class="pager-next" href="../neural-networks/"><small>Next · Chapter 1</small><b>Neural Networks →</b></a>
+<a class="pager-next" href="../neural-networks/"><small>Next · Chapter 1</small><b>Neural Networks →</b><span class="bridge">You can price surprise now. Next, the machine that learns to reduce it.</span></a>
 </nav>
 <p class="fineprint">Tour distributions are hand-set illustrations, labelled as such. Lab histograms are real random draws computed in your browser. Formulas are exact. Loss magnitudes are orientation ranges, not single-model measurements.</p>
 </div>
@@ -623,6 +635,20 @@ function angRender(){
     '<div class="stat"><b>'+read+'</b><span>reading</span></div>';
 }
 $("angle").addEventListener("input",angRender);
+/* RMSNorm scale invariance */
+function rmsRender(){
+  var f=Math.pow(10,+$("rmsscale").value/10);
+  var x=[3*f,4*f], rms=Math.sqrt((x[0]*x[0]+x[1]*x[1])/2);
+  var y=[x[0]/rms,x[1]/rms];
+  var cos=(x[0]*y[0]+x[1]*y[1])/(Math.sqrt(x[0]*x[0]+x[1]*x[1])*Math.sqrt(y[0]*y[0]+y[1]*y[1]));
+  $("rmsval").textContent="× "+fmt(f,f<1?2:1);
+  $("rmsstats").innerHTML=
+    '<div class="stat"><b>['+fmt(x[0],2)+', '+fmt(x[1],2)+']</b><span>input vector x</span></div>'+
+    '<div class="stat"><b>'+fmt(rms,2)+'</b><span>rms(x), typical entry size</span></div>'+
+    '<div class="stat"><b>['+fmt(y[0],2)+', '+fmt(y[1],2)+']</b><span>RMSNorm(x), never moves</span></div>'+
+    '<div class="stat"><b>'+fmt(cos,3)+'</b><span>cosine with input, same direction</span></div>';
+}
+$("rmsscale").addEventListener("input",rmsRender);
 /* Distribution explorer */
 function randn(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 function gammaSample(k){ /* Marsaglia-Tsang */
@@ -848,7 +874,7 @@ function histRender(){
 $("histprev").addEventListener("click",function(){if(histIdx>0){histIdx--;histRender();}});
 $("histnext").addEventListener("click",function(){if(histIdx<HIST.length-1){histIdx++;histRender();}});
 /* Init */
-go(0);seqRender();softRender();lossRender();angRender();
+go(0);seqRender();softRender();lossRender();angRender();rmsRender();
 distRender(true);sampleMany(500);klRender();evalRender(0);histRender();
 })();
 </script>
