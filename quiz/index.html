@@ -419,6 +419,8 @@ function refreshSetup(){
       " question" + (n === 1 ? "" : "s") + " across " + chapters + ", " +
       (state.mode === "learn" ? "with hints and immediate explanations." : "in test mode, with review at the end.");
   $("start-btn").disabled = n === 0;
+  pressGroup("count-choices", "data-count",
+    state.count !== "all" && Number(state.count) > n ? "all" : state.count);
   $("first-stepper").hidden = state.scope !== "first";
   $("custom-grid").hidden = state.scope !== "custom";
   $("first-out").textContent = state.firstUpTo === 0
