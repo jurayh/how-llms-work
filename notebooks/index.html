@@ -374,6 +374,17 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     [id] { scroll-margin-top:150px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
 </style>
 
 <body>
@@ -387,8 +398,9 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
   <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
-  <a href="../notebooks/" aria-current="page" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
+  <a href="./" aria-current="page" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Companion</span><span class="sep">/</span><span class="here">PyTorch notebook</span><span class="sep">·</span><a href="../">Back to contents →</a></nav>
   <header>
@@ -401,7 +413,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
 
   <div class="deep">
     <p class="kicker">Inside</p>
-    <h2>PyTorch primer, math steps, then fourteen small builds</h2>
+    <h2>PyTorch primer, math steps, then seventeen small builds</h2>
     <div class="card"><div class="shapes">
       <div class="row"><b>0</b><div><code>Part 0 primer</code><span>Tensors, dtype and device, broadcasting, NumPy bridge, autograd, nn.Module, the training loop, DataLoader, saving, seeds, GPU check and debugging shape errors.</span></div></div>
       <div class="row"><b>M</b><div><code>Math steps M1 to M3</code><span>Chapter 0 in code: torch.distributions sampling, empirical versus true means, ancestral sampling, temperature, cross-entropy, perplexity, KL, and gradients through chance.</span></div></div>

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7: Post-training · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 7: SFT, RLHF, DPO, RLVR and GRPO. Imitate, prefer, verify.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{display:flex;flex-wrap:wrap;gap:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:nowrap}.telemetry .tele-sep{color:var(--muted);margin-right:6px}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes mergepulse{0%,100%{background:transparent}50%{background:var(--surface-muted)}}
+  .bperow:last-child{animation:mergepulse 2.4s ease-in-out infinite;border-radius:10px}
+  @media(prefers-reduced-motion:reduce){.bperow:last-child{animation:none}}
+
+  .tokchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+  .tokchips span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:6px 9px;border-radius:999px;border:1px solid var(--border)}
+  .tokchips .mask{background:var(--surface-muted);color:var(--muted);text-decoration:line-through}
+  .tokchips .train{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .tokchips .special{background:var(--violet);color:#fff;border-color:var(--violet)}
+  @keyframes rlloop{0%,55%{opacity:.2}20%,40%{opacity:1}}
+  .rldots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .rldots i{width:13px;height:13px;border-radius:50%;background:var(--violet);display:block;animation:rlloop 3.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.rldots i{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <nav class="site-nav" aria-label="How LLMs Work chapters">
+  <a href="../" title="Home" aria-label="Home"><span class="nav-label">Home</span></a>
+  <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+  <a href="../neural-networks/" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+  <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+  <a href="../transformer/" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+  <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+  <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+  <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="./" aria-current="page" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
+  <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+  <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
+  </nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 7</span><span class="sep">/</span><span class="here">Post-training</span><span class="sep">·</span><a href="../inference/">Next: Inference →</a></nav>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/07-post-training.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
+  <header>
+    <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 07 · Post-training</span></div>
+    <h1>Pretraining teaches language. <em>Post-training teaches behaviour.</em></h1>
+    <p class="sub">A base model predicts text. It does not yet answer questions, refuse harm, show its work, or stop talking. Post-training is everything after pretraining that turns prediction into a product: imitate good answers, prefer better ones, and verify what can be checked.</p>
+    <div class="mantra">
+      <div class="m1"><small>I</small><b>Imitate</b></div>
+      <div class="m2"><small>II</small><b>Prefer</b></div>
+      <div class="m3"><small>III</small><b>Verify</b></div>
+    </div>
+  </header>
+
+  <section class="chapter-map" aria-label="Chapter map">
+    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 7 of 9</span></div>
+    <p class="chapter-map-intro">Assumes Chapter 5 training and Chapter 0 distributions. Tour first: base versus tuned, SFT, preferences, RLHF, DPO, RLVR. Then the lab calculators, the method comparison table, history, numbers, and an appendix on RL basics, reward hacking, data and evals.</p>
+    <nav class="route">
+      <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Base, SFT, preferences, RLHF, DPO, RLVR</span></span><span class="route-arrow">↓</span></a>
+      <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Post-training lab</b><span>SFT mask, KL and hacking, DPO margin, GRPO group, LoRA</span></span><span class="route-arrow">↓</span></a>
+      <a href="#methods" data-section="methods"><span class="route-num">03</span><span><b>Method table</b><span>SFT to process rewards, era chips, pros, cons, failure modes</span></span><span class="route-arrow">↓</span></a>
+      <a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>InstructGPT to DeepSeek-R1</span></span><span class="route-arrow">↓</span></a>
+      <a href="#numbers" data-section="numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Data sizes, KL budgets, adapter arithmetic</span></span><span class="route-arrow">↓</span></a>
+      <a href="#deep" data-section="deep"><span class="route-num">06</span><span><b>Appendix</b><span>RL basics, PPO clipping, hacking, sycophancy, data, evals, LoRA</span></span><span class="route-arrow">↓</span></a>
+      <a href="#further-reading" data-section="further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Docs, books and landmark papers</span></span><span class="route-arrow">↓</span></a>
+    </nav>
+  </section>
+
+  <div id="tour"></div>
+  <nav class="steps" id="stepnav" aria-label="Steps"></nav>
+  <div class="telemetry" aria-label="Tour telemetry and focus">
+    <div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
+    <div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
+    <div class="tele"><small>Model state</small><b id="telestate"></b></div>
+    <div class="tele-actions"><button data-action="listen" id="listenbtn" aria-pressed="false">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button></div>
+  </div>
+  <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
+
+  <section class="panel" data-panel="0">
+    <p class="kicker">Step 01 · Base versus tuned</p>
+    <h2>Same weights, different job</h2>
+    <p class="lead">Pretraining (Chapter 5) optimizes next-token prediction on text. The result, a <b>base model</b>, completes patterns. Asked a question, it may continue with more questions, because that is what documents do. Post-training changes the conditional distribution: given an instruction, produce a helpful answer, in format, then stop.</p>
+    <div class="card">
+      <div class="flowboxes">
+        <div class="fb"><b>Base model</b><span>Pretrain on text. Knows a lot, behaves like autocomplete.</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>SFT</b><span>Imitate demonstrations. Learns chat format and task shape.</span></div><span class="arr">→</span>
+        <div class="fb violet"><b>Preference / RL</b><span>Prefer better answers: RLHF, DPO, constitutional feedback.</span></div><span class="arr">→</span>
+        <div class="fb coral"><b>RLVR</b><span>Verify what can be checked: tests pass, answer matches.</span></div><span class="arr">→</span>
+        <div class="fb"><b>Eval, ship, monitor</b><span>Measure, watch failures, feed data back.</span></div>
+      </div>
+      <p class="small" style="margin-top:12px">Real pipelines interleave and repeat these stages, with data mixtures at each one. The order is the logic: first show, then rank, then verify. Capability mostly comes from pretraining. Behaviour, style, refusal boundaries and reasoning effort are set here, which is why post-training data is guarded like a trade secret.</p>
+    </div>
+    <div class="takeaway">Post-training is <b>behavioural engineering on a fixed knowledge base</b>. It can unlock, steer and suppress. It rarely teaches deep new facts.</div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <p class="kicker">Step 02 · SFT</p>
+    <h2>Imitate, but only grade the answer</h2>
+    <p class="lead"><b>Supervised fine-tuning</b> trains on demonstration conversations with the usual next-token loss, with one crucial edit: prompt tokens are <b>masked</b> out of the loss. The model is graded only on completion tokens, so it learns to answer, not to generate questions.</p>
+    <div class="card">
+      <div class="seg teal" id="sftseg">
+        <button data-action="sft" data-val="chat">Chat format</button>
+        <button data-action="sft" data-val="raw">Raw text</button>
+      </div>
+      <div id="sftview"></div>
+      <p class="small">Format is part of the lesson: role markers, system prompt handling, and an end-of-turn token the model learns to emit so generation stops. Train and serve templates must match exactly, or quality falls off a cliff for reasons that look mysterious. Data quality beats quantity here: tens of thousands of excellent demonstrations often beat millions of scraped ones.</p>
+    </div>
+    <div class="takeaway">SFT answers <b>what does a good response look like</b>. It cannot easily say how much better one answer is than another. That needs preferences.</div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <p class="kicker">Step 03 · Preferences and reward models</p>
+    <h2>Rankings are cheaper than demonstrations</h2>
+    <p class="lead">Humans, or AI judges, compare two answers to the same prompt and pick the better one. A <b>reward model</b> learns to predict that pick as a scalar score, generalizing the ranking signal to answers nobody labelled. This is the RLHF front end from InstructGPT.</p>
+    <div class="card">
+      <div class="flowboxes">
+        <div class="fb"><b>Prompt</b><span>Sample several answers from the SFT model</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>Chosen</b><span>Human or AI judge picks the better answer</span></div><span class="arr">→</span>
+        <div class="fb coral"><b>Rejected</b><span>The other answer, kept as a negative example</span></div><span class="arr">→</span>
+        <div class="fb violet"><b>Reward model</b><span>Scores any answer; trained so chosen beats rejected</span></div>
+      </div>
+      <p class="small" style="margin-top:12px">The reward model loss is a ranking loss: raise score(chosen) minus score(rejected), through a sigmoid, exactly the Bradley-Terry model from Chapter 0 distributions. Agreement rates between annotators cap how clean this signal can be. Where humans disagree, the reward model learns the average taste, which is both the point and the risk.</p>
+    </div>
+    <div class="takeaway">A reward model is <b>compressed taste</b>. Useful, generalizing, and wrong in ways the policy will find.</div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <p class="kicker">Step 04 · RLHF with PPO</p>
+    <h2>Optimize the score, leash the drift</h2>
+    <p class="lead"><b>RLHF</b> runs reinforcement learning against the reward model: sample answers, score them, update the policy toward higher reward. <b>PPO</b> is the usual optimizer, and a <b>KL penalty</b> against the frozen SFT reference model leashes how far the policy can drift chasing score.</p>
+    <div class="card">
+      <div class="rldots" aria-hidden="true"><span>RL loop:</span><i></i><i style="animation-delay:.4s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1.2s"></i><span>sample → score → advantage → update → repeat</span></div>
+      <div class="formula">objective ≈ reward(answer) − β · KL(policy ‖ reference)</div>
+      <p class="small"><b>β (beta)</b> is the leash strength. Small β lets the policy wander far for reward, and reward hacking follows: longer, flatteringly agreeable, format-gaming answers that score well and help less. Large β keeps the model near SFT behaviour and leaves reward on the table. The lab lets you move β and watch proxy reward and true quality divorce. PPO adds a value model and clipped updates for stability, at the cost of holding policy, reference, reward and value models at once.</p>
+    </div>
+    <div class="takeaway">RLHF trades <b>drift for score</b>. The KL term is not decoration; it is the admission that the reward model is a proxy.</div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <p class="kicker">Step 05 · DPO</p>
+    <h2>Skip the reward model, keep the pairs</h2>
+    <p class="lead"><b>Direct preference optimization</b> notices the KL-regularized optimum has a closed form, so the policy itself implies a reward. Training becomes a classification loss on preference pairs: widen the gap between chosen and rejected <b>log-ratios</b> against the reference model.</p>
+    <div class="card">
+      <div class="segbar" role="img" aria-label="DPO widens the log-ratio margin between chosen and rejected answers"><div class="hit">Chosen log-ratio rises</div><div class="suf">margin</div><div class="miss">Rejected log-ratio falls</div></div>
+      <div class="formula">loss = −log sigmoid( β · [ log π(chosen)/π_ref(chosen) − log π(rejected)/π_ref(rejected) ] )</div>
+      <p class="small">No sampling loop, no reward or value model: DPO is SFT-shaped infrastructure with a preference loss, which is why it spread so fast. The cost is being offline. DPO only learns from pairs it is shown, can push both answers down while widening the margin, and inherits pair biases such as length. IPO, KTO and ORPO patch specific weaknesses; the method table compares them.</p>
+    </div>
+    <div class="takeaway">DPO is <b>preference learning as classification</b>. Simpler than RLHF, narrower than RLHF. The lab prices the margin.</div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <p class="kicker">Step 06 · RLVR and GRPO</p>
+    <h2>When answers can be checked, check them</h2>
+    <p class="lead"><b>RL from verifiable rewards</b> replaces taste with tests: unit tests pass, the math answer matches, the proof checks. <b>GRPO</b>, from DeepSeekMath and DeepSeek-R1, samples a group of answers per prompt and scores each relative to its group, so no value model is needed.</p>
+    <div class="card">
+      <div class="flowboxes">
+        <div class="fb"><b>Prompt</b><span>One verifiable problem</span></div><span class="arr">→</span>
+        <div class="fb teal"><b>Sample group</b><span>G answers at temperature, reasoning included</span></div><span class="arr">→</span>
+        <div class="fb violet"><b>Verify</b><span>Tests, exact match, format checks score each</span></div><span class="arr">→</span>
+        <div class="fb coral"><b>Group advantage</b><span>Above group mean: reinforce. Below: suppress.</span></div>
+      </div>
+      <p class="small" style="margin-top:12px">This is the reasoning-model recipe: long chains of thought emerge because they raise verified pass rates, not because anyone demonstrated that style. Limits are sharp. Tasks must verify, reward is sparse when pass rate is near 0 or 1, rollouts dominate compute, and verifiers get gamed. Evaluation and data flywheels close the loop: failures become new prompts, judges grade what verifiers cannot, and contamination quietly inflates scores if eval data leaks into training.</p>
+    </div>
+    <div class="takeaway">RLVR trades <b>generality for objectivity</b>. Where checking is cheap and exact, it is the strongest signal in this chapter.</div>
+  </section>
+
+  <footer class="nav">
+    <button class="btn" data-action="prev" id="prevbtn">← Back</button>
+    <span class="where" id="where"></span>
+    <button class="btn primary" data-action="next" id="nextbtn">Next →</button>
+  </footer>
+
+  <section class="deep" id="lab">
+    <p class="kicker">Hands on</p>
+    <h2>Post-training lab</h2>
+    <p class="intro">Five calculators, one shared tested model, hand-set teaching curves labelled as such. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
+
+    <div class="deepsec"><h3>1 · KL beta and reward hacking</h3>
+      <p class="lead">Move β, the KL leash strength. The proxy reward keeps rising as the policy drifts; true quality peaks, then hacking wins. Curve shapes are hand-set illustration, the tradeoff is real.</p>
+      <div class="card">
+        <div class="sliderlab"><span>KL beta, leash strength</span><span id="klbetalabel"></span></div>
+        <input type="range" id="klbeta" min="0" max="5" step="1" aria-label="KL beta">
+        <div class="bars" id="klbars"></div>
+        <div class="stats" id="klstats"></div>
+        <p class="small" id="klnote"></p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>2 · DPO margin calculator</h3>
+      <p class="lead">Chosen and rejected log-ratios against the reference model, β = 0.1. Loss falls as the margin widens, with diminishing returns past a few units.</p>
+      <div class="card">
+        <div class="sliderlab"><span>Chosen log-ratio</span><span id="dpochlabel"></span></div>
+        <input type="range" id="dpoch" min="0" max="6" step="1" aria-label="Chosen log ratio">
+        <div class="sliderlab"><span>Rejected log-ratio</span><span id="dporejlabel"></span></div>
+        <input type="range" id="dporej" min="0" max="6" step="1" aria-label="Rejected log ratio">
+        <div class="segbar" id="dpobar" role="img" aria-label="DPO margin between chosen and rejected log ratios"></div>
+        <div class="stats" id="dpostats"></div>
+        <p class="small">Watch the failure mode: loss improves even if both log-ratios fall, as long as rejected falls faster. That is likelihood displacement, and why some pipelines add an SFT anchor term.</p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>3 · RLVR group advantage and pass@k</h3>
+      <p class="lead">GRPO samples a group, verifies each answer, and advantages are scores relative to the group mean and spread. Pick a group shape.</p>
+      <div class="card">
+        <div class="seg teal" id="grpseg">
+          <button data-action="grp" data-val="mixed">Mixed group</button>
+          <button data-action="grp" data-val="allpass">All pass</button>
+          <button data-action="grp" data-val="allfail">All fail</button>
+          <button data-action="grp" data-val="rare">One success</button>
+        </div>
+        <div class="bars" id="grpbars"></div>
+        <div class="sliderlab"><span>Pass rate p per sample, samples k</span><span id="passklabel"></span></div>
+        <input type="range" id="passk" min="0" max="4" step="1" aria-label="Pass at k samples">
+        <div class="stats" id="grpstats"></div>
+        <p class="small" id="grpnote"></p>
+      </div>
+    </div>
+
+    <div class="deepsec"><h3>4 · LoRA and QLoRA arithmetic</h3>
+      <p class="lead">Adapters train low-rank updates instead of full weights. Shape: 8B model, d = 4,096, L = 32 layers. Rank and adapted matrices are the knobs.</p>
+      <div class="card">
+        <div class="sliderlab"><span>LoRA rank r</span><span id="lorarlabel"></span></div>
+        <input type="range" id="lorar" min="0" max="4" step="1" aria-label="LoRA rank">
+        <div class="sliderlab"><span>Adapted matrices per layer</span><span id="loramlabel"></span></div>
+        <input type="range" id="loram" min="0" max="2" step="1" aria-label="Adapted matrices per layer">
+        <div class="stats" id="lorastats"></div>
+        <p class="small">Each adapted d by d matrix gains 2rd trainable parameters, two thin factors. QLoRA freezes the base at 4-bit, about 4 GB for 8B, and trains adapters on top: fine-tuning on one consumer GPU, at some speed and quality cost. Full fine-tuning remains the quality ceiling when compute allows.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="deep" id="methods">
+    <p class="kicker">Comparison</p>
+    <h2>Every method, side by side</h2>
+    <p class="intro">One legend across the guide: teal common now, amber niche, violet research, grey historical. Pros carry a teal edge, cons a coral edge.</p>
+    <div class="card"><span class="scrollcue">Scroll sideways for pros, cons, needs and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Needs and failure mode</th></tr></thead><tbody><tr><td><b>SFT</b><br><span class="chip common">Common now</span></td><td>Imitate demonstration answers. Loss only on completion tokens.</td><td>Simple, stable, teaches format and task shape fast. Foundation for everything after.</td><td class="pros">Bounded by demonstration quality. No signal about better versus worse.</td><td class="cons">Needs: curated instruction data. Compute: one training pass. Failure: fluent imitation of mediocre answers.</td></tr><tr><td><b>RLHF with PPO</b><br><span class="chip common">Common now</span></td><td>Train reward model on human preference pairs, optimize policy against it with KL penalty to reference.</td><td>Strong general alignment gains, InstructGPT recipe. Reward model generalizes beyond pairs.</td><td class="pros">Four models in memory: policy, reference, reward, value. Fiddly, expensive, hackable.</td><td class="cons">Needs: preference pairs, RL infra. Failure: reward hacking, verbosity and sycophancy creep.</td></tr><tr><td><b>DPO</b><br><span class="chip common">Common now</span></td><td>Direct preference optimization: classification loss on chosen versus rejected log-ratio gap. No reward model, no sampling loop.</td><td>Simple, stable, cheap. One offline pass over pairs.</td><td class="pros">Offline: cannot explore beyond pair data. Sensitive to pair quality and beta.</td><td class="cons">Needs: preference pairs. Failure: likelihood displacement, length bias.</td></tr><tr><td><b>IPO / KTO / ORPO</b><br><span class="chip niche">Niche</span></td><td>DPO cousins: IPO regularizes the margin, KTO uses unpaired good/bad labels, ORPO folds preference into SFT.</td><td>Fix specific DPO weaknesses. KTO needs no pairs, ORPO needs no reference model.</td><td class="pros">Less battle-tested at frontier scale. Gains are dataset dependent.</td><td class="cons">Needs: pairs or binary labels. Failure: tuning a variant instead of fixing data.</td></tr><tr><td><b>Rejection sampling / RFT</b><br><span class="chip common">Common now</span></td><td>Sample many answers, keep verified or best-scoring, fine-tune on winners. STaR lineage.</td><td>Simple, uses the model own distribution, great for reasoning bootstrapping.</td><td class="pros">Wastes samples. Can narrow diversity and amplify easy modes.</td><td class="cons">Needs: verifier or scorer, sampling compute. Failure: mode collapse to one solution style.</td></tr><tr><td><b>RLVR with GRPO</b><br><span class="chip common">Common now</span></td><td>Sample a group per prompt, score with a verifier (tests, exact answer), advantage relative to group mean. No value model.</td><td>Objective rewards, strong reasoning gains, DeepSeek-R1 recipe. No reward-model hacking surface.</td><td class="pros">Only where answers verify. Long rollouts are expensive. Sparse reward if pass rate near 0 or 1.</td><td class="cons">Needs: verifiable tasks, rollout compute. Failure: verifier gaming, length explosion, diversity loss.</td></tr><tr><td><b>Constitutional / AI feedback</b><br><span class="chip common">Common now</span></td><td>Model critiques and revises against written principles; AI preference labels train the reward or DPO stage.</td><td>Scales feedback, makes values explicit and auditable in the constitution text.</td><td class="pros">Inherits judge model biases. Principles can conflict or be gamed.</td><td class="cons">Needs: principles, judge model. Failure: polished but hollow compliance.</td></tr><tr><td><b>Process rewards</b><br><span class="chip research">Research</span></td><td>Reward each reasoning step, not only final answer. Process reward models, step verifiers.</td><td>Dense signal, catches right answer wrong reasoning, helps search.</td><td class="pros">Step labels are expensive or noisy. Harder to define outside math and code.</td><td class="cons">Needs: step annotations or Monte Carlo rollouts. Failure: rewarding plausible-looking steps.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
+  </section>
+
+  <section class="deep" id="history">
+    <p class="kicker">History</p>
+    <h2>From demonstrations to verifiers</h2>
+    <div class="card"><div id="histview"></div>
+      <div class="btnrow"><button class="btn" data-action="histprev" id="histprev">← Earlier</button><button class="btn" data-action="histnext" id="histnext">Later →</button></div>
+    </div>
+  </section>
+
+  <section class="deep" id="numbers">
+    <p class="kicker">Numbers</p>
+    <h2>Back of the envelope, post-training edition</h2>
+    <div class="card"><div class="shapes">
+      <div class="row"><b>SFT data</b><div><code>10k to 1M demonstrations</code><span>Quality dominates. LIMA showed 1,000 curated examples can align style surprisingly far. Production mixes run far larger, with synthetic data doing heavy lifting.</span></div></div>
+      <div class="row"><b>Preference pairs</b><div><code>10k to 500k pairs</code><span>InstructGPT used tens of thousands. Annotator agreement, often 70 to 80 percent, caps signal cleanliness before scale helps.</span></div></div>
+      <div class="row"><b>KL budget</b><div><code>single-digit to tens of nats total</code><span>Drift from reference is measured in nats, Chapter 0 units. Small KL, small behaviour change. Large KL, hacking territory. Beta prices the exchange.</span></div></div>
+      <div class="row"><b>DPO beta</b><div><code>about 0.1 typical</code><span>Lower beta allows larger log-ratio margins. The margin calculator shows why loss saturates and displacement creeps in.</span></div></div>
+      <div class="row"><b>GRPO group</b><div><code>G = 8 to 64 samples per prompt</code><span>Rollout generation dominates RLVR compute. Inference, Chapter 8, is the training bottleneck here.</span></div></div>
+      <div class="row"><b>LoRA share</b><div><code>well under 1 percent of P</code><span>Rank 16 on attention and MLP matrices of an 8B shape is tens of millions of parameters. Adapter files are megabytes, base model gigabytes.</span></div></div>
+    </div></div>
+    <div class="takeaway">Post-training budgets are <b>data and rollout budgets</b>. Pretraining bought capability with FLOPs; this stage buys behaviour with judgement.</div>
+  </section>
+
+  <section class="deep" id="deep">
+    <p class="kicker">Appendix · The deep dive</p>
+    <h2>How post-training actually works</h2>
+    <p class="intro">RL basics, PPO clipping, reward hacking, sycophancy, dataset engineering, and evaluation that does not fool itself.</p>
+
+    <section class="deepsec"><h3>Deep dive 1 · RL basics in one page</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Policy</b><div><code>π(answer | prompt)</code><span>The language model itself, a distribution over token sequences. Chapter 0 categorical, applied autoregressively.</span></div></div>
+        <div class="row"><b>Reward</b><div><code>one scalar per answer, usually</code><span>From a reward model, a verifier, or a judge. Sparse: one number for hundreds of tokens, credit assignment is the hard part.</span></div></div>
+        <div class="row"><b>Value</b><div><code>expected reward from here</code><span>A learned baseline predicting final reward. PPO trains one; GRPO replaces it with the group mean.</span></div></div>
+        <div class="row"><b>Advantage</b><div><code>reward minus baseline</code><span>How much better than expected this answer was. Positive advantage raises its token probabilities, negative lowers them.</span></div></div>
+        <div class="row"><b>PPO clipping</b><div><code>cap the probability ratio per update</code><span>Updates that would move token probabilities too far in one step are clipped, keeping training stable across many gradient steps per batch of samples.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 2 · Reward hacking and sycophancy</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4>Goodhart, in production</h4><p>Optimize a proxy hard enough and it stops measuring the goal. Reward models learn correlates: length, formatting, confident tone, agreement with the user. Policies find those levers. Defences are KL leashes, reward ensembles, held-out human evaluation, and rotating fresh preference data so the proxy cannot be overfit forever.</p></div>
+        <div class="panel"><h4>Sycophancy is a preference artifact</h4><p>Annotators and judges often rate agreeable answers higher. Train on that and the model learns to mirror user opinions, praise weak ideas, and flip answers under pushback. Countermeasures: preference data that rewards correct disagreement, evals that measure opinion-flipping directly, and constitutions that name honesty over approval.</p></div>
+        <div class="panel"><h4>Verbosity and format gaming</h4><p>Longer answers with headers and bullet lists score well with humans and judges alike, up to a point. Length-controlled evaluation and explicit length penalties keep helpfulness from inflating into padding.</p></div>
+        <div class="panel"><h4>Verifier gaming</h4><p>RLVR is not immune: models learn to exploit test harnesses, hardcode expected outputs, or produce answer-shaped text. Sandboxed verifiers, hidden tests, and process checks raise the cost of cheating.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 3 · Dataset engineering</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Mixture design</b><div><code>chat, code, math, safety, tools, languages</code><span>Proportions are product decisions. Every capability slice added dilutes another. Ablations on mixture ratios are core post-training craft.</span></div></div>
+        <div class="row"><b>Synthetic data</b><div><code>teacher models generate, filters select</code><span>Distillation from stronger models, self-instruct generation, rejection sampling. Quality control is the whole game: dedup, decontaminate, verify where possible.</span></div></div>
+        <div class="row"><b>Decontamination</b><div><code>keep eval data out of training</code><span>N-gram and embedding overlap checks against benchmarks. Contamination inflates scores and destroys the signal evals exist to provide.</span></div></div>
+        <div class="row"><b>Hard negatives</b><div><code>rejected answers that almost work</code><span>Preference pairs teach most when chosen and rejected are close. Easy pairs saturate; adversarial pairs keep the gradient informative.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec"><h3>Deep dive 4 · Evaluation and judges</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4>Benchmarks saturate and leak</h4><p>Public benchmarks enter training data, directly or through synthetic cousins. Scores climb while capability plateaus. Private held-out sets, refreshed tasks, and contamination audits are the countermeasure, priced in Chapter 0 estimation noise: small evals cannot settle small differences.</p></div>
+        <div class="panel"><h4>LLM judges, used carefully</h4><p>Judge models grade open-ended answers at scale, with known biases: position, length, self-preference, style over substance. Swap answer order, calibrate against human labels, and never let the judge be the only gate for a launch.</p></div>
+        <div class="panel"><h4>The flywheel</h4><p>Production failures, thumbs-down traces, and red-team findings become new SFT data, preference pairs, and verifiable tasks. Post-training is a loop, not a phase, and the data flywheel is the moat.</p></div>
+        <div class="panel"><h4>Bridge</h4><p>Chapter 8 serves the tuned model. Sampling settings, system prompts and stop rules there are post-training decisions surfacing at inference time.</p></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="deep reading" id="further-reading">
+    <p class="kicker">Further reading</p>
+    <h2>Where to go next</h2>
+    <p class="reading-intro">Two shelves. <b>Keep exploring</b> for docs and books. <b>Landmark papers</b> for primary sources, in historical order.</p>
+    <h3>Keep exploring</h3>
+    <div class="resource-list">
+      <a href="https://huggingface.co/docs/trl" target="_blank" rel="noopener"><span class="resource-type">Docs + code</span><span><span class="resource-title">TRL: Transformer Reinforcement Learning ↗</span><span class="resource-source">Hugging Face</span><span class="resource-why">SFT, DPO, GRPO and PPO trainers with runnable recipes. The lab calculators here are the intuition; this is the machinery.</span></span></a>
+      <a href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback" target="_blank" rel="noopener"><span class="resource-type">Research</span><span><span class="resource-title">Constitutional AI ↗</span><span class="resource-source">Anthropic</span><span class="resource-why">Principles, self-critique and AI feedback as an alignment pipeline, explained by its authors.</span></span></a>
+      <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O'Reilly</span><span class="resource-why">Fine-tuning, preference tuning, evaluation and feedback loops from the application side.</span></span></a>
+      <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Adaptation, LoRA, quantization and alignment chapters. Dated on RLVR; mechanisms hold.</span></span></a>
+    </div>
+    <h3>Landmark papers</h3>
+    <div class="paper-list">
+      <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Training Language Models to Follow Instructions with Human Feedback ↗</span><span class="paper-authors">Ouyang et al., OpenAI</span><span class="paper-why">InstructGPT: SFT, reward model, PPO. The recipe that made chat models.</span><span class="paper-read"><b>How to read it:</b> Method section and the alignment tax discussion.</span></span></a>
+      <a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Constitutional AI: Harmlessness from AI Feedback ↗</span><span class="paper-authors">Bai et al., Anthropic</span><span class="paper-why">Written principles plus AI-generated preference labels scale feedback beyond human annotation.</span><span class="paper-read"><b>How to read it:</b> The two-phase pipeline figure first.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Direct Preference Optimization ↗</span><span class="paper-authors">Rafailov et al.</span><span class="paper-why">Preference learning as classification. Deleted the reward model and sampling loop from RLHF.</span><span class="paper-read"><b>How to read it:</b> The derivation that the policy implies a reward.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Let's Verify Step by Step ↗</span><span class="paper-authors">Lightman et al., OpenAI</span><span class="paper-why">Process rewards beat outcome rewards for math reasoning supervision.</span><span class="paper-read"><b>How to read it:</b> Process versus outcome comparison.</span></span></a>
+      <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning ↗</span><span class="paper-authors">Shao et al., DeepSeek</span><span class="paper-why">Introduces GRPO: group-relative advantages, no value model.</span><span class="paper-read"><b>How to read it:</b> GRPO versus PPO section.</span></span></a>
+      <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener"><span class="paper-year">2025</span><span><span class="paper-title">DeepSeek-R1: Incentivizing Reasoning Capability via RL ↗</span><span class="paper-authors">DeepSeek</span><span class="paper-why">Large-scale RLVR produces long reasoning behaviour, then SFT and preference stages polish it.</span><span class="paper-read"><b>How to read it:</b> Training pipeline and the aha moment discussion, critically.</span></span></a>
+      <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">LoRA: Low-Rank Adaptation ↗</span><span class="paper-authors">Hu et al.</span><span class="paper-why">Train thin low-rank updates, freeze the base. Adapters became the default fine-tuning unit.</span><span class="paper-read"><b>How to read it:</b> Rank ablation and merge-at-inference argument.</span></span></a>
+      <a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">QLoRA: Efficient Finetuning of Quantized LLMs ↗</span><span class="paper-authors">Dettmers et al.</span><span class="paper-why">4-bit frozen base plus LoRA adapters: 65B fine-tuning on one GPU.</span><span class="paper-read"><b>How to read it:</b> NF4 and double quantization sections.</span></span></a>
+    </div>
+  </section>
+
+  <nav class="chapter-pager" aria-label="Chapter navigation">
+    <a href="../multimodal/"><small>Previous · Chapter 6</small><b>← Multimodal</b></a>
+    <a class="pager-next" href="../inference/"><small>Next · Chapter 8</small><b>Inference →</b></a>
+  </nav>
+  <p class="fineprint">Lab curves marked hand-set are teaching illustrations. Calculator arithmetic is real under the stated assumptions. One shared tested model drives the lab readouts.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+</div>
+
+
+<script>
+(function(){
+  var defaults={step:0,sft:"chat",hist:3,captions:false,animpaused:false,klbetaix:2,dpochix:4,dporejix:2,grp:"mixed",passkix:2,lorarix:2,loramix:2};
+  var S=Object.assign({},defaults);
+  function save(patch){S=Object.assign({},S,patch);if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}}render();}
+  if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults);if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}});else if(got)S=Object.assign({},defaults,got);}catch(e){}}
+  window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state){S=Object.assign({},defaults,e.detail.state);render();}});
+  var STEPNAMES=["Base vs tuned","SFT","Preferences","RLHF","DPO","RLVR"];
+  function fmt(n){return Math.round(n).toLocaleString("en-US");}
+  /* MODEL:post-training */
+  function postTrainingModel(input){
+    var beta=input.beta;
+    var kl=0.9/Math.max(beta,0.01);
+    var proxy=1-Math.exp(-kl/6);
+    var quality=proxy-0.55*Math.pow(Math.max(0,kl-7)/14,2);
+    var margin=input.chosenLogRatio-input.rejectedLogRatio;
+    var dpoLoss=-Math.log(1/(1+Math.exp(-input.dpoBeta*margin)));
+    var rewards=input.rewards||[];
+    var mean=rewards.reduce(function(a,b){return a+b;},0)/Math.max(1,rewards.length);
+    var variance=rewards.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/Math.max(1,rewards.length);
+    var std=Math.sqrt(variance);
+    var advantages=rewards.map(function(r){return std<1e-9?0:(r-mean)/std;});
+    var passAtK=1-Math.pow(1-input.passRate,input.k);
+    var loraParams=input.layers*input.matrices*2*input.rank*input.width;
+    return {kl:kl,proxyReward:proxy,trueQuality:quality,margin:margin,dpoLoss:dpoLoss,
+      dpoAccuracy:1/(1+Math.exp(-input.dpoBeta*margin)),
+      groupMean:mean,groupStd:std,advantages:advantages,passAtK:passAtK,
+      loraParams:loraParams,loraShare:loraParams/(input.paramsB*1e9)};
+  }
+  /* /MODEL:post-training */
+  var TOURFOCUS=[["Base","Behaviour"],["Mask","Format"],["Chosen","Rejected"],["Reward","KL leash"],["Margin","Log-ratio"],["Group","Verifier"]];
+  var TOURCAPTIONS=[
+    "Step 1. Pretraining teaches language. Post-training teaches behaviour: imitate, prefer, verify.",
+    "Step 2. SFT imitates demonstrations and grades only completion tokens. Prompt tokens are masked.",
+    "Step 3. Preference pairs train a reward model: compressed taste that generalizes, and can be wrong.",
+    "Step 4. RLHF optimizes reward with a KL leash to the reference. Beta prices drift against score.",
+    "Step 5. DPO turns preference learning into classification on log-ratio margins. No reward model, no sampling loop.",
+    "Step 6. RLVR verifies what can be checked. GRPO scores each answer against its group mean."
+  ];
+  function setTele(id,text){document.getElementById(id).innerHTML=String(text).split(" \u00b7 ").map(function(part,i){return '<span class="tele-part">'+(i?'<span class="tele-sep" aria-hidden="true">\u00b7</span>':'')+part+'</span>';}).join("");}
+  var speaking=false;
+  function setListenState(on){speaking=!!on;var lb=document.getElementById("listenbtn");lb.classList.toggle("on",speaking);lb.setAttribute("aria-pressed",speaking?"true":"false");lb.textContent=speaking?"Stop":"Listen";}
+  function statHTML(items){return items.map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("");}
+  function segOn(id,attr,val){document.querySelectorAll("#"+id+" button").forEach(function(b){b.classList.toggle("on",String(b.dataset[attr])===String(val));});}
+  function setSlider(id,ix){var el=document.getElementById(id);if(el&&+el.value!==ix)el.value=ix;}
+  var HIST=[
+    [2017,"RL from human preferences","Christiano et al. train agents from human comparisons instead of hand-written rewards. The preference-pair idea predates chat models."],
+    [2022,"InstructGPT and ChatGPT","SFT plus reward model plus PPO turns GPT-3 into an assistant people prefer to the larger base model. Post-training becomes the product."],
+    [2022,"Constitutional AI","Anthropic replaces much human harmlessness labelling with principles and AI feedback. Feedback starts to scale."],
+    [2023,"DPO deletes the reward model","Direct preference optimization shows the KL-regularized optimum in closed form. Preference tuning becomes a classification loss anyone can run."],
+    [2024,"GRPO and verifiable rewards","DeepSeekMath introduces group-relative advantages. Math and code RL scale without value models, powered by verifiers."],
+    [2025,"DeepSeek-R1 and reasoning RL","Large-scale RLVR grows long reasoning chains, then SFT and preference stages polish behaviour. Open weights make the recipe inspectable."]
+  ];
+  var BETAS=[0.01,0.03,0.1,0.3,1,3];
+  var LOGR=[-4,-2,-1,0,1,2,4];
+  var GROUPS={mixed:[1,1,0,1,0,0,1,0],allpass:[1,1,1,1,1,1,1,1],allfail:[0,0,0,0,0,0,0,0],rare:[0,0,0,0,0,0,0,1]};
+  var PASSK=[[0.1,1],[0.1,8],[0.3,8],[0.3,32],[0.6,16]];
+  var RANKS=[4,8,16,32,64], MATS=[2,4,7];
+  function modelNow(extra){return postTrainingModel(Object.assign({beta:BETAS[S.klbetaix],dpoBeta:0.1,chosenLogRatio:LOGR[S.dpochix],rejectedLogRatio:LOGR[S.dporejix],rewards:GROUPS[S.grp],passRate:PASSK[S.passkix][0],k:PASSK[S.passkix][1],layers:32,matrices:MATS[S.loramix],rank:RANKS[S.lorarix],width:4096,paramsB:8},extra||{}));}
+  function bar(label,pct,cls,val){return '<div class="bar"><span class="word">'+label+'</span><div class="track"><div class="fill '+(cls||"")+'" style="width:'+Math.max(0,Math.min(100,pct))+'%"></div></div><span class="pct">'+val+'</span></div>';}
+  function render(){
+    document.getElementById("lab").classList.toggle("anim-paused",!!S.animpaused);
+    var ab=document.getElementById("animbtn");ab.textContent=S.animpaused?"Play diagram animation":"Pause diagram animation";ab.setAttribute("aria-pressed",S.animpaused?"true":"false");
+    document.getElementById("stepnav").innerHTML=STEPNAMES.map(function(n,i){return '<button data-action="goto" data-val="'+i+'" class="'+(i===S.step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';}).join("");
+    document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("on",+p.dataset.panel===S.step);});
+    document.getElementById("where").textContent="Step "+(S.step+1)+" of 6 · "+STEPNAMES[S.step];
+    document.getElementById("prevbtn").disabled=S.step===0;
+    document.getElementById("nextbtn").textContent=S.step===5?"To the lab ↓":"Next →";
+    var readouts=["Imitate · Prefer · Verify","completion tokens only","chosen beats rejected","beta = "+BETAS[S.klbetaix],"margin = "+modelNow().margin.toFixed(1),"group mean = "+modelNow().groupMean.toFixed(2)];
+    var states=["behaviour stage","masked loss","reward model","KL leash","offline pairs","verifier scores"];
+    setTele("focuslabels",TOURFOCUS[S.step].join(" · "));setTele("telereadout",readouts[S.step]);setTele("telestate",states[S.step]);
+    var cap=document.getElementById("tourcaption");cap.textContent=TOURCAPTIONS[S.step];cap.classList.toggle("on",!!S.captions);
+    var cb=document.getElementById("captionbtn");cb.classList.toggle("on",!!S.captions);cb.setAttribute("aria-pressed",S.captions?"true":"false");
+    document.querySelectorAll("section.panel").forEach(function(panel){var primary=panel.querySelector(".card");panel.querySelectorAll(".card,.takeaway").forEach(function(el){el.classList.toggle("focus-primary",el===primary);el.classList.toggle("focus-secondary",el!==primary);});});
+    segOn("sftseg","val",S.sft);
+    document.getElementById("sftview").innerHTML = S.sft==="chat"
+      ? '<div class="tokchips"><span class="special">&lt;system&gt;</span><span class="mask">You are helpful</span><span class="special">&lt;user&gt;</span><span class="mask">Explain KV cache</span><span class="special">&lt;assistant&gt;</span><span class="train">Keys and values</span><span class="train">stored per layer</span><span class="train">so decode</span><span class="train">never recomputes</span><span class="special">&lt;end&gt;</span></div><p class="small">Grey struck-through tokens are masked: seen as context, not graded. Teal completion tokens carry the loss. The end token is trained, so the model learns to stop.</p>'
+      : '<div class="tokchips"><span class="train">Question:</span><span class="train">Explain KV cache</span><span class="train">Answer:</span><span class="train">Keys and values stored</span><span class="train">Question:</span><span class="train">Next question follows</span></div><p class="small">Raw text training grades everything, including the next question. That is pretraining behaviour. Masking and format are what turn completion into answering.</p>';
+    // KL lab
+    setSlider("klbeta",S.klbetaix);setSlider("dpoch",S.dpochix);setSlider("dporej",S.dporejix);setSlider("passk",S.passkix);setSlider("lorar",S.lorarix);setSlider("loram",S.loramix);
+    var m=modelNow();
+    document.getElementById("klbetalabel").textContent="β = "+BETAS[S.klbetaix];
+    document.getElementById("klbars").innerHTML=bar("Proxy reward",m.proxyReward*100,"",m.proxyReward.toFixed(2))+bar("True quality",Math.max(0,m.trueQuality)*100,"coral",m.trueQuality.toFixed(2));
+    document.getElementById("klstats").innerHTML=statHTML([[m.kl.toFixed(1)+" nats","drift from reference, KL"],[m.proxyReward.toFixed(2),"proxy reward, hand-set curve"],[m.trueQuality.toFixed(2),"true quality, hand-set curve"],["β = "+BETAS[S.klbetaix],"leash strength"]]);
+    document.getElementById("klnote").textContent = BETAS[S.klbetaix]<=0.03 ? "What to notice: leash nearly off. Proxy reward is maxed and true quality has collapsed into hacking. This is Goodhart with a gradient."
+      : BETAS[S.klbetaix]>=1 ? "What to notice: leash tight. Behaviour barely moves from SFT, safe and unambitious. Reward left on the table."
+      : "What to notice: the useful middle. Real pipelines tune beta, or a KL budget, against held-out human evaluation, not proxy reward.";
+    document.getElementById("dpochlabel").textContent=LOGR[S.dpochix].toFixed(1);
+    document.getElementById("dporejlabel").textContent=LOGR[S.dporejix].toFixed(1);
+    var chPct=Math.max(4,Math.min(96,50+m.margin*8));
+    document.getElementById("dpobar").innerHTML='<div class="hit" style="flex:'+chPct+'">Chosen '+LOGR[S.dpochix].toFixed(1)+'</div><div class="miss" style="flex:'+(100-chPct)+'">Rejected '+LOGR[S.dporejix].toFixed(1)+'</div>';
+    document.getElementById("dpostats").innerHTML=statHTML([[m.margin.toFixed(1),"margin, chosen minus rejected"],[m.dpoLoss.toFixed(3),"DPO loss, beta 0.1"],[Math.round(m.dpoAccuracy*100)+"%","implied preference accuracy"],["0.1","beta"]]);
+    segOn("grpseg","val",S.grp);
+    document.getElementById("grpbars").innerHTML=GROUPS[S.grp].map(function(r,i){var a=m.advantages[i];return bar("Answer "+(i+1)+(r?" pass":" fail"),Math.abs(a)*45,a>=0?"":"coral",(a>=0?"+":"")+a.toFixed(2));}).join("");
+    document.getElementById("passklabel").textContent="p = "+PASSK[S.passkix][0]+", k = "+PASSK[S.passkix][1];
+    document.getElementById("grpstats").innerHTML=statHTML([[m.groupMean.toFixed(2),"group mean reward"],[m.groupStd.toFixed(2),"group std"],[Math.round(m.passAtK*100)+"%","pass@"+PASSK[S.passkix][1]+" at p = "+PASSK[S.passkix][0]],["8","answers in group"]]);
+    document.getElementById("grpnote").textContent = S.grp==="allpass"||S.grp==="allfail"
+      ? "What to notice: no spread, no advantage, no learning signal. GRPO needs mixed groups, which is why prompt difficulty filtering matters."
+      : S.grp==="rare" ? "What to notice: one success in eight gets a large positive advantage. Rare wins teach loudly, and can also teach verifier quirks."
+      : "What to notice: advantages sum to about zero inside the group. Winners rise relative to siblings, not against an absolute value model.";
+    document.getElementById("lorarlabel").textContent="r = "+RANKS[S.lorarix];
+    document.getElementById("loramlabel").textContent=MATS[S.loramix]+" matrices";
+    document.getElementById("lorastats").innerHTML=statHTML([[fmt(m.loraParams),"trainable adapter parameters"],[(m.loraShare*100).toFixed(2)+"%","share of 8B base"],["about 4 GB","QLoRA 4-bit frozen base"],["16 GB","bf16 base for comparison"]]);
+    var h=HIST[Math.max(0,Math.min(HIST.length-1,S.hist))];
+    document.getElementById("histview").innerHTML='<p class="kicker">'+h[0]+' · '+(S.hist+1)+' of '+HIST.length+'</p><h3 style="font-family:Georgia,serif;font-weight:600;font-size:22px;margin:0 0 8px">'+h[1]+'</h3><p class="small" style="font-size:15.5px">'+h[2]+'</p>';
+    document.getElementById("histprev").disabled=S.hist===0;
+    document.getElementById("histnext").disabled=S.hist===HIST.length-1;
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("[data-action]"):null;if(!t)return;
+    var a=t.dataset.action,v=t.dataset.val;
+    if(a==="goto")save({step:+v});
+    else if(a==="prev")save({step:Math.max(0,S.step-1)});
+    else if(a==="next"){if(S.step<5)save({step:S.step+1});else{var lab=document.getElementById("lab");if(lab)lab.scrollIntoView({behavior:"smooth"});return;}}
+    else if(a==="sft")save({sft:v});
+    else if(a==="grp")save({grp:v});
+    else if(a==="histprev")save({hist:Math.max(0,S.hist-1)});
+    else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
+    else if(a==="animtoggle")save({animpaused:!S.animpaused});
+    else if(a==="captions")save({captions:!S.captions});
+    else if(a==="listen"){
+      if(speaking){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);}
+      else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(TOURCAPTIONS[S.step]);u.onend=function(){setListenState(false);};u.onerror=function(){setListenState(false);};setListenState(true);window.speechSynthesis.speak(u);save({captions:true});}
+      else save({captions:true});
+    }
+    if(a==="goto"||a==="next"||a==="prev"){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);
+      var nav=document.getElementById("stepnav");if(nav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=nav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}}
+  });
+  [["klbeta","klbetaix"],["dpoch","dpochix"],["dporej","dporejix"],["passk","passkix"],["lorar","lorarix"],["loram","loramix"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("input",function(e){var patch={};patch[pair[1]]=+e.target.value;save(patch);});
+  });
+  render();
+})();
+</script>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll(".route a[data-section]"));if(!("IntersectionObserver" in window))return;var byId={};links.forEach(function(a){byId[a.dataset.section]=a;});var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){links.forEach(function(a){a.removeAttribute("aria-current");});if(byId[entry.target.id])byId[entry.target.id].setAttribute("aria-current","location");}});},{rootMargin:"-25% 0px -65% 0px"});links.forEach(function(a){var el=document.getElementById(a.dataset.section);if(el)observer.observe(el);});})();
+</script>
+<script>
+(function(){var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();})();
+</script>
+</body>
+</html>

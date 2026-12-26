@@ -465,6 +465,39 @@
     [id] { scroll-margin-top:150px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes arcpulse{from{opacity:.55}to{opacity:1}}
+  .arcs svg path{animation:arcpulse 2.4s ease-in-out infinite alternate}
+  @media(prefers-reduced-motion:reduce){.arcs svg path{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
 </style>
 
 <body>
@@ -474,14 +507,16 @@
   <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
   <a href="../neural-networks/" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
   <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
-  <a href="../transformer/" aria-current="page" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+  <a href="./" aria-current="page" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
   <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
   <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 3</span><span class="sep">/</span><span class="here">The Transformer</span><span class="sep">·</span><a href="../tokenization/">Next: Tokenization →</a></nav>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/03-transformer.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 03 · The Transformer</span></div>
     <h1>How a Transformer <em>thinks.</em></h1>
@@ -883,7 +918,7 @@
         <p class="verdict" id="varverdict" aria-live="polite"></p>
       </div>
     </div>
-    <div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
+    <div class="card"><h3 style="font-family:Georgia,serif">Attention variants, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Variant</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>GQA</b><br><span class="chip common">Common now</span></td><td>Groups of query heads share one KV head. Llama, Mistral, Qwen default.</td><td>KV cache shrinks by group size, quality near MHA. Serving win is large.</td><td class="pros">Some quality cost versus MHA at same size. Group size is a bet.</td><td class="cons">Cache still grows linearly with context and batch.</td></tr><tr><td><b>MHA</b><br><span class="chip hist">Historical</span></td><td>Every query head has its own keys and values. Original Transformer, GPT-2/3.</td><td>Maximum head diversity, simplest mental model.</td><td class="pros">KV cache is huge: 4,608 KiB per token for GPT-3 shape.</td><td class="cons">Decode becomes a memory-capacity problem.</td></tr><tr><td><b>MQA</b><br><span class="chip niche">Niche</span></td><td>All query heads share a single KV head. Falcon, PaLM style.</td><td>Smallest simple cache, fastest decode reads.</td><td class="pros">Quality drop can be real, training instability reported.</td><td class="cons">Heads compete for one memory channel.</td></tr><tr><td><b>MLA</b><br><span class="chip common">Common now</span></td><td>Cache a compressed latent vector, expand to keys and values on use. DeepSeek V2/V3.</td><td>Cache smaller than GQA at similar quality. Decouples capacity from cache.</td><td class="pros">More complex kernels. Some implementations expand the latent and lose the win.</td><td class="cons">Implementation complexity, RoPE needs decoupling.</td></tr><tr><td><b>Sliding window / sparse</b><br><span class="chip niche">Niche</span></td><td>Attend only to recent window or selected blocks. Mistral window, sparse research.</td><td>Bounds cache and attention cost. Great for local structure.</td><td class="pros">Long-range recall suffers unless mixed with full layers.</td><td class="cons">Needle-in-haystack failures past the window.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
   </div>
 
   <div class="deep" id="deep">
@@ -1076,7 +1111,7 @@
         <p class="small"><b>Modern version: RoPE.</b> Instead of adding the pattern, rotate each query and key vector by an angle proportional to its position, pair of dimensions by pair. When a query at position m meets a key at position n, their dot product ends up depending on the gap m−n. Relative position falls out of the geometry, and it stretches to longer contexts more gracefully. That is why nearly every current model uses it.</p>
         <p class="small"><b>Learned alternative:</b> GPT-2 simply learned one embedding row per position, like a word embedding for “position 17”. Simple and effective up to the trained length, but it cannot extrapolate past it.</p>
       </div>
-      <div class="takeaway">Positional encoding is the model’s sense of order: <b>a barcode per position, added to (or rotated into) every note</b>, so “dog bites man” and “man bites dog” stop looking the same.</div>
+      <div class="card"><h3 style="font-family:Georgia,serif">Positional options, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>RoPE</b><br><span class="chip common">Common now</span></td><td>Rotate queries and keys by position angle. Relative distance falls out of dot product.</td><td>Length extrapolation with scaling, no position table, default in modern decoders.</td><td class="pros">Scaling tricks needed far past train length. Interacts with MLA and QK-Norm.</td><td class="cons">Position interpolation blur at extreme context.</td></tr><tr><td><b>Learned absolute</b><br><span class="chip hist">Historical</span></td><td>One learned embedding row per position. GPT-2, BERT.</td><td>Simple, effective inside trained length.</td><td class="pros">Hard wall at max position. No extrapolation.</td><td class="cons">Context longer than table is undefined.</td></tr><tr><td><b>Sinusoidal</b><br><span class="chip hist">Historical</span></td><td>Fixed sine/cosine barcode added to token vectors. 2017 original.</td><td>No parameters, defined for any position, relative offsets are linear.</td><td class="pros">Modern models get better length behaviour from RoPE.</td><td class="cons">Weak use of relative distance in practice.</td></tr><tr><td><b>ALiBi</b><br><span class="chip niche">Niche</span></td><td>Bias attention scores by distance penalty, no position vectors. BLOOM, MPT.</td><td>Strong length extrapolation for its era, simple.</td><td class="pros">Distance penalty can hurt exact long-range retrieval.</td><td class="cons">Recency bias baked into every head.</td></tr><tr><td><b>NoPE</b><br><span class="chip research">Research</span></td><td>No explicit position encoding; causal mask leaks order. Some recent models and studies.</td><td>Surprisingly competitive, simpler, good length generalization in reports.</td><td class="pros">Order signal is indirect. Evidence still accumulating.</td><td class="cons">Ambiguous order in some constructions.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="takeaway">Positional encoding is the model’s sense of order: <b>a barcode per position, added to (or rotated into) every note</b>, so “dog bites man” and “man bites dog” stop looking the same.</div>
     <div class="deep-explain"><div class="panel"><h4>Position is information, not decoration</h4><p>Without position, attention sees a bag of token vectors. Word order, distance and syntax must be injected somehow.</p><p>Learned tables memorize absolute slots. Sinusoids extrapolate by formula. RoPE rotates queries and keys so relative distance falls out of the dot product.</p></div><div class="panel"><h4>Why RoPE fits attention</h4><p>RoPE does not add a position vector to the token note. It changes the geometry of lookup itself, so the same content match scores differently at different distances.</p><p>That is elegant, but long-context behaviour still depends on training lengths and scaling tricks such as YaRN.</p></div></div>
     </section>
 

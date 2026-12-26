@@ -153,6 +153,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     [id] { scroll-margin-top:150px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
 </style>
 </head>
 <body>
@@ -166,10 +177,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
   <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Chapter 0</span><span>/</span><span class="here">Math Foundations</span></nav>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/00-math.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 00 · Math Foundations</span></div>
 <h1>Chance, counted <em>honestly.</em></h1>

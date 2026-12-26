@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + (name === 'attention-variant' ? 'attentionVariantModel' : 'inferenceWorkloadModel') + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -49,4 +49,19 @@ const pfLong = work({paramsB:8, prompt:131072, output:1, batch:1, layers:32, wid
 assert.ok(pfLong.attentionFlops > pfLong.prefillFlops, 'attention dominates at book length');
 assert.ok([pf,pfLong].every(m => [m.prefillFlops,m.attentionFlops,m.kvBytes].every(Number.isFinite)));
 
-console.log('model tests pass: attention-variant, inference-workload');
+const post = extract('post-training/index.html', 'post-training');
+const base = {beta:0.1,dpoBeta:0.1,chosenLogRatio:1,rejectedLogRatio:-1,rewards:[1,1,0,1,0,0,1,0],passRate:0.3,k:8,layers:32,matrices:7,rank:16,width:4096,paramsB:8};
+const pm = post(base);
+assert.ok(Math.abs(pm.margin - 2) < 1e-12);
+assert.ok(Math.abs(pm.dpoLoss - (-Math.log(1/(1+Math.exp(-0.2))))) < 1e-12);
+assert.ok(Math.abs(pm.groupMean - 0.5) < 1e-12);
+assert.ok(Math.abs(pm.advantages.reduce((a,b)=>a+b,0)) < 1e-9, 'advantages sum to zero');
+assert.ok(Math.abs(pm.passAtK - (1-Math.pow(0.7,8))) < 1e-12);
+assert.equal(pm.loraParams, 32*7*2*16*4096);
+const hacked = post({...base, beta:0.01});
+const leashed = post({...base, beta:3});
+assert.ok(hacked.proxyReward > leashed.proxyReward && hacked.trueQuality < pm.trueQuality, 'hacking curve shape');
+const flat = post({...base, rewards:[1,1,1,1]});
+assert.ok(flat.advantages.every(a=>a===0), 'no spread, no signal');
+
+console.log('model tests pass: attention-variant, inference-workload, post-training');

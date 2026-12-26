@@ -406,6 +406,17 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     [id] { scroll-margin-top:150px; }
   }
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
 </style>
 
 <body>
@@ -419,6 +430,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   <a href="../../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
   <a href="../../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
   <a href="../../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="../../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
   <a href="../" aria-current="page" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
@@ -434,7 +446,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
     <section class="build-map" aria-label="Build map">
       <h2>The whole build, on one map</h2>
       <p class="small">Primer first, then the Chapter 0 math steps, then fourteen builds in dependency order. Teal is done, outlined is next. Tap any step to jump there. The map stays here so you always know where a piece fits.</p>
-      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Math foundations</b><div class="build-steps"><button data-goto="step-m1" data-mapstep="m1">M1 Distributions</button><button data-goto="step-m2" data-mapstep="m2">M2 Sequences and surprise</button><button data-goto="step-m3" data-mapstep="m3">M3 Gradients through chance</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div></div>
+      <div class="build-groups"><div class="build-group"><b>PyTorch primer</b><div class="build-steps"><button data-goto="step-p1" data-mapstep="p1">P1 Tensors</button><button data-goto="step-p2" data-mapstep="p2">P2 Autograd and modules</button><button data-goto="step-p3" data-mapstep="p3">P3 Train, data, debug</button></div></div><div class="build-group"><b>Math foundations</b><div class="build-steps"><button data-goto="step-m1" data-mapstep="m1">M1 Distributions</button><button data-goto="step-m2" data-mapstep="m2">M2 Sequences and surprise</button><button data-goto="step-m3" data-mapstep="m3">M3 Gradients through chance</button></div></div><div class="build-group"><b>Foundations</b><div class="build-steps"><button data-goto="step-1" data-mapstep="1">1 Autograd</button><button data-goto="step-2" data-mapstep="2">2 Neuron</button><button data-goto="step-3" data-mapstep="3">3 MLP</button><button data-goto="step-4" data-mapstep="4">4 Loss</button></div></div><div class="build-group"><b>Language core</b><div class="build-steps"><button data-goto="step-5" data-mapstep="5">5 Embeddings</button><button data-goto="step-6" data-mapstep="6">6 Attention</button><button data-goto="step-7" data-mapstep="7">7 Tiny LM</button></div></div><div class="build-group"><b>Block plumbing</b><div class="build-steps"><button data-goto="step-8" data-mapstep="8">8 RMSNorm</button><button data-goto="step-9" data-mapstep="9">9 Residuals</button><button data-goto="step-10" data-mapstep="10">10 Depth/width</button></div></div><div class="build-group"><b>Serving and senses</b><div class="build-steps"><button data-goto="step-11" data-mapstep="11">11 KV cache</button><button data-goto="step-12" data-mapstep="12">12 Sampling</button><button data-goto="step-13" data-mapstep="13">13 BPE</button><button data-goto="step-14" data-mapstep="14">14 Patches/CLIP</button></div></div><div class="build-group"><b>Post-training</b><div class="build-steps"><button data-goto="step-15" data-mapstep="15">15 SFT mask</button><button data-goto="step-16" data-mapstep="16">16 DPO loss</button><button data-goto="step-17" data-mapstep="17">17 GRPO advantage</button></div></div></div>
       <p class="small" id="buildmap-note"></p>
     </section>
 
@@ -895,7 +907,7 @@ best = pairs.most_common(1)[0]</pre>
  </section>
 
  <section class="card step-card" id="step-14" data-step="14">
-  <div class="step-head"><p class="kicker">Build 14 of 14 · Chapter 6</p><span class="step-time">10 min</span></div>
+  <div class="step-head"><p class="kicker">Build 14 of 17 · Chapter 6</p><span class="step-time">10 min</span></div>
   <h3>Image patches and CLIP</h3>
   <p><b>Goal:</b> Cut an image into patch tokens and compute a contrastive loss.</p>
   <div class="predict"><b>Predict before you run:</b> 32 by 32 image, 8 by 8 patches: how many tokens?</div>
@@ -912,14 +924,70 @@ logits = img_vecs @ txt_vecs.T / 0.07</pre>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="14"> I ran this and can explain it</label>
   <div class="lab-nav">
     <button data-goto="step-13">← Previous step</button>
-    <button class="primary" data-goto="finish">Finish →</button>
+    <button class="primary" data-goto="step-15">Next step →</button>
   </div>
+ </section>
+
+
+ <section class="card step-card" id="step-15" data-step="15">
+  <div class="step-head"><p class="kicker">Build 15 of 17 · Chapter 7</p><span class="step-time">5 min</span></div>
+  <h3>SFT masking</h3>
+  <p><b>Goal:</b> Grade only completion tokens. Prompt tokens are context, masked with -100.</p>
+  <div class="predict"><b>Predict before you run:</b> Does masking change the loss value, or only which tokens teach?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
+  <pre id="code-15">masked = targets.clone()
+masked[:, :4] = -100  # prompt: seen, not graded
+loss_sft = F.cross_entropy(logits.view(-1, 20), masked.view(-1), ignore_index=-100)</pre>
+  <button class="copy-btn" data-copy="code-15">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> 4 of 7 tokens masked. The model still reads the prompt; it is only graded on the answer and the end token.</p>
+  <p class="small"><b>Checkpoint:</b> Why mask the prompt at all?</p>
+  <button class="reveal-btn" data-reveal="answer-15">Reveal answer</button>
+  <div class="answer small" id="answer-15">Grading prompt tokens teaches generating questions. Masking makes the loss purely about answering, which is the behaviour SFT exists to install.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="15"> I ran this and can explain it</label>
+  <div class="lab-nav"><button data-goto="step-14">← Previous step</button><button class="primary" data-goto="step-16">Next step →</button></div>
+ </section>
+
+ <section class="card step-card" id="step-16" data-step="16">
+  <div class="step-head"><p class="kicker">Build 16 of 17 · Chapter 7</p><span class="step-time">5 min</span></div>
+  <h3>DPO loss</h3>
+  <p><b>Goal:</b> Compute the preference loss from chosen and rejected log-ratios.</p>
+  <div class="predict"><b>Predict before you run:</b> Margin 2, beta 0.1: is the loss near 0, near 0.6, or near 2?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
+  <pre id="code-16">margin = chosen_logratio - rejected_logratio
+loss = -F.logsigmoid(beta * margin)</pre>
+  <button class="copy-btn" data-copy="code-16">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Loss about 0.598. Both log-ratios falling together keeps the same loss: likelihood displacement in one line.</p>
+  <p class="small"><b>Checkpoint:</b> What does DPO not need that RLHF does?</p>
+  <button class="reveal-btn" data-reveal="answer-16">Reveal answer</button>
+  <div class="answer small" id="answer-16">No reward model, no value model, no sampling loop. Pairs plus a reference model are enough, at the cost of being offline.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="16"> I ran this and can explain it</label>
+  <div class="lab-nav"><button data-goto="step-15">← Previous step</button><button class="primary" data-goto="step-17">Next step →</button></div>
+ </section>
+
+ <section class="card step-card" id="step-17" data-step="17">
+  <div class="step-head"><p class="kicker">Build 17 of 17 · Chapter 7</p><span class="step-time">5 min</span></div>
+  <h3>GRPO advantage</h3>
+  <p><b>Goal:</b> Score verified answers against their group mean. No value model.</p>
+  <div class="predict"><b>Predict before you run:</b> Four passes, four fails: what advantage does a pass get?</div>
+  <p class="code-hint">Scroll code sideways &#8594;</p>
+  <pre id="code-17">rewards = torch.tensor([1., 1., 0., 1., 0., 0., 1., 0.])
+advantages = (rewards - rewards.mean()) / rewards.std(unbiased=False)</pre>
+  <button class="copy-btn" data-copy="code-17">Copy snippet</button>
+  <p class="small" style="margin-top:14px"><b>What to notice:</b> Passes get +1, fails -1, advantages sum to zero. All-pass groups give zero advantage: no spread, no signal.</p>
+  <p class="small"><b>Checkpoint:</b> Why filter prompt difficulty for GRPO?</p>
+  <button class="reveal-btn" data-reveal="answer-17">Reveal answer</button>
+  <div class="answer small" id="answer-17">Prompts the model always passes or always fails produce flat groups and no gradient. Mixed groups teach.</div>
+  <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
+  <label class="done-row"><input type="checkbox" class="done-check" data-step="17"> I ran this and can explain it</label>
+  <div class="lab-nav"><button data-goto="step-16">← Previous step</button><button class="primary" data-goto="finish">Finish →</button></div>
  </section>
 
   <section class="card step-card" id="finish">
     <p class="kicker">Finish</p>
     <h3>Build it tiny, then build it bigger</h3>
-    <p class="small">You have learned the PyTorch tools, then touched every load-bearing idea in the guide with running code: autograd, descent, embeddings, attention, RMSNorm, residuals, KV cache, sampling, BPE, patches and CLIP alignment. Next builds: Karpathy micrograd, makemore and nanoGPT, then Raschka LLMs-from-scratch.</p>
+    <p class="small">You have learned the PyTorch tools, then touched every load-bearing idea in the guide with running code: autograd, descent, embeddings, attention, RMSNorm, residuals, KV cache, sampling, BPE, patches, CLIP alignment, SFT masking, DPO loss and GRPO advantages. Next builds: Karpathy micrograd, makemore and nanoGPT, then Raschka LLMs-from-scratch.</p>
     <p><a class="deeplink" href="../../">← All chapters</a> <a class="deeplink" href="../">Notebook landing →</a></p>
   </section>
   </div>

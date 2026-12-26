@@ -59,16 +59,20 @@ filters.
    unified models, diffusion versus autoregressive generation, grounding
    and hallucination, with an image patcher, a CLIP matching lab and a
    modality token-budget calculator.
-7. **Post-training** *(coming soon)*: SFT, RLHF, RLVR and rejection
-   sampling: from autocomplete to assistant.
+7. **[Post-training](post-training/)**: pretraining teaches language,
+   post-training teaches behaviour. *Imitate → Prefer → Verify.* Base
+   versus tuned, SFT masking and format, preference pairs and reward
+   models, RLHF with PPO and a KL leash, DPO margins, RLVR and GRPO
+   group advantages, method comparison table with era chips, LoRA and
+   QLoRA arithmetic, reward hacking, sycophancy, dataset engineering
+   and evaluation.
 8. **[Inference](inference/)**: reading is fast, writing is serial.
    *Prefill → Cache → Decode.* Request lifecycle, prefill and TTFT, decode
    bandwidth, KV paging and prefix caching, continuous batching, sampling
    and structured output, speculative decoding, quantization, kernels,
    parallelism, disaggregation and cost per million tokens, with timeline,
    prefix-cache, batching, speculation and memory-fit calculators.
-   (Chapter 7, Post-training, is still coming; Inference reads fine after
-   Chapter 6.)
+
 9. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
    loop with the world.
 
@@ -77,6 +81,12 @@ whole guide: representation, composition, inductive bias, optimization,
 generalization, scale and uncertainty, each shown in neural networks,
 embeddings, Transformers and training, plus causal chain, architectural
 bias, failure museum and scale ladder.
+
+## One-pagers
+
+Printable one-page summaries live in [one-pagers/](one-pagers/): one per
+chapter (00 to 08 plus Principles), an index, and a master sheet for the
+whole guide. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Running it
 
@@ -266,7 +276,7 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Optimization Algorithms](https://d2l.ai/chapter_optimization/index.html) (Book, Dive into Deep Learning): SGD, momentum, Adam and learning-rate schedules with derivations and code.
 - [Build a Large Language Model (From Scratch)](https://sebastianraschka.com/llms-from-scratch/) (Book + code, Sebastian Raschka): Chapter notebooks for tokenization, attention, GPT implementation, pretraining and finetuning.
 - [Build a Large Language Model (From Scratch), Manning edition](https://www.manning.com/books/build-a-large-language-model-from-scratch) (Book, Sebastian Raschka): The publisher page for the same build-it-yourself path.
-- [Large Language Models: A Deep Dive](https://link.springer.com/book/10.1007/978-3-031-65647-7) (Book, Kamath et al., Springer): Seed for the coming Post-training chapter: SFT, LoRA, alignment and RAG in one lifecycle map. Model examples are dated.
+- [Large Language Models: A Deep Dive](https://link.springer.com/book/10.1007/978-3-031-65647-7) (Book, Kamath et al., Springer): Companion to Chapter 7 Post-training: SFT, LoRA, alignment and RAG in one lifecycle map. Model examples are dated.
 - [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/) (Book, Chip Huyen, O'Reilly; print ISBN 9781098166304): Seed for the coming Evals chapter and companion to Chapter 8 Inference: evaluation first, then serving numbers. Frontier examples date to late 2024.
 
 **Landmark papers**
@@ -302,3 +312,21 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2022**, [Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356), Radford et al.. Whisper: weak supervision at scale for speech. *How to read it:* Read the multitask format and zero-shot evaluation.
 - **2023**, [Visual Instruction Tuning](https://arxiv.org/abs/2304.08485), Liu et al.. LLaVA and the open VLM recipe. *How to read it:* Read the two training stages.
 - **2024**, [Chameleon: Mixed-Modal Early-Fusion Foundation Models](https://arxiv.org/abs/2405.09818), Chameleon Team. One token stream for text and images. *How to read it:* Read the tokenizer and training stability sections.
+
+### Chapter 7: Post-training
+
+**Keep exploring**
+
+- [TRL: Transformer Reinforcement Learning](https://huggingface.co/docs/trl) (Docs + code, Hugging Face): SFT, DPO, GRPO and PPO trainers with runnable recipes.
+- [Constitutional AI](https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback) (Research, Anthropic): Principles, self-critique and AI feedback as an alignment pipeline.
+
+**Landmark papers**
+
+- **2022**, [Training Language Models to Follow Instructions with Human Feedback](https://arxiv.org/abs/2203.02155), Ouyang et al.. InstructGPT: SFT, reward model, PPO. *How to read it:* Method section and alignment tax.
+- **2022**, [Constitutional AI](https://arxiv.org/abs/2212.08073), Bai et al.. AI feedback from written principles.
+- **2023**, [Direct Preference Optimization](https://arxiv.org/abs/2305.18290), Rafailov et al.. Preference learning as classification.
+- **2023**, [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050), Lightman et al.. Process rewards for reasoning.
+- **2024**, [DeepSeekMath](https://arxiv.org/abs/2402.03300), Shao et al.. GRPO group-relative advantages.
+- **2025**, [DeepSeek-R1](https://arxiv.org/abs/2501.12948), DeepSeek. Large-scale RLVR reasoning.
+- **2021**, [LoRA](https://arxiv.org/abs/2106.09685), Hu et al.. Low-rank adapters.
+- **2023**, [QLoRA](https://arxiv.org/abs/2305.14314), Dettmers et al.. 4-bit base plus adapters.

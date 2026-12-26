@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master one-pager · How LLMs Work</title><style>
+:root{--bg:#faf6ee;--ink:#1d1a16;--mut:#6b6257;--card:#fffdf8;--line:#e3d9c8;--coral:#d94f30;--teal:#0f766e;--violet:#6d5bd0;--amber:#b45309;--grey:#8a8175}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,'Segoe UI',Roboto,sans-serif}
+.sheet{max-width:1060px;margin:0 auto;padding:22px 20px 16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.kick{font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+h1{font-family:Georgia,serif;font-size:34px;line-height:1.05;margin:4px 0 2px}h1 em{color:var(--teal)}
+.sub{color:var(--mut);max-width:640px}.printbtn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.mantra{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mantra span{border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;background:#fff}.mantra b{color:var(--coral)}
+.flow{display:flex;align-items:stretch;gap:6px;margin:10px 0 14px}.flow .box{flex:1;background:var(--card);border:1.5px solid var(--line);border-top:5px solid var(--teal);border-radius:10px;padding:8px 10px;text-align:center}.flow .box:nth-child(3){border-top-color:var(--violet)}.flow .box:nth-child(5){border-top-color:var(--coral)}.flow .arr{align-self:center;color:var(--coral);font-weight:900;font-size:18px}.flow b{display:block;font-size:15px}.flow small{color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.tile{background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px}.tile:nth-child(2){background:var(--teal)}.tile:nth-child(3){background:var(--violet)}.tile:nth-child(4){background:var(--coral)}.tile b{font-size:24px;display:block;line-height:1.1}.tile small{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;break-inside:avoid}.card.wide{grid-column:span 2}.card.full{grid-column:1/-1}
+.card h2{font:700 11px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;margin:0 0 7px;display:flex;gap:7px;align-items:center}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.z-teal h2{color:var(--teal)}.z-teal .dot{background:var(--teal)}.z-violet h2{color:var(--violet)}.z-violet .dot{background:var(--violet)}.z-coral h2{color:var(--coral)}.z-coral .dot{background:var(--coral)}.z-amber h2{color:var(--amber)}.z-amber .dot{background:var(--amber)}
+ul{margin:0;padding-left:17px}li{margin:3px 0}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}dt{font-family:ui-monospace,monospace;font-weight:700;color:var(--violet)}dd{margin:0}
+.pill{display:inline-block;background:#f3e9d7;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-family:ui-monospace,monospace;font-size:12.5px;margin:2px 2px 2px 0}
+.worked{background:#fdf3e3;border-left:4px solid var(--amber);border-radius:8px;padding:8px 10px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;font:700 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:4px 6px;border-bottom:2px solid var(--line)}td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;white-space:nowrap}
+.chip{font:700 10px ui-monospace,monospace;padding:2px 7px;border-radius:999px;white-space:nowrap}.now{background:#ccfbf1;color:#115e59}.hist{background:#e7e2d9;color:#57534e}.niche{background:#fef3c7;color:#92400e}.res{background:#ede9fe;color:#5b21b6}
+.legend{font-size:11px;color:var(--mut);margin-top:6px}.conf li b{color:var(--coral)}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:9px;border-top:2px solid var(--ink);font-size:12.5px}
+a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}.note{color:var(--mut);font-size:11.5px}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}.idx a{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--teal);border-radius:14px;padding:16px;color:var(--ink)}.idx a:nth-child(3n){border-top-color:var(--coral)}.idx a:nth-child(3n+2){border-top-color:var(--violet)}.idx b{font-family:Georgia,serif;font-size:20px;display:block}.idx small{color:var(--mut)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.tiles{grid-template-columns:1fr 1fr}.flow{flex-direction:column}.flow .arr{transform:rotate(90deg)}h1{font-size:27px}.tblwrap{overflow-x:auto}td:first-child{white-space:normal}}
+@page{size:A4;margin:8mm}
+@media print{body{background:#fff;font-size:8.6pt;line-height:1.32}.sheet{max-width:none;padding:0}.printbtn{display:none}h1{font-size:21pt}.sub{font-size:8.6pt}.tile b{font-size:15pt}.tile{padding:6px 8px}.card{padding:7px 9px;border-radius:8px}.grid{gap:7px}.flow .box{padding:5px 6px}.flow b{font-size:10pt}table{font-size:8pt}.pill{font-size:8pt}footer{font-size:8pt;margin-top:7px}.mantra{margin:7px 0}.tiles{margin-bottom:7px}.flow{margin:6px 0 8px}}
+
+.flow{flex-wrap:wrap}.flow .box{flex:1 1 15%}
+@media print{body{font-size:8pt}h1{font-size:19pt}}
+</style></head><body><main class="sheet">
+<div class="top"><div><div class="kick">How LLMs Work · Master one-pager</div><h1>The whole machine <em>on one page</em></h1>
+<div class="sub">Lifecycle left to right. Notation and formulas below are the universal kit; each chapter one-pager zooms in.</div></div>
+<button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="flow"><div class="box"><b>Math</b><small>price futures</small></div><div class="arr">→</div><div class="box"><b>Neural</b><small>weigh, bend</small></div><div class="arr">→</div><div class="box"><b>Embed</b><small>symbols to places</small></div><div class="arr">→</div><div class="box"><b>Transformer</b><small>route + compute</small></div><div class="arr">→</div><div class="box"><b>Tokens</b><small>chop and pay</small></div><div class="arr">→</div><div class="box"><b>Training</b><small>guess, grade</small></div><div class="arr">→</div><div class="box"><b>Multimodal</b><small>world to tokens</small></div><div class="arr">→</div><div class="box"><b>Post-train</b><small>imitate, prefer</small></div><div class="arr">→</div><div class="box"><b>Inference</b><small>prefill, decode</small></div><div class="arr">→</div><div class="box"><b>Agents</b><small>act in loops</small></div></div>
+<div class="tiles"><div class="tile"><b>6·P·D</b><small>training FLOPs, rough</small></div><div class="tile"><b>2P</b><small>FLOPs per token, forward</small></div><div class="tile"><b>128 KiB</b><small>KV per token, Llama 3.1 8B bf16</small></div><div class="tile"><b>e^loss</b><small>perplexity: options hesitated among</small></div></div>
+<div class="grid">
+<section class="card z-violet"><h2><span class="dot"></span>Universal notation</h2><dl>
+<dt>B</dt><dd>batch: sequences together</dd><dt>T</dt><dd>tokens per sequence (context)</dd><dt>d</dt><dd>numbers describing each token</dd>
+<dt>L, h</dt><dd>layers, attention heads</dd><dt>h_kv, d_h</dt><dd>KV heads, head width d/h</dd><dt>V</dt><dd>vocabulary size</dd>
+<dt>P, D</dt><dd>parameters, training tokens</dd><dt>X [B,T,d]</dt><dd>the activation tensor</dd></dl></section>
+<section class="card z-teal"><h2><span class="dot"></span>Core principles</h2><ul>
+<li>Meaning as geometry; composition by depth; routing by attention.</li>
+<li>Loss is average surprise. Training is blame assignment at scale.</li>
+<li>Residual stream is the notebook; blocks add edits, norm resets volume.</li>
+<li>Prefill computes in parallel; decode writes serially, bandwidth-bound.</li>
+<li>Post-training shapes behavior; verifiers beat vibes where available.</li></ul></section>
+<section class="card z-coral"><h2><span class="dot"></span>Failure modes</h2><ul class="conf">
+<li><b>Hallucination:</b> fluent continuation, weak grounding.</li>
+<li><b>Reward hacking:</b> score optimized, goal missed.</li>
+<li><b>Context rot:</b> tokens present, not used well.</li>
+<li><b>Token glitches:</b> rare pieces, untrained behavior.</li>
+<li><b>Eval contamination:</b> test leaked into training.</li></ul></section>
+<section class="card wide z-amber"><h2><span class="dot"></span>Core formulas</h2>
+<span class="pill">Attn = softmax(QKᵀ/√d_h)·V</span><span class="pill">loss = −ln p(true)</span><span class="pill">perplexity = e^loss</span>
+<span class="pill">layer params ≈ 12d²</span><span class="pill">KV/token = 2·L·h_kv·d_h·bytes</span><span class="pill">train ≈ 6PD FLOPs</span>
+<span class="pill">prefill ≈ 2P·T</span><span class="pill">decode floor = weight bytes / bandwidth</span><span class="pill">RLHF: E[r] − β·KL</span>
+<div class="worked"><b>Worked:</b> 8B model, d=4096, L=32, h_kv=8. KV/token 128 KiB; T=8192, B=4 cache 4 GiB. Weights bf16 16 GB; at 2 TB/s decode floor ≈ 8 ms/step. Training on 15T tokens ≈ 7.2e23 FLOPs by 6PD. Assumptions stated; attention T² term excluded.</div></section>
+<section class="card z-teal"><h2><span class="dot"></span>Magnitudes to carry</h2><ul>
+<li>d 2048–16384, L 24–126, V 32k–256k in famous open models.</li>
+<li>~4 chars/token English; 2–3x token tax some languages.</li>
+<li>Chinchilla: ~20 training tokens per parameter.</li>
+<li>Adam training state ≈ 16 bytes/param before activations.</li></ul></section>
+<section class="card full z-teal"><h2><span class="dot"></span>Historical vs common now</h2><div class="tblwrap"><table>
+<tr><th>Area</th><th>Then</th><th>Now</th><th>Watch</th></tr>
+<tr><td>Sequence</td><td><span class="chip hist">RNN/LSTM</span></td><td><span class="chip now">Transformer, GQA/MLA, RoPE</span></td><td><span class="chip res">State-space hybrids</span></td></tr>
+<tr><td>Norm / act</td><td><span class="chip hist">BatchNorm, ReLU</span></td><td><span class="chip now">RMSNorm, SwiGLU</span></td><td><span class="chip niche">QK-norm variants</span></td></tr>
+<tr><td>Alignment</td><td><span class="chip hist">PPO RLHF only</span></td><td><span class="chip now">SFT + DPO + RLVR/GRPO</span></td><td><span class="chip res">Process rewards</span></td></tr>
+<tr><td>Serving</td><td><span class="chip hist">Static batching</span></td><td><span class="chip now">Continuous batch, paged/prefix KV</span></td><td><span class="chip niche">Disaggregated prefill/decode</span></td></tr>
+<tr><td>Agents</td><td><span class="chip hist">Prompt chains</span></td><td><span class="chip now">Tool use, MCP-style protocols</span></td><td><span class="chip res">Long-horizon autonomy</span></td></tr>
+</table></div><div class="legend">Agents chapter is preview only in this guide; the rest link to full chapters.</div></section>
+</div>
+<footer><div><a href="index.html">All one-pagers</a> · <a href="../math/">Math</a> · <a href="../transformer/#notation">Notation</a> · <a href="../transformer/#famous-models">Famous models</a> · <a href="../post-training/#methods">RL methods</a> · <a href="../inference/#numbers">Inference numbers</a></div>
+<div class="note">Orientation magnitudes, assumptions stated. Hand-set examples labelled in chapters.</div></footer>
+</main></body></html>

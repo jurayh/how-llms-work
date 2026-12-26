@@ -551,6 +551,30 @@
   .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
   .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
   @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(11,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav a:last-child { grid-column:span 2; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
 </style>
 
 <body>
@@ -564,10 +588,12 @@
   <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
   <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
   <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
   <a href="./" aria-current="page" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 8</span><span class="sep">/</span><span class="here">Inference</span><span class="sep">·</span><span>Chapter 7, Post-training, is still coming; this chapter reads fine after Chapter 6</span></nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 8</span><span class="sep">/</span><span class="here">Inference</span><span class="sep">·</span><a href="../post-training/">Previous: Post-training</a></nav>
+  <p style="margin:-12px 0 20px;font-size:13px"><a href="../one-pagers/08-inference.html" style="color:var(--coral);font-weight:700;text-decoration:none">One-pager: printable chapter summary →</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 08 · Inference</span></div>
     <h1>Reading is fast. <em>Writing is serial.</em></h1>
@@ -581,10 +607,10 @@
 
   <section class="chapter-map" aria-label="Chapter map">
     <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 9</span></div>
-    <p class="chapter-map-intro">Reading order note: Chapter 7, Post-training, is not written yet, so this chapter jumps ahead. It only assumes Chapters 3 and 5: the Transformer block, the KV cache, and sampling. Tour first, then prefill up close with diagrams, the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
+    <p class="chapter-map-intro">It assumes Chapters 3, 5 and 7: the Transformer block, the KV cache, and sampling. Tour first, then prefill up close with diagrams, the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and quantization.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: lifecycle, prefill, decode, cache, batching, tricks</span></span><span class="route-arrow">↓</span></a>
-      <a href="#prefill-anatomy" data-section="prefill-anatomy"><span class="route-num">02</span><span><b>Prefill up close</b><span>Parallel matrix, causal mask, KV written, TTFT anatomy, chunking</span></span><span class="route-arrow">↓</span></a>
+      <a href="#prefill-anatomy" data-section="prefill-anatomy"><span class="route-num">02</span><span><b>Prefill up close</b><span>Parallel matrix, causal mask, KV written, TTFT anatomy, chunking, decode loop</span></span><span class="route-arrow">↓</span></a>
       <a href="#lab" data-section="lab"><span class="route-num">03</span><span><b>Inference lab</b><span>Timeline, prefix cache, batching, speculation and memory-fit calculators</span></span><span class="route-arrow">↓</span></a>
       <a href="#history" data-section="history"><span class="route-num">04</span><span><b>History</b><span>FasterTransformer to disaggregated serving</span></span><span class="route-arrow">↓</span></a>
       <a href="#numbers" data-section="numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Bandwidth caps, FLOPs, KV rent and cost per million tokens</span></span><span class="route-arrow">↓</span></a>
@@ -730,6 +756,7 @@
   <section class="deep" id="prefill-anatomy">
     <p class="kicker">Diagrams</p>
     <h2>Prefill, up close</h2>
+    <p class="intro"><button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
     <p class="intro">Prefill is one parallel pass over the whole prompt, but parallel does not mean free, instant, or unordered. This section follows a prompt through it, with the prompt length as a knob. Model shape for the numbers: an 8B model, P = 8 billion parameters, L = 32 layers, d = 4,096 numbers per token, 8 KV heads, bf16 KV at 128 KiB per token. Same imaginary GPU as the lab: 200 useful TFLOPs, 2 TB/s. Stated assumptions, not benchmarks.</p>
 
     <div class="deepsec">
@@ -807,6 +834,36 @@
       <div class="deep-explain">
         <div class="panel"><h4>Prefill meets batching</h4><p>A joining request cannot decode until its prefill finishes, so every admission is a prefill-shaped interruption. Continuous batching decides each step how much of the step budget goes to new prefills versus ongoing decode. That split is a latency policy, not an implementation detail.</p></div>
         <div class="panel"><h4>Prefix reuse skips compute, not memory</h4><p>A prefix hit reuses stored KV, so the shared span costs no prefill FLOPs. The KV still occupies memory, still gets read by every decode step, and still had to be written by whoever computed it first. Calculator 2 in the lab prices the saving.</p></div>
+      </div>
+    </div>
+
+    <div class="deepsec" id="decode-anatomy">
+      <h3>5 · Decode, up close: one token, one full weight stream</h3>
+      <p class="lead">Decode is the opposite shape from prefill. Each step produces exactly <b>one token per sequence</b>, because token n+1 is sampled from a distribution that only exists after token n is chosen and fed back in. That serial dependency cannot be parallelized away inside one sequence. What can be shared is the weight stream, across sequences in a batch.</p>
+      <div class="card">
+        <div class="flowboxes">
+          <div class="fb coral"><b>Token n in</b><span>One position per sequence, shape [B, 1, d]</span></div><span class="arr">→</span>
+          <div class="fb"><b>Stream weights</b><span>Read essentially all P weights from GPU memory. 8B bf16 is 16 GB, every step.</span></div><span class="arr">→</span>
+          <div class="fb teal"><b>Read KV, append</b><span>Attend over the whole cache so far, write one new K and V per layer</span></div><span class="arr">→</span>
+          <div class="fb violet"><b>Logits, sample, stop?</b><span>Vocabulary scores, filter stack, EOS and stop-string checks, stream token n+1</span></div><span class="arr">↺</span>
+        </div>
+        <div class="drip" aria-hidden="true"><span>token drip:</span><i style="animation-delay:0.0s"></i><i style="animation-delay:0.35s"></i><i style="animation-delay:0.7s"></i><i style="animation-delay:1.0499999999999998s"></i><i style="animation-delay:1.4s"></i><i style="animation-delay:1.75s"></i><i style="animation-delay:2.0999999999999996s"></i><i style="animation-delay:2.4499999999999997s"></i><span>one per lap, never two at once</span></div>
+        <div class="bracket" style="margin-top:10px"><div style="flex:1">One lap of this loop is one TPOT, the gap between streamed tokens. Output length times TPOT is decode latency.</div></div>
+        <div class="sliderlab" style="margin-top:16px"><span>Output tokens</span><span id="dcalabel"></span></div>
+        <input type="range" id="dcaslider" min="0" max="4" step="1" aria-label="Output tokens for decode diagram">
+        <div class="sliderlab"><span>Batch B, sequences sharing the stream</span><span id="dcablabel"></span></div>
+        <input type="range" id="dcabslider" min="0" max="4" step="1" aria-label="Batch size for decode diagram">
+        <div class="segbar" id="dcabar" role="img" aria-label="Per step bytes: weight stream versus KV cache read"></div>
+        <div class="legend2"><span><i style="background:var(--coral)"></i>Weight bytes read per step, shared by the batch</span><span><i style="background:var(--teal)"></i>KV bytes read per step, grows with context and batch</span></div>
+        <div class="stats" id="dcastats" style="margin-top:14px"></div>
+        <p class="small" id="dcanote"></p>
+        <p class="small">Assumptions, stated: 8B model, P = 8 billion, bf16 weights 16 GB, bandwidth 2 TB/s, prompt already prefilled at 2,048 tokens, KV 128 KiB per token per sequence. The bandwidth floor for one step is 16 GB divided by 2 TB/s, about <b>8 ms</b>, before KV reads and overhead. The shared workload model adds its stated (1 + B/48) step growth. Arithmetic intensity is the deep reason: decode does about 2P FLOPs while moving about 2P bytes of bf16 weights, near <b>1 FLOP per byte</b> at B = 1, so math units starve waiting on memory. Prefill reuses each weight byte for T tokens, intensity near T. Batching raises decode intensity toward B, which is the whole trick.</p>
+      </div>
+      <div class="deep-explain">
+        <div class="panel"><h4>Why output length dominates</h4><p>Prefill is paid once per prompt. Decode is paid once per output token, serially, at a full weight stream per step. A 1,000-token answer at 8 ms TPOT is 8 seconds of streaming no matter how fast prefill was, and it reads about 16 TB of weights along the way for one sequence. Verbose answers are not a style choice, they are a latency and cost multiplier. Reasoning models that think for thousands of tokens live entirely inside this arithmetic.</p></div>
+        <div class="panel"><h4>KV read grows while you write</h4><p>Every decode step attends over all previous tokens, so KV bytes read per step grow with context length, and total KV read over a generation grows roughly with the square of length. At 2k context it is small beside 16 GB of weights. At 128k context and large batch, KV reads rival the weight stream, which is why GQA, MLA and KV quantization are decode-speed features, not just memory features.</p></div>
+        <div class="panel"><h4>Speculation bends the serial loop</h4><p>Speculative decoding drafts several tokens cheaply, then verifies them in one parallel, prefill-shaped pass. Accepted tokens skip serial laps; the first rejection is resampled so the output distribution stays exact. It converts serial steps into parallel checks, at the cost of extra compute that only pays when acceptance is high and the batch is small. Calculator 4 prices the cliff.</p></div>
+        <div class="panel"><h4>Batching amortizes, then saturates</h4><p>One weight stream serves B sequences, so total tokens per second climbs steeply with B while each user slows gently. Eventually KV reads, compute, and cache capacity catch up, TPOT sags, and admission control says no. The seats diagram in Step 5 shows sequences joining and leaving; the sliders above put numbers on the same trade.</p></div>
       </div>
     </div>
   </section>
@@ -1081,7 +1138,7 @@
   </section>
 
   <nav class="chapter-pager" aria-label="Chapter navigation">
-    <a href="../multimodal/"><small>Previous live · Chapter 6</small><b>← Multimodal</b></a>
+    <a href="../post-training/"><small>Previous · Chapter 7</small><b>← Post-training</b></a>
     <a class="pager-next" href="../notebooks/"><small>Companion · Chapter 9 Agents coming</small><b>PyTorch notebook →</b></a>
   </nav>
   <p class="fineprint">Tour and lab numbers are computed live from the stated assumptions beside each calculator: one imaginary GPU, 200 useful TFLOPs, 2 TB/s bandwidth, bf16 unless labelled. They teach shape and scale, not a benchmark of any real system. KV-per-token figures follow published model shapes from Chapter 3 field marks.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Field marks</a> · <a href="../training/#sampling" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 5 · Sampling</a></p>
@@ -1090,7 +1147,7 @@
 (function () {
   var defaults = { step:0, life:2, prefillix:1, decodeix:0, cache:"kv", batchix:2, trick:"spec",
     tlmodel:8, tlpromptix:2, tloutix:2, tlbatchix:1, pfpromptix:2, pfshareix:3, pfreqix:2,
-    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4, captions:false, workvariant:"prefill", pfaix:3, workpromptix:3, workoutix:0, workbatchix:0, workpick:"", workchecked:false };
+    btix:4, spaccix:4, spkix:2, mfmodelix:0, mfprecix:0, mfctxix:1, mfbatchix:1, hist:4, captions:false, workvariant:"prefill", pfaix:3, dcaix:2, dcabix:1, animpaused:false, workpromptix:3, workoutix:0, workbatchix:0, workpick:"", workchecked:false };
   var S = Object.assign({}, defaults);
   function save(patch){ S=Object.assign({},S,patch); if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}} render(); }
   if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults); if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}}); else if(got)S=Object.assign({},defaults,got);}catch(e){}}
@@ -1376,7 +1433,7 @@
     var filled=Math.max(1,Math.round((Math.log2(T)-7)/(17-7)*15));
     var cells="";
     for(var r=0;r<8;r++){for(var c=0;c<16;c++){
-      cells+='<i class="'+(c<filled?"on":c===15?"last":"")+'"></i>';
+      cells+='<i class="'+(c<filled?"on":c===15?"last":"")+'" style="animation-delay:'+(c*55)+'ms"></i>';
     }}
     document.getElementById("pfamatrix").innerHTML=cells;
     var attnShare=m.attentionFlops/(m.prefillFlops+m.attentionFlops);
@@ -1394,7 +1451,33 @@
       ? "What to notice: dense math rules, attention is a visible tax, and the KV written already rivals a small model in memory."
       : "What to notice: attention grows with T squared and starts to rival or beat the dense term, while KV memory becomes the admission problem. This is where prefix reuse and chunking earn their keep.";
   }
-  function render(){ renderTour(); renderTelemetry(); renderPrefillAnatomy(); renderLab(); renderWorkChallenge(); renderHistory(); }
+  var DCA_OUT=[16,64,256,1024,4096], DCA_B=[1,4,16,64,128];
+  function renderDecodeAnatomy(){
+    setSlider("dcaslider",S.dcaix); setSlider("dcabslider",S.dcabix);
+    var out=DCA_OUT[S.dcaix], B=DCA_B[S.dcabix];
+    var m=inferenceWorkloadModel({paramsB:8,prompt:2048,output:out,batch:B,layers:32,width:4096,kvKiBPerToken:128});
+    document.getElementById("dcalabel").textContent=fmt(out)+" tokens";
+    document.getElementById("dcablabel").textContent="B = "+B;
+    var weightGB=16, kvGB=B*128*1024*(2048+out/2)/1e9;
+    var wPct=Math.max(4,Math.min(96,100*weightGB/(weightGB+kvGB)));
+    document.getElementById("dcabar").innerHTML='<div class="miss" style="flex:'+wPct+'">Weights '+weightGB+' GB</div><div class="hit" style="flex:'+(100-wPct)+'">KV read '+kvGB.toFixed(2)+' GB</div>';
+    document.getElementById("dcastats").innerHTML=statHTML([
+      [m.stepMs.toFixed(1)+" ms","TPOT, per step, shared model"],
+      [secs(m.decode),"decode total for "+fmt(out)+" tokens"],
+      [fmt(m.throughput),"total output tok/s, batch"],
+      [fmt(1000/m.stepMs),"tok/s per user"],
+      [(out*16/1000).toFixed(1)+" TB","weight bytes read, whole answer"],
+      ["8 ms","bandwidth floor, 16 GB / 2 TB/s"]
+    ]);
+    document.getElementById("dcanote").textContent = B===1
+      ? "What to notice: one user pays a full 16 GB weight stream for every token. Output length is latency, token by token."
+      : kvGB>weightGB
+      ? "What to notice: at this batch and context, KV reads rival or beat the weight stream. Cache size is now a speed feature."
+      : "What to notice: the same weight stream now serves "+B+" users. Total throughput climbs while per-user speed sags only gently.";
+  }
+  function render(){ var sec=document.getElementById("prefill-anatomy"); if(sec)sec.classList.toggle("anim-paused",!!S.animpaused);
+    var ab=document.getElementById("animbtn"); if(ab){ab.textContent=S.animpaused?"Play diagram animation":"Pause diagram animation";ab.setAttribute("aria-pressed",S.animpaused?"true":"false");}
+    renderTour(); renderTelemetry(); renderPrefillAnatomy(); renderDecodeAnatomy(); renderLab(); renderWorkChallenge(); renderHistory(); }
 
   document.addEventListener("click",function(e){
     var t=e.target.closest?e.target.closest("[data-action]"):null; if(!t)return;
@@ -1413,6 +1496,7 @@
     else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
 
     else if(a==="captions")save({captions:!S.captions});
+    else if(a==="animtoggle")save({animpaused:!S.animpaused});
     else if(a==="listen"){
       if(speaking){if(window.speechSynthesis)window.speechSynthesis.cancel();setListenState(false);}
       else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
@@ -1437,7 +1521,7 @@
       if(tourNav&&window.scrollTo){var offset=window.innerWidth<=640?170:92;var target=tourNav.getBoundingClientRect().top+window.scrollY-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});}
     }
   });
-  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"],["pfaslider","pfaix"],["workprompt","workpromptix"],["workout","workoutix"],["workbatch","workbatchix"]].forEach(function(pair){
+  [["tlprompt","tlpromptix"],["tlout","tloutix"],["tlbatch","tlbatchix"],["pfprompt","pfpromptix"],["pfshare","pfshareix"],["pfreq","pfreqix"],["btslider","btix"],["spacc","spaccix"],["spk","spkix"],["mfmodel","mfmodelix"],["mfprec","mfprecix"],["mfctx","mfctxix"],["mfbatch","mfbatchix"],["pfaslider","pfaix"],["dcaslider","dcaix"],["dcabslider","dcabix"],["workprompt","workpromptix"],["workout","workoutix"],["workbatch","workbatchix"]].forEach(function(pair){
     document.getElementById(pair[0]).addEventListener("input",function(e){var patch={workpick:"",workchecked:false};patch[pair[1]]=+e.target.value;save(patch);});
   });
   render();
