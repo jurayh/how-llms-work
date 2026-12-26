@@ -388,6 +388,9 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [Meta, Introducing Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/): multimodal reasoning and multi-agent positioning.
 - [Mistral 5 Nano and Flash release notes](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview): public specs, prices and license.
 - [DeepSeek API changelog](https://api-docs.deepseek.com/updates/): V4.1 Flash-1214 update.
+- [DeepSeek V4.1-Flash-1214 release note](https://api-docs.deepseek.com/news/news261214/): primary open-source availability.
+- [Qwen Cloud Qwen4-35B-A3B overview](https://www.qwencloud.com/models/qwen4-35b-a3b): official hosted page; architecture figures remain model-card-mirror reporting in Chapter 11.
+- [Meta Muse Glimmer 30B research page](https://ai.meta.com/research/publications/muse-glimmer-30b-an-on-device-agentic-model/): primary earlier Glimmer; 1.5 specifics secondary/Epoch.
 - [Epoch AI, laptop open models](https://epoch.ai/data-insights/laptop-open-models-eci-gap): independent open-model lag analysis.
 - [METR capability update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/): time-horizon method and uncertainty.
 
