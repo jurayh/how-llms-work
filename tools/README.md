@@ -48,3 +48,19 @@ phone-first and light.
 markers in `quiz/index.html` and checks structure, per-chapter coverage,
 answer-position balance, difficulty mix, no em dashes, and that every
 explanation pointer anchor exists in the target chapter HTML.
+
+## Cartographer's Atlas design
+
+Every page carries one final override layer between `atlas-design`
+markers, injected by `python3 tools/atlas-design.py` (idempotent; run it
+after adding a page). Palette: warm paper `#FAF6EE`, ink `#18201D`,
+vermilion `#E4572E` for action, deep teal `#0E6E6E` for mechanism,
+violet `#6C5CE7` for research, amber `#D99A2B` for numbers. Small text
+uses darker variants of vermilion, violet and amber for contrast; dark
+mode is charcoal-green. Type: Fraunces display serif, Inter body, IBM
+Plex Mono labels and numbers, loaded from Google Fonts with Georgia,
+system sans and ui-monospace fallbacks so pages still read offline.
+Motifs: contour rings and a faint coordinate grid on the paper, mono
+kickers, stamp tags, hairline rules, vermilion plate ticks on cards,
+margin coordinates on wide screens. One-pagers get colors and type only,
+no background grid, to protect print density.

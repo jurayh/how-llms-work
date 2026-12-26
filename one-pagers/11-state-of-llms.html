@@ -132,7 +132,132 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
  .tiles .tile b{font-size:14pt}.card{padding:6px 8px}.grid{gap:6px}
  .checkpoint p{font-size:8.4pt}
 }
-</style></head><body><main class="sheet">
+</style><!-- atlas-design --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><style id="atlas-design">
+/* Cartographer's Atlas design system: final override layer.
+   Palette: paper, ink, vermilion action, teal mechanism, violet research, amber numbers.
+   Text-safe darker variants are used where the pure accent fails small-text contrast. */
+:root{
+  --atlas-paper:#FAF6EE; --atlas-ink:#18201D;
+  --atlas-vermilion:#E4572E; --atlas-vermilion-text:#A93412;
+  --atlas-teal:#0E6E6E; --atlas-violet:#6C5CE7; --atlas-violet-text:#5443C4;
+  --atlas-amber:#D99A2B; --atlas-amber-text:#7C5200;
+  --bg:var(--atlas-paper); --surface:#FFFDF7; --surface-muted:#F3EDDF;
+  --text:var(--atlas-ink); --ink:var(--atlas-ink); --muted:#5C665F; --mut:#5C665F;
+  --border:#DED3BC; --line:#DED3BC; --card:#FFFDF7;
+  --coral:var(--atlas-vermilion-text); --accent:var(--atlas-vermilion-text);
+  --teal:var(--atlas-teal); --violet:var(--atlas-violet-text); --amber:var(--atlas-amber-text);
+  --shadow:rgba(24,32,29,.10);
+  --atlas-serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --atlas-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --atlas-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --atlas-paper:#121A17; --atlas-ink:#EDF2EC;
+    --bg:#121A17; --surface:#1A2420; --surface-muted:#222E29;
+    --text:#EDF2EC; --ink:#EDF2EC; --muted:#A9B8AE; --mut:#A9B8AE;
+    --border:#34443C; --line:#34443C; --card:#1A2420;
+    --coral:#FF9A72; --accent:#FF9A72; --teal:#55C7BC; --violet:#B7ABFF; --amber:#E7B95C;
+    --shadow:rgba(0,0,0,.35);
+  }
+}
+html[data-theme="light"]{
+  --bg:#FAF6EE; --surface:#FFFDF7; --surface-muted:#F3EDDF; --text:#18201D; --ink:#18201D;
+  --muted:#5C665F; --mut:#5C665F; --border:#DED3BC; --line:#DED3BC; --card:#FFFDF7;
+  --coral:#A93412; --accent:#A93412; --teal:#0E6E6E; --violet:#5443C4; --amber:#7C5200;
+}
+html[data-theme="dark"]{
+  --bg:#121A17; --surface:#1A2420; --surface-muted:#222E29; --text:#EDF2EC; --ink:#EDF2EC;
+  --muted:#A9B8AE; --mut:#A9B8AE; --border:#34443C; --line:#34443C; --card:#1A2420;
+  --coral:#FF9A72; --accent:#FF9A72; --teal:#55C7BC; --violet:#B7ABFF; --amber:#E7B95C;
+}
+body{
+  font-family:var(--atlas-sans)!important; color:var(--text); background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 108% -6%, transparent 0 118px, color-mix(in srgb,var(--teal) 13%,transparent) 119px 120px, transparent 121px 178px, color-mix(in srgb,var(--teal) 10%,transparent) 179px 180px, transparent 181px 248px, color-mix(in srgb,var(--atlas-vermilion) 10%,transparent) 249px 250px, transparent 251px),
+    linear-gradient(color-mix(in srgb,var(--border) 20%,transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb,var(--border) 20%,transparent) 1px, transparent 1px);
+  background-size:auto,72px 72px,72px 72px;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:color-mix(in srgb,var(--atlas-amber) 38%,transparent)}
+h1,h2,h3,.display{font-family:var(--atlas-serif)!important; letter-spacing:-.018em; text-wrap:balance}
+h1{font-weight:620!important; line-height:.98!important}
+h2{font-weight:600!important; line-height:1.08!important}
+h3{font-weight:600!important}
+p,li{line-height:1.62}
+a{color:var(--teal); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{color:var(--coral)}
+.kicker,.folio,.resource-type,.paper-year,.nav-num,.route-num,.step-time,.sv-lab,small,.tag,.chip{
+  font-family:var(--atlas-mono)!important; letter-spacing:.11em; text-transform:uppercase;
+}
+.kicker{color:var(--coral)!important; font-size:11px!important; font-weight:600}
+.kicker::before{content:"✦ "; color:var(--atlas-amber); letter-spacing:0}
+code,kbd,.formula,.num,.stat b,.tile b{font-family:var(--atlas-mono)!important; font-variant-numeric:tabular-nums}
+.card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card,.checkpoint,.takeaway{
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid var(--border); border-radius:14px;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--border) 65%,transparent),0 12px 30px -24px var(--shadow);
+}
+.card{position:relative}
+.card::before{content:""; position:absolute; inset:0 auto auto 14px; width:34px; height:3px; border-radius:0 0 4px 4px; background:var(--atlas-vermilion); opacity:.85; pointer-events:none}
+figure{margin-inline:0}
+figcaption,.caption{font-family:var(--atlas-mono); font-size:11.5px; letter-spacing:.04em; color:var(--muted); border-top:1px solid var(--border); padding-top:7px}
+button,.btn,.pill,.printbtn{font-family:var(--atlas-sans)!important; border-radius:999px; font-weight:650}
+.btn.primary,button.primary,.primary{background:var(--atlas-ink); color:var(--atlas-paper); border-color:var(--atlas-ink)}
+@media (prefers-color-scheme:dark){.btn.primary,button.primary,.primary{background:#EDF2EC;color:#121A17;border-color:#EDF2EC}}
+button:hover,.btn:hover,.pill:hover{transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--atlas-amber) 75%,transparent); outline-offset:3px;
+}
+input[type="range"]{accent-color:var(--atlas-vermilion)}
+.chip,.tag,.pill{border:1px solid currentColor; border-radius:999px; font-size:10.5px!important; font-weight:600; transform:rotate(-.4deg)}
+.chip.common,.chip.now,.now{color:var(--teal)} .chip.niche,.niche{color:var(--amber)}
+.chip.research,.chip.res,.res{color:var(--violet)} .chip.hist,.hist{color:var(--muted)}
+table{border-collapse:collapse; font-variant-numeric:tabular-nums}
+th{font-family:var(--atlas-mono)!important; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text)}
+td,th{border-color:var(--border)}
+.opttable td.pros{border-left:3px solid var(--teal)} .opttable td.cons{border-left:3px solid var(--atlas-vermilion)}
+.site-nav,.lifecycle-strip,nav{
+  backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+}
+.site-nav{background:color-mix(in srgb,var(--surface) 88%,transparent)!important; border:1px solid var(--border)!important; border-radius:16px!important; box-shadow:0 14px 34px -26px var(--shadow)}
+.site-nav a{border-radius:10px; font-family:var(--atlas-sans)}
+.site-nav a[aria-current="page"],.site-nav a.on,.site-nav a.here{background:var(--atlas-ink); color:var(--atlas-paper)}
+.lifecycle-strip a{font-family:var(--atlas-mono); font-size:11px; letter-spacing:.05em}
+.mantra span,.mantra>*{border-color:var(--text)!important; font-family:var(--atlas-serif); font-weight:650}
+.lead,.intro{font-size:1.08em; color:color-mix(in srgb,var(--text) 88%,var(--muted))}
+hr{border:0; border-top:1px solid var(--border)}
+/* Map coordinate ticks on wide screens only, clear of the reading column. */
+@media (min-width:1180px){
+  body.atlas-page::before{content:"N 37°  ·  ATLAS PLATE"; position:fixed; left:18px; top:50%; transform:rotate(180deg); writing-mode:vertical-rl;
+    font-family:var(--atlas-mono); font-size:10px; letter-spacing:.28em; color:var(--muted); opacity:.65; pointer-events:none; z-index:1}
+  body.atlas-page::after{content:""; position:fixed; right:22px; top:0; bottom:0; width:9px; pointer-events:none; z-index:1; opacity:.55;
+    background:repeating-linear-gradient(to bottom,var(--muted) 0 1px,transparent 1px 72px)}
+}
+@media (max-width:640px){
+  body{background-size:auto,48px 48px,48px 48px}
+  h1{letter-spacing:-.025em}
+  .card::before{left:10px; width:26px}
+  button:hover,.btn:hover,.pill:hover{transform:none}
+}
+/* One-pagers: keep print density, Atlas colors and type only. */
+body.atlas-sheet{background-image:none}
+body.atlas-sheet .sheet{position:relative}
+body.atlas-sheet .top{border-bottom:3px double var(--ink)}
+body.atlas-sheet .kick::before{content:"✦ "; color:var(--atlas-amber)}
+@media print{
+  body{background:#fff!important; background-image:none!important}
+  body::before,body::after{display:none!important}
+  .card,.panel,.box,.tile{box-shadow:none}
+  a{color:inherit; text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+  button:hover,.btn:hover,.pill:hover{transform:none}
+}
+</style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <div class="top"><div><div class="kick">Chapter 11 · One-pager · Snapshot Dec 26, 2026</div><h1>State of LLMs: <em>compare systems</em></h1><div class="sub">ELI5: rent the flagship workshop, own some tools, or mix both. Route by privacy, difficulty and verification. Prices and names are date-stamped.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span><b>01</b> Compare</span><span><b>02</b> Contextualize</span><span><b>03</b> Choose</span><span>Scan: 10 sec ELI5 · 1 min spine + tiles · 5 min full sheet</span></div><div class="scan" aria-label="How to scan this sheet"><div><b>ELI5 · 10 seconds</b><span>Rent the flagship workshop, own some tools, or mix both. Route by privacy, difficulty and verification.</span></div><div><b>1 minute</b><span>Spine + mechanism diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, options, failures, checkpoint.</span></div></div><section class="spine" aria-label="State of LLMs visual spine"><div class="spine-head"><span>Visual spine</span><b>Compare, contextualize, choose</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Families, Access, Evidence, Trends, Tradeoffs, Scenarios"><rect x="10" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Families</text><text x="82" y="140" text-anchor="middle" class="sv-sub">ladders, not models</text><path d="M155 70 H175" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M169 61 L177 70 L169 79 Z" fill="#d94f30"/><rect x="177" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="177" y="18" width="143" height="10" rx="5" fill="#6d5bd0"/><circle cx="249" cy="58" r="16" fill="none" stroke="#6d5bd0" stroke-width="3"/><text x="249" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#6d5bd0">2</text><text x="249" y="102" text-anchor="middle" class="sv-lab">Access</text><text x="249" y="140" text-anchor="middle" class="sv-sub">open is a stack</text><path d="M323 70 H343" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M337 61 L345 70 L337 79 Z" fill="#d94f30"/><rect x="345" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="345" y="18" width="143" height="10" rx="5" fill="#d94f30"/><circle cx="416" cy="58" r="16" fill="none" stroke="#d94f30" stroke-width="3"/><text x="416" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#d94f30">3</text><text x="416" y="102" text-anchor="middle" class="sv-lab">Evidence</text><text x="416" y="140" text-anchor="middle" class="sv-sub">harness attached</text><path d="M490 70 H510" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M504 61 L512 70 L504 79 Z" fill="#d94f30"/><rect x="512" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="512" y="18" width="143" height="10" rx="5" fill="#b45309"/><circle cx="584" cy="58" r="16" fill="none" stroke="#b45309" stroke-width="3"/><text x="584" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">4</text><text x="584" y="102" text-anchor="middle" class="sv-lab">Trends</text><text x="584" y="140" text-anchor="middle" class="sv-sub">mechanism driven</text><path d="M657 70 H677" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M671 61 L679 70 L671 79 Z" fill="#d94f30"/><rect x="679" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#1d1a16" stroke-width="3"/><rect x="679" y="18" width="143" height="10" rx="5" fill="#1d1a16"/><circle cx="751" cy="58" r="16" fill="none" stroke="#1d1a16" stroke-width="3"/><text x="751" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#1d1a16">5</text><text x="751" y="102" text-anchor="middle" class="sv-lab">Tradeoffs</text><text x="751" y="140" text-anchor="middle" class="sv-sub">choose deployment</text><path d="M825 70 H845" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M839 61 L847 70 L839 79 Z" fill="#d94f30"/><rect x="847" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="847" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="918" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="918" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">6</text><text x="918" y="102" text-anchor="middle" class="sv-lab">Scenarios</text><text x="918" y="140" text-anchor="middle" class="sv-sub">labelled speculation</text><path d="M918 152 C700 176 300 176 82 152" fill="none" stroke="#6b6257" stroke-width="2.5" stroke-dasharray="6 6"/><text x="500" y="193" text-anchor="middle" class="sv-loop">new releases restart the comparison</text></svg></div><div class="spine-stack"><ol><li><b>1 · Families</b><span>ladders, not models</span></li><li><b>2 · Access</b><span>open is a stack</span></li><li><b>3 · Evidence</b><span>harness attached</span></li><li><b>4 · Trends</b><span>mechanism driven</span></li><li><b>5 · Tradeoffs</b><span>choose deployment</span></li><li><b>6 · Scenarios</b><span>labelled speculation</span></li></ol><p class="spine-loop-note">↺ new releases restart the comparison</p></div></section><div class="minis" aria-label="Core mechanism diagrams"><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Model ladder diagram"><rect x="20" y="52" width="30" height="18" rx="5" fill="#0f766e" opacity="0.35"/><rect x="62" y="36" width="30" height="34" rx="5" fill="#0f766e" opacity="0.5"/><rect x="104" y="18" width="30" height="52" rx="5" fill="#0f766e" opacity="0.6499999999999999"/><rect x="146" y="4" width="30" height="66" rx="5" fill="#0f766e" opacity="0.7999999999999999"/></svg><figcaption><b>Model ladder</b><span>Flagship to efficient</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Access stack diagram"><rect x="35" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="77" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/><rect x="119" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="161" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="35" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/><rect x="77" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="119" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="161" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="35" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="77" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="119" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="161" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/></svg><figcaption><b>Access stack</b><span>API to open source</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Evidence lag diagram"><path d="M15 74 L120 22 L225 22" fill="none" stroke="#14665c" stroke-width="5"/><circle cx="120" cy="22" r="8" fill="#c94f2e"/></svg><figcaption><b>Evidence lag</b><span>Open trails frontier</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Routing diagram"><circle cx="45" cy="43" r="16" fill="#d94f30"/><circle cx="120" cy="25" r="13" fill="#0f766e"/><circle cx="120" cy="62" r="13" fill="#b45309"/><circle cx="198" cy="43" r="16" fill="#6d5bd0"/><path d="M61 38 L107 28 M61 50 L107 58 M133 30 L182 40 M133 57 L182 47" stroke="#6b6257" stroke-width="3"/></svg><figcaption><b>Routing</b><span>Constraint picks tier</span></figcaption></figure></div>
 <div class="flow" role="img" aria-label="Five access levels: closed API, hosted open weights, downloadable weights, permissive license, open source"><div class="box"><b>Closed API</b><small>provider runs it</small></div><span class="arr">→</span><div class="box"><b>Hosted open</b><small>third party runs it</small></div><span class="arr">→</span><div class="box"><b>Downloadable</b><small>you run weights</small></div><span class="arr">→</span><div class="box"><b>Permissive</b><small>license clear</small></div><span class="arr">→</span><div class="box"><b>Open source</b><small>data + code + evals</small></div></div>
