@@ -950,7 +950,7 @@ loss_sft = F.cross_entropy(logits.view(-1, 20), masked.view(-1), ignore_index=-1
   <p class="small" style="margin-top:14px"><b>What to notice:</b> 4 of 7 tokens masked. The model still reads the prompt; it is only graded on the answer and the end token.</p>
   <p class="small"><b>Checkpoint:</b> Why mask the prompt at all?</p>
   <button class="reveal-btn" data-reveal="answer-15">Reveal answer</button>
-  <div class="answer small" id="answer-15">Grading prompt tokens teaches generating questions. Masking makes the loss purely about answering, which is the behaviour SFT exists to install.</div>
+  <div class="answer small" id="answer-15">Grading prompt tokens teaches generating questions. Masking makes the loss purely about answering, which is the behavior SFT exists to install.</div>
   <p class="gate"><b>Checkpoint gate:</b> say your prediction out loud, run the cell, compare with the checkpoint answer, and only then tick. If an assert in the notebook fails, stop and fix that step before moving on.</p>
   <label class="done-row"><input type="checkbox" class="done-check" data-step="15"> I ran this and can explain it</label>
   <div class="lab-nav"><button data-goto="step-14">← Previous step</button><button class="primary" data-goto="step-16">Next step →</button></div>
