@@ -375,3 +375,6 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2022**, [ReAct](https://arxiv.org/abs/2210.03629), Yao et al.
 - **2023**, [Toolformer](https://arxiv.org/abs/2302.04761), Schick et al.; [Reflexion](https://arxiv.org/abs/2303.11366), Shinn et al.; [Generative Agents](https://arxiv.org/abs/2304.03442), Park et al.; [SWE-bench](https://arxiv.org/abs/2310.06770), Jimenez et al.
 - **2024**, [SWE-agent](https://arxiv.org/abs/2405.15793), Yang et al.; [tau-bench](https://arxiv.org/abs/2406.12045), Yao et al.
+
+
+**[Glossary](glossary/)**: every load-bearing term defined once, linked from first uses, with the running animal-and-street example threaded through the guide.

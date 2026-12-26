@@ -491,7 +491,7 @@
   .site-nav .nav-num{font-size:9px;margin-right:2px}
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
-</style>
+<style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style>
 
 <body>
 <div class="wrap">
@@ -510,7 +510,7 @@
   <a href="../agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 6</span><span class="sep">/</span><span class="here">Multimodal</span><span class="sep">·</span><a href="../inference/">Next live: Chapter 8 Inference →</a></nav>
+  <nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="here" aria-current="page">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="">10 Agents</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 6</span><span class="sep">/</span><span class="here">Multimodal</span><span class="sep">·</span><a href="../inference/">Next live: Chapter 8 Inference →</a></nav>
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/06-multimodal.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Modalities ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 06 · Multimodal</span></div>
@@ -572,7 +572,7 @@
         </div>
         <div>
           <div class="formula">224 / 16 = 14 → 14 × 14 = 196 patch tokens</div>
-          <p class="small">Each patch holds 16 × 16 × 3 = 768 pixel values. One learned projection turns them into a single d-dimensional vector, exactly like an embedding lookup, except the vector is computed from pixels instead of selected from a table.</p>
+          <p class="small">Each patch holds 16 × 16 × 3 = 768 pixel values. One learned projection turns them into a single d-dimensional vector, exactly like an <a class="gloss" href="../glossary/#embedding" title="Glossary: embedding">embedding</a> lookup, except the vector is computed from pixels instead of selected from a table.</p>
           <p class="small">The older answer is the convolutional network (CNN): small filters slide across the image, sharing weights everywhere, building edges into textures into parts into objects. CNNs assume locality. ViTs assume almost nothing and learn locality from data, which is why they were hungry at first and dominant at scale.</p>
         </div>
       </div>

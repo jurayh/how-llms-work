@@ -184,7 +184,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @media(prefers-color-scheme:dark){.formula-card .example{background:#3a2f1d;color:var(--text)}.site-nav a[aria-current="page"],.seg button.on{color:#15181d}a[href="../one-pagers/00-math.html"]{color:#15181d!important}}
 @media(max-width:720px){.formula-grid{grid-template-columns:minmax(0,1fr)}.formula-card{padding:16px}.formula-pill{font-size:13px}}
 </style>
-<style>/* Agents nav: 13 destinations */.site-nav{grid-template-columns:repeat(13,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style></head>
+<style>/* Agents nav: 13 destinations */.site-nav{grid-template-columns:repeat(13,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style></head>
 <body>
 <div class="wrap">
 <nav class="site-nav" aria-label="How LLMs Work chapters">
@@ -202,12 +202,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <a href="../agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
   <a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
   </nav>
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Chapter 0</span><span>/</span><span class="here">Math Foundations</span></nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="here" aria-current="page">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="">10 Agents</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span>Chapter 0</span><span>/</span><span class="here">Math Foundations</span></nav>
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/00-math.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 00 · Math Foundations</span></div>
 <h1>Chance, counted <em>honestly.</em></h1>
-<p class="sub">An LLM is a machine that turns context into a probability distribution over the next token, then learns by being graded on its surprise. This chapter is the small math toolkit underneath every later chapter: distributions, sampling, log probability, softmax, entropy, perplexity, vectors, gradients and noise.</p>
+<p class="sub">An LLM is a machine that turns context into a probability distribution over the next token, then learns by being graded on its surprise. This chapter is the small math toolkit underneath every later chapter: distributions, sampling, log probability, <a class="gloss" href="../glossary/#softmax" title="Glossary: softmax">softmax</a>, entropy, <a class="gloss" href="../glossary/#perplexity" title="Glossary: perplexity">perplexity</a>, vectors, gradients and noise.</p>
 <div class="mantra">
 <div class="m1"><small>I</small><b>Count</b></div>
 <div class="m2"><small>II</small><b>Weigh</b></div>
@@ -282,7 +282,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <section class="panel" data-panel="3">
 <p class="kicker">Step 04 · Softmax</p>
 <h2 class="sec">Logits in, probabilities out</h2>
-<p class="lead">The model computes raw scores called <b>logits</b>, any real numbers. <b>Softmax</b> exponentiates and normalizes them into a categorical distribution. Adding the same constant to every logit changes nothing, which is the numerical trick: subtract the max before exponentiating. <b>Temperature</b> divides logits first. Below 1 sharpens, above 1 flattens.</p>
+<p class="lead">The model computes raw scores called <b>logits</b>, any real numbers. <b>Softmax</b> exponentiates and normalizes them into a categorical distribution. Adding the same constant to every logit changes nothing, which is the numerical trick: subtract the max before exponentiating. <b><a class="gloss" href="../glossary/#temperature" title="Glossary: temperature">Temperature</a></b> divides logits first. Below 1 sharpens, above 1 flattens.</p>
 <div class="card">
 <div class="sliderlab"><span>Temperature</span><span id="tempval"></span></div>
 <input type="range" id="temp" min="10" max="300" value="100">

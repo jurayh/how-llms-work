@@ -665,7 +665,7 @@
 .challenge{margin-top:16px;border:2px dashed var(--violet);border-radius:14px;padding:14px 16px}
 .anim-paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.loopnode{animation:none}}
-</style></head><body>
+</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style></head><body>
 <div class="wrap">
 <nav class="site-nav" aria-label="How LLMs Work chapters">
 <a href="../"><span class="nav-label">Home</span></a>
@@ -682,7 +682,7 @@
 <a href="./" aria-current="page"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
 <a href="../notebooks/"><span class="nav-label">Notebook</span></a>
 </nav>
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 10</span><span class="sep">/</span><span class="here">Agents</span><span class="sep">·</span><span>Final chapter</span></nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="here" aria-current="page">10 Agents</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 10</span><span class="sep">/</span><span class="here">Agents</span><span class="sep">·</span><span>Final chapter</span></nav>
 <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/10-agents.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Acting ·</span> <a href="../notebooks/lab/#step-20" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 10 · Agents</span></div>
@@ -759,7 +759,7 @@
 <p class="lead">A model call is stateless. Continuity is engineered: conversation context, scratchpads, files, databases, summaries, and retrieval. <b>Retrieval-augmented generation (RAG)</b> fetches relevant documents into context at answer time. It is a memory read path, not memory itself, and not a substitute for updating state.</p>
 <div class="card"><div class="flowboxes">
 <div class="fb coral"><b>Working context</b><span>Goal, plan, recent observations. Fast, expensive, finite.</span></div><span class="arr">→</span>
-<div class="fb"><b>Episodic trace</b><span>What was tried, what happened, what was decided. The audit trail.</span></div><span class="arr">→</span>
+<div class="fb"><b>Episodic <a class="gloss" href="../glossary/#trace" title="Glossary: trace">trace</a></b><span>What was tried, what happened, what was decided. The audit trail.</span></div><span class="arr">→</span>
 <div class="fb teal"><b>Long-term store</b><span>Files, notes, vectors, databases. Retrieved on demand, can go stale.</span></div></div>
 <p class="small">Context engineering is choosing what enters the window: compress old observations, keep decisions and evidence, drop raw bulk, and pin invariants such as permissions and success criteria. Retrieval quality caps answer quality. Stale or poisoned retrieved text is an input attack surface, not ground truth.</p></div>
 <div class="takeaway">Memory is not a bigger window. <b>Memory is write policy, read policy, and forgetting policy.</b></div></section>
