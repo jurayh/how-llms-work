@@ -101,6 +101,8 @@
   .bar-fill { height:100%; background:var(--teal); border-radius:99px; }
   .bar-fill.low { background:var(--coral); } .bar-fill.mid { background:var(--amber); }
   .bar-row output { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; color:var(--muted); text-align:right; }
+  #missed-wrap { margin-top:30px; }
+  #missed-wrap .group-label { margin-top:0; }
   .missed-list { display:grid; gap:12px; margin-top:14px; }
   .missed-item { border:1px solid var(--border); border-radius:14px; padding:16px; background:var(--surface); }
   .missed-item h3 { margin:0 0 6px; font-size:15.5px; line-height:1.45; }
@@ -394,22 +396,33 @@ function plannedCount(){
 function refreshSetup(){
   var n = pool().length;
   var take = plannedCount();
-  var chapters = state.scope === "weak" ? "your missed questions" : chapterIdsForScope().length + " chapters and interludes";
+  var chapterCount = chapterIdsForScope().length;
+  var chapters = state.scope === "weak"
+    ? "your missed question" + (n === 1 ? "" : "s")
+    : chapterCount + (chapterCount === 1 ? " chapter or interlude" : " chapters and interludes");
   $("pool-note").innerHTML = n === 0
     ? "<b>No questions match.</b> Widen the scope or difficulty."
-    : "<b>" + take + " questions</b> from a pool of " + n + " across " + chapters + ", " +
+    : "<b>" + take + " question" + (take === 1 ? "" : "s") + "</b> from a pool of " + n +
+      " question" + (n === 1 ? "" : "s") + " across " + chapters + ", " +
       (state.mode === "learn" ? "with hints and immediate explanations." : "in test mode, with review at the end.");
   $("start-btn").disabled = n === 0;
   $("first-stepper").hidden = state.scope !== "first";
   $("custom-grid").hidden = state.scope !== "custom";
-  $("first-out").textContent = "Chapters 0 to " + state.firstUpTo + (state.firstUpTo >= 1 ? ", plus Core ML" : "");
+  $("first-out").textContent = state.firstUpTo === 0
+    ? "Chapter 0 only"
+    : "Chapters 0 to " + state.firstUpTo + ", plus Core ML";
   var weakCount = store.data.missed.length;
   $("weak-chip").disabled = weakCount === 0;
   $("weak-note").textContent = weakCount === 0 ? "Nothing missed yet" : weakCount + " missed question" + (weakCount === 1 ? "" : "s") + " saved";
   var bits = [];
-  if (store.data.best) bits.push("Best score so far: " + store.data.best.correct + " of " + store.data.best.total + ".");
+  if (store.data.best && store.data.best.total > 0) {
+    var bestPct = Math.round(100 * store.data.best.correct / store.data.best.total);
+    bits.push("Best percentage so far: " + bestPct + "% (" + store.data.best.correct + " of " +
+      store.data.best.total + " question" + (store.data.best.total === 1 ? "" : "s") + ").");
+  }
   var seenCount = Object.keys(store.data.seen).length;
-  if (seenCount) bits.push("You have answered " + seenCount + " of " + QUESTIONS.length + " questions at least once.");
+  if (seenCount) bits.push("You have answered " + seenCount + " of " + QUESTIONS.length +
+    " question" + (QUESTIONS.length === 1 ? "" : "s") + " at least once.");
   $("saved-note").textContent = bits.join(" ");
 }
 function pressGroup(groupId, attr, value){
@@ -555,7 +568,9 @@ function showResults(){
   $("score-note").textContent = pct + " percent correct" +
     (state.mode === "learn" && hints ? ", with " + hints + " hint" + (hints === 1 ? "" : "s") + " used" : "") +
     ". " + (pct >= 85 ? "Strong. Try deep mode or a wider scope." : pct >= 60 ? "Solid base. The missed list below is the fastest repair." : "Good diagnostic. Follow the section links, then retry the missed set.");
-  if (!store.data.best || correct / Math.max(total,1) > store.data.best.correct / Math.max(store.data.best.total,1)) {
+  var bestRate = store.data.best ? store.data.best.correct / Math.max(store.data.best.total, 1) : -1;
+  var rate = correct / Math.max(total, 1);
+  if (!store.data.best || rate > bestRate || (rate === bestRate && total > store.data.best.total)) {
     store.data.best = { correct: correct, total: total };
     store.save();
   }
