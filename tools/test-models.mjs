@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -132,4 +132,17 @@ assert.equal(rg.contextTokens,4096); assert.equal(rg.fits8k,true);
 assert.ok(rg.recall>0.8 && rg.recall<0.95);
 const rgBig = rag({docs:100000,docTokens:2000,chunkTokens:2048,overlap:0,embedDim:1024,topK:5,packed:8,hybrid:false,outputTokens:500,inputPrice:2,outputPrice:8,rerankCost:0.002});
 assert.equal(rgBig.fits8k,false); assert.ok(rgBig.recall<rg.recall);
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag');
+assert.equal(rgBig.packedEffective,5); assert.equal(rgBig.contextTokens,10240);
+const prod = extract('production/index.html', 'production');
+const pr = prod({requests:1000000,cacheHit:0.3,smallShare:0.7,smallCost:0.002,largeCost:0.02,feedbackRate:0.02,reviewShare:0.1,reviewMinutes:2});
+assert.ok(Math.abs(pr.costDay-5180)<1e-9); assert.equal(pr.under5k,false);
+assert.equal(pr.labels,20000); assert.equal(pr.reviews,2000); assert.ok(Math.abs(pr.reviewHours-66.6667)<0.01);
+assert.ok(Math.abs(pr.sloMet-0.79)<1e-12);
+const prCache = prod({requests:1000000,cacheHit:0.9,smallShare:0.7,smallCost:0.002,largeCost:0.02,feedbackRate:0.02,reviewShare:0.1,reviewMinutes:2});
+assert.ok(prCache.costDay<pr.costDay && prCache.under5k);
+const fut = extract('futures/index.html', 'futures');
+const fu = fut({compute:80,algo:70,data:60,verify:45,robot:35,gov:50});
+assert.ok(Math.abs(fu.capability-71.5)<1e-12); assert.equal(fu.bottleneck,'robotics'); assert.equal(fu.deployable,50);
+const fuVerify = fut({compute:100,algo:100,data:100,verify:20,robot:90,gov:90});
+assert.equal(fuVerify.bottleneck,'verification'); assert.ok(fuVerify.loopGain<1);
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag, production, futures');

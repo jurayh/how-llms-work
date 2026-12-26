@@ -415,6 +415,8 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - [METR time horizons](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/): long-task success and uncertainty.
 
 L. **[RAG](rag/)**: indexing, chunking, hybrid retrieval, reranking, citations, GraphRAG, evaluation, security and cost. *Find → Ground → Cite.*
+M. **[Production](production/)**: routing, caching, guardrails, observability, feedback, A/B and canary release, drift, incidents, privacy, cost SLOs and retraining triggers. *Ship → Observe → Improve.*
+N. **[Futures](futures/)**: RSI and singularity scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance, bottlenecks and signposts. *Imagine → Test → Prepare.*
 
 Local models, fine-tuning, classifiers and agent memory are covered explicitly in Systems, Inference, State of LLMs, Post-training and Agents, with glossary and notebook builds.
 
@@ -428,3 +430,18 @@ Local models, fine-tuning, classifiers and agent memory are covered explicitly i
 - [Lost in the Middle](https://arxiv.org/abs/2307.03172): evidence position in long context.
 - [GraphRAG](https://arxiv.org/abs/2404.16130): local to global graph retrieval.
 - [Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval): Anthropic engineering guide.
+
+### Chapter 15: Production
+
+- [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/): Google SRE.
+- [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml): Google.
+- [Hidden Technical Debt in Machine Learning Systems](https://arxiv.org/abs/1503.05194): Sculley et al.
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/): security risks.
+- [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/): trace vocabulary.
+
+### Chapter 16: Futures
+
+- [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html): Rich Sutton.
+- [Mastering Diverse Domains through World Models](https://arxiv.org/abs/2301.04104): DreamerV3.
+- [RT-2 Vision-Language-Action Models](https://arxiv.org/abs/2307.15818): robotics transfer.
+- [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework): NIST governance.
