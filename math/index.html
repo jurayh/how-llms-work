@@ -367,6 +367,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <p class="symbols"><b>Symbols:</b> A is the claim, B is evidence. P(A) is prior, belief before evidence. P(B|A) is likelihood, how expected evidence is if A is true. P(B) is total evidence probability. P(A|B) is posterior, belief after evidence.</p>
 <p class="example"><b>Tiny example:</b> disease prior 1%, test sensitivity 99%, false positive rate 5%. After a positive test, posterior is 0.99×0.01 / (0.99×0.01 + 0.05×0.99) ≈ 16.7%, not 99%.</p></article>
 
+<article class="formula-card" id="surprise"><h3>Surprise</h3><p>How unexpected one outcome was, based on the probability assigned before seeing it. Expected outcomes barely surprise you. Rare outcomes surprise you a lot.</p>
+<span class="formula-pill">surprise = −ln p</span>
+<p class="symbols"><b>Symbols:</b> p is the probability assigned to the outcome that actually happened. ln is the natural logarithm, so the result is in <b>nats</b>. The minus sign makes surprise positive: log p is negative for p below 1. As p approaches 1, surprise approaches 0. As p approaches 0, surprise grows without bound.</p>
+<p class="example"><b>Tiny example:</b> p = 0.99 gives surprise about 0.010 nats, almost none. A fair coin, p = 0.5, gives 0.693 nats, exactly 1 bit. A rare outcome, p = 0.01, gives 4.605 nats. For an LLM, if the true next token had probability 0.8, its surprise is 0.223 nats; if it had probability 0.001, its surprise is 6.908 nats. <b>Entropy</b> is average surprise, weighted by how often each outcome occurs. Cross-entropy, next, is average surprise of true tokens under the model.</p></article>
+
 <article class="formula-card"><h3>Cross-entropy loss</h3><p>Average surprise of the true token under the model. Lower is better; 0 is perfect certainty on every true token.</p>
 <span class="formula-pill">L = −(1/N) Σ<sub>n=1</sub><sup>N</sup> log q<sub>n</sub>(true token)</span>
 <p class="symbols"><b>Symbols:</b> N is number of scored tokens. q<sub>n</sub>(true token) is probability the model assigned to the correct token at position n. The minus sign turns log probability into positive surprise.</p>
@@ -398,7 +403,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <p class="example"><b>Tiny example:</b> p ≈ [0.665, 0.245, 0.090], true choice is first, so y = [1, 0, 0] and gradient is about [−0.335, 0.245, 0.090]. Gradient descent subtracts it, raising logit 1.</p></article>
 
 </div>
-<div class="takeaway">One thread through all twelve: <b>scores become probabilities, probabilities become surprise, surprise averaged is loss, and its gradient is prediction minus truth.</b></div>
+<div class="takeaway">One thread through all thirteen: <b>scores become probabilities, probabilities become surprise, surprise averaged is loss, and its gradient is prediction minus truth.</b></div>
 </section>
 
 <section class="deep" id="lab">
