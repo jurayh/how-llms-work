@@ -79,7 +79,7 @@ filters.
    process verifiers, training reasoning traces (SFT, STaR, distillation,
    RLVR), test-time compute scaling, faithfulness and overthinking, with
    pass@k, thinking-budget, search-size and verifier-threshold calculators.
-10. **Agents** *(coming soon)*: tools, memory, RAG, evals: the model in a
+10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
 
 **Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
@@ -359,3 +359,19 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2023**, [Language Models Don't Always Say What They Think](https://arxiv.org/abs/2305.04388), Turpin et al.. Trace faithfulness limits.
 - **2024**, [Scaling LLM Test-Time Compute Optimally](https://arxiv.org/abs/2408.03314), Snell et al.. Difficulty-adaptive inference budgets.
 - **2025**, [s1: Simple Test-Time Scaling](https://arxiv.org/abs/2501.19393), Muennighoff et al.. Budget forcing with wait tokens.
+
+
+### Chapter 10: Agents
+
+**Keep exploring**
+
+- [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) (Guide, Anthropic): workflows versus agents and architecture patterns.
+- [Model Context Protocol](https://modelcontextprotocol.io/) (Spec): tools, resources, prompts, security notes.
+- [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/) (Survey, Lilian Weng): planning, memory, tool use.
+
+**Landmark papers**
+
+- **2020**, [Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401), Lewis et al.
+- **2022**, [ReAct](https://arxiv.org/abs/2210.03629), Yao et al.
+- **2023**, [Toolformer](https://arxiv.org/abs/2302.04761), Schick et al.; [Reflexion](https://arxiv.org/abs/2303.11366), Shinn et al.; [Generative Agents](https://arxiv.org/abs/2304.03442), Park et al.; [SWE-bench](https://arxiv.org/abs/2310.06770), Jimenez et al.
+- **2024**, [SWE-agent](https://arxiv.org/abs/2405.15793), Yang et al.; [tau-bench](https://arxiv.org/abs/2406.12045), Yao et al.

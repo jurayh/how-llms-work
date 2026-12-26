@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -87,4 +87,13 @@ assert.equal(cmm.stepsPerEpoch, 3907); assert.equal(cmm.totalSteps, 11721);
 assert.ok(Math.abs(cmm.tp-900)<1e-9 && Math.abs(cmm.fp-990)<1e-9);
 assert.ok(Math.abs(cmm.precision-900/1890)<1e-12);
 assert.ok(cmm.accuracy>0.989 && cmm.f1<0.65, 'accuracy trap');
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml');
+const ag = extract('agents/index.html', 'agents');
+const agm = ag({steps:20,stepSuccess:0.95,recovery:0.5,costPerAttempt:0.10,secondsPerAttempt:8,context0:4000,observationTokens:800});
+assert.ok(Math.abs(agm.effectiveStep-0.975)<1e-12);
+assert.ok(Math.abs(agm.successNoRecovery-Math.pow(0.95,20))<1e-12);
+assert.ok(Math.abs(agm.success-Math.pow(0.975,20))<1e-12);
+assert.ok(agm.success>0.60 && agm.successNoRecovery<0.36, 'recovery lifts horizon');
+assert.equal(agm.contextTokens,20000);
+assert.equal(agm.rereadTokens,20*4000+800*20*19/2);
+assert.ok([agm.expectedAttempts,agm.expectedCost,agm.costPerSuccess,agm.latencySec].every(Number.isFinite));
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents');

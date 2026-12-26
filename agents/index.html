@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10: Agents · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 10: agent loops, ReAct planning, tool schemas, MCP, memory and RAG, guardrails, evals, traces and reliability compounding. Act, observe, verify.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{display:block;line-height:1.45;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:normal}.telemetry .tele-sep{color:var(--muted);margin:0 5px 0 1px}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar{flex-wrap:wrap}.segbar div{flex:1 1 30%!important;overflow-wrap:anywhere;min-width:0;text-align:center}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes mergepulse{0%,100%{background:transparent}50%{background:var(--surface-muted)}}
+  .bperow:last-child{animation:mergepulse 2.4s ease-in-out infinite;border-radius:10px}
+  @media(prefers-reduced-motion:reduce){.bperow:last-child{animation:none}}
+
+  .tokchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+  .tokchips span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:6px 9px;border-radius:999px;border:1px solid var(--border)}
+  .tokchips .mask{background:var(--surface-muted);color:var(--muted);text-decoration:line-through}
+  .tokchips .train{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .tokchips .special{background:var(--violet);color:#fff;border-color:var(--violet)}
+  @keyframes rlloop{0%,55%{opacity:.2}20%,40%{opacity:1}}
+  .rldots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .rldots i{width:13px;height:13px;border-radius:50%;background:var(--violet);display:block;animation:rlloop 3.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.rldots i{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
+
+  /* Reasoning diagrams */
+  nav.steps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @media (max-width:640px){ nav.steps{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .scratch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .scratch span{border:1px solid var(--border);background:var(--surface-muted);border-radius:8px;padding:6px 9px;animation:scratchin 4.8s ease-in-out infinite}
+  .scratch span.ans{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .scratch span.direct{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;animation:none}
+  @keyframes scratchin{0%,18%{opacity:.25;transform:translateY(3px)}38%,88%{opacity:1;transform:none}100%{opacity:.25}}
+  .fanout{display:grid;gap:7px;margin:14px 0}
+  .fanout .lane{display:grid;grid-template-columns:74px 1fr 64px;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
+  .fanout .lane b{color:var(--text)}
+  .fanout .dots{display:flex;gap:4px}
+  .fanout .dots i{width:11px;height:11px;border-radius:50%;background:var(--surface-muted);border:1px solid var(--border);display:block;animation:fanpulse 3.6s ease-in-out infinite}
+  .fanout .lane.win .dots i{background:var(--teal);border-color:var(--teal)}
+  @keyframes fanpulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+  .tree{display:grid;gap:6px;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .tree .lvl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tree .lvl small{width:58px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .tree .node{border:1px solid var(--border);border-radius:8px;padding:5px 9px;background:var(--surface-muted)}
+  .tree .node.keep{border-color:var(--teal);color:var(--teal);font-weight:700;animation:fanpulse 3.6s ease-in-out infinite}
+  .tree .node.prune{opacity:.38;text-decoration:line-through}
+  .curve{display:flex;align-items:flex-end;gap:8px;height:150px;margin:16px 0 6px;border-bottom:2px solid var(--border);padding:0 4px}
+  .curve .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .curve .col i{display:block;width:100%;max-width:54px;border-radius:8px 8px 0 0;background:var(--teal);animation:fanpulse 4.4s ease-in-out infinite}
+  .curve .col.hot i{background:var(--coral)}
+  .curve .col small{color:var(--muted);font-size:11px;text-align:center}
+  .anim-paused *{animation-play-state:paused !important;opacity:1 !important}
+  @media(prefers-reduced-motion:reduce){.scratch span,.fanout .dots i,.tree .node.keep,.curve .col i{animation:none;opacity:1}}
+
+  /* Nav fit: 12 destinations, labels must not ellipsize at wide width */
+  .site-nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:4px}
+  .site-nav a{font-size:11px;padding:6px 1px;min-width:0}
+  .site-nav .nav-num{font-size:9px;margin-right:2px}
+  .site-nav .nav-label{overflow:visible;text-overflow:clip}
+  @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+  /* Reasoning lab bar labels: room to read, wrap instead of truncate */
+  .bar{grid-template-columns:118px 1fr 56px}
+  .bar .word{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.25}
+  @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
+
+/* Agents chapter */
+.site-nav{grid-template-columns:repeat(13,minmax(0,1fr))!important}
+@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
+.agentloop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;margin:8px 0}
+.loopnode{flex:1 1 104px;border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:12px 10px;text-align:center;animation:looppulse 5s ease-in-out infinite}
+.loopnode.act{border-top-color:var(--coral);animation-delay:1s}.loopnode.verify{border-top-color:var(--violet);animation-delay:2s}.loopnode.goal{border-top-color:var(--amber)}
+.loopnode b{display:block;font-family:Georgia,serif;font-size:17px}.loopnode span{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
+.looparr{align-self:center;color:var(--coral);font-weight:900}.loopback{flex-basis:100%;text-align:center;color:var(--muted);font-style:italic;font-family:Georgia,serif}
+@keyframes looppulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.trace{display:grid;gap:8px}.trace div{display:grid;grid-template-columns:104px 1fr;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-muted)}
+.trace b{color:var(--coral);font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.trace span,.trace code{font-size:14.5px;line-height:1.5}
+@media(max-width:640px){.trace div{grid-template-columns:1fr}.looparr{transform:rotate(90deg)}}
+.challenge{margin-top:16px;border:2px dashed var(--violet);border-radius:14px;padding:14px 16px}
+.anim-paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.loopnode{animation:none}}
+</style></head><body>
+<div class="wrap">
+<nav class="site-nav" aria-label="How LLMs Work chapters">
+<a href="../"><span class="nav-label">Home</span></a>
+<a href="../math/"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+<a href="../neural-networks/"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+<a href="../embeddings/"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+<a href="../transformer/"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+<a href="../tokenization/"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+<a href="../training/"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+<a href="../multimodal/"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+<a href="../post-training/"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
+<a href="../inference/"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+<a href="../reasoning/"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
+<a href="./" aria-current="page"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
+<a href="../notebooks/"><span class="nav-label">Notebook</span></a>
+</nav>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 10</span><span class="sep">/</span><span class="here">Agents</span><span class="sep">·</span><span>Final chapter</span></nav>
+<p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/10-agents.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <span style="color:var(--muted)">· Stage: Acting ·</span> <a href="../notebooks/lab/#step-20" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
+<header>
+<div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 10 · Agents</span></div>
+<h1>The model proposes. <em>The world disposes.</em></h1>
+<p class="sub">Reasoning spent tokens inside the model. Agents spend actions outside it: call tools, read results, revise plans, and stop only when the task is verified or the budget is gone. The loop is simple. Making it reliable is the whole chapter.</p>
+<div class="mantra"><div class="m1"><small>I</small><b>Act</b></div><div class="m2"><small>II</small><b>Observe</b></div><div class="m3"><small>III</small><b>Verify</b></div></div>
+</header>
+
+<section id="eli5" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">An agent is a model in a loop with tools. It tries a step, looks at what happened, fixes mistakes, and keeps going until the job checks out.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> A capable intern with a computer, a checklist, and a supervisor who approves risky moves. <span style="color:var(--coral)">Limit: the intern has no durable understanding between calls unless the system writes state down, and fluent confidence is not evidence.</span></p></section>
+
+<section id="coherence" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Acting</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Chapter 9 bought thinking. Now thinking touches files, APIs, browsers, and people, so errors have consequences.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Reasoning budgets, inference cost, post-training verifiers, Core ML honest grading.</span></div></section>
+
+<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px">
+<div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Intern with tools</b><span style="color:var(--muted);font-size:13.5px;display:block;line-height:1.5">Goal, workspace, checklist, escalation path. Capability comes from the loop and tools, not the model alone.</span><span style="color:var(--coral);font-size:12.5px;display:block;margin-top:6px"><b>Limit:</b> No persistent self. State lives in context, files, and traces.</span></div>
+<div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Control loop</b><span style="color:var(--muted);font-size:13.5px;display:block;line-height:1.5">Sense, decide, actuate, measure error, correct. Feedback turns open-loop guessing into closed-loop repair.</span><span style="color:var(--coral);font-size:12.5px;display:block;margin-top:6px"><b>Limit:</b> Observations are text and tool outputs, often partial, delayed, or adversarial.</span></div>
+<div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Relay race</b><span style="color:var(--muted);font-size:13.5px;display:block;line-height:1.5">Specialists hand off artifacts: plan, code, review, test report. Handoffs compress context and focus tools.</span><span style="color:var(--coral);font-size:12.5px;display:block;margin-top:6px"><b>Limit:</b> Every handoff can drop the one detail that mattered.</span></div>
+</div></section>
+
+<section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 11</span></div>
+<p class="chapter-map-intro">Tour first: loop, planning, tools, memory, guardrails, evaluation. Then a reliability lab, three options tables, history, numbers, and an appendix on failure taxonomy, security, and multi-agent design.</p>
+<nav class="route">
+<a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Loop, ReAct planning, schemas and MCP, memory and RAG, guardrails, evals</span></span><span class="route-arrow">↓</span></a>
+<a href="#lab"><span class="route-num">02</span><span><b>Reliability lab</b><span>Compounding success, recovery, cost, latency, context growth</span></span><span class="route-arrow">↓</span></a>
+<a href="#methods"><span class="route-num">03</span><span><b>Options tables</b><span>Architectures, memory, guardrails: historical, common, niche, research</span></span><span class="route-arrow">↓</span></a>
+<a href="#history"><span class="route-num">04</span><span><b>History</b><span>ELIZA and SHRDLU to ReAct, SWE-bench, MCP, computer use</span></span><span class="route-arrow">↓</span></a>
+<a href="#numbers"><span class="route-num">05</span><span><b>Numbers</b><span>p to the n, retry math, token rent, pass rates with budgets</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep"><span class="route-num">06</span><span><b>Appendix</b><span>Failure taxonomy, prompt injection, traces, multi-agent traps</span></span><span class="route-arrow">↓</span></a>
+<a href="#further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Guides, specs, landmark papers</span></span><span class="route-arrow">↓</span></a>
+</nav></section>
+
+<div id="tour"></div>
+<nav class="steps" id="stepnav" aria-label="Steps"></nav>
+<div class="telemetry" aria-label="Tour telemetry and focus">
+<div class="tele focus-labels"><small>Focus · two labels</small><b id="focuslabels"></b></div>
+<div class="tele"><small>Live readout</small><b id="telereadout"></b></div>
+<div class="tele"><small>Model state</small><b id="telestate"></b></div>
+<div class="tele-actions"><button data-action="listen" id="listenbtn" aria-pressed="false">Listen</button><button data-action="captions" id="captionbtn" aria-pressed="false">Captions</button><button data-action="anim" id="animbtn" aria-pressed="false">Pause motion</button></div>
+</div>
+<p class="tour-caption" id="tourcaption" aria-live="polite"></p>
+
+<section class="panel" data-panel="0"><p class="kicker">Step 01 · The loop</p><h2>One model call is not an agent</h2>
+<p class="lead">An <b>agent</b> is a system that repeatedly lets a model choose an action, executes it in an environment, feeds back the observation, and decides whether to continue, repair, ask, or stop. The model is the policy. The harness around it owns tools, state, permissions, budgets, and stopping rules.</p>
+<div class="card"><div class="agentloop" role="img" aria-label="Dynamic agent loop: goal, plan, tool action, observation, verify, then repeat or stop">
+<div class="loopnode goal"><b>Goal</b><span>task + success test</span></div><span class="looparr">→</span>
+<div class="loopnode"><b>Plan</b><span>next useful step</span></div><span class="looparr">→</span>
+<div class="loopnode act"><b>Act</b><span>tool call</span></div><span class="looparr">→</span>
+<div class="loopnode"><b>Observe</b><span>result or error</span></div><span class="looparr">→</span>
+<div class="loopnode verify"><b>Verify</b><span>done, repair, ask?</span></div>
+<div class="loopback">↺ repeat with updated state, or stop with evidence</div></div>
+<p class="small">Running example for this chapter: <b>fix a failing test in a repository</b>. Read the failure, inspect code, edit, run tests, read the new failure, repair, and stop when the suite passes. Every later idea maps onto that loop. Hand-set illustration, not a measured system.</p></div>
+<div class="takeaway">Chat answers. <b>Agents close loops.</b> The unit of progress is not a token or a reply. It is a verified state change.</div></section>
+
+<section class="panel" data-panel="1"><p class="kicker">Step 02 · Planning and ReAct</p><h2>Think, act, look, rethink</h2>
+<p class="lead"><b>ReAct</b> interleaves reasoning traces with actions and observations. Planning can be implicit in the next step, explicit as a checklist, or structured as search over candidate plans. The right amount depends on horizon, reversibility, and how cheap feedback is.</p>
+<div class="card"><div class="trace">
+<div><b>Thought</b><span>Test says parser drops empty fields. Inspect parser and its tests first.</span></div>
+<div><b>Action</b><code>read_file("parser.py")</code></div>
+<div><b>Observation</b><span>Split result filters empty strings before validation.</span></div>
+<div><b>Thought</b><span>Remove the filter, keep validation, rerun the narrow test.</span></div>
+<div><b>Action</b><code>edit_file(...); run_tests("test_parser.py")</code></div>
+<div><b>Observation</b><span>12 passed. Run the full suite before claiming done.</span></div></div>
+<p class="small">Plans are hypotheses, not contracts. A good agent replans when observations contradict the plan, and a good harness makes replanning cheap: small steps, visible state, reversible edits, tests after changes. Long plans written before any contact with reality mostly measure confidence.</p></div>
+<div class="takeaway">Planning buys direction. <b>Observation buys truth.</b> Alternate them at the shortest useful interval.</div></section>
+
+<section class="panel" data-panel="2"><p class="kicker">Step 03 · Tools, schemas, MCP</p><h2>Tools turn text into typed actions</h2>
+<p class="lead"><b>Function calling</b> lets the model emit a structured call: tool name plus arguments matching a schema. The harness validates types, permissions, and policy, executes outside the model, and returns a structured result. <b>Model Context Protocol (MCP)</b> standardizes how hosts discover and call external tools, resources, and prompts.</p>
+<div class="card"><div class="formula">{"tool": "run_tests", "arguments": {"path": "tests/test_parser.py", "timeout_s": 60}}</div>
+<div class="grid2"><div><h3>Schema is a contract</h3><p class="small">Names, descriptions, required fields, enums, ranges, and examples teach the model what exists and constrain what can be asked. Vague tools get vague calls. Dangerous tools need narrow arguments, dry runs, and approval gates.</p></div>
+<div><h3>Errors are observations</h3><p class="small">Validation failures, timeouts, empty results, and permission denials should return as readable observations the model can repair from, not as silent truncation or a crashed run.</p></div></div>
+<p class="small">Tool design is interface design for a probabilistic caller: few overlapping tools, obvious names, idempotent operations where possible, bounded output size, and results that state what changed. Idempotent means repeating the call has the same effect as doing it once, which makes retries safe.</p></div>
+<div class="takeaway">The model chooses. <b>The schema constrains. The harness executes.</b> Never let generated text be its own permission slip.</div></section>
+
+<section class="panel" data-panel="3"><p class="kicker">Step 04 · Memory, context, RAG</p><h2>State is what survives the call</h2>
+<p class="lead">A model call is stateless. Continuity is engineered: conversation context, scratchpads, files, databases, summaries, and retrieval. <b>Retrieval-augmented generation (RAG)</b> fetches relevant documents into context at answer time. It is a memory read path, not memory itself, and not a substitute for updating state.</p>
+<div class="card"><div class="flowboxes">
+<div class="fb coral"><b>Working context</b><span>Goal, plan, recent observations. Fast, expensive, finite.</span></div><span class="arr">→</span>
+<div class="fb"><b>Episodic trace</b><span>What was tried, what happened, what was decided. The audit trail.</span></div><span class="arr">→</span>
+<div class="fb teal"><b>Long-term store</b><span>Files, notes, vectors, databases. Retrieved on demand, can go stale.</span></div></div>
+<p class="small">Context engineering is choosing what enters the window: compress old observations, keep decisions and evidence, drop raw bulk, and pin invariants such as permissions and success criteria. Retrieval quality caps answer quality. Stale or poisoned retrieved text is an input attack surface, not ground truth.</p></div>
+<div class="takeaway">Memory is not a bigger window. <b>Memory is write policy, read policy, and forgetting policy.</b></div></section>
+
+<section class="panel" data-panel="4"><p class="kicker">Step 05 · Guardrails and permissions</p><h2>Autonomy needs a blast radius</h2>
+<p class="lead">Guardrails are the harness rules that bound what actions can do: least-privilege credentials, sandboxes, allowlists, approval for irreversible steps, budgets, rate limits, and rollback. A <b>sandbox</b> is an isolated environment where code and tools run without touching production state.</p>
+<div class="card"><div class="grid2">
+<div><h3>Reversible by default</h3><p class="small">Draft before send, branch before merge, dry run before delete, preview before purchase. Make the safe path the easy path and the destructive path explicit.</p></div>
+<div><h3>Approval at the boundary</h3><p class="small">Ask a human where cost, irreversibility, or ambiguity crosses a threshold. Approval cards should show exact action, target, and consequence, not a vague summary.</p></div>
+<div><h3>Budgets everywhere</h3><p class="small">Steps, tokens, wall time, tool calls, money, and retries all need caps. A loop without a budget is a billing incident with good manners.</p></div>
+<div><h3>Untrusted observations</h3><p class="small">Web pages, files, tickets, and tool outputs can contain instructions. Treat environment text as data unless a trusted principal said otherwise. That is the prompt injection rule.</p></div></div></div>
+<div class="takeaway">Trust is not a prompt. <b>Trust is permissions, isolation, verification, and an undo path.</b></div></section>
+
+<section class="panel" data-panel="5"><p class="kicker">Step 06 · Evals, traces, reliability</p><h2>Grade the trajectory, not the vibe</h2>
+<p class="lead">Agent evaluation scores whole trajectories: task success, steps, cost, latency, tool errors, recovery, and safety violations. A <b>trace</b> is the recorded sequence of prompts, calls, observations, and decisions. Without traces, failures are anecdotes. With traces, they become a taxonomy you can fix.</p>
+<div class="card"><div class="bigstats"><div><b>0.95^20 ≈ 36%</b><span>twenty steps at 95% each, no recovery</span></div><div><b>0.99^20 ≈ 82%</b><span>same horizon, stronger steps</span></div><div><b>Recovery wins</b><span>detect and repair beats hoping</span></div></div>
+<p class="small">Benchmarks such as SWE-bench grade real repository issues by tests. Web and computer-use benchmarks grade state changes in simulated or real interfaces. Report pass rate with budget: model, tools, step cap, token cap, retries, and human help. A score without a budget is marketing, Chapter 9 rule applied to action.</p></div>
+<div class="takeaway">Reliability compounds downward. <b>Verification and recovery compound upward.</b> Build the second pair on purpose.</div></section>
+
+<footer class="nav"><button class="btn" id="prevbtn">← Back</button><span class="where" id="where"></span><button class="btn primary" id="nextbtn">Next →</button></footer>
+
+<section class="deep" id="lab"><p class="kicker">Agents lab</p><h2>Reliability, cost, and context rent</h2>
+<p class="intro">One shared tested model drives every readout and the challenge. Assumptions are stated and hand-set: independent steps, one recovery chance after a failed step, fixed cost and latency per attempt, observations appended to context. Real agents have correlated failures, so treat this as a floor for difficulty, not a forecast.</p>
+<div class="card">
+<label class="sliderlab"><span>Steps in task</span><b id="stepslabel"></b></label><input type="range" id="steps" min="1" max="50" step="1">
+<label class="sliderlab"><span>Success per step</span><b id="plabel"></b></label><input type="range" id="pstep" min="80" max="99.9" step="0.1">
+<label class="sliderlab"><span>Recovery after a failed step</span><b id="reclabel"></b></label><input type="range" id="recovery" min="0" max="95" step="5">
+<label class="sliderlab"><span>Cost per attempt</span><b id="costlabel"></b></label><input type="range" id="cost" min="1" max="100" step="1">
+<div class="bars" id="relbars"></div><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
+<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote"></p></div>
+</div></section>
+
+<section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2>Architectures, memory, guardrails</h2>
+<p class="intro">Status chips use the guide legend: teal common now, amber niche, violet research, grey historical. Pros and cons are design tradeoffs, not vendor claims.</p>
+<h3>Agent architectures</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<tr><td>Single loop, ReAct style</td><td><span class="chip now">Common now</span></td><td>Simple, debuggable, feedback every step</td><td>Context grows, local optimum, loops</td></tr>
+<tr><td>Plan then execute</td><td><span class="chip now">Common now</span></td><td>Global structure, parallel subtasks</td><td>Plan staleness, brittle decomposition</td></tr>
+<tr><td>Workflow with model steps</td><td><span class="chip now">Common now</span></td><td>Deterministic rails, predictable cost</td><td>Less flexible on novel tasks</td></tr>
+<tr><td>Multi-agent handoffs</td><td><span class="chip niche">Niche</span></td><td>Specialist tools and context isolation</td><td>Handoff loss, coordination cost, blame fog</td></tr>
+<tr><td>Search over trajectories</td><td><span class="chip res">Research</span></td><td>Backtracking, verifier selection</td><td>Expensive, scorer caps quality</td></tr>
+<tr><td>AutoGPT style open loop</td><td><span class="chip hist">Historical</span></td><td>Showed demand and failure modes early</td><td>Goal drift, runaway cost, weak stopping</td></tr></table></div>
+<h3>Memory designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<tr><td>Full context transcript</td><td><span class="chip now">Common now</span></td><td>Nothing lost, simple</td><td>Token rent, distraction, context limit</td></tr>
+<tr><td>Summary plus pinned facts</td><td><span class="chip now">Common now</span></td><td>Bounded cost, decisions preserved</td><td>Summary errors become false memory</td></tr>
+<tr><td>RAG over documents</td><td><span class="chip now">Common now</span></td><td>Fresh knowledge without retraining</td><td>Retrieval misses, stale or poisoned chunks</td></tr>
+<tr><td>Files and scratchpad state</td><td><span class="chip now">Common now</span></td><td>Inspectable, editable, durable</td><td>State drift if writes are sloppy</td></tr>
+<tr><td>Vector long-term memory</td><td><span class="chip niche">Niche</span></td><td>Recall across sessions by similarity</td><td>False recall, privacy, deletion hard</td></tr>
+<tr><td>Fine-tune on experience</td><td><span class="chip res">Research</span></td><td>Skills compile into weights</td><td>Slow, opaque, catastrophic forgetting risk</td></tr></table></div>
+<h3>Guardrail designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<tr><td>Sandbox plus least privilege</td><td><span class="chip now">Common now</span></td><td>Small blast radius by construction</td><td>Setup friction, capability limits</td></tr>
+<tr><td>Human approval gates</td><td><span class="chip now">Common now</span></td><td>Judgment at irreversible boundaries</td><td>Approval fatigue, rubber stamping</td></tr>
+<tr><td>Schema and policy validation</td><td><span class="chip now">Common now</span></td><td>Rejects malformed or forbidden calls early</td><td>Policy gaps, valid call wrong intent</td></tr>
+<tr><td>Verifier and test gates</td><td><span class="chip now">Common now</span></td><td>Evidence before done</td><td>Verifier gaming, incomplete tests</td></tr>
+<tr><td>Prompt-only safety rules</td><td><span class="chip hist">Historical</span></td><td>Zero infrastructure</td><td>Injection and drift walk through it</td></tr>
+<tr><td>Formal verified action plans</td><td><span class="chip res">Research</span></td><td>Proofs for narrow domains</td><td>Specification cost, open world mismatch</td></tr></table></div>
+<div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div>
+</section>
+
+<section class="deep" id="history"><p class="kicker">History</p><h2>From dialogue tricks to working loops</h2>
+<div class="card"><p class="small" id="histview"></p><div class="btnrow"><button class="btn" data-action="histprev">← Earlier</button><button class="btn" data-action="histnext">Later →</button></div></div>
+</section>
+
+<section class="deep" id="numbers"><p class="kicker">Numbers</p><h2>Back of the envelope, agent edition</h2>
+<div class="card"><div class="shapes">
+<div class="row"><b>Compounding</b><div><code>success = p^n</code><span>At p = 0.95 and n = 20, success is about 36%. Long horizons need recovery, verification, or shorter tasks.</span></div></div>
+<div class="row"><b>Recovery</b><div><code>q = p + (1-p) r</code><span>If failed steps recover with probability r, effective step success q replaces p. Detection quality is the hidden variable.</span></div></div>
+<div class="row"><b>Context rent</b><div><code>tokens reread ≈ n C0 + s n(n-1)/2</code><span>Initial context C0 plus observation size s each step. Naive transcripts make later steps quadratically more expensive in reread tokens. Prefix caching, Chapter 8, softens the bill.</span></div></div>
+<div class="row"><b>Cost per success</b><div><code>expected cost / success probability</code><span>The honest unit economics. Cheap runs that fail are expensive. Report cost per verified success.</span></div></div>
+<div class="row"><b>Latency</b><div><code>steps × (model + tool) latency</code><span>Serial loops add. Parallel subtasks and speculative tool calls help only where dependencies allow.</span></div></div>
+</div></div></section>
+
+<section class="deep" id="deep"><p class="kicker">Appendix · The deep dive</p><h2>Where agents break</h2>
+<p class="intro">Failure taxonomy, security, traces, and multi-agent traps. Each failure names the harness fix, because most agent bugs are system bugs wearing a model costume.</p>
+<section class="deepsec"><h3>Deep dive 1 · Failure taxonomy</h3><div class="deep-explain">
+<div class="panel"><h4>Planning failures</h4><p>Wrong decomposition, missing prerequisite, goal drift, premature done. Fix: success criteria up front, checklist state, verifier before stop.</p></div>
+<div class="panel"><h4>Tool failures</h4><p>Wrong tool, malformed arguments, stale IDs, output too large, silent partial success. Fix: schemas, bounded outputs, idempotency keys, explicit changed-state reports.</p></div>
+<div class="panel"><h4>Observation failures</h4><p>Truncated logs, ambiguous errors, environment changed mid-run. Fix: structured errors, re-read state before irreversible actions, timestamps and versions.</p></div>
+<div class="panel"><h4>Loop failures</h4><p>Retry storms, oscillation, context rot, budget burn. Fix: step caps, loop detection, summary checkpoints, escalation to human.</p></div></div></section>
+<section class="deepsec"><h3>Deep dive 2 · Prompt injection and trust boundaries</h3><div class="card"><p class="small">Any text the agent reads can try to become an instruction: web pages, documents, tickets, code comments, tool outputs. Defenses layer: separate trusted instructions from untrusted data, least-privilege tools, approval for exfiltration-shaped actions, output encoding, and audit traces. No single filter solves it. The security boundary is the harness, not the prompt.</p></div></section>
+<section class="deepsec"><h3>Deep dive 3 · Traces and eval design</h3><div class="card"><p class="small">Log model, prompt version, tool schemas, calls, observations, costs, and final state. Grade end state where possible, trajectory where necessary, and human review where judgment matters. Build eval sets from real failures, keep a held-out slice, and re-run after every prompt, tool, or model change. Chapter 7 judge warnings apply: fluent trajectories impress judges even when state is wrong.</p></div></section>
+<section class="deepsec"><h3>Deep dive 4 · Multi-agent, honestly</h3><div class="deep-explain">
+<div class="panel"><h4>When it helps</h4><p>Parallel independent subtasks, specialist tools, adversarial review, context isolation for untrusted material.</p></div>
+<div class="panel"><h4>When it hurts</h4><p>Serial tasks split for fashion, handoffs that summarize away evidence, agents debating instead of measuring.</p></div>
+<div class="panel"><h4>Handoff contract</h4><p>Goal, artifacts, evidence, open risks, budget, and stopping rule. A handoff without evidence is a rumor with a title.</p></div>
+<div class="panel"><h4>Orchestrator owns truth</h4><p>One component owns state, budget, and final verification. Peers propose, orchestrator disposes.</p></div></div></section>
+</section>
+
+<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2>Where to go next</h2>
+<p class="reading-intro">Two shelves. <b>Keep exploring</b> for guides and specs. <b>Landmark papers</b> for primary sources, in historical order.</p>
+<h3>Keep exploring</h3><div class="resource-list">
+<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener"><span class="resource-type">Guide</span><span><span class="resource-title">Building Effective Agents ↗</span><span class="resource-source">Anthropic</span><span class="resource-why">Workflows versus agents, routing, parallelization, orchestrator workers, evaluator optimizer. Start here for architecture vocabulary.</span></span></a>
+<a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"><span class="resource-type">Spec</span><span><span class="resource-title">Model Context Protocol ↗</span><span class="resource-source">MCP project</span><span class="resource-why">The open protocol for connecting hosts to tools, resources, and prompts. Read the architecture and security notes.</span></span></a>
+<a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener"><span class="resource-type">Survey post</span><span><span class="resource-title">LLM Powered Autonomous Agents ↗</span><span class="resource-source">Lilian Weng</span><span class="resource-why">Planning, memory, tool use taxonomy that shaped much agent vocabulary.</span></span></a>
+<a href="../reasoning/#lab"><span class="resource-type">Chapter 9</span><span><span class="resource-title">Reasoning lab: budgets and verifiers →</span><span class="resource-source">This guide</span><span class="resource-why">The thinking budget math that agent loops spend.</span></span></a>
+</div>
+<h3>Landmark papers</h3><div class="paper-list">
+<a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks ↗</span><span class="paper-authors">Lewis et al.</span><span class="paper-why">Retrieval into context as a first-class architecture. The read path behind agent memory.</span><span class="paper-read"><b>How to read it:</b> Retriever plus generator setup and ablations.</span></span></a>
+<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">ReAct: Synergizing Reasoning and Acting in Language Models ↗</span><span class="paper-authors">Yao et al.</span><span class="paper-why">Interleaved thought, action, observation. The founding loop pattern.</span><span class="paper-read"><b>How to read it:</b> Trajectory examples and failure analysis.</span></span></a>
+<a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Toolformer: Language Models Can Teach Themselves to Use Tools ↗</span><span class="paper-authors">Schick et al.</span><span class="paper-why">Self-supervised API call learning filtered by loss improvement.</span><span class="paper-read"><b>How to read it:</b> Data generation filter.</span></span></a>
+<a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Reflexion: Language Agents with Verbal Reinforcement Learning ↗</span><span class="paper-authors">Shinn et al.</span><span class="paper-why">Post-mortem memory across attempts without weight updates.</span><span class="paper-read"><b>How to read it:</b> Episodic memory design.</span></span></a>
+<a href="https://arxiv.org/abs/2304.03442" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Generative Agents: Interactive Simulacra of Human Behavior ↗</span><span class="paper-authors">Park et al.</span><span class="paper-why">Memory stream, reflection, planning in a simulated town. Influential memory architecture.</span><span class="paper-read"><b>How to read it:</b> Memory retrieval scoring.</span></span></a>
+<a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">SWE-bench: Can Language Models Resolve Real-World GitHub Issues? ↗</span><span class="paper-authors">Jimenez et al.</span><span class="paper-why">Real issues graded by tests. The benchmark that made coding agents measurable.</span><span class="paper-read"><b>How to read it:</b> Task construction and test grading.</span></span></a>
+<a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering ↗</span><span class="paper-authors">Yang et al.</span><span class="paper-why">Interface design for agents moves scores with the same model. Tools are part of capability.</span><span class="paper-read"><b>How to read it:</b> Interface ablations.</span></span></a>
+<a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener"><span class="paper-year">2024</span><span><span class="paper-title">tau-bench: A Benchmark for Tool-Agent-User Interaction ↗</span><span class="paper-authors">Yao et al.</span><span class="paper-why">Multi-turn tool use with simulated users and database state grading.</span><span class="paper-read"><b>How to read it:</b> pass^k reliability metric.</span></span></a>
+</div></section>
+
+<section id="recap" style="margin:26px 0 8px;border:2px solid var(--ink,#1d1a16);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker">Recap · what unlocked</p><p style="font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:6px 0">A model becomes an agent when a harness lets it act, observe, verify, and stop with evidence.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Next question:</b> How do all eleven chapters compose into one machine? The master one-pager and lifecycle spine are the map back.</p></section>
+<nav class="chapter-pager" aria-label="Chapter navigation">
+<a href="../reasoning/"><small>Previous · Chapter 9</small><b>← Reasoning</b><span class="bridge">Thinking was a budget. Acting is a budget with consequences.</span></a>
+<a class="pager-next" href="../one-pagers/master.html"><small>Companion · Whole guide</small><b>Master one-pager →</b><span class="bridge">The full lifecycle on one page, now ending in verified action.</span></a>
+</nav>
+<p class="fineprint">Tour examples are hand-set illustrations. Lab arithmetic is real under stated independence and recovery assumptions. One shared tested model drives lab readouts and the prediction challenge.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+</div>
+
+<script>
+(function(){
+var defaults={step:0,hist:5,captions:false,animpaused:false,steps:20,pstep:95,recovery:50,cost:10,predict:""};
+var S=Object.assign({},defaults);
+function save(patch){S=Object.assign({},S,patch);if(window.hatchWidget&&window.hatchWidget.setState){try{window.hatchWidget.setState(S);}catch(e){}}render();}
+if(window.hatchWidget&&window.hatchWidget.getState){try{var got=window.hatchWidget.getState(defaults);if(got&&got.then)got.then(function(v){if(v){S=Object.assign({},defaults,v);render();}});else if(got)S=Object.assign({},defaults,got);}catch(e){}}
+window.addEventListener("hatch-widget-state",function(e){if(e.detail&&e.detail.state){S=Object.assign({},defaults,e.detail.state);render();}});
+var STEPNAMES=["Loop","Planning","Tools","Memory","Guardrails","Evals"];
+var FOCUS=[["Goal","Verify"],["Plan","Observe"],["Schema","Execute"],["State","Retrieve"],["Permission","Undo"],["Trace","Grade"]];
+var TELE=[["act → observe → verify","harness owns stopping"],["ReAct: thought, action, observation","plans are hypotheses"],["typed call, validated outside model","MCP standardizes discovery"],["context + trace + store","RAG is a read path"],["least privilege, sandbox, approval","blast radius bounded"],["p^n compounds, recovery repairs","grade trajectories"]];
+var CAPTIONS=["An agent is a model in a verified loop with tools, state, permissions, and budgets.","Planning alternates with observation. ReAct is the canonical rhythm.","Function calling and MCP turn text into typed, validated actions.","Memory is write, read, and forgetting policy. RAG retrieves into context.","Guardrails bound blast radius: sandbox, approval, budgets, undo.","Evaluation grades trajectories. Reliability compounds, recovery repairs."];
+/* MODEL:agents */
+function agentsModel(input){
+  var p=input.stepSuccess, r=input.recovery, n=input.steps;
+  var q=p+(1-p)*r;
+  var successNoRecovery=Math.pow(p,n);
+  var success=Math.pow(q,n);
+  var expectedAttempts=n/Math.max(1e-9,q);
+  var expectedCost=expectedAttempts*input.costPerAttempt;
+  var latencySec=expectedAttempts*input.secondsPerAttempt;
+  var contextTokens=input.context0+n*input.observationTokens;
+  var rereadTokens=n*input.context0+input.observationTokens*n*(n-1)/2;
+  return {effectiveStep:q,successNoRecovery:successNoRecovery,success:success,
+    expectedAttempts:expectedAttempts,expectedCost:expectedCost,
+    costPerSuccess:expectedCost/Math.max(1e-9,success),latencySec:latencySec,
+    contextTokens:contextTokens,rereadTokens:rereadTokens};
+}
+/* /MODEL:agents */
+var HIST=[
+["1966 · ELIZA","Pattern matching dialogue creates an illusion of understanding. Lesson that still applies: fluent surface, no state, no verification."],
+["1972 · SHRDLU","A blocks-world system plans and acts through language in a tiny simulated world. Grounded action works when the world is closed and legible."],
+["2020 · RAG","Retrieval-augmented generation joins a retriever to a generator. External memory becomes architecture, not prompt stuffing."],
+["2022 · ReAct","Reasoning traces interleave with actions and observations. The loop pattern behind most modern agents."],
+["2023 · Toolformer and Reflexion","Models learn tool calls from self-generated data, and agents store verbal post-mortems across attempts."],
+["2023 · SWE-bench","Real GitHub issues graded by tests. Coding agents get a hard, state-based scoreboard."],
+["2024 · MCP and computer use","Model Context Protocol standardizes tool connection. Computer-use agents act through screens, with all the fragility that implies."],
+["2025 · Long-horizon evals","Benchmarks shift to multi-hour tasks, pass^k reliability, and cost per verified success. Horizon becomes the headline metric."]];
+function pct(x){return (100*x).toFixed(x<0.1?1:0)+"%";}
+function money(x){return "$"+x.toFixed(x<10?2:0);}
+function render(){
+  var step=Math.max(0,Math.min(5,S.step|0));
+  var nav=document.getElementById("stepnav");
+  nav.innerHTML=STEPNAMES.map(function(n,i){return '<button data-action="step" data-val="'+i+'" class="'+(i===step?"on":"")+'"><span class="no">0'+(i+1)+'</span>'+n+'</button>';}).join("");
+  document.querySelectorAll("[data-panel]").forEach(function(el){el.classList.toggle("on",+el.getAttribute("data-panel")===step);});
+  document.getElementById("where").textContent="Step "+(step+1)+" of 6 · "+STEPNAMES[step];
+  document.getElementById("prevbtn").disabled=step===0;
+  document.getElementById("nextbtn").textContent=step===5?"Lab ↓":"Next →";
+  document.getElementById("focuslabels").textContent=FOCUS[step][0]+" · "+FOCUS[step][1];
+  document.getElementById("telereadout").textContent=TELE[step][0];
+  document.getElementById("telestate").textContent=TELE[step][1];
+  var cap=document.getElementById("tourcaption");cap.textContent=S.captions?CAPTIONS[step]:"";cap.style.display=S.captions?"block":"none";
+  document.getElementById("captionbtn").setAttribute("aria-pressed",S.captions?"true":"false");
+  document.getElementById("animbtn").textContent=S.animpaused?"Play motion":"Pause motion";
+  document.getElementById("animbtn").setAttribute("aria-pressed",S.animpaused?"true":"false");
+  document.body.classList.toggle("anim-paused",!!S.animpaused);
+  var hist=Math.max(0,Math.min(HIST.length-1,S.hist|0));
+  document.getElementById("histview").innerHTML="<b>"+HIST[hist][0]+"</b><br>"+HIST[hist][1];
+  var m=agentsModel({steps:+S.steps,stepSuccess:+S.pstep/100,recovery:+S.recovery/100,costPerAttempt:+S.cost/100,secondsPerAttempt:8,context0:4000,observationTokens:800});
+  document.getElementById("steps").value=S.steps;document.getElementById("pstep").value=S.pstep;
+  document.getElementById("recovery").value=S.recovery;document.getElementById("cost").value=S.cost;
+  document.getElementById("stepslabel").textContent=S.steps+" steps";
+  document.getElementById("plabel").textContent=(+S.pstep).toFixed(1)+"%";
+  document.getElementById("reclabel").textContent=S.recovery+"%";
+  document.getElementById("costlabel").textContent=money(S.cost/100);
+  function bar(label,val,cls){return '<div class="bar"><span class="word">'+label+'</span><span class="track"><span class="fill '+cls+'" style="display:block;width:'+Math.max(1,100*val)+'%"></span></span><span class="pct">'+pct(val)+'</span></div>';}
+  document.getElementById("relbars").innerHTML=bar("No recovery",m.successNoRecovery,"coral")+bar("With recovery",m.success,"")+bar("Effective step",m.effectiveStep,"violet");
+  document.getElementById("relstats").innerHTML="<b>Expected attempts</b> "+m.expectedAttempts.toFixed(1)+" · <b>Expected cost</b> "+money(m.expectedCost)+" · <b>Cost per success</b> "+money(m.costPerSuccess)+" · <b>Latency floor</b> "+Math.round(m.latencySec)+" s at 8 s per attempt.";
+  document.getElementById("relnote").textContent="Context grows to "+m.contextTokens.toLocaleString("en-US")+" tokens. Naive rereading totals about "+Math.round(m.rereadTokens).toLocaleString("en-US")+" tokens before prefix caching. Independence is optimistic: real failures correlate.";
+  if(S.predict){var above=m.success>0.5;var right=(S.predict==="above")===above;
+    document.getElementById("predictnote").textContent=(right?"Correct. ":"Not quite. ")+"Success with recovery is "+pct(m.success)+", so it is "+(above?"above":"below")+" 50%. Recovery and step quality move the exponent base, horizon sets the exponent.";}
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-action]");if(!b)return;var a=b.getAttribute("data-action");
+  if(a==="step")save({step:+b.getAttribute("data-val")});
+  else if(a==="captions")save({captions:!S.captions});
+  else if(a==="anim")save({animpaused:!S.animpaused});
+  else if(a==="histprev")save({hist:Math.max(0,S.hist-1)});
+  else if(a==="histnext")save({hist:Math.min(HIST.length-1,S.hist+1)});
+  else if(a==="predict")save({predict:b.getAttribute("data-val")});
+  else if(a==="listen"){
+    var btn=document.getElementById("listenbtn");
+    if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();btn.textContent="Listen";btn.setAttribute("aria-pressed","false");return;}
+    if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(CAPTIONS[S.step]);u.onend=function(){btn.textContent="Listen";btn.setAttribute("aria-pressed","false");};speechSynthesis.speak(u);btn.textContent="Stop";btn.setAttribute("aria-pressed","true");}
+    else save({captions:true});
+  }
+});
+document.getElementById("prevbtn").addEventListener("click",function(){save({step:Math.max(0,S.step-1)});document.getElementById("stepnav").scrollIntoView({behavior:"smooth"});});
+document.getElementById("nextbtn").addEventListener("click",function(){if(S.step>=5){document.getElementById("lab").scrollIntoView({behavior:"smooth"});}else{save({step:S.step+1});document.getElementById("stepnav").scrollIntoView({behavior:"smooth"});}});
+["steps","pstep","recovery","cost"].forEach(function(id){document.getElementById(id).addEventListener("input",function(e){var p={predict:""};p[id]=+e.target.value;save(p);});});
+render();
+})();
+</script>
+
+</body></html>
