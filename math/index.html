@@ -171,6 +171,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   .site-nav .nav-num{font-size:9px;margin-right:2px}
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.formula-card{background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--teal);border-radius:20px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.formula-card:nth-child(3n+2){border-top-color:var(--violet)}
+.formula-card:nth-child(3n){border-top-color:var(--coral)}
+.formula-card h3{margin:0 0 4px;font-family:Georgia,serif;font-size:20px}
+.formula-card p{margin:8px 0;color:var(--muted);line-height:1.55}
+.formula-pill{display:block;font-family:ui-monospace,Menlo,monospace;background:var(--surface-muted);border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin:10px 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+.formula-card .symbols{font-size:13.5px}
+.formula-card .example{background:#fdf3e3;border-left:4px solid var(--amber,#b45309);border-radius:10px;padding:9px 11px;color:var(--text);font-size:14px}
+@media(max-width:720px){.formula-grid{grid-template-columns:minmax(0,1fr)}.formula-card{padding:16px}.formula-pill{font-size:13px}}
 </style>
 </head>
 <body>
@@ -204,14 +215,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <section class="chapter-map" aria-label="Chapter map">
 <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 0 · Start anywhere</span></div>
-<p class="chapter-map-intro">Read it first for the full toolkit, or dip in when a later chapter says softmax, perplexity or KL and you want the ground under the word. Tour first, then a hands-on lab, history, numbers, and an appendix catalogue.</p>
+<p class="chapter-map-intro">Read it first for the full toolkit, or dip in when a later chapter says softmax, perplexity or KL and you want the ground under the word. Tour first, then a formula field guide, a hands-on lab, history, numbers, and an appendix catalogue.</p>
 <nav class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Distributions, conditioning, log prob, softmax, surprise, geometry</span></span><span class="route-arrow">↓</span></a>
-<a href="#lab"><span class="route-num">02</span><span><b>Math lab</b><span>Distribution explorer, sampling histograms, entropy and KL, eval noise</span></span><span class="route-arrow">↓</span></a>
-<a href="#history"><span class="route-num">03</span><span><b>History</b><span>Bayes to Shannon to reparameterization</span></span><span class="route-arrow">↓</span></a>
-<a href="#numbers"><span class="route-num">04</span><span><b>Numbers</b><span>Loss, perplexity, bits and standard errors to carry</span></span><span class="route-arrow">↓</span></a>
-<a href="#deep"><span class="route-num">05</span><span><b>Appendix</b><span>Distribution catalogue, sampling methods, information, calculus, estimation</span></span><span class="route-arrow">↓</span></a>
-<a href="#further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Interactive books, docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
+<a href="#formulas"><span class="route-num">02</span><span><b>Formula field guide</b><span>Softmax, log prob, Bayes, loss, entropy, KL and gradients with tiny examples</span></span><span class="route-arrow">↓</span></a>
+<a href="#lab"><span class="route-num">03</span><span><b>Math lab</b><span>Distribution explorer, sampling histograms, entropy and KL, eval noise</span></span><span class="route-arrow">↓</span></a>
+<a href="#history"><span class="route-num">04</span><span><b>History</b><span>Bayes to Shannon to reparameterization</span></span><span class="route-arrow">↓</span></a>
+<a href="#numbers"><span class="route-num">05</span><span><b>Numbers</b><span>Loss, perplexity, bits and standard errors to carry</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep"><span class="route-num">06</span><span><b>Appendix</b><span>Distribution catalogue, sampling methods, information, calculus, estimation</span></span><span class="route-arrow">↓</span></a>
+<a href="#further-reading"><span class="route-num">07</span><span><b>Further reading</b><span>Interactive books, docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
 </nav>
 </section>
 
@@ -316,6 +328,77 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <span class="where" id="where"></span>
 <button class="btn primary" id="nextbtn">Next →</button>
 </footer>
+
+
+<section class="deep" id="formulas">
+<p class="kicker">Formula field guide</p>
+<h2 class="sec">Every core formula, in plain words</h2>
+<p class="lead">Same pattern each time: what it computes, the formula, every symbol, then tiny numbers you can check by hand. Unless stated otherwise, log means natural log, ln, so surprise and loss are in nats.</p>
+<div class="formula-grid">
+
+<article class="formula-card"><h3>Softmax</h3><p>Turns raw scores into probabilities that sum to 1. Bigger score, bigger share, never negative.</p>
+<span class="formula-pill">p<sub>i</sub> = exp(z<sub>i</sub>) / Σ<sub>j</sub> exp(z<sub>j</sub>)</span>
+<p class="symbols"><b>Symbols:</b> z<sub>i</sub> is the logit, raw score, for choice i. exp is e raised to that score. Σ<sub>j</sub> means add over every choice j. p<sub>i</sub> is the resulting probability.</p>
+<p class="example"><b>Tiny example:</b> logits [2, 1, 0] become probabilities about [0.665, 0.245, 0.090]. They sum to 1.</p></article>
+
+<article class="formula-card"><h3>Log-softmax</h3><p>Computes log probabilities directly. Training uses this because tiny probabilities underflow, while their logs stay ordinary negative numbers.</p>
+<span class="formula-pill">log p<sub>i</sub> = z<sub>i</sub> − log Σ<sub>j</sub> exp(z<sub>j</sub>)</span>
+<p class="symbols"><b>Symbols:</b> z<sub>i</sub> is one logit. The subtracted term, log-sum-exp, is the same for every choice. In code, subtract the largest logit first for numerical safety; the result is unchanged.</p>
+<p class="example"><b>Tiny example:</b> logits [2, 1, 0] give log probs about [−0.408, −1.408, −2.408]. Exponentiate one and you recover softmax: exp(−0.408) ≈ 0.665.</p></article>
+
+<article class="formula-card"><h3>Temperature</h3><p>Reshapes softmax before sampling. It changes confidence, not knowledge.</p>
+<span class="formula-pill">p<sub>i</sub>(T) = exp(z<sub>i</sub> / T) / Σ<sub>j</sub> exp(z<sub>j</sub> / T)</span>
+<p class="symbols"><b>Symbols:</b> T is temperature, a positive number. T = 1 is ordinary softmax. T below 1 sharpens toward the top choice. T above 1 flattens toward uniform.</p>
+<p class="example"><b>Tiny example:</b> logits [2, 1, 0]: T = 0.5 gives about [0.867, 0.117, 0.016]; T = 2 gives about [0.506, 0.307, 0.186].</p></article>
+
+<article class="formula-card"><h3>Sequence log probability</h3><p>Scores a whole sequence by adding each token log probability. Addition replaces multiplying many small probabilities.</p>
+<span class="formula-pill">log P(w<sub>1</sub>…w<sub>T</sub>) = Σ<sub>t=1</sub><sup>T</sup> log P(w<sub>t</sub> | w<sub>&lt;t</sub>)</span>
+<p class="symbols"><b>Symbols:</b> w<sub>t</sub> is token t. T is sequence length. w<sub>&lt;t</sub> means all tokens before t, the context. Each term is at most 0, so longer sequences usually score lower; divide by T for per-token average.</p>
+<p class="example"><b>Tiny example:</b> token probs [0.5, 0.4, 0.8] multiply to 0.16. Logs add: −0.693 − 0.916 − 0.223 = −1.833, and exp(−1.833) = 0.16.</p></article>
+
+<article class="formula-card"><h3>Chain rule</h3><p>Any sequence probability factors into one conditional per token. This is why autoregressive generation and training match.</p>
+<span class="formula-pill">P(w<sub>1</sub>…w<sub>T</sub>) = P(w<sub>1</sub>) · P(w<sub>2</sub>|w<sub>1</sub>) · … · P(w<sub>T</sub>|w<sub>&lt;T</sub>)</span>
+<p class="symbols"><b>Symbols:</b> P(A|B) reads probability of A given B. Each factor predicts the next token from all previous tokens. No independence assumption is made.</p>
+<p class="example"><b>Tiny example:</b> P(cat)=0.5, P(sat|cat)=0.4, P(down|cat sat)=0.8. Whole phrase probability is 0.5 × 0.4 × 0.8 = 0.16.</p></article>
+
+<article class="formula-card"><h3>Bayes rule</h3><p>Flips a conditional when you know the reverse conditional and base rates. Evidence updates belief; it does not erase how rare the claim was.</p>
+<span class="formula-pill">P(A|B) = P(B|A) · P(A) / P(B)</span>
+<p class="symbols"><b>Symbols:</b> A is the claim, B is evidence. P(A) is prior, belief before evidence. P(B|A) is likelihood, how expected evidence is if A is true. P(B) is total evidence probability. P(A|B) is posterior, belief after evidence.</p>
+<p class="example"><b>Tiny example:</b> disease prior 1%, test sensitivity 99%, false positive rate 5%. After a positive test, posterior is 0.99×0.01 / (0.99×0.01 + 0.05×0.99) ≈ 16.7%, not 99%.</p></article>
+
+<article class="formula-card"><h3>Cross-entropy loss</h3><p>Average surprise of the true token under the model. Lower is better; 0 is perfect certainty on every true token.</p>
+<span class="formula-pill">L = −(1/N) Σ<sub>n=1</sub><sup>N</sup> log q<sub>n</sub>(true token)</span>
+<p class="symbols"><b>Symbols:</b> N is number of scored tokens. q<sub>n</sub>(true token) is probability the model assigned to the correct token at position n. The minus sign turns log probability into positive surprise.</p>
+<p class="example"><b>Tiny example:</b> true-token probs [0.8, 0.5] give loss −(log 0.8 + log 0.5)/2 ≈ 0.458 nats per token.</p></article>
+
+<article class="formula-card"><h3>Perplexity</h3><p>Turns loss back into an effective number of equally likely choices. It is a translation of loss, not a separate score.</p>
+<span class="formula-pill">perplexity = exp(L) &nbsp;when L is in nats</span>
+<p class="symbols"><b>Symbols:</b> L is cross-entropy loss per token. exp is e raised to L. If loss is in bits instead, perplexity is 2 raised to that bit loss. Compare only with the same tokenizer.</p>
+<p class="example"><b>Tiny example:</b> loss 0.458 nats gives perplexity exp(0.458) ≈ 1.58, like being torn between about 1.6 equal choices.</p></article>
+
+<article class="formula-card"><h3>Entropy</h3><p>Average surprise of a distribution itself. It is the floor cross-entropy cannot go below when P is the true distribution.</p>
+<span class="formula-pill">H(P) = −Σ<sub>i</sub> p<sub>i</sub> log p<sub>i</sub></span>
+<p class="symbols"><b>Symbols:</b> P is a distribution, p<sub>i</sub> is probability of outcome i, and the sum runs over all outcomes. H is entropy in nats with natural log.</p>
+<p class="example"><b>Tiny example:</b> coin P = [0.7, 0.3] has entropy about 0.611 nats. A fair coin is higher, 0.693 nats, because it is less predictable.</p></article>
+
+<article class="formula-card"><h3>KL divergence</h3><p>Extra surprise paid for believing Q when reality is P. It is the gap between cross-entropy and entropy.</p>
+<span class="formula-pill">KL(P‖Q) = Σ<sub>i</sub> p<sub>i</sub> log(p<sub>i</sub> / q<sub>i</sub>) = H(P,Q) − H(P)</span>
+<p class="symbols"><b>Symbols:</b> P is reality or target, Q is model belief, p<sub>i</sub> and q<sub>i</sub> are their probabilities for outcome i. KL is at least 0 and is not symmetric: KL(P‖Q) need not equal KL(Q‖P).</p>
+<p class="example"><b>Tiny example:</b> P = [0.7, 0.3], Q = [0.5, 0.5]. Cross-entropy is 0.693, entropy is 0.611, so KL is about 0.082 nats.</p></article>
+
+<article class="formula-card"><h3>Softmax Jacobian</h3><p>How each probability moves when each logit moves. Raising one logit raises its own probability and lowers the others, because shares must sum to 1.</p>
+<span class="formula-pill">∂p<sub>i</sub>/∂z<sub>j</sub> = p<sub>i</sub>(δ<sub>ij</sub> − p<sub>j</sub>)</span>
+<p class="symbols"><b>Symbols:</b> ∂p<sub>i</sub>/∂z<sub>j</sub> is the rate of change of probability i when logit j increases. δ<sub>ij</sub> is 1 when i = j and 0 otherwise. So diagonal entries are p<sub>i</sub>(1−p<sub>i</sub>), off-diagonal entries are −p<sub>i</sub>p<sub>j</sub>.</p>
+<p class="example"><b>Tiny example:</b> p ≈ [0.665, 0.245, 0.090]. Raising logit 1 has ∂p<sub>1</sub>/∂z<sub>1</sub> ≈ 0.223, while ∂p<sub>2</sub>/∂z<sub>1</sub> ≈ −0.163.</p></article>
+
+<article class="formula-card"><h3>Gradient through softmax + cross-entropy</h3><p>The Jacobian simplifies beautifully in training: gradient on logits is predicted probability minus one-hot truth. Push true logit up, push others down in proportion to their probability.</p>
+<span class="formula-pill">∂L/∂z<sub>i</sub> = p<sub>i</sub> − y<sub>i</sub></span>
+<p class="symbols"><b>Symbols:</b> L is cross-entropy for one token, z<sub>i</sub> is logit i, p<sub>i</sub> is softmax probability, and y<sub>i</sub> is 1 for the true token and 0 for every other token.</p>
+<p class="example"><b>Tiny example:</b> p ≈ [0.665, 0.245, 0.090], true choice is first, so y = [1, 0, 0] and gradient is about [−0.335, 0.245, 0.090]. Gradient descent subtracts it, raising logit 1.</p></article>
+
+</div>
+<div class="takeaway">One thread through all twelve: <b>scores become probabilities, probabilities become surprise, surprise averaged is loss, and its gradient is prediction minus truth.</b></div>
+</section>
 
 <section class="deep" id="lab">
 <p class="kicker">Hands on</p>
