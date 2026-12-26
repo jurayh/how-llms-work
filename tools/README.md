@@ -41,3 +41,10 @@ Inspired by the Visualize skill patterns (single tested model, telemetry,
 step rail, variant plus challenge, dual review), implemented originally
 for this guide. Visualize itself is desktop-first; this guide stays
 phone-first and light.
+
+## Quiz bank validation
+
+`node tools/test-quiz.mjs` extracts the question bank between the QUIZ-BANK
+markers in `quiz/index.html` and checks structure, per-chapter coverage,
+answer-position balance, difficulty mix, no em dashes, and that every
+explanation pointer anchor exists in the target chapter HTML.

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz · How LLMs Work</title>
+<meta name="description" content="How LLMs Work quiz: concept questions with hints, explanations and pointers back to the exact guide section. Choose all chapters, the first chapters, a range, or your weak spots.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #6b727b);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --coral: #c94f2e; --amber: #b97d10; --teal: #14665c; --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.12));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:820px; margin:0 auto; padding:28px 20px 56px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:28px; }
+  .folio b { color:var(--coral); }
+  .folio nav { display:flex; gap:14px; flex-wrap:wrap; }
+  .folio a { color:var(--muted); text-decoration:none; }
+  .folio a:hover { color:var(--coral); }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.65; max-width:640px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:28px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(24px,4.5vw,32px); margin:0 0 8px; line-height:1.15; }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; box-shadow:0 2px 14px var(--shadow); margin-top:18px; }
+  .group-label { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:22px 0 10px; }
+  .group-label:first-child { margin-top:0; }
+  .choices { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { font:inherit; font-size:14.5px; font-weight:600; padding:10px 15px; min-height:44px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chip small { display:block; font-weight:400; font-size:12px; color:var(--muted); margin-top:1px; }
+  .chip[aria-pressed="true"] { border-color:var(--teal); background:var(--surface-muted); box-shadow:inset 0 0 0 1px var(--teal); }
+  .chip:disabled { opacity:.45; cursor:not-allowed; }
+  .chip:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
+  .stepper { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px; }
+  .stepper input[type="range"] { flex:1 1 200px; accent-color:var(--coral); min-height:44px; }
+  .stepper output { font-family:ui-monospace,Menlo,monospace; font-size:14px; font-weight:700; min-width:150px; }
+  .custom-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:12px; }
+  .custom-grid label { display:flex; gap:9px; align-items:center; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px; font-weight:600; cursor:pointer; min-height:44px; background:var(--surface); }
+  .custom-grid input { width:18px; height:18px; accent-color:var(--teal); flex:none; }
+  .custom-grid label:has(input:checked) { border-color:var(--teal); background:var(--surface-muted); }
+  .pool-note { color:var(--muted); font-size:14px; line-height:1.6; margin:16px 0 0; }
+  .pool-note b { color:var(--text); }
+  .primary { font:inherit; font-size:16px; font-weight:700; padding:14px 26px; min-height:52px; border-radius:999px; border:none; background:var(--coral); color:#fff; cursor:pointer; margin-top:22px; }
+  html[data-theme="dark"] .primary { color:#241109; }
+  @media (prefers-color-scheme: dark) { .primary { color:#241109; } }
+  .primary:disabled { opacity:.45; cursor:not-allowed; }
+  .ghost { font:inherit; font-size:15px; font-weight:650; padding:12px 20px; min-height:48px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .ghost:disabled { opacity:.45; cursor:not-allowed; }
+  .saved-note { color:var(--muted); font-size:13.5px; margin-top:14px; line-height:1.6; }
+  [hidden] { display:none !important; }
+  .progress { height:6px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:14px 0 6px; }
+  .progress div { height:100%; background:var(--teal); border-radius:99px; transition:width .3s ease; }
+  .q-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .tag { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; padding:5px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted); }
+  .tag.chapter { color:var(--teal); border-color:var(--teal); }
+  .tag.deep { color:var(--violet); border-color:var(--violet); }
+  .q-count { margin-left:auto; font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); }
+  .question { font-family:Georgia,serif; font-size:clamp(20px,4.2vw,26px); font-weight:500; line-height:1.45; margin:0 0 20px; }
+  .options { display:grid; gap:10px; }
+  .option { display:flex; gap:12px; align-items:flex-start; text-align:left; font:inherit; font-size:16px; line-height:1.5; padding:15px 16px; min-height:52px; border-radius:14px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; width:100%; }
+  .option .key { flex:none; width:26px; height:26px; border-radius:50%; border:1px solid var(--border); display:grid; place-items:center; font-family:ui-monospace,Menlo,monospace; font-size:12px; font-weight:700; color:var(--muted); margin-top:1px; }
+  .option[aria-pressed="true"] { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface-muted); }
+  .option.correct { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); }
+  .option.correct .key { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .option.wrong { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); }
+  .option.wrong .key { background:var(--coral); color:#fff; border-color:var(--coral); }
+  .option:disabled { cursor:default; opacity:.92; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; align-items:center; }
+  .q-actions .primary { margin-top:0; }
+  .hint-box { margin-top:16px; border-left:4px solid var(--amber); background:var(--surface-muted); border-radius:0 12px 12px 0; padding:14px 16px; font-size:15px; line-height:1.65; }
+  .hint-box b { color:var(--amber); }
+  .explain { margin-top:20px; border-top:2px solid var(--border); padding-top:18px; }
+  .verdict { font-family:Georgia,serif; font-size:21px; font-weight:600; margin:0 0 10px; }
+  .verdict.good { color:var(--teal); } .verdict.bad { color:var(--coral); }
+  .explain p { font-size:15.5px; line-height:1.7; margin:0 0 12px; }
+  .why-wrong { margin:0 0 14px; padding:0; list-style:none; display:grid; gap:8px; }
+  .why-wrong li { font-size:14.5px; line-height:1.6; color:var(--muted); border-left:3px solid var(--border); padding-left:12px; }
+  .why-wrong li b { color:var(--text); }
+  .pointer { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+  .pointer a { display:inline-flex; align-items:center; min-height:44px; padding:9px 16px; border-radius:999px; font-size:14px; font-weight:700; text-decoration:none; border:1px solid var(--teal); color:var(--teal); }
+  .pointer a.sheet { border-color:var(--border); color:var(--muted); font-weight:600; }
+  .score-big { font-family:Georgia,serif; font-size:clamp(44px,9vw,64px); font-weight:500; line-height:1; margin:6px 0; }
+  .score-big em { color:var(--teal); font-style:normal; }
+  .bars { display:grid; gap:10px; margin-top:16px; }
+  .bar-row { display:grid; grid-template-columns:minmax(110px,170px) 1fr 52px; gap:12px; align-items:center; font-size:14px; }
+  .bar-track { height:12px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .bar-fill { height:100%; background:var(--teal); border-radius:99px; }
+  .bar-fill.low { background:var(--coral); } .bar-fill.mid { background:var(--amber); }
+  .bar-row output { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; color:var(--muted); text-align:right; }
+  .missed-list { display:grid; gap:12px; margin-top:14px; }
+  .missed-item { border:1px solid var(--border); border-radius:14px; padding:16px; background:var(--surface); }
+  .missed-item h3 { margin:0 0 6px; font-size:15.5px; line-height:1.45; }
+  .missed-item p { margin:0 0 10px; font-size:14.5px; line-height:1.65; color:var(--muted); }
+  .result-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .result-actions .primary { margin-top:0; }
+  footer { margin-top:36px; border-top:1px solid var(--border); padding-top:16px; color:var(--muted); font-size:13.5px; line-height:1.7; }
+  footer a { color:var(--coral); font-weight:650; }
+  @media (max-width:560px) {
+    .wrap { padding:22px 16px 44px; }
+    .card { padding:18px 16px; }
+    .mantra b { font-size:15px; }
+    .bar-row { grid-template-columns:minmax(84px,120px) 1fr 46px; gap:9px; font-size:13px; }
+    .q-count { margin-left:0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress div { transition:none; }
+  }
+</style></head>
+<body><div class="wrap">
+  <div class="folio"><span><b>How LLMs Work</b> · Quiz</span><nav aria-label="Companion"><a href="../">Guide home</a><a href="../one-pagers/">One-pagers</a><a href="../glossary/">Glossary</a><a href="../notebooks/">Notebook</a></nav></div>
+  <header>
+    <h1>Check what <em>stuck.</em></h1>
+    <p class="sub">Concept questions, not trivia. Each one tests a mechanism, a tradeoff or a calculation, comes with a hint that narrows the reasoning, and explains the answer with a pointer to the exact section of the guide.</p>
+    <div class="mantra"><div class="m1"><small>01</small><b>Predict</b></div><div class="m2"><small>02</small><b>Check</b></div><div class="m3"><small>03</small><b>Repair</b></div></div>
+  </header>
+
+  <section id="setup" aria-label="Quiz setup">
+    <div class="card">
+      <p class="kicker">Set up</p>
+      <h2>What should this quiz cover?</h2>
+      <p class="group-label" id="scope-label">Scope</p>
+      <div class="choices" role="group" aria-labelledby="scope-label" id="scope-choices">
+        <button class="chip" data-scope="all" aria-pressed="true">All chapters<small>0 to 16, plus interludes</small></button>
+        <button class="chip" data-scope="first" aria-pressed="false">First chapters<small>From Chapter 0 up to a point</small></button>
+        <button class="chip" data-scope="foundations" aria-pressed="false">Foundations<small>Chapters 0 to 5</small></button>
+        <button class="chip" data-scope="build" aria-pressed="false">Build and serve<small>Chapters 6 to 10</small></button>
+        <button class="chip" data-scope="operate" aria-pressed="false">Measure and operate<small>Chapters 11 to 16</small></button>
+        <button class="chip" data-scope="custom" aria-pressed="false">Custom<small>Pick chapters yourself</small></button>
+        <button class="chip" data-scope="weak" aria-pressed="false" id="weak-chip">Weak spots<small id="weak-note">Questions you missed before</small></button>
+      </div>
+      <div class="stepper" id="first-stepper" hidden>
+        <label for="first-range" style="font-weight:650;font-size:14.5px">Up to chapter</label>
+        <input type="range" id="first-range" min="0" max="16" step="1" value="5">
+        <output id="first-out" for="first-range">Chapters 0 to 5</output>
+      </div>
+      <div class="custom-grid" id="custom-grid" hidden></div>
+
+      <p class="group-label" id="count-label">Questions</p>
+      <div class="choices" role="group" aria-labelledby="count-label" id="count-choices">
+        <button class="chip" data-count="10" aria-pressed="true">10</button>
+        <button class="chip" data-count="20" aria-pressed="false">20</button>
+        <button class="chip" data-count="30" aria-pressed="false">30</button>
+        <button class="chip" data-count="all" aria-pressed="false">All selected</button>
+      </div>
+
+      <p class="group-label" id="diff-label">Difficulty</p>
+      <div class="choices" role="group" aria-labelledby="diff-label" id="diff-choices">
+        <button class="chip" data-diff="mixed" aria-pressed="true">Mixed<small>Core and deep together</small></button>
+        <button class="chip" data-diff="core" aria-pressed="false">Core<small>The load-bearing ideas</small></button>
+        <button class="chip" data-diff="deep" aria-pressed="false">Deep<small>Calculations and tradeoffs</small></button>
+      </div>
+
+      <p class="group-label" id="mode-label">Mode</p>
+      <div class="choices" role="group" aria-labelledby="mode-label" id="mode-choices">
+        <button class="chip" data-mode="learn" aria-pressed="true">Learn<small>Hint any time, explanation right away</small></button>
+        <button class="chip" data-mode="test" aria-pressed="false">Test<small>No hints, score and review at the end</small></button>
+      </div>
+
+      <p class="pool-note" id="pool-note" aria-live="polite"></p>
+      <button class="primary" id="start-btn">Start quiz</button>
+      <p class="saved-note" id="saved-note"></p>
+    </div>
+  </section>
+
+  <section id="quiz" aria-label="Quiz question" hidden>
+    <div class="card">
+      <div class="q-meta" id="q-meta"></div>
+      <div class="progress" aria-hidden="true"><div id="q-progress" style="width:0%"></div></div>
+      <p class="question" id="q-text"></p>
+      <div class="options" id="q-options" role="group" aria-label="Answer choices"></div>
+      <div class="hint-box" id="q-hint" hidden></div>
+      <div class="explain" id="q-explain" hidden></div>
+      <div class="q-actions">
+        <button class="ghost" id="hint-btn">Show hint</button>
+        <button class="primary" id="check-btn" disabled>Check answer</button>
+        <button class="primary" id="next-btn" hidden>Next question</button>
+        <button class="ghost" id="quit-btn">End quiz</button>
+      </div>
+      <p class="saved-note">Keys 1 to 4 pick an answer. Enter checks or moves on.</p>
+    </div>
+  </section>
+
+  <section id="results" aria-label="Quiz results" hidden>
+    <div class="card">
+      <p class="kicker">Results</p>
+      <h2 id="result-title">How it went</h2>
+      <p class="score-big" id="score-big"></p>
+      <p class="pool-note" id="score-note" style="margin-top:4px"></p>
+      <p class="group-label">By chapter</p>
+      <div class="bars" id="result-bars"></div>
+      <div id="missed-wrap">
+        <p class="group-label">Worth another look</p>
+        <div class="missed-list" id="missed-list"></div>
+      </div>
+      <div class="result-actions">
+        <button class="primary" id="retry-missed-btn">Retry missed only</button>
+        <button class="ghost" id="new-quiz-btn">New quiz</button>
+        <button class="ghost" id="copy-btn">Copy summary</button>
+      </div>
+      <p class="saved-note" id="copy-note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer>Every explanation links to the concrete guide section that teaches the idea, plus the chapter one-pager for a fast recap. Progress and missed questions are kept only in this browser. Back to the <a href="../">guide home</a>.</footer>
+</div>
+<script>
+"use strict";
+var CHAPTERS = [
+  {id:"0", name:"0 · Math", path:"../math/", sheet:"../one-pagers/00-math.html"},
+  {id:"1", name:"1 · Neural Networks", path:"../neural-networks/", sheet:"../one-pagers/01-neural-networks.html"},
+  {id:"core", name:"Core ML", path:"../core-ml/", sheet:"../one-pagers/core-ml.html"},
+  {id:"2", name:"2 · Embeddings", path:"../embeddings/", sheet:"../one-pagers/02-embeddings.html"},
+  {id:"3", name:"3 · Transformer", path:"../transformer/", sheet:"../one-pagers/03-transformer.html"},
+  {id:"4", name:"4 · Tokenization", path:"../tokenization/", sheet:"../one-pagers/04-tokenization.html"},
+  {id:"5", name:"5 · Training", path:"../training/", sheet:"../one-pagers/05-training.html"},
+  {id:"6", name:"6 · Multimodal", path:"../multimodal/", sheet:"../one-pagers/06-multimodal.html"},
+  {id:"7", name:"7 · Post-training", path:"../post-training/", sheet:"../one-pagers/07-post-training.html"},
+  {id:"8", name:"8 · Inference", path:"../inference/", sheet:"../one-pagers/08-inference.html"},
+  {id:"9", name:"9 · Reasoning", path:"../reasoning/", sheet:"../one-pagers/09-reasoning.html"},
+  {id:"10", name:"10 · Agents", path:"../agents/", sheet:"../one-pagers/10-agents.html"},
+  {id:"11", name:"11 · State of LLMs", path:"../state-of-llms/", sheet:"../one-pagers/11-state-of-llms.html"},
+  {id:"12", name:"12 · Systems", path:"../systems/", sheet:"../one-pagers/12-systems.html"},
+  {id:"13", name:"13 · Evaluation", path:"../evaluation/", sheet:"../one-pagers/13-evaluation.html"},
+  {id:"14", name:"14 · RAG", path:"../rag/", sheet:"../one-pagers/14-rag.html"},
+  {id:"15", name:"15 · Production", path:"../production/", sheet:"../one-pagers/15-production.html"},
+  {id:"16", name:"16 · Futures", path:"../futures/", sheet:"../one-pagers/16-futures.html"},
+  {id:"principles", name:"Principles", path:"../principles/", sheet:"../one-pagers/principles.html"}
+];
+var CH = {};
+CHAPTERS.forEach(function(c){ CH[c.id] = c; });
+/* QUIZ-BANK */
+var QUESTIONS = [
+{id:"math-surprise",ch:"0",concept:"Surprise",d:"core",q:"A model gives the true next token probability p = 0.01. How much surprise does that token carry, in nats?",o:["About 4.6 nats","About 0.99 nats","About 99 nats","About 0.01 nats"],a:0,h:"Surprise is minus the natural log of p. Ask what power of e gives 0.01.",e:"Surprise is -ln p, and -ln 0.01 is about 4.61 nats. Rare true tokens are expensive: that is exactly what training loss charges the model for. A fair coin carries ln 2, about 0.69 nats.",w:["","That is 1 minus p, a probability gap, not a log price.","That is roughly 1/p. Surprise grows like a logarithm, not a reciprocal.","That is p itself. Small p should mean large surprise, not small."],link:"../math/#surprise",label:"Chapter 0 · The surprise card"},
+{id:"math-softmax-temp",ch:"0",concept:"Softmax and temperature",d:"core",q:"You lower the sampling temperature toward 0 while keeping the logits fixed. What happens to the distribution?",o:["It sharpens toward the top token","It flattens toward uniform","The ranking of tokens reverses","Probabilities stop summing to 1"],a:0,h:"Temperature divides the logits before softmax. Smaller divisor, bigger gaps.",e:"Dividing logits by a small temperature stretches the gaps between them, so softmax puts nearly all mass on the highest logit. Ranking never changes; only sharpness does. High temperature does the opposite and flattens toward uniform.",w:["","Flattening is what high temperature does.","Scaling all logits by a positive number cannot reverse their order.","Softmax always normalizes to a sum of 1, at any temperature."],link:"../math/#formulas",label:"Chapter 0 · Formula field guide"},
+{id:"math-perplexity",ch:"0",concept:"Perplexity",d:"deep",q:"A model has average loss 2.3 nats per token on held-out text. Roughly what is its perplexity, and what does it mean?",o:["About 2.3, the average probability of the true token","About 23, the number of tokens it gets wrong","About 10, as if it were choosing among about 10 equally likely tokens","About 100, the percentage of surprise remaining"],a:2,h:"Perplexity is e raised to the loss in nats. e to the 2.3 is close to a round number.",e:"Perplexity is exp(loss), and exp(2.3) is about 10. Read it as an effective branching factor: the model is about as unsure as a fair choice among 10 tokens. Halving perplexity is a big deal; it means cutting loss by ln 2, about 0.69 nats.",w:["Loss is already in nats; perplexity exponentiates it back to a count-like scale.","There is no factor of 10 conversion from nats to perplexity.","","That confuses perplexity with a percentage. It is a multiplier, not a share."],link:"../math/#formulas",label:"Chapter 0 · Perplexity formula card"},
+{id:"math-poisson",ch:"0",concept:"Distribution families",d:"deep",q:"You want to model how many tool errors an agent makes in one hour, with no fixed number of attempts. Which family fits the question shape?",o:["Binomial, because errors are successes or failures","Categorical, because each error has a type","Normal, because counts are roughly bell shaped","Poisson, because it counts events in a window at some average rate"],a:3,h:"Ask what is fixed. A binomial needs a fixed number of trials. Here only the window is fixed.",e:"Poisson counts events in a fixed window given an average rate, usually written lambda. Binomial needs a fixed trial count n and a per-trial probability p. Choosing the family by the question shape, before fitting numbers, prevents a whole class of modeling errors.",w:["Binomial needs a fixed number of trials. Attempts here are not fixed.","Categorical models which label one draw takes, not how many events occur.","Counts are nonnegative and often skewed; a normal can predict negative errors.",""],link:"../math/#distributions",label:"Chapter 0 · Distribution catalogue"},
+{id:"nn-activation",ch:"1",concept:"Activation functions",d:"core",q:"Why does a network need a nonlinear activation between layers at all?",o:["Without it, stacked layers collapse into a single linear map","Without it, gradients cannot be computed","It makes weights smaller so training is stable","It converts outputs into probabilities"],a:0,h:"What is a matrix times a matrix, as a function?",e:"A composition of linear maps is still one linear map, so depth would buy nothing. The bend between layers is what lets the network carve curved decision boundaries and build features from features. Probability conversion is softmax's job, at the output.",w:["","Gradients of linear maps are easy to compute. The problem is expressiveness, not calculus.","Weight size is handled by initialization and regularization, not activations.","Only the final softmax does that, and only for classification-style outputs."],link:"../neural-networks/#tour",label:"Chapter 1 · Guided tour, activation step"},
+{id:"nn-backprop",ch:"1",concept:"Backpropagation",d:"core",q:"Why is backpropagation efficient compared with nudging each weight and re-measuring the loss?",o:["It only updates the largest weights","It approximates gradients with random sampling","It reuses the forward pass activations and applies the chain rule in one reverse sweep","It skips layers that look unimportant"],a:2,h:"One reverse sweep, every weight gets a gradient. What is being reused?",e:"Backprop walks the computation graph backward once, reusing saved activations, and the chain rule gives every parameter its gradient for roughly the cost of a few forward passes. Nudging weights one at a time would need one forward pass per parameter, which is hopeless at billions of parameters.",w:["Every weight gets a gradient, large or small.","Random gradient estimates exist, but backprop itself is exact for the batch.","","No layer is skipped; blame flows through all of them."],link:"../neural-networks/#deep",label:"Chapter 1 · Deep dive, training machinery"},
+{id:"nn-residual",ch:"1",concept:"Residual connections",d:"deep",q:"A block computes y = x + F(x) instead of y = F(x). What does the added x buy during training of a deep stack?",o:["It doubles the parameter count","It removes the need for normalization","An identity path: gradients and information can flow through even when F is near zero","It guarantees the block output is smaller than its input"],a:2,h:"Differentiate y with respect to x. One term is always there.",e:"The derivative is 1 + dF/dx, so there is always a clean path for gradient to flow backward, and the block only has to learn a correction to the running representation. That is why very deep stacks train at all, and why the residual stream works as a shared notebook in Transformers.",w:["The addition itself adds no parameters; F holds the weights.","Normalization still matters for scale control inside the stream.","","Residual outputs often grow with depth, which is why final norm exists."],link:"../neural-networks/#residuals",label:"Chapter 1 · Deep dive, residuals"},
+{id:"nn-rmsnorm",ch:"1",concept:"RMSNorm",d:"deep",q:"RMSNorm divides a vector by its root mean square, then multiplies each feature by a learned gain. What stays the same, and what changes?",o:["Direction changes, length stays","Both direction and length are preserved exactly","The mean becomes zero and variance becomes one","Direction stays, overall length is reset to a controlled scale"],a:3,h:"Dividing every coordinate by the same positive number is a pure rescaling.",e:"Dividing by one positive scalar keeps the direction of the vector and resets its length, like an automatic volume knob. The learned per-feature gains then let the model re-amplify features that should be loud. Unlike LayerNorm, RMSNorm does not subtract the mean.",w:["A single positive divisor cannot rotate the vector.","Length is exactly what gets reset.","That describes LayerNorm-style standardization, not RMSNorm.",""],link:"../neural-networks/#deep",label:"Chapter 1 · Normalization deep dive"},
+{id:"core-leakage",ch:"core",concept:"Leakage",d:"core",q:"You standardize features using the mean and variance of the whole dataset, then split into train and test. Why is the test score optimistic?",o:["Information from test examples influenced the training inputs","Standardization always hurts generalization","The test set becomes too large","The model memorizes the test labels directly"],a:0,h:"Leakage is any path where test information shapes training, even without labels.",e:"The scaler absorbed statistics from test rows, so training indirectly saw the test distribution. The fix is to fit every preprocessing step on training data only, inside the split. Leakage is subtle because no label was copied; the contamination rides in through innocent-looking statistics.",w:["","Standardization usually helps. The problem is when it is fit, not whether.","Split sizes did not change.","No labels leaked. The leak is distributional, which is enough to bias the estimate."],link:"../core-ml/#tour",label:"Core ML · Splits and leakage step"},
+{id:"core-precision",ch:"core",concept:"Metrics under rare positives",d:"deep",q:"A fraud detector on data with 1 percent fraud flags 1,890 cases: 900 true fraud, 990 false alarms. Accuracy is about 99 percent. What is precision, and why does it matter more here?",o:["About 90 percent; accuracy is the right headline","About 99 percent; precision tracks accuracy","About 1 percent; precision equals the base rate","About 48 percent; half the alerts are false, which accuracy hides"],a:3,h:"Precision is true positives over everything flagged. Compute 900 over 1,890.",e:"Precision is 900 / 1,890, about 48 percent, so roughly half of all alerts waste an investigator's time. Accuracy looks great because predicting not-fraud is right 99 percent of the time. Under rare positives, choose metrics that price the error you actually pay for.",w:["90 percent is recall here: 900 of 1,000 frauds caught.","Accuracy is dominated by true negatives, which precision ignores.","The base rate is 1 percent, but precision depends on the detector's flags.",""],link:"../core-ml/#lab",label:"Core ML · Confusion matrix lab"},
+{id:"core-bias-variance",ch:"core",concept:"Bias and variance",d:"core",q:"Training error is near zero, validation error is much higher, and both use clean splits. What is the most likely diagnosis and first move?",o:["Underfitting; make the model bigger","Label noise; relabel everything","Overfitting; add data, regularization, or early stopping","Optimization failure; raise the learning rate"],a:2,h:"The model fits what it studied and fails what it did not. Which side of the tradeoff is that?",e:"A large train-validation gap with near-zero training error is variance: the model memorized specifics that do not generalize. More data, regularization, smaller capacity, or early stopping all push back. Making the model bigger treats underfitting, the opposite disease.",w:["Underfitting shows high error on training data too.","Label noise raises both errors; it does not create a clean gap like this.","","Optimization failure would leave training error high."],link:"../core-ml/#deep",label:"Core ML · Deep dive appendix"},
+{id:"core-hyperparam",ch:"core",concept:"Parameters vs hyperparameters",d:"core",q:"Which of these is a hyperparameter rather than a parameter?",o:["A weight inside an attention projection","A learned RMSNorm gain","A row of the embedding table","The learning rate"],a:3,h:"Parameters are learned by gradient descent. Hyperparameters are chosen around it.",e:"Weights, norm gains and embedding rows are all learned numbers updated by gradients. The learning rate is set by you, or by a schedule you chose, and it controls how big each update is. Confusing the two leads to expecting training to fix choices it cannot touch.",w:["Projection weights are learned.","Norm gains are learned per feature.","Embedding rows are learned, one per token.",""],link:"../core-ml/#methods",label:"Core ML · Methods and dials"},
+{id:"emb-lookup",ch:"2",concept:"Embedding lookup",d:"core",q:"What actually happens when a token enters the model, before any attention?",o:["Its row is copied out of a learned embedding table","Its letters are averaged into a vector","A hash of the token string becomes the vector","The token is compared against every document in training"],a:0,h:"Think table, not computation. One row per vocabulary entry.",e:"The token id selects one row of the embedding table, a learned vector of width d. Training updates rows for tokens that appear, so meaning is stored as geometry. Nothing about spelling enters here; the tokenizer already decided the pieces.",w:["","Letter averaging is not how standard embeddings work; subword pieces get their own rows.","Hashes are not learned and carry no meaning.","No document comparison happens at lookup time."],link:"../embeddings/#tour",label:"Chapter 2 · Guided tour, lookup step"},
+{id:"emb-contextual",ch:"2",concept:"Static vs contextual",d:"core",q:"In a word2vec-style model, the word bank has one vector. In a Transformer, what changes?",o:["Each occurrence starts from the same row but is rewritten by context through the layers","Bank gets a bigger vector","Bank is split into two vocabulary entries automatically","The vector is fixed after the first layer"],a:0,h:"Same starting row, different sentence. Where does the difference come from?",e:"Static embeddings give every occurrence the same vector, so river bank and money bank collide. A Transformer starts from the shared row, then attention and MLPs rewrite it using neighbors, so the final representation is occurrence-specific. Lookup gives the starting point; context does the disambiguation.",w:["","Width is the same for every token.","The vocabulary does not split senses on its own.","Rewriting continues through every layer, not just the first."],link:"../embeddings/#deep",label:"Chapter 2 · Deep dive, contextualization"},
+{id:"emb-analogy",ch:"2",concept:"Embedding geometry",d:"deep",q:"Vector arithmetic like king minus man plus woman landing near queen is famous. What is the honest caveat?",o:["It only works in 2D projections","It proves embeddings store explicit facts","It is approximate and biased by frequency and corpus quirks; nearest neighbors can mislead","It requires the words to be in the same sentence"],a:2,h:"Geometry reflects usage statistics, not a fact database. What distorts it?",e:"Directions in embedding space capture regularities of usage, so analogies often work, but frequent words, corpus bias and hubness distort neighborhoods. Treat analogy arithmetic as a probe of geometry, not proof of stored facts. The guide's maps are hand-set illustrations of this geometry, labelled as such.",w:["The effect appears in full-dimensional spaces; 2D is only for plotting.","Correlation in usage is not explicit fact storage.","","Co-occurrence in similar contexts is enough; same sentence is not required."],link:"../embeddings/#numbers",label:"Chapter 2 · Numbers and geometry"},
+{id:"emb-tied",ch:"2",concept:"Tied embeddings",d:"deep",q:"Many models tie the input embedding table to the output head. What does tying do?",o:["It forces all token vectors to be identical","It removes the need for a vocabulary","It doubles the parameter count for safety","The same matrix maps ids to vectors and scores final vectors against the vocabulary, saving parameters"],a:3,h:"One matrix, two jobs: lookup at the start, scoring at the end.",e:"The output head scores the final vector against every vocabulary row, so reusing the embedding table saves a vocabulary-sized matrix, which can be a large share of a small model. Gradients then flow into the table from both ends. Rows stay distinct; tying shares the table, not the vectors.",w:["Rows remain different per token.","The vocabulary still defines the rows and the output choices.","Tying saves parameters rather than adding them.",""],link:"../embeddings/#deep",label:"Chapter 2 · Deep dive, output head"},
+{id:"tf-qkv",ch:"3",concept:"Q, K, V roles",d:"core",q:"In attention, what is the cleanest statement of the three roles?",o:["Q asks, K advertises what a token offers, V is the content delivered","Q, K and V are three copies of the same vector","Q stores the answer, K stores the question, V stores position","K is only used during training"],a:0,h:"Ask, advertise, deliver. Which matrix plays which part?",e:"Each token projects its vector into a query (what it is looking for), a key (what it advertises) and a value (what it hands over if attended to). Scores come from Q dot K; the output is a weighted sum of V. Separating matching from content is what makes attention expressive.",w:["","They come from different learned projections of the same input.","Position enters through positional encoding or RoPE, not through V.","Keys are central at inference too; they are half the KV cache."],link:"../transformer/#attention-intuition",label:"Chapter 3 · Attention intuition"},
+{id:"tf-mask",ch:"3",concept:"Causal mask",d:"core",q:"Why can a decoder-only model train on a whole sequence in parallel without cheating?",o:["It processes tokens one at a time during training","Labels are hidden inside the embeddings","The causal mask blocks each position from attending to future tokens","Dropout randomly removes future tokens"],a:2,h:"Parallel training works if position t cannot see position t+1. What enforces that?",e:"The mask sets attention scores to future positions to negative infinity before softmax, so every position predicts its next token using only the past, all in one parallel pass. That is the trick that makes next-token training both honest and massively parallel.",w:["Training is parallel across positions; generation is the serial part.","Labels are the shifted input tokens, kept out by the mask.","","Dropout is regularization, not the honesty mechanism."],link:"../transformer/#one-block",label:"Chapter 3 · One block anatomised"},
+{id:"tf-mlp",ch:"3",concept:"Attention vs MLP",d:"core",q:"Within one Transformer block, which part moves information between tokens, and which part processes each token alone?",o:["MLP moves, attention processes alone","Both move information between tokens","Attention moves, MLP processes each token alone","Neither; the residual stream does both"],a:2,h:"Communicate, then compute. Match each verb to a sublayer.",e:"Attention is the only place tokens exchange information; the MLP then transforms each token's vector independently, expanding to a wider hidden size and back. Alternating communicate and compute, with residual adds after each, is the whole rhythm of the stack.",w:["That swaps the roles.","The MLP has no cross-token path.","","The residual stream carries information but does not mix or transform it by itself."],link:"../transformer/#mlp-residual-norm",label:"Chapter 3 · MLP, residual, norm"},
+{id:"tf-kv",ch:"3",concept:"KV cache",d:"deep",q:"During generation, why are keys and values cached but queries are not?",o:["Queries are too large to store","Values are recomputed each step anyway","Caching queries would break the mask","Keys and values never change after prefill, while each new token brings one fresh query"],a:3,h:"What stays fixed for past tokens, and what is new each step?",e:"Past tokens' keys and values are fixed once computed, so caching them avoids recomputing the whole prefix for every new token. Each step has exactly one new query, so there is nothing to reuse. Cache size grows with layers, KV heads, head width, context and batch, which is why GQA and MLA exist.",w:["Queries are the same size class as keys; reuse is the issue.","Values are cached precisely so they are not recomputed.","The mask is about positions, not caching.",""],link:"../transformer/#field-marks",label:"Chapter 3 · Architecture field marks"},
+{id:"tok-bpe",ch:"4",concept:"BPE merges",d:"core",q:"How does byte-pair encoding build its vocabulary?",o:["It repeatedly merges the most frequent adjacent pair of pieces","It lists every word in a dictionary","It splits text into syllables by rule","It assigns one token per character, always"],a:0,h:"Start tiny, merge what is common. What gets merged first?",e:"BPE starts from bytes or characters and repeatedly merges the most frequent adjacent pair, building common chunks like ing or the into single tokens. The merge order learned on training text then defines how new text is chopped. Frequency, not linguistics, decides the pieces.",w:["","A fixed word dictionary cannot handle unseen words or typos.","Syllable rules are not what BPE uses.","Characters are the starting point, not the endpoint."],link:"../tokenization/#tour",label:"Chapter 4 · Guided tour, BPE step"},
+{id:"tok-vocab",ch:"4",concept:"Vocabulary tradeoff",d:"deep",q:"Doubling vocabulary size mainly trades what against what?",o:["Shorter sequences against a bigger embedding table and rarer, less-trained tokens","Faster training against worse grammar","More languages against fewer parameters","Longer context against smaller batches"],a:0,h:"Bigger pieces mean fewer tokens. Where do the parameters go?",e:"A larger vocabulary chops text into fewer, bigger pieces, shortening sequences and attention cost. The price is a bigger embedding and output table, and rare tokens that get few training updates. Vocabulary size is an economics decision, not a quality dial that only turns one way.",w:["","Grammar quality is not the direct tradeoff.","Multilingual coverage can motivate size, but parameters grow, not shrink.","Context length is set by architecture and training, not vocabulary."],link:"../tokenization/#numbers",label:"Chapter 4 · Numbers and token bill"},
+{id:"tok-cost",ch:"4",concept:"Token cost across languages",d:"core",q:"The same sentence in Ukrainian often costs more tokens than in English on the same model. Why?",o:["Ukrainian has more letters per word by law","The model translates internally before answering","The tokenizer's merges were learned mostly from English-heavy text, so Ukrainian breaks into smaller pieces","Cyrillic characters each need two tokens by design"],a:2,h:"Merges reflect the training mix. Whose text got the big pieces?",e:"BPE merges are learned from data, so languages that dominate the tokenizer's training text get long, cheap pieces, while others fragment into small pieces. You pay per token, so the same meaning can cost several times more, and context fills faster. It is a data-mix artifact, not a property of the language.",w:["Word length differences are minor next to merge coverage.","No internal translation step explains token counts.","","Byte fallback can split characters, but merge coverage is the main driver."],link:"../tokenization/#deep",label:"Chapter 4 · Deep dive, language costs"},
+{id:"tok-strawberry",ch:"4",concept:"Tokens vs letters",d:"core",q:"Why do models struggle to count letters in a word like strawberry?",o:["Counting is impossible for neural networks","The word is rare in training","They see token chunks, not individual letters, so letter structure is partly hidden","Temperature is usually too high"],a:2,h:"What does the model actually receive: letters, or pieces?",e:"The input is token ids for chunks, and a common word may arrive as two or three pieces with no explicit letter boundaries. The model must infer spelling from training exposure rather than reading it off. Character-level tasks are hard precisely where tokenization hides the structure.",w:["Models count other things well; the input representation is the issue.","Strawberry is common. The problem is chunking, not rarity.","","Sampling settings do not change what the input contains."],link:"../tokenization/#tour",label:"Chapter 4 · Guided tour, consequences"},
+{id:"train-loss",ch:"5",concept:"Next-token loss",d:"core",q:"What exactly does pretraining loss average?",o:["The fraction of tokens predicted exactly right","The gradient norm across batches","The distance between generated and reference text","The surprise, in nats, assigned to the true next token at each position"],a:3,h:"Loss is priced surprise. Surprise of what, averaged over what?",e:"At every position the model prices all possible next tokens, and loss is the average surprise of the token that actually came next. Accuracy would be too coarse to learn from; the log price gives a smooth signal that rewards putting more probability on truth. Perplexity is just this loss exponentiated.",w:["Exact-match accuracy is not differentiable and not the training signal.","Gradient norm is a training diagnostic, not the loss.","Text distance is an evaluation idea, not the pretraining objective.",""],link:"../training/#tour",label:"Chapter 5 · Guided tour, loss step"},
+{id:"train-batch-lr",ch:"5",concept:"Batch and learning rate",d:"deep",q:"You double the batch size and keep the learning rate fixed. What is the first-order effect?",o:["Each update uses a less noisy gradient estimate, so steps are steadier but fewer per epoch","Training becomes exactly twice as fast in wall time","The model needs half as many epochs for the same quality, guaranteed","Loss must increase because batches are bigger"],a:0,h:"Batch size sets gradient noise. Learning rate sets step size. Which one did you change?",e:"Bigger batches average more examples, so the gradient estimate is less noisy, but you take fewer optimizer steps per epoch. Whether quality holds depends on retuning the learning rate; the common heuristic scales it up with batch size. Wall time depends on hardware parallelism, not just batch size.",w:["","Throughput may rise, but exact doubling is not guaranteed.","Fewer, steadier steps do not guarantee equal quality per epoch.","Bigger batches do not inherently raise loss."],link:"../training/#deep",label:"Chapter 5 · Deep dive, batches and rates"},
+{id:"train-scaling",ch:"5",concept:"Scaling laws",d:"deep",q:"Under a fixed compute budget, what is the Chinchilla-style lesson?",o:["Always train the biggest model the budget allows","Data size does not matter once the model is large","Balance parameters and training tokens; an oversized, undertrained model wastes compute","Train longer on repeated data instead of collecting more"],a:2,h:"Compute is roughly 6 times parameters times tokens. Two knobs, one budget.",e:"Loss falls predictably with both parameters and tokens, so for fixed compute there is a balanced frontier. Earlier practice trained models too big for their token budget. The exact ratio shifts with inference costs, but the balance principle is the durable lesson.",w:["That was the pre-Chinchilla habit the result corrected.","Data is half the budget equation.","","Repeated data has diminishing returns compared with fresh tokens."],link:"../training/#numbers",label:"Chapter 5 · Numbers and scaling"},
+{id:"train-topp",ch:"5",concept:"Sampling filters",d:"core",q:"Top-p sampling with p = 0.9 keeps which tokens?",o:["The 90 most likely tokens","Tokens with probability above 0.9 each","The smallest set of top tokens whose cumulative probability reaches 0.9","A random 90 percent of the vocabulary"],a:2,h:"Top-p is about cumulative mass, not a fixed count. When does the set stop growing?",e:"Sort tokens by probability, add them until the cumulative mass reaches p, then renormalize and sample. The set size adapts: confident steps keep few tokens, uncertain steps keep many. That adaptivity is the difference from top-k, which fixes the count.",w:["That describes top-k with k = 90.","Almost no token has probability above 0.9 in open-ended text.","","The set is the most likely tokens, not a random slice."],link:"../training/#sampling",label:"Chapter 5 · Sampling filter stack"},
+{id:"mm-patches",ch:"6",concept:"Image patches",d:"deep",q:"An image is resized to 336 by 336 pixels and cut into 14 by 14 patches. How many image tokens enter the model?",o:["24 tokens","336 tokens","576 tokens","4,704 tokens"],a:2,h:"Patches per side first: 336 divided by 14. Then square it.",e:"336 / 14 = 24 patches per side, and 24 squared is 576 tokens. That token bill is why resolution is expensive: doubling image side length quadruples tokens, and attention pairs grow with the square of that. Numbers here are exact arithmetic from the stated sizes.",w:["That is patches per side, not total patches.","That is the pixel side length.","","That is 14 times 336, a strip, not a grid."],link:"../multimodal/#lab",label:"Chapter 6 · Patcher lab"},
+{id:"mm-clip",ch:"6",concept:"CLIP alignment",d:"core",q:"How does CLIP-style training align images and text?",o:["It pulls matched image-text pairs together in embedding space and pushes mismatched pairs apart","It captions every image with a fixed template","It trains a classifier over a fixed label set","It generates images from text with diffusion"],a:0,h:"Contrastive means matched pairs attract, mismatched pairs repel. In what space?",e:"Image and text encoders embed into a shared space, and the contrastive loss raises cosine similarity for true pairs while lowering it for the other pairings in the batch. That shared geometry is what enables zero-shot classification: compare an image against text prompts for each label.",w:["","Captions are training data, not the alignment mechanism.","Fixed-label classification is what CLIP avoids; labels arrive as text.","Generation is a different family; CLIP only aligns representations."],link:"../multimodal/#tour",label:"Chapter 6 · Guided tour, CLIP step"},
+{id:"mm-fusion",ch:"6",concept:"Encoder-projector-LLM",d:"core",q:"In the common vision-language recipe, what does the projector between the vision encoder and the LLM do?",o:["It translates image features into vectors in the LLM's token space","It compresses the image file for storage","It generates the caption text","It decides which pixels are important and deletes the rest"],a:0,h:"The LLM only speaks one language: its own token vectors. Who translates?",e:"The vision encoder produces patch features in its own space; a small projector, often an MLP, maps them to the LLM's embedding width so they can sit in the sequence like token vectors. The LLM then reasons over image and text tokens together. Native unified models blur this boundary, at higher training cost.",w:["","Storage compression is unrelated.","The LLM generates text; the projector only translates features.","Patch selection exists in some designs, but translation is the projector's core job."],link:"../multimodal/#deep",label:"Chapter 6 · Deep dive, fusion patterns"},
+{id:"mm-diffusion",ch:"6",concept:"Diffusion vs autoregressive",d:"deep",q:"What is the core mechanical difference between diffusion image generation and autoregressive text generation?",o:["Diffusion uses no neural network","Autoregressive models cannot use attention","Diffusion iteratively denoises a whole image in parallel steps; autoregressive commits one token at a time, left to right","Diffusion always produces higher quality than any alternative"],a:2,h:"One refines everything at once, repeatedly. The other commits sequentially. Which is which?",e:"Diffusion starts from noise and repeatedly predicts a cleaner version of the whole image, so all regions refine together. Autoregressive generation commits to one token, appends it, and repeats, which makes early mistakes permanent context. The tradeoff shapes latency, editing and coherence behavior in each modality.",w:["Diffusion is built on neural denoisers.","Attention is central to autoregressive Transformers.","","Quality depends on task and budget; no universal winner."],link:"../multimodal/#tour",label:"Chapter 6 · Guided tour, generation step"},
+{id:"post-sft-mask",ch:"7",concept:"SFT masking",d:"core",q:"In supervised fine-tuning on chat data, why is loss usually masked to assistant tokens only?",o:["User tokens are too long to score","Masking makes training faster by skipping the forward pass","The model should learn to produce answers, not to imitate user prompts","Assistant tokens have higher entropy"],a:2,h:"Which tokens do you want the model to get better at generating?",e:"The prompt is given at inference, so training signal should reward generating good responses conditioned on it. Masking user tokens focuses capacity and gradient on the behavior you want. The forward pass still runs over the full sequence; only the loss is selective.",w:["Length is not the reason; masking is about the learning signal.","The forward pass still processes every token.","","Entropy differences are not the motivation."],link:"../post-training/#sft-calculator",label:"Chapter 7 · SFT mask calculator"},
+{id:"post-dpo",ch:"7",concept:"DPO",d:"deep",q:"What does DPO directly optimize, compared with RLHF with a reward model?",o:["It increases the log-probability margin of chosen over rejected responses, relative to a reference model","It trains a separate reward model first, then runs PPO","It maximizes response length under a KL budget","It fits the model to human-written answers only"],a:0,h:"DPO skips the reward model and the RL loop. What quantity replaces them?",e:"DPO turns preference pairs into a classification-style loss on the margin between chosen and rejected log-probabilities, anchored to a frozen reference model that plays the KL-leash role. Simpler and stabler than PPO-based RLHF, but it learns only from offline pairs and can overfit their quirks.",w:["","That is the RLHF pipeline DPO was designed to simplify.","Length is a known reward-hacking direction, not the objective.","That is SFT, which uses demonstrations rather than preference pairs."],link:"../post-training/#lab",label:"Chapter 7 · Post-training lab"},
+{id:"post-rlvr",ch:"7",concept:"RLVR",d:"core",q:"Why does reinforcement learning with verifiable rewards work especially well for math and code?",o:["Math and code have shorter answers","The base model already knows all the answers","A checker can score correctness automatically, giving a reward that is hard to fake with style","Verifiers remove the need for any training data"],a:2,h:"What makes a reward trustworthy enough to optimize hard against?",e:"When correctness can be checked by running code or verifying an answer, the reward signal is grounded in outcome rather than taste, so the model can explore many attempts and keep what works. The risks move to verifier loopholes and distribution narrowness: the model optimizes what the checker measures.",w:["Answer length is not the key property.","If it already knew, there would be nothing to learn from exploration.","","Prompts and problems are still needed; only the grading is automated."],link:"../post-training/#tour",label:"Chapter 7 · Guided tour, RLVR step"},
+{id:"post-choose",ch:"7",concept:"Prompt, RAG, fine-tune, classifier",d:"deep",q:"A support bot must answer from policy documents that change weekly, in a consistent tone. What is the soundest architecture?",o:["Fine-tune weekly on the documents so knowledge is in the weights","Raise temperature so answers sound fresh","Train a classifier to pick among canned answers","Prompt with tone instructions and retrieve current policy text with RAG"],a:3,h:"Separate what changes weekly (facts) from what should stay stable (tone). Which tool owns which?",e:"Fresh facts belong in retrieval, where updating a document updates answers immediately and citations are possible. Tone and format can come from prompting, or light fine-tuning if prompting is not reliable enough. Fine-tuning weekly on changing facts bakes in stale knowledge with no citations. A classifier fits fixed label sets, not open answers.",w:["Weights are a slow, uncitable place to store weekly-changing facts.","Temperature changes randomness, not knowledge or tone control.","Canned answers cannot cover open policy questions.",""],link:"../post-training/#fine-tuning",label:"Chapter 7 · Fine-tuning section"},
+{id:"inf-prefill",ch:"8",concept:"Prefill vs decode",d:"core",q:"Why is reading a long prompt usually faster per token than writing the reply?",o:["Prompts are compressed before processing","Prefill processes all prompt tokens in parallel and is compute-bound; decode generates one token per step","The reply uses a larger model","Decode waits for network round trips per token"],a:1,h:"Parallel matrix work versus serial steps. Which phase gets parallelism?",e:"Prefill runs the whole prompt through the model at once, filling the KV cache with big parallel matrix multiplies. Decode then produces one token per forward pass because each token depends on the previous one. That asymmetry is why time to first token and per-token latency are separate metrics.",w:["No compression step explains the gap.","","Same model, different parallelism.","The serial dependency is mathematical, not network latency."],link:"../inference/#prefill-anatomy",label:"Chapter 8 · Prefill anatomy"},
+{id:"inf-decode-bw",ch:"8",concept:"Decode bandwidth",d:"deep",q:"An 8B model in bf16 has about 16 GB of weights. On a GPU with 2 TB/s memory bandwidth, what is the rough decode ceiling at batch size 1, ignoring KV reads?",o:["About 8 tokens per second","About 1,000 tokens per second","About 125 tokens per second","Bandwidth does not limit decode"],a:2,h:"Each token rereads the weights. Time per token is bytes divided by bandwidth.",e:"16 GB divided by 2,000 GB/s is 0.008 seconds per token, about 125 tokens per second as a ceiling. Real systems land below it once KV reads and overhead count. This is why quantization speeds decode: fewer weight bytes to stream per token. Numbers are stated-assumption arithmetic, not a benchmark.",w:["That would be 125 milliseconds per token, off by a factor of about 16.","That needs roughly 16 TB/s of bandwidth at this weight size.","","Decode at small batch is the textbook bandwidth-bound case."],link:"../inference/#decode-anatomy",label:"Chapter 8 · Decode anatomy"},
+{id:"inf-batch",ch:"8",concept:"Batching",d:"core",q:"What does continuous batching mainly buy a serving system?",o:["Lower latency for every individual user, guaranteed","Better answer quality through voting","Smaller KV cache per request","Higher throughput by keeping the GPU busy as requests arrive and finish at different times"],a:3,h:"Requests finish at different times. What happens to empty seats without continuous batching?",e:"Static batches wait for the slowest request, wasting seats. Continuous batching admits new requests into freed slots at each step, raising total throughput. Individual latency can still suffer under load, which is why serving is a throughput-latency tradeoff with admission control, not a free win.",w:["Throughput rises; per-user latency is not guaranteed to fall.","Batching groups independent requests; it does not vote on answers.","Cache per request is set by context and architecture.",""],link:"../inference/#workload-challenge",label:"Chapter 8 · Workload challenge"},
+{id:"inf-prefix",ch:"8",concept:"Prefix caching",d:"deep",q:"When does prefix caching help, and what is its sharp edge?",o:["It helps when requests share an exact prompt prefix; cached state must respect tenant isolation","It helps only for identical full requests including the answer","It compresses weights so decode is faster","It works even when the shared text appears in different positions"],a:0,h:"Reuse is exact and positional. What must never leak across users?",e:"If many requests share a system prompt or document prefix, its KV state can be computed once and reused, cutting prefill cost. The match must be exact and at the same position. The sharp edge is isolation: shared cache across tenants can leak information through timing or bugs, so boundaries matter.",w:["","Only the prefix must match; the rest of the request can differ.","Weight compression is quantization, a different tool.","KV state depends on position, so moved text does not match."],link:"../inference/#tour",label:"Chapter 8 · Guided tour, cache step"},
+{id:"rea-passk",ch:"9",concept:"Pass@k vs voting",d:"deep",q:"A sampler solves a problem with probability 0.3 per try. Roughly what is pass@8, and why can majority voting still fail?",o:["About 30 percent; voting fails when answers are long","About 94 percent; voting needs the correct answer to be the plurality, not just present once","About 100 percent; voting never fails at k = 8","About 65 percent; voting fails only from tie-breaking"],a:1,h:"Pass@k is one minus all tries failing: 1 - 0.7^8. Voting asks a different question.",e:"Pass@8 is 1 - 0.7^8, about 94 percent: at least one try likely succeeds. Majority voting instead needs correct answers to outnumber each wrong answer, so a popular wrong mode can win even when a correct sample exists. Pass@k measures coverage; voting measures whether you can identify the good one without a checker.",w:["30 percent is pass@1, ignoring the other seven tries.","","Eight tries at 0.3 still fail about 6 percent of the time.","65 percent is not 1 - 0.7^8, and ties are not the main failure."],link:"../reasoning/#lab",label:"Chapter 9 · Reasoning lab"},
+{id:"rea-effort",ch:"9",concept:"Reasoning effort",d:"core",q:"Raising reasoning effort from low to xhigh mainly changes what?",o:["The model's weights for that request","The number of thinking tokens spent before answering, trading latency and cost for accuracy","The context window size","The temperature of the final answer only"],a:1,h:"Effort is a budget dial. What does it spend more of?",e:"Effort controls how many thinking tokens the model may spend before committing to an answer. More serial compute usually helps hard problems and wastes money on easy ones, with diminishing returns and overthinking risk. The weights do not change; the compute per request does.",w:["Weights are fixed at inference.","","Context window is an architecture and serving limit.","Sampling settings are separate from the thinking budget."],link:"../reasoning/#effort",label:"Chapter 9 · Reasoning effort"},
+{id:"rea-verifier",ch:"9",concept:"Verifiers",d:"deep",q:"What is the difference between an outcome reward model and a process reward model?",o:["Outcome scores the final answer; process scores intermediate steps","Outcome is used in training, process only at inference","Process models are always cheaper to train","Outcome models cannot be used for search"],a:0,h:"Where does each grader look: the destination, or the path?",e:"An outcome reward model judges the finished answer, which is simple but gives sparse credit. A process reward model scores steps, guiding search and pruning bad paths early, at the cost of needing step-level labels or a trusted step checker. Both can be gamed if the model learns their blind spots.",w:["","Both can serve training and inference-time search.","Step labels usually make process models more expensive to build.","Outcome scores can rank complete candidates in search."],link:"../reasoning/#methods",label:"Chapter 9 · Method comparison"},
+{id:"rea-consistency",ch:"9",concept:"Self-consistency limits",d:"core",q:"When does self-consistency voting stop helping, even with many samples?",o:["When temperature is above zero","When the question has one correct answer","When answers are short","When the model's errors are correlated, so the same wrong answer keeps winning"],a:3,h:"Voting averages away independent noise. What kind of error survives averaging?",e:"Voting helps when correct answers agree and wrong answers scatter. If the model has a systematic misconception, samples repeat the same wrong answer and the vote confidently ratifies it. More samples cannot fix correlated error; better reasoning, tools or verification have to.",w:["Some temperature is needed for diverse samples.","Single-answer questions are exactly where voting applies.","Short answers vote fine; agreement structure is what matters.",""],link:"../reasoning/#deep",label:"Chapter 9 · Deep dive, faithfulness and limits"},
+{id:"ag-reliability",ch:"10",concept:"Reliability compounding",d:"deep",q:"An agent task needs 20 steps, each succeeding with probability 0.95, with no recovery. Roughly how often does the whole task succeed?",o:["About 95 percent","About 75 percent","About 36 percent","About 5 percent"],a:2,h:"Independent steps multiply: 0.95 to the 20th power.",e:"0.95^20 is about 0.36, so a chain of individually reliable steps fails most of the time. That compounding is why agent design obsesses over verification, retries, checkpoints and shorter horizons: recovery turns per-step failure from fatal into merely expensive.",w:["That ignores compounding across 20 steps.","That is closer to 0.95^6.","","That confuses per-step failure with whole-task success."],link:"../agents/#lab",label:"Chapter 10 · Reliability lab"},
+{id:"ag-tools",ch:"10",concept:"Tool use and permissions",d:"core",q:"A model proposes a tool call with arguments. What should the harness do before executing anything irreversible?",o:["Execute immediately; the model already reasoned about it","Validate the call against the schema and permission policy, and ask a human for irreversible actions","Rewrite the arguments with a second model","Log it and execute after the task ends"],a:1,h:"Model output is a proposal, not a command. What stands between proposal and action?",e:"The harness treats tool calls as untrusted proposals: check the schema, check permissions and scope, sandbox what can be sandboxed, and escalate irreversible actions to a human. The model supplies intent; the surrounding system supplies authority. Most agent safety lives in that boundary.",w:["Reasoning is not authorization.","","A second model does not replace deterministic validation and policy.","Delayed execution breaks the observe-and-adapt loop."],link:"../agents/#modern-agents",label:"Chapter 10 · Modern agents"},
+{id:"ag-memory",ch:"10",concept:"Agent memory",d:"core",q:"An agent remembers a past failed deployment and also a distilled user preference. Which memory pairing is correct?",o:["Episodic memory stores general facts; semantic memory stores past episodes","Working context is permanent; long-term memory is per-request","Episodic memory stores selected past events; semantic memory stores distilled facts and preferences","Procedural memory is the context window"],a:2,h:"Episodes are events. Semantics are meanings. Match them.",e:"Episodic memory keeps selected past events and outcomes across sessions; semantic memory keeps distilled facts, preferences and profile. Working context is the current window, task state tracks the job in progress, and procedural memory is know-how, often in prompts, skills or code. Each layer has different write, retrieval and forgetting rules.",w:["That swaps the two.","Working context vanishes with the session unless saved.","","Procedural memory is learned procedure, not the window."],link:"../agents/#agent-memory",label:"Chapter 10 · Agent memory taxonomy"},
+{id:"ag-react",ch:"10",concept:"ReAct and modern loops",d:"deep",q:"What did ReAct add, and what do modern agent harnesses add on top?",o:["ReAct interleaved reasoning with tool actions and observations; modern harnesses add verification, checkpoints, sandboxing and subagents","ReAct removed tools; modern agents removed reasoning","ReAct is a training method; harnesses are a model architecture","Both are prompt templates with no system component"],a:0,h:"Think, act, observe was the loop. What makes long runs survivable now?",e:"ReAct showed that interleaving reasoning traces with actions and observations beats planning blind or acting blind. Modern systems wrap that loop in engineering: typed tools, permission gates, state checkpoints, verification steps, context compaction and parallel subagents. The loop is the idea; the harness is what makes it reliable.",w:["","ReAct is precisely about using tools with reasoning.","ReAct is an inference-time pattern, not a training method.","The harness is real system code, not just prompt text."],link:"../agents/#modern-agents",label:"Chapter 10 · Modern agents"},
+{id:"state-evidence",ch:"11",concept:"Evidence hierarchy",d:"core",q:"Two sources disagree about a model's capability: a vendor launch post and an independent evaluation with published methods. How should you weight them?",o:["Average them equally","Trust the vendor; they know the model best","Weight the independent measurement more, and treat vendor numbers as claims to verify","Trust whichever is newer"],a:2,h:"Who chose the tasks, the effort and the grader in each case?",e:"Vendor results are selected under favorable conditions: chosen tasks, effort and reporting. Independent evaluation with disclosed methods is still imperfect, but its incentives and transparency make it stronger evidence. The guide labels primary specs, independent measurement, vendor results and speculation separately for exactly this reason.",w:["Equal weighting ignores incentives and method disclosure.","Insider knowledge does not remove selection bias in what gets published.","","Recency does not fix biased measurement."],link:"../state-of-llms/#evidence",label:"Chapter 11 · Evidence hierarchy"},
+{id:"state-open",ch:"11",concept:"Open weights vs open source",d:"core",q:"A model releases downloadable weights under a restrictive license, with no training data or code. What is the accurate label?",o:["Fully open source","Open weights, not open source","Closed model","Public domain"],a:1,h:"Weights are one layer of the stack. What else would open source require?",e:"Open weights means you can download and run the parameters, possibly with license limits. Open source in the strong sense also includes training data, code and evaluation detail enough to reproduce or audit. The distinction decides what you can inspect, modify, redistribute and trust.",w:["Data and code are missing, and the license restricts use.","","Closed means access only through the provider's interface.","A restrictive license is the opposite of public domain."],link:"../state-of-llms/#open-closed",label:"Chapter 11 · Open vs closed stack"},
+{id:"state-routing",ch:"11",concept:"Model routing",d:"deep",q:"A workload mixes private documents, easy classification and hard reasoning with a checker available. What routing principle fits?",o:["Send everything to the strongest model","Send everything to the cheapest model","Route by privacy boundary first, then difficulty, spending frontier effort only where verification can catch errors","Route randomly to average out quality"],a:2,h:"Privacy is a constraint, difficulty is a dial, verification is insurance. In what order do they bind?",e:"Hard constraints come first: private data stays inside its boundary, often on local or open-weight models. Easy work goes to cheap models. Hard work earns frontier models and high effort, especially where a checker can verify results. Routing is triage under constraints, not a single leaderboard choice.",w:["Strongest everywhere wastes money and may violate privacy boundaries.","Cheapest everywhere fails the hard tail where value concentrates.","","Random routing ignores every signal that should drive the choice."],link:"../state-of-llms/#tradeoffs",label:"Chapter 11 · Deployment tradeoffs"},
+{id:"state-benchmark",ch:"11",concept:"Comparing model claims",d:"deep",q:"Model A scores higher than Model B on a benchmark, but A was run at xhigh effort with tools and B at low effort without. What can you conclude?",o:["A is the better model","Benchmarks are useless and should be ignored","B is better per dollar, proven","The comparison confounds model, effort and harness; rerun matched conditions before concluding"],a:3,h:"Three variables changed at once. Which one caused the gap?",e:"Effort, tools and harness move scores as much as weights do, so the gap cannot be attributed to the model. Match conditions, report cost and latency alongside score, and check contamination and grader choice. Benchmarks are useful instruments when the setup is held constant and disclosed.",w:["The setup difference could explain the whole gap.","Confounded comparisons argue for better method, not for ignoring measurement.","Cost per success was not measured here.",""],link:"../state-of-llms/#criteria",label:"Chapter 11 · Inclusion and comparison criteria"},
+{id:"sys-roofline",ch:"12",concept:"Roofline",d:"core",q:"An operation does few FLOPs per byte moved from memory. On the roofline picture, what limits it?",o:["Compute throughput","Memory bandwidth; it sits on the sloped, bandwidth-bound side","Network latency between GPUs","The size of the vocabulary"],a:1,h:"Arithmetic intensity is FLOPs per byte. Low intensity means the math units wait on data.",e:"Below the ridge point, performance is capped by how fast bytes arrive, not how fast arithmetic runs. That is why decode at batch 1 is bandwidth-bound and why fusion, quantization and bigger batches help: they raise work per byte moved. Above the ridge, compute caps you instead.",w:["Compute caps high-intensity work, like large prefill.","","Interconnect matters for multi-GPU collectives, not this single-device picture.","Vocabulary size affects some shapes, not the roofline logic."],link:"../systems/#roofline",label:"Chapter 12 · Roofline"},
+{id:"sys-local",ch:"12",concept:"Local model fit",d:"deep",q:"Roughly what do the weights of an 8B model occupy at 4.5 bits per weight, before KV cache and overhead?",o:["About 0.5 GB","About 4.7 GB","About 16 GB","About 36 GB"],a:1,h:"Parameters times bits, divided by 8 for bytes. 8 billion times 4.5 bits.",e:"8e9 times 4.5 bits is 36e9 bits, about 4.5 GB, and roughly 4.7 GB with quantization metadata. Then add KV cache for your context and batch, plus runtime reserve. That is why 8B Q4 fits a 16 GB card with room for context, while bf16 weights alone would take about 16 GB.",w:["That is off by about a factor of ten.","","That is the bf16 weight size, 2 bytes per parameter.","That is gigabits before dividing by 8, a classic unit slip."],link:"../systems/#local-charts",label:"Chapter 12 · Local model charts"},
+{id:"sys-moe",ch:"12",concept:"MoE vs dense",d:"core",q:"A mixture-of-experts model has 64B total parameters and 8B active per token. What does that imply?",o:["It needs memory for 8B and computes like 64B","Experts run one at a time on CPU","It is exactly equivalent to a 64B dense model","It needs memory for all 64B but computes roughly like an 8B dense model per token"],a:3,h:"Memory pays for what exists. Compute pays for what runs. Which is which here?",e:"All experts must be resident, so memory follows total parameters, while per-token FLOPs follow the active subset the router selects. MoE trades memory and routing complexity for compute efficiency and capacity. Locally, that means a big MoE can be fast if it fits, and useless if it does not.",w:["That swaps memory and compute.","Experts normally run on the same accelerators, often sharded across them.","Capacity and behavior differ; active compute is far below 64B dense.",""],link:"../systems/#moe",label:"Chapter 12 · MoE vs dense"},
+{id:"sys-memory",ch:"12",concept:"VRAM, RAM, unified memory",d:"deep",q:"Why can a 64 GB RAM desktop run a model that a 16 GB GPU cannot, yet generate much more slowly?",o:["RAM holds the weights, but decode speed follows memory bandwidth, and system RAM is far slower than VRAM","The desktop CPU has more cores than the GPU","The GPU refuses quantized models","RAM bandwidth is higher but latency hides it"],a:0,h:"Capacity decides whether it fits. Bandwidth decides decode speed. Which memory wins each?",e:"Capacity is about fitting weights plus KV; 64 GB of RAM wins there. Decode rereads weights every token, so tokens per second track bandwidth: VRAM offers hundreds to thousands of GB/s, system RAM far less. Mac unified memory sits between: large shared capacity with bandwidth above typical RAM but below discrete VRAM.",w:["","Core count is not the decode bottleneck at batch 1.","Quantization is exactly what makes local GPU runs practical.","RAM bandwidth is lower, and bandwidth is the binding constraint."],link:"../systems/#memory-hierarchy",label:"Chapter 12 · Memory hierarchy"},
+{id:"eval-construct",ch:"13",concept:"Construct validity",d:"core",q:"A benchmark of trivia questions is used to claim a model is ready for customer support. What is the core problem?",o:["The benchmark is too small","Construct validity: the test does not measure the capability being claimed","Trivia is always contaminated","Support needs a bigger model"],a:1,h:"Name the thing before you count it. Does the test measure the job?",e:"Construct validity asks whether the measurement matches the claim. Trivia recall says little about resolving tickets with tools, tone and policy constraints. Bigger samples of the wrong test only make the wrong number more precise. Start from the decision, then design tasks that sample it.",w:["Size affects precision, not whether the test measures the right thing.","","Contamination is possible but not the core issue here.","Model size does not fix a mismatched measurement."],link:"../evaluation/#construct",label:"Chapter 13 · Construct validity"},
+{id:"eval-ci",ch:"13",concept:"Confidence intervals",d:"deep",q:"Model A scores 62 percent and B scores 58 percent, each on 500 tasks. What should you conclude?",o:["A is better; 4 points is a clear gap","The difference is within noise; the interval for the gap includes zero","B is secretly better","500 tasks is always enough for 4-point gaps"],a:1,h:"Standard error near 50 percent with n = 500 is about 2.2 points per model. Combine two.",e:"Each score carries roughly plus or minus 4 to 5 points of uncertainty at 95 percent confidence, so a 4-point gap is compatible with no real difference. Detecting gaps this small needs a few thousand tasks, or paired designs that cut variance. Report intervals, not just rankings.",w:["Four points sounds clear until you price the sampling noise.","","Nothing here favors B; the honest answer is not yet known.","Required n depends on gap size; small gaps need large samples."],link:"../evaluation/#lab",label:"Chapter 13 · Evaluation lab"},
+{id:"eval-judge",ch:"13",concept:"LLM judges",d:"core",q:"An LLM judge prefers the first answer shown and longer answers. What is the standard mitigation set?",o:["Use a bigger judge and trust it","Average many judges with the same bias","Hide the question from the judge","Swap answer order, use rubrics, check agreement with human labels, and watch length bias"],a:3,h:"Position and verbosity bias are known failure modes. How do you cancel or detect them?",e:"Swapping order cancels position bias, rubrics anchor criteria, and human agreement checks calibrate whether the judge tracks quality at all. Length bias needs explicit monitoring because verbose answers can win without being better. A judge is a measurement instrument; validate it like one.",w:["Bigger judges have biases too, just different ones.","Averaging correlated bias preserves it.","The judge needs the question to grade relevance.",""],link:"../evaluation/#judges",label:"Chapter 13 · Judges"},
+{id:"eval-contamination",ch:"13",concept:"Contamination",d:"deep",q:"A model's benchmark score jumps after its training data cutoff passes the benchmark's release date. What is the leading suspicion, and the remedy?",o:["The model got smarter; celebrate","Contamination: test items may be in training data; use fresh, held-out or private tasks","The benchmark got easier over time","Graders became lenient"],a:1,h:"When the exam questions leak into study material, what does the grade measure?",e:"If benchmark items or near-duplicates entered training, the score measures memorization plus capability in unknown proportions. Remedies are fresh tasks written after cutoff, private held-out sets, canary strings and contamination audits. Date discipline is part of evaluation hygiene.",w:["Capability growth is possible, but the timing pattern demands a contamination check first.","","The items did not change; exposure did.","Grader drift is possible but does not explain the cutoff pattern."],link:"../evaluation/#datasets",label:"Chapter 13 · Datasets and contamination"},
+{id:"rag-chunk",ch:"14",concept:"Chunking tradeoff",d:"core",q:"Chunks are made much smaller. What improves and what suffers?",o:["Precision of retrieved text improves; surrounding context and completeness suffer","Everything improves; smaller is always better","Recall improves and context cost rises","Embedding quality improves automatically"],a:0,h:"Small chunks are precise but fragmentary. What gets lost at the seams?",e:"Small chunks match queries precisely and waste less context, but they can sever the sentence that qualifies the answer. Large chunks preserve context at higher token cost and noisier matching. Overlap, structure-aware splitting and parent-document retrieval are ways to soften the tradeoff.",w:["","Fragmentation is a real cost; there is an optimum, not a monotonic win.","Context cost usually falls with smaller chunks.","Embedding models do not improve because chunks shrank."],link:"../rag/#canonical",label:"Chapter 14 · Two-pipeline diagram"},
+{id:"rag-hybrid",ch:"14",concept:"Hybrid retrieval",d:"core",q:"Why combine BM25 keyword search with dense embedding search?",o:["BM25 is newer and replaces embeddings","Keywords nail exact terms like error codes; embeddings catch paraphrase; fusion covers both failure modes","Dense search cannot handle long documents","Hybrid search removes the need for an index"],a:1,h:"Exact strings versus meanings. Which method misses which?",e:"BM25 excels at rare exact terms, names and codes that embeddings can blur. Dense retrieval excels when the question paraphrases the document. Reciprocal rank fusion merges both rankings without needing calibrated scores. Hybrid is insurance against two different ways of missing.",w:["BM25 is decades older than dense retrieval.","","Length is handled by chunking in both approaches.","Both methods need their indexes; hybrid maintains two."],link:"../rag/#options",label:"Chapter 14 · Retrieval options"},
+{id:"rag-rerank",ch:"14",concept:"Reranking",d:"deep",q:"Why rerank a shortlist with a cross-encoder instead of using it for the whole corpus?",o:["Cross-encoders cannot read documents","Bi-encoders are always more accurate","Reranking is only cosmetic","Cross-encoders score query and document together, which is accurate but too expensive per document at corpus scale"],a:3,h:"Joint attention over query plus document is the expensive part. Where can you afford it?",e:"A cross-encoder reads query and candidate together, catching interactions a bi-encoder's separate embeddings miss. That costs a forward pass per candidate, so it runs on a shortlist of dozens, not millions. Retrieve wide and cheap, then rerank narrow and expensive: the funnel is the design.",w:["Reading both together is exactly what cross-encoders do.","Bi-encoders win on speed; cross-encoders usually win on precision.","Reranking often moves answer quality materially.",""],link:"../rag/#lab",label:"Chapter 14 · RAG lab"},
+{id:"rag-ground",ch:"14",concept:"Grounding and citations",d:"deep",q:"Retrieved passages do not actually answer the user's question. What should a grounded system do?",o:["Answer from model memory and cite the passages anyway","Say the sources do not cover it, or abstain, rather than fabricate support","Cite the closest passage and hope","Lower the temperature and answer"],a:1,h:"Citations are claims about evidence. What if the evidence is not there?",e:"Grounding means claims trace to retrieved text. When retrieval fails, honest abstention beats fluent fabrication with decorative citations, which is worse than no citation because it manufactures trust. Measure faithfulness and abstention quality, not just answer fluency.",w:["That is citation theater: support claimed where none exists.","","Closest is not the same as supporting.","Temperature does not create evidence."],link:"../rag/#appendix",label:"Chapter 14 · Appendix, grounding failures"},
+{id:"prod-canary",ch:"15",concept:"Shadow, canary, A/B",d:"core",o:["Canary sends a small share of real traffic to the new version; shadow mirrors traffic without serving its answers","Shadow serves real users; canary only logs","They are the same thing with different names","Canary tests offline; shadow tests in production"],a:0,h:"One touches real users a little. The other touches none. Which is which?",q:"What distinguishes a canary release from shadow mode?",e:"Shadow mode runs the new version on mirrored traffic and compares outputs without affecting users. A canary serves a small real slice, catching real-world effects under limited blast radius. A/B tests then measure outcomes with randomization. Each step trades safety for evidence.",w:["","That swaps the definitions.","The difference is exactly who sees the answers.","Canary is a production technique; offline testing is evaluation."],link:"../production/#canonical",label:"Chapter 15 · Production loop"},
+{id:"prod-cache",ch:"15",concept:"Semantic caching",d:"deep",q:"A semantic cache returns answers for similar past questions. What is the characteristic risk?",o:["It uses too much GPU memory","A near-miss question gets a confidently wrong cached answer, and staleness hides updates","It only works for exact matches","It slows every request down"],a:1,h:"Similarity is not identity. When do two similar questions need different answers?",e:"Semantic caching trades exactness for hit rate: questions that embed nearby can differ in the one detail that matters, and cached answers freeze facts that later change. Thresholds, TTLs, invalidation and slice monitoring keep the savings honest. Exact prefix caching has no such semantic risk.",w:["Cache storage is usually cheap next to model calls.","","Exact matching is plain caching; semantic means approximate.","Hits are fast; the risk is correctness, not speed."],link:"../production/#options",label:"Chapter 15 · Production options"},
+{id:"prod-feedback",ch:"15",concept:"Feedback bias",d:"deep",q:"Thumbs-up and thumbs-down from users skew heavily negative. Why is training directly on that signal dangerous?",o:["Users are always wrong","The model will learn to refuse everything","Negative examples cannot be trained on","Feedback is self-selected: unhappy users respond more, so the signal overrepresents failure modes and loud slices"],a:3,h:"Who bothers to click? The sample is not the population.",e:"Implicit and explicit feedback come from a biased slice: frustrated users, power users, specific intents. Training naively on it can overcorrect toward loud minorities and degenerate loops where the system chases its own shadow. Weight, stratify, mix with representative evaluation, and keep human review in the loop.",w:["User signal is valuable; it is just not a random sample.","Refusal collapse is not the characteristic failure here.","Negative examples are useful when handled as preferences or filters.",""],link:"../production/#lab",label:"Chapter 15 · Production lab"},
+{id:"prod-drift",ch:"15",concept:"Drift and SLOs",d:"core",q:"Overall quality metrics look flat, but one customer segment's success rate is falling. What practice catches this early?",o:["Watching only the global average more often","Sliced monitoring by segment and intent, with SLOs and alerts per slice","Retraining on a fixed schedule regardless","Increasing model size"],a:1,h:"Averages hide. What view reveals a drowning slice?",e:"Global averages can stay flat while a segment sinks, especially if traffic mix shifts. Slice metrics by customer, intent, language and model version, attach service-level objectives, and alert on slice regressions. Production quality is a distribution, not a number.",w:["More frequent averages still average away the problem.","","Blind retraining can entrench the cause.","Size does not fix unobserved regressions."],link:"../production/#appendix",label:"Chapter 15 · Appendix, SLO checklists"},
+{id:"fut-rsi",ch:"16",concept:"Recursive self-improvement",d:"deep",q:"What is the sober way to analyze recursive self-improvement claims?",o:["Assume exponential takeoff once a model can code","Model it as loop gain with bottlenecks: compute, data, verification and deployment each cap how much improvement compounds","Dismiss it because models cannot improve themselves at all","Wait for a date prediction from experts"],a:1,h:"A feedback loop compounds only as fast as its slowest required input. What are the inputs?",e:"Self-improvement is a loop: better models help build better models, but each cycle still consumes compute, fresh data, verification capacity and real-world deployment time. If any bottleneck binds, growth is linear-ish, not explosive. Scenario thinking with signposts beats date prophecy in both directions.",w:["Coding ability alone does not remove physical and verification bottlenecks.","","AI already accelerates AI research; the question is rate and bottlenecks.","Expert dates have a poor track record; signposts are observable."],link:"../futures/#canonical",label:"Chapter 16 · Futures diagram"},
+{id:"fut-world",ch:"16",concept:"World models",d:"core",q:"What does a world model add beyond a language model predicting text?",o:["A learned simulator of how states evolve under actions, usable for planning","A bigger vocabulary","Memorized maps of the physical world","Guaranteed correct physics"],a:0,h:"Predicting the next token versus predicting the next state if I act. What enables planning?",e:"A world model learns dynamics: given a state and an action, predict what happens next. That enables planning by imagined rollout before acting, crucial where real actions are slow, costly or dangerous. Learned simulators are approximate and can be exploited by planners, so uncertainty handling matters.",w:["","Vocabulary is unrelated.","It is a predictive model, not an atlas.","Learned dynamics approximate physics; they do not guarantee it."],link:"../futures/#options",label:"Chapter 16 · Research bets"},
+{id:"fut-robot",ch:"16",concept:"Robotics bottleneck",d:"deep",q:"Why does robotics lag chatbots even when the same foundation models are available?",o:["Robots cannot use Transformers","Physical data is scarce and slow to collect, actions have irreversible consequences, and hardware varies","Language models refuse robot tasks","Simulation is illegal for training"],a:1,h:"Text data is abundant and mistakes are cheap. What is different in the physical world?",e:"Robotics needs embodied interaction data that cannot be scraped at web scale, real-time control under uncertainty, and safety when actions cannot be undone. Vision-language-action models transfer knowledge, but data, hardware diversity and verification remain binding. Capability in text does not automatically cash out in the physical world.",w:["Transformers are widely used in robotics.","","Refusals are a policy layer, not the bottleneck.","Simulation is heavily used; the sim-to-real gap is the issue."],link:"../futures/#lab",label:"Chapter 16 · Futures lab"},
+{id:"fut-signposts",ch:"16",concept:"Scenarios and signposts",d:"core",q:"What makes a futures claim in this guide's style testable rather than prophetic?",o:["A confident date","Named scenarios with observable signposts and evidence labels, so you can tell which future is arriving","Citing the most famous researcher","Averaging all predictions into one number"],a:1,h:"You cannot verify a date today. What can you watch instead?",e:"Scenarios with signposts turn speculation into monitoring: if verification capacity, robotics data or compute constraints move in specified ways, one scenario gains weight. Evidence labels separate what is observed from what is plausible or speculative. Preparation then follows the signposts, not the loudest forecast.",w:["Dates are the least checkable part of any forecast.","","Authority is not evidence.","Averaging hides the branching that decisions depend on."],link:"../futures/#appendix",label:"Chapter 16 · Appendix, signpost dashboard"},
+{id:"prin-representation",ch:"principles",concept:"Representation",d:"core",q:"What is the representation principle that runs through the whole guide?",o:["Bigger models always win","Turning things into numbers with the right geometry makes the problem learnable","Text is the only useful modality","Hand-crafted features beat learned ones"],a:1,h:"Tokens, patches, embeddings, KV state: what do they share?",e:"Every chapter converts something into vectors where similarity, distance and direction carry meaning: tokens to embeddings, images to patches, states to caches. Good representation makes the downstream problem almost linear; bad representation makes even huge models struggle. Much of architecture design is representation design.",w:["Scale helps within a representation; it does not replace one.","","Multimodal chapters exist because other senses tokenize too.","Learned representations displaced hand-crafted ones in most of this guide."],link:"../principles/#principles",label:"Principles Atlas · Seven principles"},
+{id:"prin-composition",ch:"principles",concept:"Composition",d:"core",q:"Why does depth beat width at the same parameter budget for language-like problems, usually?",o:["Deep networks use less memory","Composition reuses features to build features, matching hierarchical structure","Width cannot express nonlinear functions","Depth trains faster per step"],a:1,h:"Features of features. Which shape builds them?",e:"Language and vision are compositional: letters to words to phrases to meaning. Depth lets each layer build on the last layer's features, reusing them, while width adds parallel specialists at quadratic parameter cost. Residuals and normalization are what make that depth trainable.",w:["Depth often uses more activation memory, not less.","","Wide shallow networks are universal approximators in principle; efficiency is the issue.","Depth adds serial latency; it is not faster per step."],link:"../principles/#chain",label:"Principles Atlas · Causal chain"},
+{id:"prin-generalize",ch:"principles",concept:"Inductive bias and generalization",d:"deep",q:"What is inductive bias, and why is some of it necessary?",o:["A training bug that biases results","Built-in assumptions about structure that let a model generalize from finite data instead of memorizing","The bias term in a neuron","Preference for larger datasets"],a:1,h:"Finite data, infinite possible functions. What narrows the search?",e:"Inductive bias is the structure an architecture assumes: locality in convolutions, permutation handling plus position in attention, smoothness in gradient descent. Without bias, finite data cannot pin down generalization. With the wrong bias, the model cannot express the truth. Architecture choice is bias choice.",w:["Bias here is a feature, not a defect.","","The neuron bias term is a different, smaller thing.","Dataset size is separate from architectural assumptions."],link:"../principles/#failures",label:"Principles Atlas · Failure museum"}
+];
+/* /QUIZ-BANK */
+
+var state = {
+  scope: "all", count: "10", diff: "mixed", mode: "learn",
+  custom: {}, firstUpTo: 5,
+  deck: [], index: 0, selected: -1, checked: false, hintShown: false,
+  answers: [], startedAt: 0
+};
+CHAPTERS.forEach(function(c){ state.custom[c.id] = true; });
+
+var store = {
+  data: { best: null, missed: [], seen: {} },
+  load: function(){
+    try {
+      var raw = window.localStorage.getItem("hlw-quiz-v1");
+      if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === "object") this.data = parsed; }
+    } catch (e) { /* storage unavailable; quiz still works */ }
+    if (!Array.isArray(this.data.missed)) this.data.missed = [];
+    if (!this.data.seen || typeof this.data.seen !== "object") this.data.seen = {};
+  },
+  save: function(){
+    try { window.localStorage.setItem("hlw-quiz-v1", JSON.stringify(this.data)); } catch (e) { /* ignore */ }
+  }
+};
+store.load();
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function chapterIdsForScope(){
+  var ids = CHAPTERS.map(function(c){ return c.id; });
+  if (state.scope === "all") return ids;
+  if (state.scope === "first") {
+    return ids.filter(function(id){
+      if (id === "core") return state.firstUpTo >= 1;
+      if (id === "principles") return false;
+      return Number(id) <= state.firstUpTo;
+    });
+  }
+  if (state.scope === "foundations") return ["0","1","core","2","3","4","5"];
+  if (state.scope === "build") return ["6","7","8","9","10"];
+  if (state.scope === "operate") return ["11","12","13","14","15","16"];
+  if (state.scope === "custom") return ids.filter(function(id){ return state.custom[id]; });
+  return ids;
+}
+function pool(){
+  var qs;
+  if (state.scope === "weak") {
+    var missed = {};
+    store.data.missed.forEach(function(id){ missed[id] = true; });
+    qs = QUESTIONS.filter(function(q){ return missed[q.id]; });
+  } else {
+    var allowed = {};
+    chapterIdsForScope().forEach(function(id){ allowed[id] = true; });
+    qs = QUESTIONS.filter(function(q){ return allowed[q.ch]; });
+  }
+  if (state.diff !== "mixed") qs = qs.filter(function(q){ return q.d === state.diff; });
+  return qs;
+}
+function plannedCount(){
+  var n = pool().length;
+  if (state.count === "all") return n;
+  return Math.min(n, Number(state.count));
+}
+function refreshSetup(){
+  var n = pool().length;
+  var take = plannedCount();
+  var chapters = state.scope === "weak" ? "your missed questions" : chapterIdsForScope().length + " chapters and interludes";
+  $("pool-note").innerHTML = n === 0
+    ? "<b>No questions match.</b> Widen the scope or difficulty."
+    : "<b>" + take + " questions</b> from a pool of " + n + " across " + chapters + ", " +
+      (state.mode === "learn" ? "with hints and immediate explanations." : "in test mode, with review at the end.");
+  $("start-btn").disabled = n === 0;
+  $("first-stepper").hidden = state.scope !== "first";
+  $("custom-grid").hidden = state.scope !== "custom";
+  $("first-out").textContent = "Chapters 0 to " + state.firstUpTo + (state.firstUpTo >= 1 ? ", plus Core ML" : "");
+  var weakCount = store.data.missed.length;
+  $("weak-chip").disabled = weakCount === 0;
+  $("weak-note").textContent = weakCount === 0 ? "Nothing missed yet" : weakCount + " missed question" + (weakCount === 1 ? "" : "s") + " saved";
+  var bits = [];
+  if (store.data.best) bits.push("Best score so far: " + store.data.best.correct + " of " + store.data.best.total + ".");
+  var seenCount = Object.keys(store.data.seen).length;
+  if (seenCount) bits.push("You have answered " + seenCount + " of " + QUESTIONS.length + " questions at least once.");
+  $("saved-note").textContent = bits.join(" ");
+}
+function pressGroup(groupId, attr, value){
+  Array.prototype.forEach.call($(groupId).querySelectorAll("button"), function(b){
+    b.setAttribute("aria-pressed", String(b.getAttribute(attr) === value));
+  });
+}
+function buildCustomGrid(){
+  $("custom-grid").innerHTML = CHAPTERS.map(function(c){
+    var count = QUESTIONS.filter(function(q){ return q.ch === c.id; }).length;
+    return '<label><input type="checkbox" data-ch="' + c.id + '"' + (state.custom[c.id] ? " checked" : "") + "> " +
+      esc(c.name) + ' <span style="color:var(--muted);font-weight:400">(' + count + ")</span></label>";
+  }).join("");
+  Array.prototype.forEach.call($("custom-grid").querySelectorAll("input"), function(input){
+    input.addEventListener("change", function(){
+      state.custom[input.getAttribute("data-ch")] = input.checked;
+      refreshSetup();
+    });
+  });
+}
+function startQuiz(onlyIds){
+  var qs = pool();
+  if (onlyIds) {
+    var want = {};
+    onlyIds.forEach(function(id){ want[id] = true; });
+    qs = QUESTIONS.filter(function(q){ return want[q.id]; });
+  }
+  if (!qs.length) return;
+  var take = onlyIds ? qs.length : plannedCount();
+  state.deck = shuffle(qs).slice(0, take).map(function(q){
+    var order = shuffle([0,1,2,3]);
+    return { q: q, order: order };
+  });
+  state.index = 0;
+  state.answers = [];
+  state.startedAt = Date.now();
+  $("setup").hidden = true;
+  $("results").hidden = true;
+  $("quiz").hidden = false;
+  renderQuestion();
+  $("quiz").scrollIntoView({block:"start"});
+}
+function current(){ return state.deck[state.index]; }
+function renderQuestion(){
+  var item = current(), q = item.q;
+  state.selected = -1; state.checked = false; state.hintShown = false;
+  $("q-meta").innerHTML =
+    '<span class="tag chapter">' + esc(CH[q.ch].name) + "</span>" +
+    '<span class="tag">' + esc(q.concept) + "</span>" +
+    '<span class="tag' + (q.d === "deep" ? " deep" : "") + '">' + (q.d === "deep" ? "Deep" : "Core") + "</span>" +
+    '<span class="q-count">Question ' + (state.index + 1) + " of " + state.deck.length + "</span>";
+  $("q-progress").style.width = Math.round(100 * state.index / state.deck.length) + "%";
+  $("q-text").textContent = q.q;
+  $("q-options").innerHTML = item.order.map(function(optIdx, pos){
+    return '<button class="option" data-pos="' + pos + '" aria-pressed="false"><span class="key">' + (pos + 1) + "</span><span>" + esc(q.o[optIdx]) + "</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("q-options").querySelectorAll(".option"), function(btn){
+    btn.addEventListener("click", function(){ selectOption(Number(btn.getAttribute("data-pos"))); });
+  });
+  $("q-hint").hidden = true;
+  $("q-explain").hidden = true;
+  $("q-explain").innerHTML = "";
+  $("hint-btn").hidden = state.mode === "test";
+  $("hint-btn").disabled = false;
+  $("hint-btn").textContent = "Show hint";
+  $("check-btn").hidden = false;
+  $("check-btn").disabled = true;
+  $("check-btn").textContent = state.mode === "learn" ? "Check answer" : (state.index === state.deck.length - 1 ? "Finish" : "Lock in and continue");
+  $("next-btn").hidden = true;
+}
+function selectOption(pos){
+  if (state.checked) return;
+  state.selected = pos;
+  Array.prototype.forEach.call($("q-options").querySelectorAll(".option"), function(btn, i){
+    btn.setAttribute("aria-pressed", String(i === pos));
+  });
+  $("check-btn").disabled = false;
+}
+function explanationHTML(item, chosenOpt){
+  var q = item.q;
+  var correct = chosenOpt === q.a;
+  var wrongItems = q.o.map(function(text, i){
+    if (i === q.a || !q.w[i]) return "";
+    return "<li><b>" + esc(text) + "</b> " + esc(q.w[i]) + "</li>";
+  }).join("");
+  return '<p class="verdict ' + (correct ? "good" : "bad") + '">' + (correct ? "Correct." : "Not quite.") + "</p>" +
+    "<p>" + esc(q.e) + "</p>" +
+    (wrongItems ? '<p class="group-label" style="margin-top:14px">Why the tempting options fail</p><ul class="why-wrong">' + wrongItems + "</ul>" : "") +
+    '<div class="pointer"><a href="' + q.link + '">Read: ' + esc(q.label) + ' →</a>' +
+    '<a class="sheet" href="' + CH[q.ch].sheet + '">Chapter one-pager</a>' +
+    '<a class="sheet" href="../glossary/">Glossary</a></div>';
+}
+function recordAnswer(item, chosenOpt){
+  var q = item.q;
+  var correct = chosenOpt === q.a;
+  state.answers.push({ id: q.id, ch: q.ch, chosen: chosenOpt, correct: correct, hint: state.hintShown });
+  store.data.seen[q.id] = true;
+  var missed = store.data.missed.filter(function(id){ return id !== q.id; });
+  if (!correct) missed.push(q.id);
+  store.data.missed = missed;
+  store.save();
+  return correct;
+}
+function checkAnswer(){
+  if (state.selected < 0 || state.checked) return;
+  var item = current();
+  var chosenOpt = item.order[state.selected];
+  state.checked = true;
+  var correct = recordAnswer(item, chosenOpt);
+  if (state.mode === "test") { advance(); return; }
+  Array.prototype.forEach.call($("q-options").querySelectorAll(".option"), function(btn, pos){
+    var optIdx = item.order[pos];
+    btn.disabled = true;
+    if (optIdx === item.q.a) btn.classList.add("correct");
+    else if (pos === state.selected) btn.classList.add("wrong");
+  });
+  $("q-explain").innerHTML = explanationHTML(item, chosenOpt);
+  $("q-explain").hidden = false;
+  $("check-btn").hidden = true;
+  $("hint-btn").disabled = true;
+  $("next-btn").hidden = false;
+  $("next-btn").textContent = state.index === state.deck.length - 1 ? "See results" : "Next question";
+  $("q-progress").style.width = Math.round(100 * (state.index + 1) / state.deck.length) + "%";
+  void correct;
+}
+function advance(){
+  if (state.index < state.deck.length - 1) {
+    state.index += 1;
+    renderQuestion();
+    $("quiz").scrollIntoView({block:"start"});
+  } else {
+    showResults();
+  }
+}
+function showResults(){
+  $("quiz").hidden = true;
+  $("results").hidden = false;
+  var total = state.answers.length;
+  var correct = state.answers.filter(function(a){ return a.correct; }).length;
+  var hints = state.answers.filter(function(a){ return a.hint; }).length;
+  $("score-big").innerHTML = "<em>" + correct + "</em> of " + total;
+  var pct = total ? Math.round(100 * correct / total) : 0;
+  $("score-note").textContent = pct + " percent correct" +
+    (state.mode === "learn" && hints ? ", with " + hints + " hint" + (hints === 1 ? "" : "s") + " used" : "") +
+    ". " + (pct >= 85 ? "Strong. Try deep mode or a wider scope." : pct >= 60 ? "Solid base. The missed list below is the fastest repair." : "Good diagnostic. Follow the section links, then retry the missed set.");
+  if (!store.data.best || correct / Math.max(total,1) > store.data.best.correct / Math.max(store.data.best.total,1)) {
+    store.data.best = { correct: correct, total: total };
+    store.save();
+  }
+  var byCh = {};
+  state.answers.forEach(function(a){
+    if (!byCh[a.ch]) byCh[a.ch] = { total: 0, correct: 0 };
+    byCh[a.ch].total += 1;
+    if (a.correct) byCh[a.ch].correct += 1;
+  });
+  $("result-bars").innerHTML = CHAPTERS.filter(function(c){ return byCh[c.id]; }).map(function(c){
+    var b = byCh[c.id];
+    var p = Math.round(100 * b.correct / b.total);
+    var cls = p >= 80 ? "" : p >= 50 ? " mid" : " low";
+    return '<div class="bar-row"><span>' + esc(c.name) + '</span><div class="bar-track"><div class="bar-fill' + cls + '" style="width:' + p + '%"></div></div><output>' + b.correct + "/" + b.total + "</output></div>";
+  }).join("");
+  var missedAnswers = state.answers.filter(function(a){ return !a.correct; });
+  $("missed-wrap").hidden = missedAnswers.length === 0;
+  $("retry-missed-btn").hidden = missedAnswers.length === 0;
+  $("missed-list").innerHTML = missedAnswers.map(function(a){
+    var q = QUESTIONS.filter(function(x){ return x.id === a.id; })[0];
+    return '<div class="missed-item"><h3>' + esc(CH[q.ch].name) + " · " + esc(q.concept) + "</h3><p><b>" + esc(q.q) + "</b></p><p>" + esc(q.e) + '</p><div class="pointer"><a href="' + q.link + '">Read: ' + esc(q.label) + ' →</a><a class="sheet" href="' + CH[q.ch].sheet + '">Chapter one-pager</a></div></div>';
+  }).join("");
+  $("copy-note").textContent = "";
+  $("results").scrollIntoView({block:"start"});
+}
+function copySummary(){
+  var total = state.answers.length;
+  var correct = state.answers.filter(function(a){ return a.correct; }).length;
+  var missed = state.answers.filter(function(a){ return !a.correct; }).map(function(a){
+    var q = QUESTIONS.filter(function(x){ return x.id === a.id; })[0];
+    return CH[q.ch].name + " " + q.concept;
+  });
+  var text = "How LLMs Work quiz: " + correct + " of " + total + " correct." +
+    (missed.length ? " Worth another look: " + missed.join("; ") + "." : " No misses.") +
+    " https://jurayh.github.io/how-llms-work/quiz/";
+  function done(){ $("copy-note").textContent = "Summary copied."; }
+  function fail(){ $("copy-note").textContent = text; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fail);
+  } else { fail(); }
+}
+
+$("scope-choices").addEventListener("click", function(ev){
+  var btn = ev.target.closest("button[data-scope]");
+  if (!btn || btn.disabled) return;
+  state.scope = btn.getAttribute("data-scope");
+  pressGroup("scope-choices", "data-scope", state.scope);
+  refreshSetup();
+});
+$("count-choices").addEventListener("click", function(ev){
+  var btn = ev.target.closest("button[data-count]");
+  if (!btn) return;
+  state.count = btn.getAttribute("data-count");
+  pressGroup("count-choices", "data-count", state.count);
+  refreshSetup();
+});
+$("diff-choices").addEventListener("click", function(ev){
+  var btn = ev.target.closest("button[data-diff]");
+  if (!btn) return;
+  state.diff = btn.getAttribute("data-diff");
+  pressGroup("diff-choices", "data-diff", state.diff);
+  refreshSetup();
+});
+$("mode-choices").addEventListener("click", function(ev){
+  var btn = ev.target.closest("button[data-mode]");
+  if (!btn) return;
+  state.mode = btn.getAttribute("data-mode");
+  pressGroup("mode-choices", "data-mode", state.mode);
+  refreshSetup();
+});
+$("first-range").addEventListener("input", function(ev){
+  state.firstUpTo = Number(ev.target.value);
+  refreshSetup();
+});
+$("start-btn").addEventListener("click", function(){ startQuiz(null); });
+$("hint-btn").addEventListener("click", function(){
+  var q = current().q;
+  state.hintShown = true;
+  $("q-hint").innerHTML = "<b>Hint.</b> " + esc(q.h);
+  $("q-hint").hidden = false;
+  $("hint-btn").disabled = true;
+  $("hint-btn").textContent = "Hint shown";
+});
+$("check-btn").addEventListener("click", checkAnswer);
+$("next-btn").addEventListener("click", advance);
+$("quit-btn").addEventListener("click", function(){
+  if (state.answers.length) { showResults(); return; }
+  $("quiz").hidden = true;
+  $("setup").hidden = false;
+  refreshSetup();
+});
+$("retry-missed-btn").addEventListener("click", function(){
+  var ids = state.answers.filter(function(a){ return !a.correct; }).map(function(a){ return a.id; });
+  if (ids.length) startQuiz(ids);
+});
+$("new-quiz-btn").addEventListener("click", function(){
+  $("results").hidden = true;
+  $("setup").hidden = false;
+  refreshSetup();
+  $("setup").scrollIntoView({block:"start"});
+});
+$("copy-btn").addEventListener("click", copySummary);
+document.addEventListener("keydown", function(ev){
+  if ($("quiz").hidden) return;
+  if (ev.key >= "1" && ev.key <= "4" && !state.checked) selectOption(Number(ev.key) - 1);
+  else if (ev.key === "Enter") {
+    if (!state.checked && state.selected >= 0) checkAnswer();
+    else if (state.checked && state.mode === "learn") advance();
+  }
+});
+
+(function initFromQuery(){
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var ch = params.get("ch");
+    if (ch && CH[ch]) {
+      state.scope = "custom";
+      CHAPTERS.forEach(function(c){ state.custom[c.id] = c.id === ch; });
+      pressGroup("scope-choices", "data-scope", "custom");
+    }
+  } catch (e) { /* plain setup */ }
+})();
+buildCustomGrid();
+refreshSetup();
+</script>
+</body></html>
