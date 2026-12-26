@@ -26,6 +26,34 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 @page{size:A4;margin:8mm}
 @media print{body{background:#fff;font-size:8.6pt;line-height:1.32}.sheet{max-width:none;padding:0}.printbtn{display:none}h1{font-size:21pt}.sub{font-size:8.6pt}.tile b{font-size:15pt}.tile{padding:6px 8px}.card{padding:7px 9px;border-radius:8px}.grid{gap:7px}.flow .box{padding:5px 6px}.flow b{font-size:10pt}table{font-size:8pt}.pill{font-size:8pt}footer{font-size:8pt;margin-top:7px}.mantra{margin:7px 0}.tiles{margin-bottom:7px}.flow{margin:6px 0 8px}}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-width:0;overflow-wrap:break-word}.tblwrap{overflow-x:auto;max-width:100%}.pill{white-space:normal;overflow-wrap:anywhere}.flow .box{min-width:0}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.card.wide{grid-column:auto}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .arr{align-self:center}}
+
+/* Narrow tables: stack rows as cards so no column sits offscreen */
+@media(max-width:760px){
+.tblwrap{overflow:visible;max-width:100%}
+.tblwrap table,.tblwrap tbody,.tblwrap tr,.tblwrap td{display:block;width:100%;max-width:100%}
+.tblwrap tr:first-child{display:none}
+.tblwrap tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#fff}
+.tblwrap td{border-bottom:0;padding:3px 0;overflow-wrap:anywhere;word-break:normal}
+.tblwrap td:first-child{font-size:13.5px;padding-bottom:5px}
+.tblwrap td:not(:first-child)::before{font:700 9.5px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:6px}
+.tblwrap td:nth-child(2)::before{content:"Status"}
+.tblwrap td:nth-child(3)::before{content:"Pros"}
+.tblwrap td:nth-child(4)::before{content:"Cons"}
+.tblwrap .hist-table td:nth-child(2)::before{content:"Then"}
+.tblwrap .hist-table td:nth-child(3)::before{content:"Now"}
+.tblwrap .hist-table td:nth-child(4)::before{content:"Watch"}
+.chip{white-space:normal;overflow-wrap:anywhere;display:inline-block;line-height:1.35}
+}
+@media print{
+.tblwrap{overflow:visible}
+.tblwrap table{display:table;width:100%}
+.tblwrap tbody{display:table-row-group}
+.tblwrap tr{display:table-row;border:0;padding:0;margin:0;background:transparent}
+.tblwrap tr:first-child{display:table-row}
+.tblwrap td{display:table-cell;width:auto;border-bottom:1px solid var(--line);padding:5px 6px}
+.tblwrap td::before{content:none!important}
+.chip{white-space:normal}
+}
 </style></head><body><main class="sheet">
 <div class="top"><div><div class="kick">How LLMs Work</div><h1>One-pagers <em>at a glance</em></h1>
 <div class="sub">Principles, notation, concepts, numbers and back-of-envelope formulas per chapter. Each prints on one A4 or Letter page. Start with the master sheet, then zoom into a chapter.</div></div></div>
