@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -96,4 +96,17 @@ assert.ok(agm.success>0.60 && agm.successNoRecovery<0.36, 'recovery lifts horizo
 assert.equal(agm.contextTokens,20000);
 assert.equal(agm.rereadTokens,20*4000+800*20*19/2);
 assert.ok([agm.expectedAttempts,agm.expectedCost,agm.costPerSuccess,agm.latencySec].every(Number.isFinite));
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents');
+const sys = extract('systems/index.html', 'systems');
+const sy = sys({paramsB:8,tokens:524288,gpus:64,matm:4096,mfu:0.45,zero:3,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3});
+assert.equal(sy.bytesPerParam,16);
+assert.ok(Math.abs(sy.flops-6*8e9*524288)<1);
+assert.ok(Math.abs(sy.stepSec-0.884)<0.01, 'step identity '+sy.stepSec);
+assert.ok(Math.abs(sy.statePerGpu-16*8e9/64)<1);
+assert.equal(sy.fits80,true);
+assert.ok(sy.intensity>1000 && sy.bound==='compute-bound');
+const decodeTile = sys({paramsB:8,tokens:524288,gpus:64,matm:1,mfu:0.45,zero:3,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3});
+assert.equal(decodeTile.bound,'memory-bound');
+const unsharded = sys({paramsB:8,tokens:524288,gpus:64,matm:4096,mfu:0.45,zero:0,checkpoint:true,layers:32,width:4096,peakTflops:989,bandwidthTBs:3});
+assert.equal(unsharded.fits80,false);
+assert.ok([sy.stepSec,sy.tokensPerSec,sy.totalPerGpu,sy.intensity,sy.allreduceGB].every(Number.isFinite));
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems');

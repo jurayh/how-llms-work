@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12: Systems · How LLMs Work</title>
+<meta name="description" content="How LLMs Work, Chapter 12: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels and MFU. Move, multiply, synchronize.">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: var(--hatch-widget-bg, #fbf7ef);
+    --surface: var(--hatch-widget-surface, #fffefb);
+    --surface-muted: var(--hatch-widget-surface-muted, #f4eee1);
+    --text: var(--hatch-widget-text, #2b3038);
+    --muted: var(--hatch-widget-muted, #71787f);
+    --border: var(--hatch-widget-border, #e8dfcd);
+    --accent: #c94f2e;
+    --on-accent: var(--hatch-widget-on-accent, #ffffff);
+    --coral: #c94f2e;
+    --amber: #b97d10;
+    --teal: #14665c;
+    --violet: #5b5f97;
+    --shadow: var(--hatch-widget-shadow, rgba(60,45,20,.14));
+  }
+  html[data-theme="dark"] { --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171a1f; --surface:#21262e; --surface-muted:#2a303a; --text:#eef1f5; --muted:#a9b3bf; --border:#3a424f; --accent:#4cc9b8; --on-accent:#10201d; --coral:#ff9a7a; --amber:#e8b34b; --teal:#4cc9b8; --violet:#b3a6ff; }
+  }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:800px; margin:0 auto; padding:36px 22px 48px; }
+  header { text-align:left; padding:0 0 4px; }
+  .folio { display:flex; justify-content:space-between; gap:12px; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:30px; }
+  .folio b { color:var(--coral); }
+  .folio a { color:var(--muted); text-decoration:none; }
+  h1 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:500; font-size:clamp(36px,7vw,56px); line-height:1.02; margin:0 0 12px; letter-spacing:-.015em; }
+  h1 em { color:var(--coral); }
+  .sub { color:var(--muted); font-size:17.5px; line-height:1.655; max-width:600px; margin:0; }
+  .mantra { display:grid; grid-template-columns:1fr 1fr 1fr; margin:30px 0 8px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .mantra div { padding:15px 14px 16px 0; }
+  .mantra div + div { border-left:1px solid var(--border); padding-left:12px; }
+  .mantra small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; color:var(--muted); margin-bottom:3px; }
+  .mantra b { font-family:Georgia,serif; font-weight:600; font-size:17px; }
+  .mantra .m1 b { color:var(--teal); } .mantra .m2 b { color:var(--coral); } .mantra .m3 b { color:var(--violet); }
+  .deeplink { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--coral); text-decoration:none; font-weight:700; }
+  nav.steps { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:26px 0 6px; }
+  nav.steps::-webkit-scrollbar { display:none; }
+  nav.steps button { min-width:0; border:none; border-bottom:2px solid var(--border); background:none; color:var(--muted); border-radius:0; padding:8px 10px; font:inherit; font-size:13.5px; font-weight:650; cursor:pointer; text-align:left; }
+  nav.steps button .no { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.1em; display:block; margin-bottom:1px; }
+  nav.steps button.on { border-bottom-color:var(--coral); color:var(--text); }
+  nav.steps button.on .no { color:var(--coral); }
+  .progress { height:3px; border-radius:99px; background:var(--surface-muted); overflow:hidden; margin:0 0 22px; }
+  .progress div { height:100%; background:var(--coral); transition:width .35s ease; }
+  section.panel { display:none; }
+  section.panel.on { display:block; animation:fade .3s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  .kicker { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin:0 0 6px; }
+  h2 { font-family:Georgia,"Iowan Old Style",serif; font-weight:500; font-size:clamp(26px,5vw,36px); margin:0 0 10px; letter-spacing:-.01em; line-height:1.12; }
+  .lead { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 20px; max-width:700px; }
+  .lead b, .takeaway b { color:var(--text); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 2px 14px rgba(90,70,40,.05); }
+  .card + .card { margin-top:16px; }
+  .sentence { font-family:Georgia,serif; font-size:clamp(20px,4.4vw,27px); font-weight:500; line-height:1.5; text-align:center; padding:6px 2px 2px; }
+  .sentence .blank { color:var(--coral); border-bottom:3px dotted var(--coral); padding:0 14px; }
+  .hint { text-align:center; color:var(--muted); font-size:14px; line-height:1.55; margin:12px 0 0; }
+  .bars { display:grid; gap:8px; margin-top:14px; }
+  button.bar, .bar { display:grid; grid-template-columns:92px 1fr 52px; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:15px; }
+  button.bar { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 14px; cursor:pointer; transition:border-color .15s, transform .15s; }
+  button.bar:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .bar .word { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar .pct { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .track { height:14px; border-radius:99px; background:var(--surface-muted); overflow:hidden; }
+  .fill { height:100%; border-radius:99px; background:var(--teal); transition:width .45s ease; }
+  .fill.coral { background:var(--coral); } .fill.amber { background:var(--amber); } .fill.violet { background:var(--violet); }
+  .bar.blocked { opacity:.42; }
+  .bar.blocked .word { text-decoration:line-through; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .chips button { font:inherit; font-size:16px; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .chips button.future { opacity:.45; }
+  .chips small { display:block; font-size:10.5px; font-weight:600; opacity:.75; }
+  .seg { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+  .seg button { font:inherit; font-size:14px; font-weight:650; padding:9px 17px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; }
+  .seg button.on { color:#fff; background:var(--coral); border-color:var(--coral); }
+  .seg.teal button.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .vec { display:grid; gap:6px; margin-top:6px; }
+  .vec .row { display:grid; grid-template-columns:26px 1fr 44px; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .vec .track { height:10px; }
+  .map { position:relative; height:210px; border-radius:14px; background:var(--surface-muted); overflow:hidden; }
+  .map .axis { position:absolute; background:var(--border); }
+  .map .pt { position:absolute; transform:translate(-50%,-50%); font-size:13px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface); border:1.5px solid var(--border); color:var(--muted); white-space:nowrap; }
+  .map .pt.on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  .map .pt.near { border-color:var(--coral); color:var(--coral); }
+  .card h3 { margin:0 0 6px; font-family:Georgia,serif; font-weight:600; font-size:18px; }
+  .card p.small, p.small { color:var(--muted); font-size:14.5px; line-height:1.65; margin:6px 0 0; }
+  .qkv { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  @media (max-width:640px) { .qkv { grid-template-columns:1fr; } }
+  .qkv div { border-radius:4px; padding:13px; border:1px solid var(--border); background:var(--surface-muted); }
+  .qkv b { display:block; font-size:15px; margin-bottom:3px; }
+  .qkv span { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .qkv .q b { color:var(--teal); } .qkv .k b { color:var(--amber); } .qkv .v b { color:var(--coral); }
+  .arcs svg { width:100%; max-width:560px; height:auto; display:block; margin:0 auto; }
+  .arcs text { font-family:inherit; font-size:14.5px; fill:var(--text); }
+  .arcs text.head { font-size:10.5px; font-weight:800; letter-spacing:.12em; fill:var(--muted); }
+  .arcs text.query { fill:var(--coral); font-weight:800; }
+  .arcs text.future { fill:var(--muted); opacity:.55; text-decoration:line-through; }
+  .arcs text.pct { fill:var(--muted); font-size:12px; }
+  .arcs .hit { fill:transparent; cursor:pointer; }
+  .matrix { display:grid; grid-template-columns:62px repeat(10,1fr); gap:3px; align-items:center; max-width:620px; margin:0 auto; }
+  .matrix .colhead { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; overflow:hidden; }
+  .matrix .rowhead { font-size:12.5px; font-weight:650; text-align:right; padding-right:5px; cursor:pointer; color:var(--muted); background:none; border:none; font-family:inherit; }
+  .matrix .rowhead.on { color:var(--coral); font-weight:800; }
+  .matrix .cell { aspect-ratio:1; min-height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; cursor:pointer; color:var(--muted); }
+  .matrix .cell.future { background:var(--surface-muted); opacity:.55; cursor:default; }
+  .matrix .cell.selrow { box-shadow:inset 0 0 0 2px var(--coral); }
+  .takeaway { margin-top:20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.05); border-radius:0 14px 14px 0; padding:16px 20px; font-family:Georgia,serif; font-size:17.5px; line-height:1.6; }
+  details { margin-top:12px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  summary { cursor:pointer; font-weight:700; color:var(--coral); font-size:14.5px; }
+  .formula { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--surface-muted); border-radius:12px; padding:12px 14px; border:1px solid var(--border); text-align:center; font-size:15px; color:var(--text); margin:10px 0; overflow-x:auto; white-space:nowrap; }
+  .flow { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .box { flex:1 1 120px; border-radius:4px; padding:14px 10px; border:1px solid var(--border); background:var(--surface-muted); }
+  .flow .box b { display:block; font-size:15px; margin-bottom:3px; }
+  .flow .box span { font-size:13px; color:var(--muted); line-height:1.4; display:block; }
+  .flow .arrow { align-self:center; font-size:20px; color:var(--muted); font-weight:800; }
+  .note { font-size:clamp(17px,4vw,21px); font-weight:700; text-align:center; line-height:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; padding:4px 8px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); height:34px; cursor:pointer; }
+  .sliderlab { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; font-weight:650; }
+  .btnrow { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .btn { font:inherit; font-weight:700; font-size:15px; padding:12px 22px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn.primary { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  footer.nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  footer.nav .where { color:var(--muted); font-size:13.5px; font-weight:650; }
+  .fineprint { text-align:left; border-top:1px solid var(--border); padding-top:14px; color:var(--muted); font-size:12.5px; line-height:1.55; margin:18px auto 0; max-width:640px; }
+  .mmwrap { display:flex; align-items:flex-start; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .mm { display:grid; gap:3px; width:118px; }
+  .mm .cell { aspect-ratio:1; border-radius:2px; display:block; }
+  .mm .cell.rowon, .mm .cell.colon { box-shadow:inset 0 0 0 2px var(--text); }
+  .mm .cell.sel { box-shadow:inset 0 0 0 3px var(--coral); cursor:pointer; }
+  .mmcap { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:7px; line-height:1.5; }
+  .mmop { align-self:center; font-size:20px; font-weight:800; color:var(--muted); padding-top:26px; }
+  .tokrow { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:8px 0 2px; }
+  .tok { font-family:ui-monospace,Menlo,monospace; font-size:14.5px; padding:7px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); white-space:pre; }
+  .tok.c0 { border-color:var(--teal); } .tok.c1 { border-color:var(--coral); }
+  .tok.c2 { border-color:var(--amber); } .tok.c3 { border-color:var(--violet); }
+  .stageflow { display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .stageflow button { flex:1 1 96px; font:inherit; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:4px; padding:11px 8px; cursor:pointer; }
+  .stageflow button b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .stageflow button span { font-size:12px; color:var(--muted); line-height:1.35; display:block; }
+  .stageflow button.on { border-color:var(--teal); box-shadow:inset 0 0 0 1.5px var(--teal); }
+  .stageflow .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .bp svg, .actplot svg { width:100%; max-width:460px; height:auto; display:block; margin:0 auto; }
+  .bp text { font-family:inherit; fill:var(--text); }
+  .bp .t { font-size:15px; font-weight:750; }
+  .bp .s { font-size:11.5px; fill:var(--muted); }
+  .bp .side { font-size:11.5px; font-weight:800; letter-spacing:.1em; fill:var(--violet); }
+  .bp .hit { fill:transparent; cursor:pointer; }
+  .partdetail { margin-top:14px; border-radius:14px; background:var(--surface-muted); padding:16px 20px; border-left:3px solid var(--coral); background:rgba(201,79,46,.04); font-size:15px; line-height:1.55; min-height:74px; }
+  .partdetail b { display:block; margin-bottom:2px; }
+  .deep { margin-top:72px; border-top:1px solid var(--border); padding-top:34px; }
+  .deep > h2 { text-align:left; }
+  .deep .intro { color:var(--muted); font-size:15.5px; line-height:1.6; max-width:640px; margin:0 0 8px; }
+  .deepsec { margin-top:46px; }
+  .deepsec h3 { font-family:Georgia,serif; font-weight:500; font-size:clamp(22px,4.4vw,30px); margin:0 0 8px; letter-spacing:-.01em; }
+  .shapes { display:grid; gap:7px; margin-top:12px; }
+  .shapes .row { display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:baseline; font-size:14.5px; }
+  .shapes .row b { text-align:right; }
+  .shapes .row code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13.5px; background:var(--surface-muted); border-radius:8px; padding:4px 9px; display:inline-block; }
+  .shapes .row span { color:var(--muted); font-size:13px; display:block; margin-top:2px; }
+  .archgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:640px) { .archgrid { grid-template-columns:1fr; } }
+  .maskgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; max-width:240px; margin:0 auto; }
+  .maskgrid .c { aspect-ratio:1; border-radius:5px; background:var(--surface-muted); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+  .maskgrid .c.on { background:var(--teal); color:#fff; }
+  .maskgrid .c.cross { background:var(--violet); color:#fff; }
+  .kvtable { display:grid; gap:6px; margin-top:12px; }
+  .kvtable .row { display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; align-items:center; font-size:14px; }
+  .kvtable .cell { border-radius:10px; padding:8px 10px; text-align:center; font-weight:700; background:var(--surface-muted); color:var(--muted); }
+  .kvtable .cell.cached { background:var(--teal); color:#fff; }
+  .kvtable .cell.fresh { background:var(--coral); color:#fff; }
+  .bigstats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; text-align:center; }
+  @media (max-width:640px) { .bigstats { grid-template-columns:1fr; } }
+  .bigstats div { background:var(--surface-muted); border-radius:4px; padding:14px 10px; border:1px solid var(--border); }
+  .bigstats b { display:block; font-size:21px; margin-bottom:2px; }
+  .bigstats span { color:var(--muted); font-size:13px; line-height:1.4; display:block; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* Site and chapter navigation */
+  html { scroll-behavior:smooth; }
+  [id] { scroll-margin-top:82px; }
+  .site-nav { position:sticky; top:8px; z-index:60; display:grid; grid-template-columns:repeat(9,1fr); gap:4px; padding:5px; margin:-14px 0 28px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px rgba(43,48,56,.10); }
+  .site-nav a { display:flex; align-items:center; justify-content:center; min-height:38px; padding:7px 5px; border-radius:11px; color:var(--muted); font-size:12.5px; font-weight:650; line-height:1.15; text-align:center; text-decoration:none; }
+  .site-nav a:hover { background:var(--surface-muted); color:var(--text); }
+  .site-nav a[aria-current="page"] { background:var(--coral); color:#fff; }
+  .site-nav .nav-num { font-family:ui-monospace,Menlo,monospace; font-size:10px; opacity:.78; margin-right:4px; }
+  .chapter-map { margin:28px 0 34px; padding:20px; border:1px solid var(--border); border-radius:18px; background:var(--surface); }
+  .chapter-map-head { display:flex; justify-content:space-between; gap:16px; align-items:baseline; margin-bottom:6px; }
+  .chapter-map-head h2 { margin:0; font-family:Georgia,"Iowan Old Style",serif; font-size:22px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); }
+  .chapter-position { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--coral); white-space:nowrap; }
+  .chapter-map-intro { margin:0 0 14px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .route { display:grid; gap:0; border-top:1px solid var(--border); }
+  .route a { display:grid; grid-template-columns:38px 1fr auto; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .route a:hover { background:var(--surface-muted); }
+  .route a[aria-current="location"] { background:var(--surface-muted); box-shadow:inset 3px 0 0 var(--coral); }
+  .route .route-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; font-weight:700; color:var(--coral); }
+  .route b { display:block; font-size:15px; margin-bottom:1px; }
+  .route span { display:block; color:var(--muted); font-size:13.5px; line-height:1.4; }
+  .route .route-arrow { color:var(--coral); font-weight:700; }
+  .chapter-pager { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:48px 0 8px; }
+  .chapter-pager a { display:block; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); text-decoration:none; }
+  .chapter-pager a:hover { border-color:var(--coral); }
+  .chapter-pager .pager-next { text-align:right; }
+  .chapter-pager small { display:block; margin-bottom:5px; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .chapter-pager b { font-family:Georgia,"Iowan Old Style",serif; font-size:19px; font-weight:600; }
+  .chapter-pager .bridge{display:block;margin-top:7px;color:var(--muted);font-size:13.5px;line-height:1.45}
+  @media (max-width:640px) {
+    [id] { scroll-margin-top:170px; }
+    nav.steps { grid-template-columns:repeat(3,1fr); }
+    nav.steps button { padding:8px 6px; font-size:12.5px; overflow-wrap:anywhere; }
+    .site-nav { grid-template-columns:repeat(3,1fr); margin-top:-16px; }
+    .site-nav a { min-height:36px; font-size:12px; }
+    .chapter-map { padding:17px; }
+    .chapter-map-head { display:block; }
+    .chapter-position { display:block; margin-top:4px; }
+    .chapter-pager { grid-template-columns:1fr; }
+    .chapter-pager .pager-next { text-align:left; }
+  }
+
+  /* Further reading and landmark papers */
+  .reading { margin-top:56px; }
+  .reading h3 { font-family:Georgia,"Iowan Old Style",serif; font-size:24px; font-weight:600; margin:34px 0 6px; }
+  .reading .reading-intro { color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 16px; max-width:680px; }
+  .resource-list, .paper-list { border-top:1px solid var(--border); }
+  .resource-list a, .paper-list a { display:grid; grid-template-columns:104px 1fr; gap:16px; padding:16px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .resource-list a:hover, .paper-list a:hover { background:var(--surface-muted); }
+  .resource-type, .paper-year { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); padding-top:4px; }
+  .resource-title, .paper-title { display:block; font-family:Georgia,"Iowan Old Style",serif; font-size:18px; font-weight:600; line-height:1.3; }
+  .resource-source, .paper-authors { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .resource-why, .paper-why { display:block; color:var(--muted); font-size:14px; line-height:1.55; margin-top:5px; }
+  .paper-read { display:block; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .paper-read b { color:var(--teal); }
+  @media (max-width:640px) {
+    .resource-list a, .paper-list a { grid-template-columns:1fr; gap:4px; }
+    .resource-type, .paper-year { padding-top:0; }
+  }
+
+  .pg-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:16px; align-items:stretch; margin-top:14px; }
+  .pg-network { border:1px solid var(--border); border-radius:14px; background:var(--surface-muted); padding:12px; min-height:100%; }
+  .pg-network h3 { margin:0 0 2px; font-size:18px; }
+  .pg-network .pgnet-sub { color:var(--muted); font-size:12.5px; line-height:1.45; margin:0 0 6px; }
+  .pg-network svg { width:100%; height:auto; display:block; }
+  .pg-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; margin-top:4px; }
+  .pg-legend i { display:inline-block; width:18px; height:3px; border-radius:99px; vertical-align:middle; margin-right:5px; }
+  @media (max-width:720px) { .pg-layout { grid-template-columns:1fr; } }
+
+  .deep-explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .deep-explain .panel { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:15px 17px; }
+  .deep-explain .panel.wide { grid-column:1 / -1; }
+  .deep-explain h4 { margin:0 0 6px; font-family:Georgia,serif; font-size:17px; font-weight:600; }
+  .deep-explain p, .deep-explain li { color:var(--muted); font-size:14px; line-height:1.6; }
+  .deep-explain p { margin:0; }
+  .deep-explain p + p { margin-top:8px; }
+  .deep-explain ul { margin:0; padding-left:18px; }
+  .deep-explain b { color:var(--text); }
+  @media (max-width:640px) { .deep-explain { grid-template-columns:1fr; } .deep-explain .panel.wide { grid-column:auto; } }
+
+  .norm-vec { display:grid; gap:7px; margin:14px 0; }
+  .norm-row { display:grid; grid-template-columns:92px 1fr 64px; gap:10px; align-items:center; font-size:13px; }
+  .norm-track { position:relative; height:16px; background:var(--surface-muted); border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .norm-track:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .norm-fill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .norm-row output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .norm-eq { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .norm-eq div { border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface-muted); }
+  .norm-eq code { display:block; font-family:ui-monospace,Menlo,monospace; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .norm-eq { grid-template-columns:1fr; } .norm-row { grid-template-columns:78px 1fr 56px; } }
+
+  .emb-table { display:grid; gap:6px; margin:14px 0; }
+  .emb-row { display:grid; grid-template-columns:86px 54px 1fr; gap:10px; align-items:center; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); font-size:13px; }
+  .emb-row.selected { border-color:var(--coral); box-shadow:inset 0 0 0 1px var(--coral); background:var(--surface); }
+  .emb-row code { font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .vecbars { display:grid; gap:7px; margin:12px 0; }
+  .vecrow { display:grid; grid-template-columns:34px 1fr 58px; gap:9px; align-items:center; font-size:12.5px; }
+  .vectrack { position:relative; height:14px; border-radius:999px; background:var(--surface-muted); border:1px solid var(--border); overflow:hidden; }
+  .vectrack:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .vecfill { position:absolute; top:0; bottom:0; border-radius:999px; }
+  .vecrow output { font-family:ui-monospace,Menlo,monospace; text-align:right; font-weight:700; }
+  .sense-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .sense-card { border:1px solid var(--border); border-radius:16px; padding:16px; background:var(--surface-muted); }
+  .sense-card.on { border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--surface); }
+  @media (max-width:640px) { .sense-grid { grid-template-columns:1fr; } .emb-row { grid-template-columns:72px 44px 1fr; } }
+
+  /* Modern breathy field-guide refresh */
+  :root {
+    --bg:#f7f5f0; --surface:#fffefa; --surface-muted:#f0ece3;
+    --text:#20242b; --muted:#68707c; --border:#e3ddd0;
+    --coral:#c6502f; --teal:#12665c; --violet:#5b5f97; --amber:#b7791f;
+    --shadow:0 18px 50px rgba(54,48,38,.08);
+    --shadow-soft:0 8px 28px rgba(54,48,38,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15181d; --surface:#1e232b; --surface-muted:#262d37; --text:#f0f2f5; --muted:#a7b0bc; --border:#343d49; --shadow:0 18px 50px rgba(0,0,0,.28); --shadow-soft:0 8px 28px rgba(0,0,0,.22); }
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(198,80,47,.08), transparent 62%),
+      radial-gradient(820px 520px at 95% 0%, rgba(18,102,92,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-size:16.5px;
+    line-height:1.65;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:880px; padding:34px 24px 72px; }
+  header { margin-bottom:34px; }
+  h1 { font-size:clamp(46px,8vw,74px); line-height:.98; letter-spacing:-.025em; margin-bottom:20px; }
+  h2 { letter-spacing:.1em; }
+  .sub, .lead, .intro { font-size:17.5px; line-height:1.72; }
+  .folio { padding-bottom:16px; margin-bottom:38px; }
+  .mantra { margin:36px 0 10px; }
+  .mantra div { padding:18px 16px 19px 0; }
+  .card, .chapter-map, .time-card {
+    border-radius:24px;
+    box-shadow:var(--shadow-soft);
+    padding:24px;
+  }
+  .card { margin-top:18px; }
+  .panel { padding:10px 0 28px; }
+  .deep { margin-top:88px; padding-top:42px; }
+  .deepsec { margin-top:58px; }
+  .takeaway {
+    border-radius:18px;
+    padding:18px 20px;
+    margin-top:20px;
+    line-height:1.6;
+  }
+  .site-nav {
+    grid-template-columns:repeat(9,1fr);
+    top:10px;
+    padding:6px;
+    border-radius:20px;
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter:blur(16px) saturate(1.25);
+    -webkit-backdrop-filter:blur(16px) saturate(1.25);
+    box-shadow:var(--shadow-soft);
+  }
+  .site-nav a { min-height:42px; border-radius:14px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+  .site-nav a:hover { transform:translateY(-1px); }
+  .chapter-map { margin:34px 0 42px; }
+  .route a { padding:15px 6px; border-radius:12px; transition:background .18s ease; }
+  nav.steps { gap:8px; margin:18px 0 24px; }
+  nav.steps button, .seg button, .chips button, .btn {
+    border-radius:999px;
+    transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+  }
+  nav.steps button:hover, .seg button:hover, .chips button:hover, .btn:hover { transform:translateY(-1px); }
+  .btn { padding:13px 24px; box-shadow:0 6px 18px rgba(54,48,38,.08); }
+  .formula { border-radius:16px; padding:15px 16px; white-space:normal; overflow-wrap:anywhere; }
+  .deep-explain { gap:14px; margin-top:20px; }
+  .deep-explain .panel { border-radius:18px; padding:18px 19px; box-shadow:0 6px 22px rgba(54,48,38,.05); }
+  .resource-list a, .paper-list a { padding:19px 6px; border-radius:12px; transition:background .18s ease; }
+  .chapter { padding:28px 4px; }
+  .chapter-pager { gap:14px; margin-top:58px; }
+  .chapter-pager a { border-radius:20px; padding:21px; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .chapter-pager a:hover { transform:translateY(-2px); }
+  input[type="range"] { height:38px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline:3px solid color-mix(in srgb, var(--coral) 72%, white);
+    outline-offset:3px;
+  }
+  @media (max-width:640px) {
+    .wrap { padding:26px 17px 58px; }
+    .site-nav { grid-template-columns:repeat(3,1fr); }
+    .site-nav a { min-height:38px; font-size:11.5px; padding:6px 3px; }
+    .card, .chapter-map, .time-card { padding:19px; border-radius:20px; }
+    .deep { margin-top:68px; }
+    h1 { font-size:clamp(42px,13vw,58px); }
+  }
+
+  /* Unique but intuitive navigation layer */
+  .reading-progress { position:fixed; left:0; top:0; height:3px; width:0; z-index:100; background:linear-gradient(90deg,var(--teal),var(--coral),var(--violet)); }
+  .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-8px 0 22px; color:var(--muted); font-size:13px; }
+  .breadcrumb a { color:var(--muted); text-decoration:none; font-weight:650; }
+  .breadcrumb a:hover { color:var(--coral); }
+  .breadcrumb .here { color:var(--text); font-weight:750; }
+  .breadcrumb .sep { opacity:.55; }
+  .route-chooser { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0 8px; }
+  .route-choice { display:block; border:1px solid var(--border); border-radius:20px; background:var(--surface); padding:18px; color:var(--text); text-decoration:none; box-shadow:var(--shadow-soft); transition:transform .18s ease,border-color .18s ease; }
+  .route-choice:hover { transform:translateY(-2px); border-color:var(--coral); }
+  .route-choice small { display:block; font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--coral); margin-bottom:6px; }
+  .route-choice b { display:block; font-family:Georgia,serif; font-size:19px; margin-bottom:5px; }
+  .route-choice span { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .guide-search { margin:34px 0 10px; border:1px solid var(--border); border-radius:24px; background:var(--surface); padding:20px; box-shadow:var(--shadow-soft); }
+  .guide-search label { display:block; font-family:Georgia,serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+  .guide-search p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .guide-search input { width:100%; font:inherit; font-size:16px; padding:14px 16px; border:1px solid var(--border); border-radius:999px; background:var(--surface-muted); color:var(--text); }
+  .search-results { display:grid; margin-top:10px; }
+  .search-results a { display:grid; grid-template-columns:92px 1fr auto; gap:12px; align-items:baseline; padding:12px 4px; border-bottom:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .search-results a:hover { background:var(--surface-muted); }
+  .search-results small { font-family:ui-monospace,Menlo,monospace; font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--coral); }
+  .search-results span { color:var(--muted); font-size:13.5px; }
+  .search-empty { color:var(--muted); padding:12px 4px; }
+  @media (max-width:720px) { .route-chooser { grid-template-columns:1fr; } .search-results a { grid-template-columns:1fr auto; } .search-results small { grid-column:1 / -1; } }
+
+  /* Mobile polish fixes */
+  .stat b { display:block; margin-bottom:2px; }
+  .stat span { display:block; }
+  footer.nav { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; }
+  footer.nav .where { text-align:center; min-width:0; }
+  footer.nav .btn { white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav a { min-height:34px; padding:4px 2px; }
+    .folio { gap:6px 14px; }
+    .folio span { min-width:0; }
+    .map .pt { font-size:11px; padding:2px 6px; }
+  }
+
+  /* Final mobile layout polish */
+  @media (max-width:640px) {
+    .flow { display:grid; grid-template-columns:1fr; justify-items:stretch; }
+    .flow .arrow { transform:rotate(90deg); justify-self:center; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* Multimodal chapter */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; text-align:center; }
+  .stat { background:var(--surface-muted); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .stat b { font-size:19px; }
+  .stat span { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  @media (max-width:640px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  .patchwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  @media (max-width:640px) { .patchwrap { grid-template-columns:1fr; justify-items:center; } }
+  .patchgrid { display:grid; gap:2px; width:min(300px,80vw); aspect-ratio:1; }
+  .patchgrid i { border-radius:2px; display:block; }
+  .wave { display:flex; align-items:center; gap:2px; height:74px; }
+  .wave i { flex:1; background:var(--teal); border-radius:2px; min-height:3px; }
+  .spec { display:grid; gap:2px; }
+  .spec i { height:9px; border-radius:2px; display:block; }
+  .clipmat { display:grid; gap:4px; margin-top:12px; }
+  .clipmat .crow { display:grid; grid-template-columns:118px repeat(4,1fr); gap:4px; align-items:stretch; }
+  .clipmat .chead, .clipmat .rhead { font-size:12px; font-weight:650; color:var(--muted); display:flex; align-items:center; }
+  .clipmat .chead { justify-content:center; text-align:center; }
+  .clipmat .cell { border-radius:9px; padding:9px 2px; text-align:center; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:700; color:var(--muted); background:var(--surface-muted); }
+  .clipmat .cell.diag { box-shadow:inset 0 0 0 2px var(--teal); color:var(--text); }
+  @media (max-width:640px) { .clipmat .crow { grid-template-columns:84px repeat(4,1fr); } .clipmat .chead,.clipmat .rhead{font-size:10.5px;} }
+  .vlm { display:grid; gap:8px; }
+  .vlm .lane { display:flex; align-items:stretch; gap:7px; flex-wrap:wrap; }
+  .vlm button.blk { flex:1 1 104px; font:inherit; text-align:center; border:1.5px solid var(--border); background:var(--surface-muted); color:var(--text); border-radius:14px; padding:12px 8px; cursor:pointer; }
+  .vlm button.blk b { display:block; font-size:14.5px; margin-bottom:2px; }
+  .vlm button.blk span { font-size:12px; color:var(--muted); line-height:1.4; display:block; }
+  .vlm button.blk.on { border-color:var(--coral); box-shadow:inset 0 0 0 1.5px var(--coral); background:var(--surface); }
+  .vlm .arrow { align-self:center; color:var(--muted); font-weight:800; }
+  .tokseq { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; padding:6px 0; }
+  .tokseq .tk { font-family:ui-monospace,Menlo,monospace; font-size:12px; padding:5px 9px; border-radius:999px; border:1px solid var(--border); background:var(--surface-muted); }
+  .tokseq .tk.img { border-color:var(--teal); color:var(--teal); font-weight:700; }
+  .tokseq .tk.aud { border-color:var(--violet); color:var(--violet); font-weight:700; }
+  .tokseq .tk.txt { border-color:var(--coral); color:var(--coral); font-weight:700; }
+  @media (max-width:640px){ .vlm .lane{flex-direction:column} .vlm .arrow{transform:rotate(90deg);align-self:center} .vlm button.blk{flex:none;width:100%} }
+
+  /* Inference chapter */
+  .timeline { display:flex; gap:4px; margin:16px 0 4px; min-height:44px; }
+  .timeline div { border-radius:12px; display:flex; align-items:center; justify-content:center; padding:8px 6px; text-align:center; transition:width .35s ease; overflow:hidden; }
+  .timeline span { font-size:12.5px; font-weight:700; line-height:1.3; white-space:nowrap; }
+  .tl-prefill { background:var(--teal); color:#fff; }
+  .tl-decode { background:var(--coral); color:#fff; }
+  .tl-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:8px 2px 0; font-size:13px; font-weight:600; }
+  .tl-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .tl-legend .sw-prefill { background:var(--teal); }
+  .tl-legend .sw-decode { background:var(--coral); }
+  @media (max-width:640px){ [id]{scroll-margin-top:170px;} .site-nav a{font-size:11px;} }
+.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
+
+  /* Visualization upgrade: telemetry, focus, challenge */
+  .telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:stretch;margin:10px 0 14px}
+  .telemetry .tele{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:9px 11px;min-width:0}
+  .telemetry small{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .telemetry b{display:block;line-height:1.45;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700}.telemetry .tele-part{white-space:normal}.telemetry .tele-sep{color:var(--muted);margin:0 5px 0 1px}
+  .telemetry .focus-labels b{color:var(--coral)}
+  .tele-actions{display:flex;gap:6px}
+  .tele-actions button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:8px 10px;cursor:pointer}
+  .tele-actions button.on{border-color:var(--teal);background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1.5px var(--teal)}
+  .tour-caption{display:none;border-left:3px solid var(--teal);background:var(--surface-muted);border-radius:10px;padding:10px 13px;margin:0 0 14px;font-size:14.5px;line-height:1.55}
+  .tour-caption.on{display:block}
+  section.panel.on .focus-primary{outline:2px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:3px}
+  section.panel.on .focus-secondary{opacity:.76}
+  .challenge{border:1.5px dashed var(--violet);border-radius:16px;padding:16px;margin-top:16px;background:var(--surface)}
+  .challenge h4{margin:0 0 6px;font-family:Georgia,serif;font-size:20px;font-weight:600}
+  .challenge .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+  .challenge .opts button{font:inherit;font-weight:700;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);color:var(--text);padding:11px 7px;cursor:pointer}
+  .challenge .opts button.on{border-color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .challenge .verdict{font-weight:700;margin-top:10px}
+  @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
+
+  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+     Full chapter names live in title and aria-label on each link. */
+  .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
+  .site-nav .nav-num { flex:0 0 auto; }
+  .site-nav .nav-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { min-height:36px; font-size:11px; padding:4px 2px; }
+    .site-nav .nav-num { font-size:9px; margin-right:3px; }
+    [id] { scroll-margin-top:150px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
+
+  /* Inference diagrams: prefill anatomy, loops, seats, prefix paths */
+  .diag{margin:16px 0 4px}
+  .diag h4{margin:0 0 8px;font-family:Georgia,serif;font-size:18px;font-weight:600}
+  .diag .cap{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .flowboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .flowboxes .fb{flex:1 1 104px;min-width:0;border:1.5px solid var(--border);background:var(--surface-muted);border-radius:13px;padding:10px 9px}
+  .flowboxes .fb b{display:block;font-size:13.5px;line-height:1.3}
+  .flowboxes .fb span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .flowboxes .fb.teal{border-color:var(--teal)} .flowboxes .fb.coral{border-color:var(--coral)} .flowboxes .fb.violet{border-color:var(--violet)}
+  .flowboxes .arr{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+  .segbar{display:flex;gap:3px;margin:10px 0 6px}
+  .segbar div{min-width:0;border-radius:10px;padding:9px 7px;color:#fff;font-size:12px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .segbar .q{background:var(--muted);flex:1.2}.segbar .tok{background:var(--violet);flex:.8}.segbar .pre{background:var(--teal);flex:3}.segbar .sam{background:var(--coral);flex:.9}.segbar .net{background:var(--amber);flex:1}
+  .segbar .dec{background:var(--coral);flex:4}.segbar .hit{background:var(--teal);flex:3}.segbar .suf{background:var(--violet);flex:1.2}.segbar .miss{background:var(--coral);flex:4.2}
+  .bracket{display:flex;gap:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .bracket div{min-width:0;border-top:2px solid var(--border);padding-top:5px;line-height:1.4}
+  .matrixwrap{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center;margin-top:10px}
+  .matrixwrap .ylab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);line-height:1.5;text-align:right}
+  .pfmatrix{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+  .pfmatrix i{display:block;height:16px;border-radius:4px;background:var(--surface-muted);border:1px solid var(--border)}
+  .pfmatrix i.on{background:var(--teal);border-color:var(--teal)}
+  .pfmatrix i.last{background:var(--coral);border-color:var(--coral)}
+  .xlab{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 60px}
+  .maskgrid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:230px}
+  .maskgrid2 i{display:block;height:20px;border-radius:5px;background:var(--surface-muted);border:1px solid var(--border)}
+  .maskgrid2 i.on{background:var(--teal);border-color:var(--teal)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kvgrow{display:grid;gap:7px;margin-top:10px}
+  .kvgrow .krow{display:grid;grid-template-columns:92px 1fr;gap:9px;align-items:center;font-size:12.5px}
+  .kvgrow .kbar{display:flex;gap:2px;min-width:0}
+  .kvgrow .kbar i{display:block;height:18px;border-radius:5px;background:var(--teal)}
+  .kvgrow .kbar i.add{background:var(--coral);flex:0 0 14px}
+  .seats{display:grid;gap:4px;margin-top:10px}
+  .seats .srow{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:4px;align-items:center;font-size:12px}
+  .seats i{display:block;height:20px;border-radius:6px;background:var(--surface-muted);border:1px solid var(--border)}
+  .seats i.on{background:var(--teal);border-color:var(--teal)}
+  .seats i.join{background:var(--violet);border-color:var(--violet)}
+  .seats i.done{background:var(--coral);border-color:var(--coral)}
+  .legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend2 i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .chunkrow{display:flex;gap:3px;margin:8px 0}
+  .chunkrow div{min-width:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.35}
+  .chunkrow .pre{background:var(--teal);flex:3}.chunkrow .dec{background:var(--coral);flex:1}
+  @media(max-width:640px){.twocol{grid-template-columns:1fr}.flowboxes .fb{flex-basis:42%}.flowboxes .arr{display:none}.matrixwrap{grid-template-columns:44px 1fr}.xlab{margin-left:52px}.kvgrow .krow{grid-template-columns:78px 1fr}.segbar div{font-size:11px;padding:8px 5px}}
+  .seglegend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 2px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+  .seglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  @media(max-width:640px){.segbar{flex-wrap:wrap}.segbar div{flex:1 1 30%!important;overflow-wrap:anywhere;min-width:0;text-align:center}}
+
+  /* Lightweight diagram animation. Static state teaches; motion shows dynamics. */
+  @keyframes pffill{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes drip{0%,55%{opacity:.15}20%,40%{opacity:1}}
+  @keyframes kvgrow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+  @keyframes seatpulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pfmatrix i.on,.pfmatrix i.last{animation:pffill .5s ease both}
+  .drip{display:flex;gap:6px;align-items:center;margin:12px 0 2px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .drip i{width:13px;height:13px;border-radius:50%;background:var(--coral);display:block;animation:drip 2.8s ease-in-out infinite}
+  .kvgrow .kbar i{transform-origin:left;animation:kvgrow 1.4s ease both}
+  .seats i.join{animation:seatpulse 2.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
+
+  /* Options tables: one legend everywhere. Teal common now, amber niche,
+     violet research, grey historical. Pros teal edge, cons coral edge. */
+  .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
+  .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
+  .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+  .opttable td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;min-width:150px}
+  .opttable td:first-child,.opttable th:first-child{position:sticky;left:0;background:var(--surface);min-width:132px;max-width:150px;z-index:1;box-shadow:1px 0 0 var(--border)}
+  .opttable th:first-child{background:var(--surface-muted)}
+  .opttable td.pros{border-left:3px solid var(--teal)}
+  .opttable td.cons{border-left:3px solid var(--coral)}
+  .chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-top:5px;white-space:nowrap}
+  .chip.common{background:var(--teal);color:#fff}
+  .chip.niche{background:var(--amber);color:#fff}
+  .chip.research{background:var(--violet);color:#fff}
+  .chip.hist{background:var(--muted);color:#fff}
+  .optlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:10px 0 0;align-items:center}
+  .scrollcue{display:block;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:12px 0 6px}
+
+  @keyframes mergepulse{0%,100%{background:transparent}50%{background:var(--surface-muted)}}
+  .bperow:last-child{animation:mergepulse 2.4s ease-in-out infinite;border-radius:10px}
+  @media(prefers-reduced-motion:reduce){.bperow:last-child{animation:none}}
+
+  .tokchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+  .tokchips span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:6px 9px;border-radius:999px;border:1px solid var(--border)}
+  .tokchips .mask{background:var(--surface-muted);color:var(--muted);text-decoration:line-through}
+  .tokchips .train{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+  .tokchips .special{background:var(--violet);color:#fff;border-color:var(--violet)}
+  @keyframes rlloop{0%,55%{opacity:.2}20%,40%{opacity:1}}
+  .rldots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .rldots i{width:13px;height:13px;border-radius:50%;background:var(--violet);display:block;animation:rlloop 3.2s ease-in-out infinite}
+  .anim-paused *{animation-play-state:paused !important}
+  @media(prefers-reduced-motion:reduce){.rldots i{animation:none}}
+
+  /* Top nav with Chapter 7: eleven destinations, six columns on phones,
+     Notebook spans two so the second row fills exactly. */
+  .site-nav { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  @media (max-width:640px) {
+    .site-nav { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; padding:4px; }
+    .site-nav a { font-size:10.5px; padding:4px 1px; }
+    .site-nav .nav-num { font-size:8.5px; margin-right:2px; }
+  }
+  @media (max-width:380px) { .site-nav a { font-size:10px; } }
+
+  /* Reasoning diagrams */
+  nav.steps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  @media (max-width:640px){ nav.steps{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .scratch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .scratch span{border:1px solid var(--border);background:var(--surface-muted);border-radius:8px;padding:6px 9px;animation:scratchin 4.8s ease-in-out infinite}
+  .scratch span.ans{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .scratch span.direct{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;animation:none}
+  @keyframes scratchin{0%,18%{opacity:.25;transform:translateY(3px)}38%,88%{opacity:1;transform:none}100%{opacity:.25}}
+  .fanout{display:grid;gap:7px;margin:14px 0}
+  .fanout .lane{display:grid;grid-template-columns:74px 1fr 64px;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
+  .fanout .lane b{color:var(--text)}
+  .fanout .dots{display:flex;gap:4px}
+  .fanout .dots i{width:11px;height:11px;border-radius:50%;background:var(--surface-muted);border:1px solid var(--border);display:block;animation:fanpulse 3.6s ease-in-out infinite}
+  .fanout .lane.win .dots i{background:var(--teal);border-color:var(--teal)}
+  @keyframes fanpulse{0%,100%{transform:scale(.82);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+  .tree{display:grid;gap:6px;margin:14px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .tree .lvl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tree .lvl small{width:58px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .tree .node{border:1px solid var(--border);border-radius:8px;padding:5px 9px;background:var(--surface-muted)}
+  .tree .node.keep{border-color:var(--teal);color:var(--teal);font-weight:700;animation:fanpulse 3.6s ease-in-out infinite}
+  .tree .node.prune{opacity:.38;text-decoration:line-through}
+  .curve{display:flex;align-items:flex-end;gap:8px;height:150px;margin:16px 0 6px;border-bottom:2px solid var(--border);padding:0 4px}
+  .curve .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .curve .col i{display:block;width:100%;max-width:54px;border-radius:8px 8px 0 0;background:var(--teal);animation:fanpulse 4.4s ease-in-out infinite}
+  .curve .col.hot i{background:var(--coral)}
+  .curve .col small{color:var(--muted);font-size:11px;text-align:center}
+  .anim-paused *{animation-play-state:paused !important;opacity:1 !important}
+  @media(prefers-reduced-motion:reduce){.scratch span,.fanout .dots i,.tree .node.keep,.curve .col i{animation:none;opacity:1}}
+
+  /* Nav fit: 12 destinations, labels must not ellipsize at wide width */
+  .site-nav{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:4px}
+  .site-nav a{font-size:11px;padding:6px 1px;min-width:0}
+  .site-nav .nav-num{font-size:9px;margin-right:2px}
+  .site-nav .nav-label{overflow:visible;text-overflow:clip}
+  @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
+
+  /* Reasoning lab bar labels: room to read, wrap instead of truncate */
+  .bar{grid-template-columns:118px 1fr 56px}
+  .bar .word{overflow:visible;text-overflow:clip;white-space:normal;line-height:1.25}
+  @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
+
+/* Agents chapter */
+.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
+@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
+.agentloop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;margin:8px 0}
+.loopnode{flex:1 1 104px;border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:12px 10px;text-align:center;animation:looppulse 5s ease-in-out infinite}
+.loopnode.act{border-top-color:var(--coral);animation-delay:1s}.loopnode.verify{border-top-color:var(--violet);animation-delay:2s}.loopnode.goal{border-top-color:var(--amber)}
+.loopnode b{display:block;font-family:Georgia,serif;font-size:17px}.loopnode span{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
+.looparr{align-self:center;color:var(--coral);font-weight:900}.loopback{flex-basis:100%;text-align:center;color:var(--muted);font-style:italic;font-family:Georgia,serif}
+@keyframes looppulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.trace{display:grid;gap:8px}.trace div{display:grid;grid-template-columns:104px 1fr;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-muted)}
+.trace b{color:var(--coral);font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.trace span,.trace code{font-size:14.5px;line-height:1.5}
+@media(max-width:640px){.trace div{grid-template-columns:1fr}.looparr{transform:rotate(90deg)}}
+.challenge{margin-top:16px;border:2px dashed var(--violet);border-radius:14px;padding:14px 16px}
+.anim-paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.loopnode{animation:none}}
+</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}nav.steps{grid-template-columns:repeat(6,minmax(0,1fr))}nav.steps button{white-space:normal;overflow-wrap:break-word;hyphens:auto;line-height:1.2}@media(max-width:640px){nav.steps{grid-template-columns:repeat(3,minmax(0,1fr))}nav.steps button{font-size:11.5px;padding:8px 2px;text-align:center;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:none;letter-spacing:-.01em}}
+</style><style>/* Visual audit diagrams */
+.viz{margin:14px 0}.viz figcaption{color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
+.toolcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.toolcard{border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:11px}
+.toolcard.write{border-top-color:var(--coral)}.toolcard.run{border-top-color:var(--violet)}
+.toolcard b{font-family:ui-monospace,monospace;font-size:13px;display:block}.toolcard code{font-size:11.5px;color:var(--muted);display:block;margin:6px 0;line-height:1.5}
+.risk{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.risk.low{color:var(--teal)}.risk.med{color:#8a5a00}.risk.high{color:var(--coral)}@media(prefers-color-scheme:dark){.risk.med{color:var(--amber)}}html[data-theme="dark"] .risk.med{color:var(--amber)}
+.memlayer{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.memlayer .track{height:16px;border-radius:99px;background:var(--surface-muted);border:1px solid var(--border);overflow:hidden}
+.memlayer .fill{height:100%;display:block}
+.gateflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}.gatebox{flex:1 1 120px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-muted);padding:10px;text-align:center}
+.gatebox b{display:block}.gatebox span{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.gatebox.allow{border-top:5px solid var(--teal)}.gatebox.ask{border-top:5px solid var(--amber)}.gatebox.deny{border-top:5px solid var(--coral)}
+.failtree{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.failbranch{border:1.5px solid var(--border);border-top:5px solid var(--coral);border-radius:12px;background:var(--surface-muted);padding:11px}
+.failbranch b{display:block;margin-bottom:6px}.failbranch span{color:var(--muted);font-size:12.5px;line-height:1.5;display:block}
+.failbranch .fix{color:var(--teal);margin-top:7px;font-weight:700}
+.statediff{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px;font-size:12.5px}
+.statediff span{border:1px solid var(--border);border-radius:99px;padding:5px 10px;background:var(--surface)}
+.statediff .bad{border-color:var(--coral);color:var(--coral)}.statediff .good{border-color:var(--teal);color:var(--teal);font-weight:800}
+@media(max-width:640px){.memlayer{grid-template-columns:104px 1fr 70px;font-size:12px}}
+</style><style>/* Diagram sequence: arrows never orphan at a wrap */
+.agentloop,.gateflow,.flowboxes{flex-wrap:nowrap}
+.agentloop .loopnode,.gateflow .gatebox{min-width:0}
+.gate-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:2.4 1 0;min-width:0}
+.rag-flow{display:grid;gap:7px;margin:12px 0}.rag-flow div{border:1.5px dashed var(--teal);border-radius:12px;padding:9px 12px;background:var(--surface);font-size:13.5px}.rag-flow b{color:var(--teal)}
+@media(max-width:760px){
+ .agentloop,.gateflow,.flowboxes{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+ .agentloop .loopnode,.gateflow .gatebox,.flowboxes .fb{flex:none;width:100%}
+ .agentloop .looparr,.gateflow .looparr,.flowboxes .arr{align-self:center;transform:rotate(90deg);line-height:1}
+ .gate-outcomes{grid-template-columns:1fr;flex:none;width:100%}
+ .loopback{order:99}
+}
+</style><style>
+.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
+@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
+.snapshot{border:2px solid var(--amber);background:var(--surface);border-radius:18px;padding:18px 20px;margin:22px 0}.snapshot b{color:var(--coral)}
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.evidence div{border:1px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:11px}.evidence div:nth-child(2){border-top-color:var(--amber)}.evidence div:nth-child(3){border-top-color:var(--violet)}.evidence div:nth-child(4){border-top-color:var(--coral)}.evidence b{display:block}.evidence span{color:var(--muted);font-size:12.5px;line-height:1.45}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;margin:14px 0;background:var(--surface)}table{border-collapse:collapse;min-width:820px;width:100%;font-size:13.5px;line-height:1.45}th,td{padding:10px 11px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{background:var(--surface-muted);font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase}tr:last-child td{border-bottom:0}.tag{display:inline-block;border:1px solid var(--border);border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}.tag.closed{color:var(--coral)}.tag.open{color:var(--teal)}.tag.mixed{color:var(--violet)}.tag.vendor{color:#8a5a00}html[data-theme="dark"] .tag.vendor{color:var(--amber)}@media(prefers-color-scheme:dark){.tag.vendor{color:var(--amber)}}
+.bars2{display:grid;gap:9px;margin:14px 0}.bar2{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;font-size:13px}.bar2 .track{height:16px}.bar2 output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}@media(max-width:640px){.bar2{grid-template-columns:104px 1fr 76px}}
+.timeline{display:grid;gap:0;margin:14px 0}.timeline div{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}.timeline b{font-family:ui-monospace,monospace;font-size:12px;color:var(--coral)}.timeline span{line-height:1.5}@media(max-width:640px){.timeline div{grid-template-columns:92px 1fr}}
+.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.labgrid{grid-template-columns:1fr}}label.slider{display:block;margin:14px 0;font-weight:700}label.slider span{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}input[type=range]{width:100%}.readout{font-family:Georgia,serif;font-size:20px;line-height:1.45}.small{color:var(--muted);font-size:13.5px;line-height:1.55}.source-list{line-height:1.65}.source-list a{color:var(--teal);font-weight:700}
+.scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.scenario{border:1px solid var(--border);border-top:5px solid var(--violet);border-radius:12px;background:var(--surface-muted);padding:12px}.scenario b{display:block;margin-bottom:6px}.scenario span{color:var(--muted);font-size:13px;line-height:1.5}
+</style>
+<style>
+.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
+@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:170px}}
+.sysgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.sysbox{border:1px solid var(--border);border-top:5px solid var(--teal);border-radius:14px;background:var(--surface);padding:12px}.sysbox:nth-child(2){border-top-color:var(--coral)}.sysbox:nth-child(3){border-top-color:var(--violet)}.sysbox:nth-child(4){border-top-color:var(--amber)}
+.sysbox b{display:block}.sysbox span{color:var(--muted);font-size:13px;line-height:1.45}
+.tensor{display:grid;grid-template-columns:repeat(4,44px);gap:5px;margin:12px 0}.tensor i{font-style:normal;text-align:center;padding:9px 0;border-radius:8px;background:var(--surface-muted);border:1px solid var(--border);font-family:ui-monospace,monospace;font-size:12px}.tensor i.hot{background:var(--teal);color:#fff;font-weight:800}.tensor i.dim{opacity:.35}
+.memstack{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin:12px 0}.memstack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;min-width:0;overflow:hidden;white-space:nowrap}
+.phaseflow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0}.phase{border:2px solid var(--border);border-radius:12px;padding:9px 11px;background:var(--surface);font-weight:750}.phase.on{border-color:var(--coral);background:var(--surface-muted);transform:translateY(-2px)}.phase small{display:block;color:var(--muted);font-weight:600}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}.pulse{animation:pulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.phase{transition:none}}
+.roof{width:100%;height:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.chip{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}.chip.now{background:var(--teal);color:#fff}.chip.niche{background:var(--amber);color:#1d1a16}.chip.res{background:var(--violet);color:#fff}.chip.hist{background:#8a8f98;color:#fff}
+.optwrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin:12px 0}.optwrap table{min-width:780px}.optwrap td:first-child,.optwrap th:first-child{position:sticky;left:0;background:var(--surface);font-weight:750}.pros{border-left:4px solid var(--teal)}.cons{border-left:4px solid var(--coral)}
+.scrollcue{color:var(--muted);font-size:12px;font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.btnrow button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;padding:7px 12px;font-weight:750;cursor:pointer}.btnrow button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+select{font:inherit;padding:6px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+</style></head><body><div class="wrap"><nav class="site-nav" aria-label="How LLMs Work chapters">
+<a href="../"><span class="nav-label">Home</span></a>
+<a href="../math/"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
+<a href="../neural-networks/"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
+<a href="../embeddings/"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
+<a href="../transformer/"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
+<a href="../tokenization/"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
+<a href="../training/"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
+<a href="../multimodal/"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
+<a href="../post-training/"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
+<a href="../inference/"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
+<a href="../reasoning/"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
+<a href="../agents/"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
+<a href="../state-of-llms/"><span class="nav-num">11</span><span class="nav-label">State</span></a>
+<a href="./" aria-current="page"><span class="nav-num">12</span><span class="nav-label">Systems</span></a>
+<a href="../notebooks/"><span class="nav-label">Notebook</span></a>
+</nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle"><a href="../math/">0 Math</a><a href="../neural-networks/">1 Neural</a><a href="../core-ml/">Core</a><a href="../embeddings/">2 Embed</a><a href="../transformer/">3 Transf.</a><a href="../tokenization/">4 Tokens</a><a href="../training/">5 Train</a><a href="../multimodal/">6 Multi</a><a href="../post-training/">7 Post</a><a href="../inference/">8 Infer</a><a href="../reasoning/">9 Reason</a><a href="../agents/">10 Agents</a><a href="../state-of-llms/">11 State</a><a href="./" class="here" aria-current="page">12 Systems</a><a href="../glossary/">Glossary</a></nav>
+
+<header>
+<div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 12 of 13</b> · Systems</span></div>
+<p class="kicker">Systems · tensors, GPUs, parallelism</p>
+<h1>The math is easy. <em>Moving it is hard.</em></h1>
+<p class="sub">A Transformer is mostly matrix multiplies. Whether those multiplies run fast depends on where numbers live, how often they travel, how many workers share them, and how often workers must stop and agree. This chapter is the machine under the model.</p>
+<div class="mantra"><div class="m1"><small>01</small><b>Move</b></div><div class="m2"><small>02</small><b>Multiply</b></div><div class="m3"><small>03</small><b>Synchronize</b></div></div>
+<p><a class="deeplink" href="../one-pagers/12-systems.html">Open the Chapter 12 one-pager →</a> · <a class="deeplink" href="../notebooks/lab/#step-23">Profile it in the lab →</a></p>
+</header>
+
+<section class="card" id="eli5"><p class="kicker">ELI5</p><h2>A huge kitchen that hates walking</h2><p class="lead">Imagine thousands of cooks who can chop insanely fast, but ingredients sit in a warehouse across the building. If every cook keeps walking back for one onion, the kitchen looks busy and dinner is late. Fast LLM systems keep ingredients on the counter, give every cook a big batch, reuse what is already chopped, and only call everyone together when the recipe truly needs agreement.</p><p class="small"><b>Analogy limit:</b> GPU workers do not get tired or improvise. They execute fixed instructions in lockstep groups, and the real costs are bytes moved, memory capacity, synchronization and idle time, all measurable.</p></section>
+
+<section class="card"><p class="kicker">Where we are · why now</p><h2>From model choices to physical limits</h2><p>Chapter 11 compared models as products. Systems explains why those products have their shapes: why width beats depth for parallelism, why KV cache dominates serving, why batch size changes economics, and why a bigger model can be slower to train than its FLOP count suggests.</p><p><b>You need:</b> <a href="../transformer/#notation">tensor notation</a>, <a href="../training/">training step</a>, <a href="../inference/">prefill and decode</a>. New symbols are defined where they first appear.</p></section>
+
+<section id="canonical"><p class="kicker">The canonical picture</p><h2>One training step, end to end</h2>
+<div class="phaseflow" role="img" aria-label="Training step flow: load batch, forward, loss, backward, synchronize gradients, optimizer step, checkpoint occasionally">
+<span class="phase">Load batch<small>tokens to GPU</small></span><span>→</span><span class="phase">Forward<small>activations saved</small></span><span>→</span><span class="phase">Loss<small>one number</small></span><span>→</span><span class="phase">Backward<small>gradients</small></span><span>→</span><span class="phase">Synchronize<small>agree gradients</small></span><span>→</span><span class="phase">Optimizer<small>update weights</small></span><span>→</span><span class="phase">Checkpoint<small>occasionally</small></span></div>
+<p>Every systems trick in this chapter attacks one arrow: move fewer bytes, multiply in bigger tiles, overlap communication with compute, or synchronize less often. If a trick does none of those, it is decoration.</p></section>
+
+<nav class="steps" aria-label="Chapter 12 tour">
+<button data-step="0" class="on"><span class="no">01</span>Tensors</button>
+<button data-step="1"><span class="no">02</span>GPU</button>
+<button data-step="2"><span class="no">03</span>Roofline</button>
+<button data-step="3"><span class="no">04</span>Step</button>
+<button data-step="4"><span class="no">05</span>Parallel</button>
+<button data-step="5"><span class="no">06</span>Kernels</button>
+</nav><div class="progress"><div id="progress" style="width:16.7%"></div></div>
+
+<section class="panel on" data-panel="0" id="tensors"><p class="kicker">01 · Tensors</p><h2>A tensor is numbers plus a map for finding them</h2>
+<p class="lead">Memory is one long line of bytes. A tensor adds shape, strides and dtype: how many axes, how far to jump for each axis, and how many bytes each number uses.</p>
+<div class="sysgrid">
+<div class="sysbox"><b>Shape</b><span>[B,T,d]: B sequences, T tokens, d numbers per token. Shape is the logical view.</span></div>
+<div class="sysbox"><b>Stride</b><span>Elements to skip when an index increases by 1 on that axis. Strides are the physical map.</span></div>
+<div class="sysbox"><b>View</b><span>Transpose and slice often change only shape and strides. No numbers move until a kernel reads them.</span></div>
+<div class="sysbox"><b>Copy</b><span>Contiguous() materializes a new layout. Sometimes required, always paid for in bytes moved.</span></div>
+</div>
+<div class="card"><h3>Tensor layout explorer</h3><p class="small">A 3 by 4 matrix stored row by row. Tap a view. Values stay put; the map changes. Hand-set teaching numbers.</p>
+<div class="btnrow" id="layoutBtns"><button data-layout="base" class="on">Base [3,4]</button><button data-layout="transpose">Transpose [4,3]</button><button data-layout="slice">Slice rows 1:3</button><button data-layout="broadcast">Broadcast row</button></div>
+<div class="tensor" id="tensorGrid" aria-label="Tensor values grid"></div>
+<p class="readout" id="layoutOut"></p><p class="small" id="layoutWhy"></p></div>
+<p><b>Broadcasting</b> stretches an axis of size 1 without copying: a bias vector [d] can add to [B,T,d] because its stride on B and T is effectively 0. The saving is real, but the kernel still reads the bias many times, ideally from cache or registers.</p>
+<p><b>Why layout matters:</b> GPUs read memory in wide transactions. Neighboring threads should read neighboring addresses, called coalescing. A transposed view can turn a tidy read into scattered jumps unless the kernel tiles and stages data through shared memory.</p>
+</section>
+
+<section class="panel" data-panel="1" id="gpu"><p class="kicker">02 · GPU</p><h2>Thousands of lanes, one warehouse</h2>
+<p class="lead">A GPU is not a faster CPU. It is a throughput machine: many simple lanes execute the same instruction on different data, while a deep memory hierarchy feeds them.</p>
+<div class="sysgrid">
+<div class="sysbox"><b>Thread / lane</b><span>One stream of work. Thousands run at once so memory waits can hide behind other work.</span></div>
+<div class="sysbox"><b>Warp</b><span>32 lanes in lockstep on NVIDIA GPUs. If lanes branch differently, paths serialize. Divergence wastes lanes.</span></div>
+<div class="sysbox"><b>Tensor core</b><span>Specialized unit for small matrix multiply-accumulate tiles, the engine behind bf16 and fp8 speed.</span></div>
+<div class="sysbox"><b>Occupancy</b><span>How much parallel work is resident. Too little and latency shows; too much register or shared-memory use blocks residency.</span></div>
+</div>
+<div class="tablewrap"><table><tr><th>Memory level</th><th>Typical scale</th><th>Speed character</th><th>What lives there</th></tr>
+<tr><td>Registers</td><td>Per thread, tiny</td><td>Fastest</td><td>Accumulators, loop variables</td></tr>
+<tr><td>Shared memory / L1</td><td>~100 KB per SM class</td><td>Very fast, manual</td><td>Tiles reused by a block, FlashAttention staging</td></tr>
+<tr><td>L2 cache</td><td>Tens of MB</td><td>Fast, automatic</td><td>Hot weights, recently used activations</td></tr>
+<tr><td>HBM</td><td>40 to 192 GB per GPU class</td><td>TB/s, still the bottleneck</td><td>Weights, KV cache, activations, optimizer state</td></tr>
+<tr><td>NVLink / network</td><td>Across GPUs</td><td>Fast inside node, slower across</td><td>Gradient all-reduce, tensor-parallel shards, expert routing</td></tr></table></div>
+<p class="small">Scales are orientation magnitudes across recent accelerator generations, not a spec sheet for one chip. The hierarchy shape is the durable lesson: capacity grows as speed falls.</p>
+<p><b>Kernel launch overhead</b> is the fixed cost of starting one GPU program. A thousand tiny kernels can spend more time launching than multiplying. Fusion and CUDA graphs attack exactly that tax.</p>
+</section>
+
+<section class="panel" data-panel="2" id="roofline"><p class="kicker">03 · Roofline</p><h2>Compute-bound or memory-bound? Count both</h2>
+<p class="lead"><b>Arithmetic intensity</b> is FLOPs divided by bytes moved, in FLOP per byte. Below the ridge point, bandwidth caps you. Above it, arithmetic caps you.</p>
+<div class="formula">attainable FLOP/s = min(peak FLOP/s, bandwidth × arithmetic intensity)</div>
+<svg class="roof" viewBox="0 0 640 300" role="img" aria-label="Roofline chart: attainable performance rises with arithmetic intensity then flattens at peak">
+<line x1="70" y1="260" x2="600" y2="260" stroke="currentColor" opacity=".4"/><line x1="70" y1="260" x2="70" y2="30" stroke="currentColor" opacity=".4"/>
+<path d="M70 260 L330 70 L600 70" fill="none" stroke="#14665c" stroke-width="4"/>
+<circle id="roofDot" cx="330" cy="70" r="9" fill="#c94f2e"/>
+<text x="82" y="52" font-size="14" fill="currentColor">peak compute</text>
+<text x="120" y="205" font-size="14" fill="currentColor">bandwidth slope</text>
+<text x="300" y="285" font-size="13" fill="currentColor">arithmetic intensity, FLOP/byte, log scale</text>
+<text id="roofLabel" x="345" y="62" font-size="14" font-weight="700" fill="#c94f2e">ridge</text></svg>
+<p>Decode with batch 1 reads every weight to produce one token: intensity near 1 FLOP/byte in bf16, deeply memory-bound. Prefill and training reuse each weight across many tokens: intensity climbs and tensor cores finally matter. That one sentence explains most LLM serving economics from <a href="../inference/">Chapter 8</a>.</p>
+<div class="sysgrid">
+<div class="sysbox"><b>Raise intensity</b><span>Bigger batches, fused kernels, reuse in registers and shared memory, lower precision bytes.</span></div>
+<div class="sysbox"><b>Lower bytes</b><span>Quantization, KV compression, activation checkpointing trades recompute for storage.</span></div>
+<div class="sysbox"><b>Hide latency</b><span>Overlap communication with compute, prefetch, keep enough warps resident.</span></div>
+<div class="sysbox"><b>Measure first</b><span>A profiler timeline beats folklore. Find the longest bar, then optimize that.</span></div>
+</div></section>
+
+<section class="panel" data-panel="3" id="step"><p class="kicker">04 · Training step</p><h2>Where the time and memory actually go</h2>
+<p class="lead">Forward plus backward costs about <b>6P FLOPs per token</b>, where P is parameter count: roughly 2P forward, 4P backward. Memory is the stricter master.</p>
+<div class="memstack" role="img" aria-label="Mixed precision Adam memory stack per parameter: master weights 4 bytes, Adam moments 8, bf16 weights 2, gradients 2, total 16 bytes">
+<div style="flex:4;background:#14665c">master fp32 · 4</div><div style="flex:8;background:#5b5f97">Adam m+v · 8</div><div style="flex:2;background:#c94f2e">bf16 w · 2</div><div style="flex:2;background:#b97d10;color:#1d1a16">grad · 2</div></div>
+<p><b>16 bytes per parameter</b> is the classic mixed-precision Adam budget before activations: an 8B model needs about 128 GB just for weights, gradients and optimizer state. One 80 GB GPU cannot hold it unsharded. That arithmetic, not ambition, forces ZeRO, FSDP or tensor parallelism.</p>
+<div class="phaseflow" id="stepFlow" aria-label="Animated training step phases">
+<span class="phase on">Data<small>pack sequences</small></span><span>→</span><span class="phase">Forward<small>save activations</small></span><span>→</span><span class="phase">Backward<small>recompute or read</small></span><span>→</span><span class="phase">All-reduce<small>gradient agreement</small></span><span>→</span><span class="phase">Optimizer<small>read/write state</small></span></div>
+<div class="btnrow"><button id="stepPlay">Pause step animation</button></div>
+<div class="sysgrid">
+<div class="sysbox"><b>Microbatch</b><span>Split the batch to fit memory, accumulate gradients over microbatches, step once. Same math, more launches.</span></div>
+<div class="sysbox"><b>Packing</b><span>Concatenate short sequences into full rows so padding tokens stop burning FLOPs. Masks keep documents separate.</span></div>
+<div class="sysbox"><b>Checkpointing</b><span>Save few activations, recompute the rest in backward. Trades about one extra forward for large memory savings.</span></div>
+<div class="sysbox"><b>MFU</b><span>Model FLOPs utilization: achieved model FLOPs divided by peak. Healthy large training often lands near 35 to 55 percent.</span></div>
+</div>
+<p class="small">MFU range is an orientation band from public training reports, not a promise. Small models, short sequences and heavy communication land lower.</p>
+</section>
+
+<section class="panel" data-panel="4" id="parallel"><p class="kicker">05 · Parallelism</p><h2>Split the work, pay the synchronization</h2>
+<p class="lead">Every parallelism strategy chooses what to split and what conversation that split forces. The map below is the whole subject in one picture.</p>
+<div class="btnrow" id="parBtns"><button data-par="data" class="on">Data</button><button data-par="tensor">Tensor</button><button data-par="pipeline">Pipeline</button><button data-par="sequence">Sequence</button><button data-par="expert">Expert</button></div>
+<div class="card"><h3 id="parTitle"></h3><div class="phaseflow" id="parFlow"></div><p id="parWhy"></p><p class="small" id="parCost"></p></div>
+<p><b>ZeRO and FSDP</b> shard optimizer state, gradients and eventually weights across data-parallel ranks, gathering pieces just in time. They turn the 16 bytes per parameter problem into 16 divided by rank count, at the price of extra communication that must overlap compute.</p>
+<p><b>Collectives</b> are the group operations: all-reduce sums gradients everywhere, all-gather collects shards, reduce-scatter sums then shards, all-to-all routes expert tokens. Naming the collective is naming the bill.</p>
+</section>
+
+<section class="panel" data-panel="5" id="kernels"><p class="kicker">06 · Kernels</p><h2>Same math, fewer trips</h2>
+<p class="lead">A kernel is one GPU program. Optimization usually means the same arithmetic with fewer memory trips, fewer launches and better tiles.</p>
+<div class="sysgrid">
+<div class="sysbox"><b>Fusion</b><span>Combine elementwise chains so intermediates stay in registers. RMSNorm plus residual plus activation in one pass.</span></div>
+<div class="sysbox"><b>FlashAttention</b><span>Tile attention through SRAM with online softmax. Exact result, no giant attention matrix in HBM.</span></div>
+<div class="sysbox"><b>torch.compile</b><span>Graph capture and generated fused kernels. Pays compile time to remove launch and layout waste.</span></div>
+<div class="sysbox"><b>CUDA graphs</b><span>Record a fixed launch sequence and replay it. Great for decode, brittle when shapes change.</span></div>
+</div>
+<p><b>Precision</b> is a systems lever before it is a numerics debate. bf16 halves bytes versus fp32 with wide exponent range. fp8 halves again with scaling care. int4 weight quantization cuts decode weight traffic roughly fourfold versus bf16, which is why it matters most where bandwidth rules.</p>
+<p><b>Profiling discipline:</b> timeline first, roofline second, kernel micro-optimization third. Optimizing a kernel that owns 2 percent of step time is a hobby, not engineering.</p>
+</section>
+
+<section id="lab"><p class="kicker">Systems lab · one shared model</p><h2>Roofline, memory and step time from the same dials</h2>
+<p class="small">Stated assumptions: one imaginary GPU type, bf16 weights, mixed-precision Adam at 16 bytes per parameter before sharding, activation estimate labelled rough, no allocator overhead, no network model beyond the all-reduce byte count. Hand-set teaching constants, real arithmetic.</p>
+<div class="labgrid">
+<div class="card"><h3>Dials</h3>
+<label class="slider">Parameters <span><output id="pOut"></output><span>billion</span></span><input id="params" type="range" min="1" max="70" step="1" value="8"></label>
+<label class="slider">Tokens per step <span><output id="tOut"></output><span>global batch tokens</span></span><input id="tokens" type="range" min="16384" max="4194304" step="16384" value="524288"></label>
+<label class="slider">GPUs <span><output id="gOut"></output><span>ranks</span></span><input id="gpus" type="range" min="1" max="512" step="1" value="64"></label>
+<label class="slider">Matmul rows M <span><output id="mOut"></output><span>tokens in tile</span></span><input id="matm" type="range" min="1" max="8192" step="1" value="4096"></label>
+<label class="slider">MFU <span><output id="mfuOut"></output><span>achieved / peak</span></span><input id="mfu" type="range" min="5" max="70" step="1" value="45"></label>
+<label class="slider">Sharding <span><select id="zero"><option value="0">None</option><option value="1">ZeRO-1 optimizer</option><option value="2">ZeRO-2 + gradients</option><option value="3" selected>ZeRO-3 / FSDP</option></select></span></label>
+<label class="slider">Activation checkpointing <span><select id="ckpt"><option value="0">Off</option><option value="1" selected>On</option></select></span></label>
+</div>
+<div class="card"><h3>Readouts</h3><p class="readout" id="sysOut"></p><p class="small" id="sysWhy"></p>
+<div class="memstack" id="memBar" role="img" aria-label="Per GPU memory stack"></div>
+<p class="small" id="memWhy"></p>
+<p><b>Predict first:</b> with defaults, does per-GPU memory fit in 80 GB?</p>
+<div class="btnrow"><button data-predict="yes">Fits</button><button data-predict="no">Does not fit</button></div>
+<p class="small" id="predictOut" aria-live="polite"></p></div>
+</div></section>
+
+<section id="options"><p class="kicker">Options tables</p><h2>Precision, parallelism and kernels, dated honestly</h2>
+<p class="scrollcue">Tables scroll sideways on phones. First column stays put.</p>
+<h3>Precision</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<tr><td>bf16</td><td><span class="chip now">Common now</span></td><td>16-bit, fp32-like exponent</td><td class="pros">Stable training, tensor-core native</td><td class="cons">Coarse mantissa, master weights still fp32</td></tr>
+<tr><td>fp8</td><td><span class="chip now">Common now</span></td><td>8-bit with scaling, E4M3 or E5M2</td><td class="pros">Half bf16 bytes, faster matmuls</td><td class="cons">Scale management, outlier sensitivity</td></tr>
+<tr><td>int4 / int8 weights</td><td><span class="chip now">Common now</span></td><td>Quantized stored weights, dequantize in kernel</td><td class="pros">Decode bandwidth and capacity win</td><td class="cons">Quality and kernel complexity, group scales</td></tr>
+<tr><td>fp16</td><td><span class="chip niche">Niche</span></td><td>16-bit, narrow exponent, loss scaling</td><td class="pros">Mature kernels</td><td class="cons">Overflow risk, bf16 usually simpler</td></tr>
+<tr><td>fp32 training</td><td><span class="chip hist">Historical</span></td><td>Full precision everywhere</td><td class="pros">Reference numerics</td><td class="cons">4x bf16 bytes, tensor cores idle</td></tr>
+<tr><td>fp4</td><td><span class="chip res">Research</span></td><td>4-bit floats with block scales</td><td class="pros">Extreme bandwidth saving</td><td class="cons">Accuracy and hardware support still settling</td></tr></table></div>
+<h3>Parallelism</h3><div class="optwrap"><table><tr><th>Strategy</th><th>Status</th><th>Splits</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<tr><td>Data + FSDP</td><td><span class="chip now">Common now</span></td><td>Batch, sharded state</td><td class="pros">Simple scaling, memory divided</td><td class="cons">All-gather traffic, batch size floor</td></tr>
+<tr><td>Tensor</td><td><span class="chip now">Common now</span></td><td>Matrices within layer</td><td class="pros">Fits huge layers, fine grain</td><td class="cons">All-reduce per layer, wants NVLink</td></tr>
+<tr><td>Pipeline</td><td><span class="chip now">Common now</span></td><td>Layers across stages</td><td class="pros">Crosses nodes, less traffic</td><td class="cons">Bubble idle time, schedule complexity</td></tr>
+<tr><td>Sequence / context</td><td><span class="chip now">Common now</span></td><td>Token axis</td><td class="pros">Long context fits</td><td class="cons">Attention communication care</td></tr>
+<tr><td>Expert</td><td><span class="chip now">Common now</span></td><td>MoE experts</td><td class="pros">Capacity without dense FLOPs</td><td class="cons">All-to-all, load imbalance</td></tr>
+<tr><td>Single GPU full training</td><td><span class="chip hist">Historical</span></td><td>Nothing</td><td class="pros">Zero synchronization</td><td class="cons">16 bytes per parameter wall</td></tr></table></div>
+<h3>Kernels and compilers</h3><div class="optwrap"><table><tr><th>Tool</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<tr><td>FlashAttention</td><td><span class="chip now">Common now</span></td><td>SRAM tiling, online softmax</td><td class="pros">Exact, far less HBM traffic</td><td class="cons">Head-dim and mask constraints</td></tr>
+<tr><td>torch.compile</td><td><span class="chip now">Common now</span></td><td>Graph capture, generated fusion</td><td class="pros">Broad wins, little code change</td><td class="cons">Compile time, graph breaks</td></tr>
+<tr><td>CUDA graphs</td><td><span class="chip now">Common now</span></td><td>Replay recorded launches</td><td class="pros">Launch overhead near zero</td><td class="cons">Fixed shapes and addresses</td></tr>
+<tr><td>Hand-written Triton</td><td><span class="chip niche">Niche</span></td><td>Custom tiled kernels in Python-like DSL</td><td class="pros">Control where it matters</td><td class="cons">Maintenance and numerics burden</td></tr>
+<tr><td>Naive attention materialization</td><td><span class="chip hist">Historical</span></td><td>Write T by T scores to HBM</td><td class="pros">Simple reference</td><td class="cons">Quadratic memory traffic</td></tr></table></div>
+<p class="small">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span> Status reflects the December 2026 landscape in Chapter 11.</p></section>
+
+<section id="numbers"><p class="kicker">Numbers to keep</p><h2>Back-of-envelope checks</h2>
+<div class="evidence">
+<div><b>6P per token</b><span>Training FLOPs per token, forward plus backward, dense model approximation.</span></div>
+<div><b>16 bytes / param</b><span>Mixed-precision Adam before activations and sharding.</span></div>
+<div><b>~330 FLOP/byte</b><span>Ridge for 989 TFLOP/s and 3 TB/s imaginary GPU. Below it, bandwidth rules.</span></div>
+<div><b>2P bytes read</b><span>bf16 weights streamed per decode step at batch 1. The decode tax from Chapter 8.</span></div>
+</div>
+<div class="formula">step seconds ≈ 6 · P · tokens / (GPUs · peak FLOP/s · MFU)</div>
+<p>Worked: P = 8B, tokens = 524,288, GPUs = 64, peak = 989 TFLOP/s, MFU = 45 percent. Numerator about 2.52e16 FLOPs. Denominator about 2.85e16 FLOP/s. Step time near 0.88 s. The lab computes the same identity live.</p></section>
+
+<section id="history"><p class="kicker">History</p><h2>How the machine shaped the model</h2>
+<div class="timeline">
+<div><b>2012</b><span>AlexNet shows GPUs change what neural networks can attempt. Throughput becomes a research variable.</span></div>
+<div><b>2017</b><span>Transformer replaces recurrence with matmuls. Parallel training is an architecture feature, not an afterthought.</span></div>
+<div><b>2018 to 2019</b><span>Mixed precision and Megatron-style tensor parallelism make billion-parameter training routine engineering.</span></div>
+<div><b>2020</b><span>ZeRO shards optimizer state. Scaling laws price compute, data and parameters in one budget.</span></div>
+<div><b>2022</b><span>FlashAttention proves IO awareness beats naive exact attention. Memory traffic becomes first-class.</span></div>
+<div><b>2023 to 2026</b><span>FSDP, fp8, MoE expert parallelism, long-context sequence parallelism and compiler stacks turn systems into the moat.</span></div>
+</div></section>
+
+<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2>Three ways to see the machine</h2><div class="grid2">
+<div class="card"><h3>Kitchen counters</h3><p>HBM is the warehouse, shared memory is the counter, registers are the cutting board. Limit: data copies exactly, food does not.</p></div>
+<div class="card"><h3>Highway tolls</h3><p>Bandwidth is lanes, latency is trip time, synchronization is every car waiting at one toll booth. Limit: collectives can overlap compute like traffic cannot.</p></div>
+<div class="card"><h3>Library ledger</h3><p>Strides are the catalogue, views are new indexes, contiguous copy is reshelving. Limit: the catalogue itself costs registers and address math.</p></div>
+</div></section>
+
+<section id="deep"><p class="kicker">Appendix · deep dives</p><h2>Failure modes worth naming</h2>
+<div class="deep-explain">
+<div class="panel"><h3>Straggler</h3><p>One slow rank gates every collective. Step time is set by the maximum, not the mean. Hunt thermal throttling, bad links and data-loading stalls.</p></div>
+<div class="panel"><h3>Pipeline bubble</h3><p>Stages idle while the pipeline fills and drains. More microbatches shrink the bubble fraction and grow activation memory.</p></div>
+<div class="panel"><h3>Expert imbalance</h3><p>Popular experts overload their GPUs while others idle. Router auxiliary losses and capacity factors trade quality for balance.</p></div>
+<div class="panel"><h3>Checkpoint storm</h3><p>Every rank writing at once saturates storage. Stagger, shard and write asynchronously, and test restore before you need it.</p></div>
+<div class="panel"><h3>Silent layout copy</h3><p>A transpose plus contiguous call inside a hot loop can cost more than the matmul. Profile bytes, not intentions.</p></div>
+<div class="panel"><h3>MFU mirage</h3><p>Padding, recompute and redundant FLOPs inflate achieved FLOPs. MFU counts useful model math only when defined honestly.</p></div>
+</div></section>
+
+<section id="further-reading"><p class="kicker">Further reading</p><h2>Primary sources and field guides</h2>
+<ul class="source-list">
+<li><a href="https://arxiv.org/abs/2205.14135">FlashAttention, Dao et al. 2022</a>: IO-aware exact attention, the tiling lesson.</li>
+<li><a href="https://arxiv.org/abs/1910.02054">ZeRO, Rajbhandari et al. 2019</a>: sharding optimizer state, gradients and parameters.</li>
+<li><a href="https://arxiv.org/abs/1909.08053">Megatron-LM, Shoeybi et al. 2019</a>: tensor parallelism inside layers.</li>
+<li><a href="https://arxiv.org/abs/2001.08361">Scaling Laws, Kaplan et al. 2020</a>: compute, data and parameter budgets.</li>
+<li><a href="https://arxiv.org/abs/2307.09288">Llama 2, Touvron et al. 2023</a>: public training systems detail at scale.</li>
+<li><a href="https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html">NVIDIA deep learning performance guide</a>: occupancy, arithmetic intensity, fusion.</li>
+<li><a href="https://pytorch.org/docs/stable/profiler.html">PyTorch profiler</a>: timeline first, folklore second.</li>
+<li><a href="https://cs336.stanford.edu/">Stanford CS336</a>: build the lifecycle, account for resources.</li>
+<li><a href="https://horace.io/brrr_intro.html">Horace He, Making Deep Learning Go Brrrr</a>: compute, memory and overhead bottlenecks.</li>
+</ul>
+<p class="small">Landmark pattern: each source removes one bottleneck and reveals the next. Read for the bottleneck, not the benchmark.</p></section>
+
+<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Read any architecture as a traffic plan</h2><p>You can now price a model in bytes moved, FLOPs, synchronization points and resident memory before believing a speed claim. Move less, multiply in tiles, synchronize rarely, measure honestly.</p><p><b>Next question:</b> given a fixed budget, should the next dollar buy parameters, tokens, context, effort or verification? The guide now has every term in that equation.</p></section>
+
+<nav class="chapter-pager" aria-label="Chapter pager">
+<a href="../state-of-llms/"><small>← Previous</small><b>Chapter 11: State of LLMs</b><span class="bridge">Compare, contextualize, choose.</span></a>
+<a class="pager-next" href="../one-pagers/master.html"><small>Next →</small><b>Master one-pager</b><span class="bridge">The whole guide on one page.</span></a>
+</nav>
+
+<script>
+(function(){
+ var panels=[].slice.call(document.querySelectorAll('[data-panel]'));
+ var buttons=[].slice.call(document.querySelectorAll('nav.steps button'));
+ function show(i){panels.forEach(function(p,j){p.classList.toggle('on',i===j)});buttons.forEach(function(b,j){b.classList.toggle('on',i===j)});document.getElementById('progress').style.width=((i+1)/panels.length*100)+'%';}
+ buttons.forEach(function(b){b.addEventListener('click',function(){show(+b.dataset.step);});});
+ function fromHash(scroll){var id=(location.hash||'').slice(1);if(!id)return;var panel=document.getElementById(id);if(!panel)return;var i=panels.indexOf(panel);if(i>=0){show(i);if(scroll)setTimeout(function(){panel.scrollIntoView({block:'start'});},0);}}
+ window.addEventListener('hashchange',function(){fromHash(true);});fromHash(false);
+
+ var layouts={
+  base:{vals:[0,1,2,3,4,5,6,7,8,9,10,11],hot:[0,1,2,3],out:'shape [3,4], strides [4,1]',why:'Row 0 is highlighted. Neighbors in a row sit next to each other in memory, so reads coalesce.'},
+  transpose:{vals:[0,4,8,1,5,9,2,6,10,3,7,11],hot:[0,4,8],out:'shape [4,3], strides [1,4], same storage',why:'No numbers moved. A column read now jumps by 4 elements each step, which kernels must tile around.'},
+  slice:{vals:[4,5,6,7,8,9,10,11],hot:[4,5,6,7],out:'shape [2,4], strides [4,1], offset 4',why:'Slicing changes offset and shape only. The view still points into the original storage.'},
+  broadcast:{vals:[0,1,2,3,0,1,2,3,0,1,2,3],hot:[0,1,2,3],out:'shape [3,4], strides [0,1], one stored row',why:'Stride 0 repeats the row logically. Storage stays 4 numbers while the view claims 12.'}
+ };
+ function layout(name){
+  var L=layouts[name],g=document.getElementById('tensorGrid');g.innerHTML='';
+  g.style.gridTemplateColumns='repeat('+(name==='transpose'?3:4)+',44px)';
+  L.vals.forEach(function(v){var i=document.createElement('i');i.textContent=v;if(L.hot.indexOf(v)>=0)i.className='hot';g.appendChild(i);});
+  document.getElementById('layoutOut').textContent=L.out;
+  document.getElementById('layoutWhy').textContent=L.why;
+  document.querySelectorAll('#layoutBtns button').forEach(function(b){b.classList.toggle('on',b.dataset.layout===name);});
+ }
+ document.querySelectorAll('#layoutBtns button').forEach(function(b){b.addEventListener('click',function(){layout(b.dataset.layout);});});
+ layout('base');
+
+ var pars={
+  data:{t:'Data parallelism: same model, different rows',f:['GPU A batch slice','GPU B batch slice','All-reduce gradients','Same update'],w:'Each rank holds the model and sees different data. Gradients must agree before the optimizer step.',c:'Bill: gradient all-reduce each step. FSDP shards state to cut memory, adds all-gather traffic.'},
+  tensor:{t:'Tensor parallelism: split the matrices',f:['Column shard','Local matmul','All-reduce','Row shard'],w:'One layer is sliced across GPUs so huge matrices fit and multiply together.',c:'Bill: communication inside every layer. Wants NVLink-class links inside a node.'},
+  pipeline:{t:'Pipeline parallelism: split the layers',f:['Stage 1 layers','Stage 2 layers','Stage 3 layers','Microbatches flow'],w:'Each stage owns a slice of depth. Microbatches keep stages busy after fill.',c:'Bill: pipeline bubble plus activation handoffs. Crosses nodes more gracefully than tensor.'},
+  sequence:{t:'Sequence parallelism: split the tokens',f:['Token shard A','Token shard B','Attention exchange','Norm regions sharded'],w:'Token-axis splitting fits long context and shards norm and dropout activations.',c:'Bill: attention needs cross-shard keys and values, ring or all-gather patterns.'},
+  expert:{t:'Expert parallelism: split the specialists',f:['Router picks experts','All-to-all dispatch','Expert compute','All-to-all combine'],w:'MoE experts live on different GPUs. Tokens travel to their specialists and back.',c:'Bill: all-to-all volume and load imbalance. Balance is a systems metric.'}
+ };
+ function par(name){
+  var P=pars[name];document.getElementById('parTitle').textContent=P.t;
+  document.getElementById('parFlow').innerHTML=P.f.map(function(x,i){return (i?'<span>→</span>':'')+'<span class="phase'+(i===1?' on':'')+'">'+x+'</span>';}).join('');
+  document.getElementById('parWhy').textContent=P.w;document.getElementById('parCost').textContent=P.c;
+  document.querySelectorAll('#parBtns button').forEach(function(b){b.classList.toggle('on',b.dataset.par===name);});
+ }
+ document.querySelectorAll('#parBtns button').forEach(function(b){b.addEventListener('click',function(){par(b.dataset.par);});});
+ par('data');
+
+ var phaseIdx=0,playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var phases=document.querySelectorAll('#stepFlow .phase');
+ var playBtn=document.getElementById('stepPlay');
+ function tick(){if(!playing)return;phaseIdx=(phaseIdx+1)%phases.length;phases.forEach(function(p,i){p.classList.toggle('on',i===phaseIdx);});}
+ var timer=setInterval(tick,1100);
+ function syncPlay(){playBtn.textContent=playing?'Pause step animation':'Play step animation';}
+ playBtn.addEventListener('click',function(){playing=!playing;syncPlay();});syncPlay();
+
+ /* MODEL:systems */
+ function systemsModel(o){
+  var P=o.paramsB*1e9, peak=o.peakTflops*1e12, bw=o.bandwidthTBs*1e12;
+  var flops=6*P*o.tokens;
+  var stepSec=flops/(o.gpus*peak*o.mfu);
+  var tokensPerSec=o.tokens/stepSec;
+  var master=4*P, adam=8*P, weights=2*P, grads=2*P;
+  var shard=o.zero===0?{m:1,a:1,w:1,g:1}:o.zero===1?{m:1,a:o.gpus,w:1,g:1}:o.zero===2?{m:1,a:o.gpus,w:1,g:o.gpus}:{m:o.gpus,a:o.gpus,w:o.gpus,g:o.gpus};
+  var statePerGpu=master/shard.m+adam/shard.a+weights/shard.w+grads/shard.g;
+  var localTokens=o.tokens/o.gpus;
+  var actPerToken=o.layers*o.width*(o.checkpoint?6:24);
+  var actPerGpu=localTokens*actPerToken;
+  var totalPerGpu=statePerGpu+actPerGpu;
+  var M=o.matm,N=o.width,K=o.width,bytes=2;
+  var mmFlops=2*M*N*K, mmBytes=(M*K+K*N+M*N)*bytes;
+  var intensity=mmFlops/mmBytes;
+  var ridge=peak/bw;
+  var attainable=Math.min(peak,bw*intensity);
+  var allreduceBytes=2*(o.gpus-1)/o.gpus*grads;
+  return {flops:flops,stepSec:stepSec,tokensPerSec:tokensPerSec,statePerGpu:statePerGpu,actPerGpu:actPerGpu,totalPerGpu:totalPerGpu,fits80:totalPerGpu<=80e9,intensity:intensity,ridge:ridge,attainableTflops:attainable/1e12,bound:intensity<ridge?'memory-bound':'compute-bound',allreduceGB:allreduceBytes/1e9,bytesPerParam:16};
+ }
+ /* /MODEL:systems */
+
+ function fmt(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d,minimumFractionDigits:d===undefined?0:d});}
+ var predicted=null;
+ function render(){
+  var o={paramsB:+params.value,tokens:+tokens.value,gpus:+gpus.value,matm:+matm.value,mfu:+mfu.value/100,zero:+zero.value,checkpoint:+ckpt.value===1,layers:32,width:4096,peakTflops:989,bandwidthTBs:3};
+  var r=systemsModel(o);
+  pOut.textContent=o.paramsB;tOut.textContent=fmt(o.tokens,0);gOut.textContent=o.gpus;mOut.textContent=fmt(o.matm,0);mfuOut.textContent=mfu.value+'%';
+  sysOut.textContent='Step '+fmt(r.stepSec)+' s · '+fmt(r.tokensPerSec/1000,1)+'k tokens/s · matmul '+r.bound;
+  sysWhy.textContent='Arithmetic intensity '+fmt(r.intensity,1)+' FLOP/byte versus ridge '+fmt(r.ridge,0)+'. Attainable matmul rate '+fmt(r.attainableTflops,0)+' TFLOP/s on the imaginary GPU. Gradient all-reduce moves about '+fmt(r.allreduceGB,1)+' GB per rank before overlap.';
+  var stateGB=r.statePerGpu/1e9,actGB=r.actPerGpu/1e9,totalGB=r.totalPerGpu/1e9;
+  memBar.innerHTML='<div style="flex:'+Math.max(stateGB,0.1)+';background:#14665c">state '+fmt(stateGB,1)+' GB</div><div style="flex:'+Math.max(actGB,0.1)+';background:#c94f2e">activations '+fmt(actGB,1)+' GB</div>';
+  memWhy.textContent='Per GPU total '+fmt(totalGB,1)+' GB. '+(r.fits80?'Fits in 80 GB with room for workspace and fragmentation.':'Does not fit in 80 GB. Shard more, checkpoint, shrink microbatch, or add ranks.');
+  var x=70+Math.min(1,Math.max(0,(Math.log10(r.intensity)+1)/3.5))*530;
+  var y=r.intensity>=r.ridge?70:260-(260-70)*(Math.log10(r.intensity)+1)/(Math.log10(r.ridge)+1);
+  var dot=document.getElementById('roofDot');dot.setAttribute('cx',x);dot.setAttribute('cy',Math.max(70,Math.min(260,y)));
+  var lab=document.getElementById('roofLabel');lab.setAttribute('x',Math.min(500,x+14));lab.setAttribute('y',Math.max(62,Math.min(250,y-8)));lab.textContent=r.bound+' · '+fmt(r.intensity,0)+' FLOP/B';
+  if(predicted!==null){var correct=(predicted==='yes')===r.fits80;predictOut.textContent=(correct?'Correct. ':'Not quite. ')+'Per-GPU memory is '+fmt(totalGB,1)+' GB at current dials.';}
+ }
+ ['params','tokens','gpus','matm','mfu','zero','ckpt'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){predicted=null;predictOut.textContent='Settings changed. Predict again at the new settings.';render();});});
+ document.querySelectorAll('[data-predict]').forEach(function(b){b.addEventListener('click',function(){predicted=b.dataset.predict;render();});});
+ render();
+ var strip=document.querySelector('.lifecycle-strip');if(strip){var here=strip.querySelector('.here');if(here){strip.scrollLeft=Math.max(0,here.offsetLeft-strip.clientWidth/2+here.clientWidth/2);}}
+})();
+</script></div></body></html>

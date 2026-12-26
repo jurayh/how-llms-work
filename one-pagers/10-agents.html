@@ -103,14 +103,43 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 .sheet section.spine>.spine-stack li b,.sheet section.spine>.spine-stack li span{display:block;clear:both}
 .sheet section.spine .spine-head small{flex-basis:100%}
 }
+</style>
+<style id="onepager-v2">
+/* Solid structure v2: ELI5, spine, mechanism, principles, notation, numbers, options, checkpoint, links */
+.sheet{max-width:1120px}
+.scan{grid-template-columns:1.45fr .8fr .8fr}
+.scan span{font-size:15px;line-height:1.35}
+.spine{padding:14px 16px 8px;border-width:2.5px}
+.spine-head b{font-size:23px}
+.spine svg{min-width:0;width:100%}
+.minis{gap:11px}
+.mini{padding:10px 11px 11px;border-radius:15px}
+.mini svg{min-height:76px}
+.mini figcaption b{font-size:14px}
+.mini figcaption span{font-size:12.5px}
+.tiles .tile b{font-size:24px}
+.card h2{letter-spacing:.01em}
+.checkpoint{border:2px solid var(--ink)!important;background:#fff8e8!important}
+.checkpoint p{margin:4px 0;font-size:15px;line-height:1.5}
+@media(max-width:760px){.scan{grid-template-columns:1fr}.minis{grid-template-columns:1fr 1fr}.mini svg{min-height:58px}.spine-head b{font-size:19px}}
+@media print{
+ @page{size:A4;margin:7mm}
+ body{font-size:7.7pt;line-height:1.24}
+ .sheet{max-width:none}
+ .scan{margin-bottom:4px}.scan span{font-size:8.2pt}
+ .spine{padding:4px 6px 1px;margin:4px 0}.spine svg{max-height:112px}.spine-head b{font-size:12.5pt}
+ .minis{gap:5px;margin-bottom:5px}.mini{padding:4px 5px}.mini svg{min-height:0;max-height:58px}.mini figcaption b{font-size:8pt}.mini figcaption span{font-size:7.4pt}
+ .tiles .tile b{font-size:14pt}.card{padding:6px 8px}.grid{gap:6px}
+ .checkpoint p{font-size:8.4pt}
+}
 </style></head><body><main class="sheet">
 <nav class="sheetnav"><a class="primary" href="../agents/">← Chapter 10 · Agents</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a></nav>
 <div class="top"><div><div class="kick">How LLMs Work · One-pager 10</div><h1>Agents <em>at a glance</em></h1><div class="sub">The model proposes, the world disposes. Act, observe, verify, with permissions and budgets bounding the loop.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Act</span><b>→</b><span>Observe</span><b>→</b><span>Verify</span></div>
+<div class="scan"><div><b>ELI5 · 10 seconds</b><span>A model in a loop with tools: try, look, fix, stop when the job checks out.</span></div><div><b>1 minute</b><span>Spine + four diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, confusions, options.</span></div></div>
 <section class="spine" aria-label="Act observe verify visual spine"><div class="spine-head"><span>Visual spine</span><b>Act, observe, verify</b><small>follow the numbered steps</small></div>
 <div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Goal, plan, act, observe, verify loop"><rect x="10" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="169" height="10" rx="5" fill="#0f766e"/><circle cx="94" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><circle cx="94" cy="58" r="5" fill="#0f766e"/><text x="94" y="102" text-anchor="middle" class="sv-lab">Goal</text><text x="94" y="140" text-anchor="middle" class="sv-sub">success test</text><path d="M183 70 H207" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M201 61 L213 70 L201 79 Z" fill="#d94f30"/><rect x="213" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="213" y="18" width="169" height="10" rx="5" fill="#6d5bd0"/><circle cx="297" cy="58" r="15" fill="none" stroke="#6d5bd0" stroke-width="3"/><circle cx="297" cy="58" r="5" fill="#6d5bd0"/><text x="297" y="102" text-anchor="middle" class="sv-lab">Plan</text><text x="297" y="140" text-anchor="middle" class="sv-sub">next step</text><path d="M386 70 H410" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M404 61 L416 70 L404 79 Z" fill="#d94f30"/><rect x="416" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="416" y="18" width="169" height="10" rx="5" fill="#d94f30"/><circle cx="500" cy="58" r="15" fill="none" stroke="#d94f30" stroke-width="3"/><circle cx="500" cy="58" r="5" fill="#d94f30"/><text x="500" y="102" text-anchor="middle" class="sv-lab">Act</text><text x="500" y="140" text-anchor="middle" class="sv-sub">tool call</text><path d="M589 70 H613" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M607 61 L619 70 L607 79 Z" fill="#d94f30"/><rect x="619" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="619" y="18" width="169" height="10" rx="5" fill="#b45309"/><circle cx="703" cy="58" r="15" fill="none" stroke="#b45309" stroke-width="3"/><circle cx="703" cy="58" r="5" fill="#b45309"/><text x="703" y="102" text-anchor="middle" class="sv-lab">Observe</text><text x="703" y="140" text-anchor="middle" class="sv-sub">result, error</text><path d="M792 70 H816" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M810 61 L822 70 L810 79 Z" fill="#d94f30"/><rect x="822" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#1d1a16" stroke-width="3"/><rect x="822" y="18" width="169" height="10" rx="5" fill="#1d1a16"/><circle cx="906" cy="58" r="15" fill="none" stroke="#1d1a16" stroke-width="3"/><circle cx="906" cy="58" r="5" fill="#1d1a16"/><text x="906" y="102" text-anchor="middle" class="sv-lab">Verify</text><text x="906" y="140" text-anchor="middle" class="sv-sub">done or repair</text><path d="M906 152 C700 176 300 176 94 152" fill="none" stroke="#6b6257" stroke-width="2.5" stroke-dasharray="6 6"/><path d="M102 143 L92 154 L108 158 Z" fill="#6b6257"/><text x="500" y="193" text-anchor="middle" class="sv-loop">repeat with updated state, or stop with evidence</text></svg></div>
 <div class="spine-stack"><ol><li><b>1 · Goal</b><span>success test</span></li><li><b>2 · Plan</b><span>next step</span></li><li><b>3 · Act</b><span>tool call</span></li><li><b>4 · Observe</b><span>result, error</span></li><li><b>5 · Verify</b><span>done or repair</span></li></ol><p class="spine-loop-note">↺ repeat with updated state, or stop with evidence</p></div></section>
-<div class="scan"><div><b>ELI5 · 10 seconds</b><span>A model in a loop with tools: try, look, fix, stop when the job checks out.</span></div><div><b>1 minute</b><span>Spine + four diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, confusions, options.</span></div></div>
 <div class="minis">
 <figure class="mini"><svg viewBox="0 0 240 86"><circle cx="55" cy="43" r="24" fill="none" stroke="#0f766e" stroke-width="4"/><circle cx="185" cy="43" r="24" fill="none" stroke="#d94f30" stroke-width="4"/><path d="M82 30 H155 M158 60 H85" stroke="#1d1a16" stroke-width="3"/><path d="M148 22 L160 30 L148 38 M92 52 L80 60 L92 68" fill="#1d1a16"/></svg><figcaption><b>Closed loop</b><span>Feedback repairs</span></figcaption></figure>
 <figure class="mini"><svg viewBox="0 0 240 86"><rect x="28" y="18" width="80" height="50" rx="8" fill="#6d5bd0" opacity=".25"/><rect x="132" y="18" width="80" height="50" rx="8" fill="#6d5bd0"/><path d="M112 43 H128" stroke="#1d1a16" stroke-width="4"/><text x="68" y="47" text-anchor="middle" class="sv-mini-lab">schema</text><text x="172" y="47" text-anchor="middle" class="sv-mini-lab" fill="#fff">execute</text></svg><figcaption><b>Typed tools</b><span>Schema constrains</span></figcaption></figure>
@@ -118,7 +147,7 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <figure class="mini"><svg viewBox="0 0 240 86"><rect x="35" y="14" width="170" height="58" rx="10" fill="none" stroke="#b45309" stroke-width="4"/><path d="M75 43 L108 62 L168 24" fill="none" stroke="#b45309" stroke-width="6"/></svg><figcaption><b>Verify gate</b><span>Evidence before done</span></figcaption></figure></div>
 <div class="tiles"><div class="tile"><b>p^n</b><small>success, no recovery</small></div><div class="tile"><b>36%</b><small>0.95^20, twenty steps</small></div><div class="tile"><b>q=p+(1-p)r</b><small>recovery lifts step odds</small></div><div class="tile"><b>cost/success</b><small>honest unit economics</small></div></div>
 <div class="grid">
-<section class="card z-teal"><h2><span class="dot"></span>Core principles</h2><ul><li>Agent = model policy + harness: tools, state, permissions, budgets, stopping.</li><li>Feedback interval matters: act small, observe, replan.</li><li>Schemas constrain, harness executes, verifier decides done.</li><li>Memory is write, read, and forgetting policy.</li><li>Grade trajectories and end state, with budget attached.</li></ul></section>
+<section class="card z-teal"><h2><span class="dot"></span>3 principles</h2><ul><li>Agent = model policy + harness: tools, state, permissions, budgets, stopping.</li><li>Feedback interval matters: act small, observe, replan.</li><li>Schemas constrain, harness executes, verifier decides done.</li></ul></section>
 <section class="card z-violet"><h2><span class="dot"></span>Notation, defined</h2><dl><dt>p</dt><dd>success per step</dd><dt>n</dt><dd>steps in horizon</dd><dt>r</dt><dd>recovery after failure</dd><dt>q</dt><dd>effective step success</dd><dt>trace</dt><dd>calls, observations, decisions</dd></dl></section>
 <section class="card z-coral"><h2><span class="dot"></span>Key concepts</h2><ul><li><b>ReAct</b>: thought, action, observation.</li><li><b>MCP</b>: protocol for tools, resources, prompts.</li><li><b>RAG</b>: retrieval read path into context.</li><li><b>Sandbox</b>: isolated blast radius.</li><li><b>Injection</b>: untrusted text posing as instruction.</li></ul></section>
 <section class="card wide z-amber"><h2><span class="dot"></span>Formulas and back-of-envelope</h2><span class="pill">success = p^n</span><span class="pill">q = p + (1-p)r</span><span class="pill">attempts ≈ n/q</span><span class="pill">reread ≈ nC0 + s n(n-1)/2</span><div class="worked"><b>Worked:</b> p = 0.95, n = 20 gives 36% with no recovery. Recovery r = 0.5 lifts q to 0.975 and success to about 60%. Detection quality is the lever.</div></section>
@@ -129,4 +158,4 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
 <tr><td>Multi-agent handoffs</td><td><span class="chip niche">Niche</span></td><td>Specialists, isolation, parallelism</td><td>Handoff loss, coordination cost</td></tr>
 <tr><td>Open-loop AutoGPT style</td><td><span class="chip hist">Historical</span></td><td>Early demand signal</td><td>Drift, runaway cost</td></tr></table></div>
 <div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div></section>
-</div><footer><div><a href="../agents/">Chapter 10</a> · <a href="../agents/#lab">Reliability lab</a> · <a href="../agents/#methods">Options tables</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers state assumptions. Independence is optimistic.</div></footer></main></body></html>
+<section class="card full checkpoint"><h2><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain Agents at a glance from the spine, name one number with its assumption, and name one failure mode.</p></section></div><footer><div><a href="../agents/">Chapter 10</a> · <a href="../agents/#lab">Reliability lab</a> · <a href="../agents/#methods">Options tables</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers state assumptions. Independence is optimistic.</div></footer></main></body></html>

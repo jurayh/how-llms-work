@@ -81,7 +81,7 @@ filters.
    pass@k, thinking-budget, search-size and verifier-threshold calculators, plus reasoning effort (low/medium/high/xhigh/adaptive), thinking-token costs, routing, overthinking, and provider parameter caveats.
 10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
-11. **[State of LLMs](state-of-llms/)**: a date-stamped December 26, 2026 snapshot. *Compare → Contextualize → Choose.* Explicit inclusion criteria, frontier and open-weight families, strengths and weaknesses with evidence labels, benchmark caveats, deployment tradeoffs, trends and uncertain scenarios. No ranking without task and context.
+J. **[Systems](systems/)**: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels and MFU. *Move → Multiply → Synchronize.*
 
 **Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
 self-supervised, unsupervised and reinforcement paradigms, features and
@@ -396,3 +396,12 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 
 
 **[Glossary](glossary/)**: every load-bearing term defined once, linked from first uses, with the running animal-and-street example threaded through the guide.
+
+
+### Chapter 12: Systems
+
+- [FlashAttention](https://arxiv.org/abs/2205.14135): IO-aware exact attention.
+- [ZeRO](https://arxiv.org/abs/1910.02054): sharding optimizer state, gradients and parameters.
+- [Megatron-LM](https://arxiv.org/abs/1909.08053): tensor parallelism.
+- [NVIDIA performance guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html): arithmetic intensity and occupancy.
+- [PyTorch profiler](https://pytorch.org/docs/stable/profiler.html): timeline-first optimization.

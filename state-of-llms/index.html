@@ -651,7 +651,7 @@
   @media(max-width:640px){.bar{grid-template-columns:102px 1fr 50px;gap:8px;font-size:14px}}
 
 /* Agents chapter */
-.site-nav{grid-template-columns:repeat(14,minmax(0,1fr))!important}
+.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
 @media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
 .agentloop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;margin:8px 0}
 .loopnode{flex:1 1 104px;border:1.5px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:12px 10px;text-align:center;animation:looppulse 5s ease-in-out infinite}
@@ -700,7 +700,7 @@
  .loopback{order:99}
 }
 </style><style>
-.site-nav{grid-template-columns:repeat(14,minmax(0,1fr))!important}
+.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}
 @media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}
 .snapshot{border:2px solid var(--amber);background:var(--surface);border-radius:18px;padding:18px 20px;margin:22px 0}.snapshot b{color:var(--coral)}
 .evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.evidence div{border:1px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--surface-muted);padding:11px}.evidence div:nth-child(2){border-top-color:var(--amber)}.evidence div:nth-child(3){border-top-color:var(--violet)}.evidence div:nth-child(4){border-top-color:var(--coral)}.evidence b{display:block}.evidence span{color:var(--muted);font-size:12.5px;line-height:1.45}
@@ -722,12 +722,12 @@
 <a href="../inference/"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
 <a href="../reasoning/"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
 <a href="../agents/"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
-<a href="./" aria-current="page"><span class="nav-num">11</span><span class="nav-label">State</span></a>
+<a href="./" aria-current="page"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="../systems/"><span class="nav-num">12</span><span class="nav-label">Systems</span></a>
 <a href="../notebooks/"><span class="nav-label">Notebook</span></a>
 </nav>
-<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act, compare"><a href="../math/">0 Math</a><a href="../neural-networks/">1 Neural</a><a href="../core-ml/">Core</a><a href="../embeddings/">2 Embed</a><a href="../transformer/">3 Transf.</a><a href="../tokenization/">4 Tokens</a><a href="../training/">5 Train</a><a href="../multimodal/">6 Multi</a><a href="../post-training/">7 Post</a><a href="../inference/">8 Infer</a><a href="../reasoning/">9 Reason</a><a href="../agents/">10 Agents</a><a href="./" class="here" aria-current="page">11 State</a><a href="../glossary/">Glossary</a></nav>
+<nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act, compare"><a href="../math/">0 Math</a><a href="../neural-networks/">1 Neural</a><a href="../core-ml/">Core</a><a href="../embeddings/">2 Embed</a><a href="../transformer/">3 Transf.</a><a href="../tokenization/">4 Tokens</a><a href="../training/">5 Train</a><a href="../multimodal/">6 Multi</a><a href="../post-training/">7 Post</a><a href="../inference/">8 Infer</a><a href="../reasoning/">9 Reason</a><a href="../agents/">10 Agents</a><a href="./" class="here" aria-current="page">11 State</a><a href="../systems/">12 Systems</a><a href="../glossary/">Glossary</a></nav>
 <header>
-<div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 11 of 12</b> · Snapshot</span></div>
+<div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 11 of 13</b> · Snapshot</span></div>
 <p class="kicker">State of LLMs · December 26, 2026</p>
 <h1>The frontier is now <em>a system.</em></h1>
 <p class="sub">Models are sold as families and routed systems: a flagship for hard work, an efficient model for volume, thinking effort as a dial, tools around the loop, and sometimes downloadable weights. The right question is rarely “which model is best?” It is “best for which task, risk, latency, privacy boundary and bill?”</p>
@@ -895,11 +895,11 @@
 <li>Secondary watchlist reports checked Dec 26, 2026 for Kimi, MiniMax and Thinking Machines are used only for existence, access status and uncertainty flags, not exact ranking.</li>
 </ul></section>
 
-<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Compare systems, not slogans</h2><p>You can now read a model launch as a set of claims about mechanism, access, evidence and economics. Ask what is public, what is vendor-reported, what is independently measured, what the license allows, what the whole job costs, and what happens when the model is wrong.</p><p><b>Next question:</b> which model should run your next real task, under your privacy boundary, with your verifier, at your failure cost? The notebook adds a small model-selection calculator for that decision.</p></section>
+<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Compare systems, not slogans</h2><p>You can now read a model launch as a set of claims about mechanism, access, evidence and economics. Ask what is public, what is vendor-reported, what is independently measured, what the license allows, what the whole job costs, and what happens when the model is wrong.</p><p><b>Next question:</b> which model should run your next real task, under your privacy boundary, with your verifier, at your failure cost? Next, Systems prices the machine underneath every choice.</p></section>
 
 <nav class="chapter-pager" aria-label="Chapter pager">
 <a href="../agents/"><small>← Previous</small><b>Chapter 10: Agents</b><span class="bridge">Act, observe, verify.</span></a>
-<a class="pager-next" href="../one-pagers/master.html"><small>Next →</small><b>Master one-pager</b><span class="bridge">The whole guide on one page.</span></a>
+<a class="pager-next" href="../systems/"><small>Next →</small><b>Chapter 12: Systems</b><span class="bridge">Move, multiply, synchronize. The machine under the model.</span></a>
 </nav>
 
 <script>
