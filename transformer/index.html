@@ -1201,7 +1201,7 @@ body .deep-explain{gap:14px}
       <p class="lead"><b>Self</b>-attention means queries, keys and values all come from the same sequence. One head can only ask one kind of question, so the model runs <b>h heads in parallel</b>, each in a thinner slice of the note, then stitches their answers back together:</p>
       <div class="card">
         <div class="flow">
-          <div class="box"><b>Note X</b><span>[T, d]: T tokens, each a vector of d numbers</span></div>
+          <div class="box"><b>Note X</b><span>[T, d]: T is current sequence length, token positions present now; each has d numbers</span></div>
           <div class="arrow">→</div>
           <div class="box"><b style="color:var(--teal)">Project</b><span>Q = XW<sub>Q</sub>, K = XW<sub>K</sub>, V = XW<sub>V</sub></span></div>
           <div class="arrow">→</div>
@@ -1211,10 +1211,10 @@ body .deep-explain{gap:14px}
         </div>
         <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
         <div id="head-shapes">
-        <p class="small"><b>How heads are reconciled:</b> each head has its own Q, K and V projections. In code this is often one larger matrix sliced into heads, which is the same math. Head outputs are <b>concatenated</b>, not averaged, then W<sub>O</sub> mixes the concatenated vector into one residual update. Averaging would blur different findings before the model could weight them.</p>
+        <p class="small"><b>How heads are reconciled:</b> within one layer, each head has its own Q, K and V projections. Every layer also has its own attention, MLP and norm parameters. Heads are slices within a layer; layers are separate learned blocks. The looped Transformer later is the deliberate exception, reusing one block across passes.</p><p class="small">Each head has its own Q, K and V projections. In code this is often one larger matrix sliced into heads, which is the same math. Head outputs are <b>concatenated</b>, not averaged, then W<sub>O</sub> mixes the concatenated vector into one residual update. Averaging would blur different findings before the model could weight them.</p>
         <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Object</th><th>Shape</th><th>Example: d = 4,096, h = 32</th></tr></thead><tbody>
         <tr><td><b>Head width</b></td><td><code>d_head = d / h</code></td><td>4,096 / 32 = 128 numbers per head</td></tr>
-        <tr><td><b>Q, K, V per layer</b></td><td><code>[T, h, d_head]</code></td><td>[T, 32, 128], where T is token count</td></tr>
+        <tr><td><b>Q, K, V per layer</b></td><td><code>[T, h, d_head]</code></td><td>[T, 32, 128], where T is current token count, not the maximum context</td></tr>
         <tr><td><b>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></b></td><td><code>[d, h × d_head]</code>, usually [d, d]</td><td>[4,096, 4,096] each in classic MHA</td></tr>
         <tr><td><b>One head output</b></td><td><code>[T, d_head]</code></td><td>[T, 128]</td></tr>
         <tr><td><b>Concat, then W<sub>O</sub></b></td><td><code>[T, h × d_head] → [T, d]</code></td><td>[T, 4,096] → [T, 4,096]</td></tr>
@@ -1304,7 +1304,7 @@ body .deep-explain{gap:14px}
 <div class="card" id="frozen-dynamic">
 <h3>Frozen versus dynamic: matrices stay, activations flow</h3>
 <p class="small"><b>Short answer:</b> after training, the learned matrices are frozen during ordinary inference. The Q, K and V <b>vectors</b> are not frozen. They are computed fresh from each prompt, at every layer, by multiplying the current residual stream by frozen projection matrices. Fine-tuning is the exception: then some or all parameters update again.</p>
-<p class="small"><b>Symbols, plainly:</b> B is batch size, meaning sequences processed together. T is tokens per sequence. d is model width, numbers per token. L is layer count. h is query heads, h<sub>kv</sub> is stored key/value heads, d<sub>head</sub> is numbers per head, d<sub>ff</sub> is MLP hidden width, and V is vocabulary size. A shape such as [B, T, d] means B sequences, T token positions, d numbers at each position.</p>
+<p class="small"><b>Symbols, plainly:</b> B is batch size, meaning sequences processed together. T is current sequence length: token positions in this sequence right now, prompt plus generated tokens so far. Context length is the maximum T the model supports. A 128k-context model answering a short prompt may have T = 1,000. d is model width, numbers per token. L is layer count. h is query heads, h<sub>kv</sub> is stored key/value heads, d<sub>head</sub> is numbers per head, d<sub>ff</sub> is MLP hidden width, and V is vocabulary size. A shape such as [B, T, d] means B sequences, T token positions, d numbers at each position.</p>
 <div class="flowboxes">
 <div class="fb teal"><b>Frozen: the machine</b><span>Learned parameters stored in the checkpoint. Same for every user and prompt until someone fine-tunes or swaps the model.</span></div>
 <div class="fb coral"><b>Dynamic: the work</b><span>Activations computed for this request. They change with prompt, position, layer, batch and sampled tokens.</span></div>
@@ -1316,7 +1316,7 @@ body .deep-explain{gap:14px}
 <p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
 <label class="small">Batch B <b id="sf-blabel">1</b><input type="range" id="sf-b" min="1" max="8" step="1" value="1" aria-label="Shape flow batch"></label>
-<label class="small">Tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
+<label class="small">Current tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
 <label class="small">Width d <b id="sf-dlabel">4,096</b><input type="range" id="sf-d" min="10" max="13" step="1" value="12" aria-label="Shape flow width"></label>
 <label class="small">Heads h <b id="sf-hlabel">32</b><input type="range" id="sf-h" min="3" max="6" step="1" value="5" aria-label="Shape flow heads"></label>
 </div>
@@ -1378,9 +1378,9 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 <p class="small"><b>Memory intuition:</b> frozen parameter memory is mostly fixed once the model loads, set by parameter count and precision. Dynamic memory scales with B and T: residual and MLP activations grow roughly linearly with B x T, attention score work grows with B x T squared, and KV cache grows with L x B x T x h<sub>kv</sub> x d<sub>head</sub>. Batching shares the frozen weights across requests, but each sequence still pays for its own activations and KV cache.</p>
 <div class="card" style="margin-top:14px">
 <h4>Try the scaling</h4>
-<p class="small">Fixed example model: d = 4,096, L = 32, h = 32, h<sub>kv</sub> = 8, d<sub>head</sub> = 128, V = 128,256. Move batch B and context T. Frozen weights do not move. Dynamic tensors do.</p>
+<p class="small">Fixed example model: d = 4,096, L = 32, h = 32, h<sub>kv</sub> = 8, d<sub>head</sub> = 128, V = 128,256. Move batch B and current sequence length T. Context length would be the maximum allowed T; this slider is the T actually present. Frozen weights do not move. Dynamic tensors do.</p>
 <label class="sliderlab"><span>Batch B</span><b id="fd-blabel">1</b></label><input type="range" id="fd-b" min="1" max="32" step="1" value="1" aria-label="Batch size">
-<label class="sliderlab"><span>Context T</span><b id="fd-tlabel">8,192</b></label><input type="range" id="fd-t" min="512" max="131072" step="512" value="8192" aria-label="Context tokens">
+<label class="sliderlab"><span>Current sequence length T</span><b id="fd-tlabel">8,192</b></label><input type="range" id="fd-t" min="512" max="131072" step="512" value="8192" aria-label="Current sequence length tokens">
 <p class="small" id="fd-out" aria-live="polite"></p>
 </div>
 <script>
@@ -1472,13 +1472,13 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
   <div class="deep" id="numbers">
     <p class="kicker">Part 7 · Numbers</p>
     <h2>Back of the envelope: Transformers</h2>
-    <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first:</p>
+    <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first. For rough modern sizings, jump to <a href="#magnitudes">typical magnitudes</a> and <a href="#famous-models">famous models on the same axes</a>.</p>
     <div class="card" id="notation"><p class="small">Shape refresher: <a href="../math/#matrices">Chapter 0, matrix operations</a> derives QK<sup>T</sup>, AV, MLP and head shapes from batched dot products.</p>
       <h3>Notation, in plain words first</h3>
       <p class="small">Every formula below is built from these letters. Read the words, then the symbol. Typical values are Llama 3.1 8B.</p>
       <div class="shapes">
         <div class="row"><b>Batch</b><div><code>B</code><span>How many sequences run side by side. Training: B sequences feed one optimizer step, often split into microbatches whose gradients accumulate, so one step sees about B × T tokens. Inference: B sequences are served together; prefill processes many prompt tokens at once, then decode adds one token per sequence per step. Bigger B raises throughput and GPU use, but each user may wait longer, so it trades latency for total output. Example: B = 4, T = 8,192 means 4 sequences of 8,192 tokens, about 32,768 token positions in training or prefill, then 4 new tokens per decode step.</span></div></div>
-        <div class="row"><b>Tokens</b><div><code>T</code><span>Sequence length: tokens in the context so far. T = 32,768 is a 32k context.</span></div></div>
+        <div class="row"><b>Current tokens</b><div><code>T</code><span>Current sequence length: token positions present now, prompt plus generated tokens so far. Context length is different: it is the maximum T the model supports. Example: a 128k-context model can run a short request at T = 1,000. Attention scores are T by T at that moment, and T grows by one with each generated token.</span></div></div>
         <div class="row"><b>Width</b><div><code>d, also d_model</code><span>How many numbers describe each token at each layer. A token is a vector of length d, and every layer reads and updates those d numbers. Llama 8B: d = 4,096, meaning 4,096 numbers per token, not 4,096 tokens. Only after that: picture those numbers as the token’s running note.</span></div></div>
         <div class="row"><b>Layers</b><div><code>L</code><span>How many blocks stack. Llama 8B: L = 32 rounds of communicate, compute, repeat.</span></div></div>
         <div class="row"><b>Query heads</b><div><code>h</code><span>Parallel attention lookups per layer. Llama 8B: h = 32.</span></div></div>
@@ -1495,7 +1495,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
         <div class="row"><b>Attention work</b><div><code>about B · T² · d FLOPs</code><span>Scores times head width, summed over heads. Grows with context squared.</span></div></div>
         <div class="row"><b>MLP work</b><div><code>about B · T · d² FLOPs</code><span>Each token passes through width-by-width matrices. Grows with context only linearly, but width squared.</span></div></div>
         <div class="row"><b>KV cache</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>Keys and values, every layer, every stored head, every token, every sequence. Llama 8B at bf16: 128 KiB per token per sequence.</span></div></div>
-        <div class="row"><b>Crossover</b><div><code>when T approaches d</code><span>Attention work rivals MLP work once context length is comparable to model width. Below that, matrices dominate; far above it, context dominates.</span></div></div>
+        <div class="row"><b>Crossover</b><div><code>when T approaches d</code><span>Attention work rivals MLP work once current sequence length T is comparable to model width. Below that, matrices dominate; far above it, context dominates.</span></div></div>
       </div>
     </div>
 
@@ -1513,7 +1513,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
         <div class="row"><b>Heads h / KV heads</b><div><code>h 16-128, h_kv often 8</code><span>Query heads scale with width. Stored KV heads stay small on purpose: grouped-query attention shares each stored head across many query heads to shrink the cache.</span></div></div>
         <div class="row"><b>Head width d_head</b><div><code>64, 96, 128 or 256</code><span>Nearly fixed across sizes. A head is one lookup; making lookups much wider buys little, so bigger models add heads instead. Gemma 2 is the 256 outlier below.</span></div></div>
         <div class="row"><b>MLP width</b><div><code>about 3.5×d gated, 4×d plain</code><span>Gated SwiGLU blocks use three matrices, so the hidden width is trimmed to about 3.5d to keep the parameter count near the classic 4d two-matrix block.</span></div></div>
-        <div class="row"><b>Context T</b><div><code>2k in 2020, 8k-128k now</code><span>Context is a training and serving choice, not a size consequence. It grew because position methods and cache tricks improved, not because models got wider.</span></div></div>
+        <div class="row"><b>Maximum context</b><div><code>2k in 2020, 8k-128k now</code><span>Context length is the maximum current sequence length T the model supports, not the T of every request. It is a training and serving choice, not a size consequence. It grew because position methods and cache tricks improved, not because models got wider.</span></div></div>
         <div class="row"><b>KV cache</b><div><code>about 70-500 KiB per token, bf16</code><span>DeepSeek V3 compresses to about 69 KiB despite 671B total parameters. GPT-3, with full multi-head attention, would need about 4.5 MiB per token. Architecture, not size, sets this bill.</span></div></div>
         <div class="row"><b>Parameters</b><div><code>dense 4-405B here; MoE counts split</code><span>For mixture-of-experts models, total parameters set the memory bill and active parameters set the compute bill. DeepSeek V3: 671B total, about 37B active per token.</span></div></div>
       </div>
