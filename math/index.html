@@ -455,9 +455,19 @@ body .deep-explain{gap:14px}
 <p class="kicker">Step 05 · Surprise</p>
 <h2 class="sec">Loss is average surprise</h2>
 <p class="lead"><b>Cross-entropy loss</b> is the average surprise of the true token: average negative log probability. With natural log the loss is in <b>nats</b> per token; with log base 2 it is in <b>bits</b> per token. Divide nats by ln 2 (about 0.693) to get bits, or multiply nats by 1.443. <b>Perplexity</b> exponentiates the loss back to a count of choices: perplexity = exp(loss in nats) = 2 raised to (loss in bits). Example: loss 2 nats is 2.89 bits, and perplexity is e<sup>2</sup>, about 7.39, the same as 2<sup>2.89</sup>. Read it as: torn between about 7.4 equally likely tokens at each step.</p>
-<div class="card">
+<div class="card" id="loss-vs-perplexity">
+<h3>Loss and perplexity: same information, different units</h3>
+<p class="small"><b>Loss</b> is the training number: average surprise in <b>nats per token</b>, additive and easy to differentiate, so gradients use it. <b>Perplexity</b> is the human translation: exp(loss), the effective number of equally likely choices the model hesitates among. Neither contains extra information. Converting is exact, like Celsius to Fahrenheit, except the scale is exponential: equal steps in loss multiply perplexity. Adding 0.693 nats doubles perplexity; adding 2.303 nats multiplies it by ten.</p>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th style="text-align:left;padding:7px 9px">Loss, nats/token</th><th style="text-align:left;padding:7px 9px">Loss, bits/token</th><th style="text-align:left;padding:7px 9px">Perplexity</th><th style="text-align:left;padding:7px 9px">Reading</th></tr></thead><tbody>
+<tr><td style="padding:7px 9px">0</td><td style="padding:7px 9px">0</td><td style="padding:7px 9px"><b>1</b></td><td style="padding:7px 9px">Certain. One choice, no hesitation.</td></tr>
+<tr><td style="padding:7px 9px">0.693 = ln 2</td><td style="padding:7px 9px">1</td><td style="padding:7px 9px"><b>2</b></td><td style="padding:7px 9px">A fair coin flip at every token.</td></tr>
+<tr><td style="padding:7px 9px">2.303 = ln 10</td><td style="padding:7px 9px">3.32</td><td style="padding:7px 9px"><b>10</b></td><td style="padding:7px 9px">Torn among about ten equal options.</td></tr>
+<tr><td style="padding:7px 9px">4.605 = ln 100</td><td style="padding:7px 9px">6.64</td><td style="padding:7px 9px"><b>100</b></td><td style="padding:7px 9px">Torn among about a hundred equal options.</td></tr>
+</tbody></table></div>
+<p class="small">Bits are the same loss in base 2: bits = nats / ln 2 = nats × 1.443, and perplexity = 2<sup>bits</sup> = exp(nats). Drag the slider and watch the marker move evenly in loss while perplexity races: that is the exponential unit change made visible.</p>
 <div class="sliderlab"><span>Cross-entropy loss, nats per token</span><span id="lossval"></span></div>
-<input type="range" id="loss" min="0" max="400" value="160">
+<input type="range" id="loss" min="0" max="461" value="160" aria-label="Cross-entropy loss in nats per token">
+<div aria-hidden="true" style="position:relative;height:34px;margin:2px 2px 8px;border-bottom:2px solid var(--border)"><span style="position:absolute;left:0;top:14px;font-size:11px;color:var(--muted)">ppl 1</span><span style="position:absolute;left:15%;top:14px;font-size:11px;color:var(--muted)">2</span><span style="position:absolute;left:50%;top:14px;font-size:11px;color:var(--muted)">10</span><span style="position:absolute;right:0;top:14px;font-size:11px;color:var(--muted)">100</span><span id="pplmarker" style="position:absolute;top:0;width:3px;height:14px;background:var(--coral);border-radius:2px"></span></div>
 <div class="stats" id="lossstats"></div>
 <p class="small">Loss 0 means certainty and perplexity 1. Loss ln(128000), about 11.76 nats, is uniform guessing over a 128k vocabulary. Perplexity comparisons only make sense with the same tokenizer: smaller tokens are easier to predict, so a model can look better by chopping text finer. Chapter 4 prices that tradeoff.</p>
 </div>
@@ -1012,6 +1022,7 @@ $("temp").addEventListener("input",softRender);
 function lossRender(){
   var L=+$("loss").value/100;
   $("lossval").textContent=fmt(L,2)+" nats";
+  var mk=$("pplmarker"); if(mk) mk.style.left="calc("+(100*L/Math.log(100))+"% - 1px)";
   $("lossstats").innerHTML=
     '<div class="stat"><b>'+fmt(Math.exp(L),2)+'</b><span>perplexity, exp(loss)</span></div>'+
     '<div class="stat"><b>'+fmt(L/Math.LN2,3)+'</b><span>bits per token</span></div>'+
