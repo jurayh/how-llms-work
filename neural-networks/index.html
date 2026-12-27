@@ -460,7 +460,7 @@
   .site-nav .nav-label{overflow:visible;text-overflow:clip}
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
 </style>
-<style>/* Agents nav: 14 destinations */.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
+<style>/* Agents nav: 14 destinations */.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style><style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
 /* Clean guide design system: final override layer.
    Crisp, light and readable. Restrained accents, no paper texture or map motifs. */
 :root{
@@ -544,13 +544,12 @@ table{border-collapse:collapse; font-variant-numeric:tabular-nums}
 th{font-family:var(--atlas-mono)!important; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text)}
 td,th{border-color:var(--border)}
 .opttable td.pros{border-left:3px solid var(--teal)} .opttable td.cons{border-left:3px solid var(--atlas-vermilion)}
-.site-nav,.lifecycle-strip,nav{
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-}
-.site-nav{background:color-mix(in srgb,var(--surface) 92%,transparent)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
-.site-nav a{border-radius:9px; font-family:var(--atlas-sans)}
-.site-nav a[aria-current="page"],.site-nav a.on,.site-nav a.here{background:var(--atlas-ink); color:var(--atlas-paper)}
-.lifecycle-strip a{font-family:var(--atlas-mono); font-size:11px; letter-spacing:.04em}
+.site-nav,nav{backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+.site-nav{background:color-mix(in srgb,var(--surface) 94%,transparent)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
+.site-nav a{border-radius:9px; font-family:var(--atlas-sans); color:var(--text); text-decoration:none}
+.site-nav a:hover{background:var(--surface-muted); color:var(--text)}
+.site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:600}
+.site-nav a[aria-current="page"]{background:var(--atlas-ink)!important; color:var(--atlas-paper)!important}
 .mantra span,.mantra>*{border-color:var(--text)!important; font-family:var(--atlas-sans); font-weight:700}
 .lead,.intro{font-size:1.08em; color:color-mix(in srgb,var(--text) 88%,var(--muted))}
 hr{border:0; border-top:1px solid var(--border)}
@@ -568,13 +567,20 @@ body.atlas-sheet .kick::before{content:none}
 body [id]{scroll-margin-top:112px!important}
 body .wrap{max-width:880px!important;margin-inline:auto!important;padding:34px 24px 72px!important}
 body .sheet{margin-inline:auto}
-body .site-nav{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;padding:5px!important;top:8px!important;margin:0 0 16px!important}
-body .site-nav a{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px;min-width:0!important;min-height:36px!important;padding:5px 2px!important;font-size:11.5px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
-body .site-nav .nav-num{flex:0 0 auto;margin:0!important}
-body .site-nav .nav-label{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
-body .lifecycle-strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;padding:7px!important;margin:0 0 14px!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
-body .lifecycle-strip::after{display:none!important;content:none!important}
-body .lifecycle-strip a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:32px;padding:5px 3px!important;font-size:11px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
+/* One menu: 26 destinations, two rows on desktop, disclosure on phone. */
+body .site-nav{display:block!important;position:sticky!important;top:8px!important;z-index:60;padding:5px!important;margin:0 0 16px!important}
+body .site-nav .menu-toggle{position:absolute;opacity:0;pointer-events:none}
+body .site-nav .menu-button{display:none}
+body .site-nav .nav-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+body .site-nav a{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px;min-width:0!important;min-height:36px!important;padding:5px 2px!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap!important;text-align:center!important}
+body .site-nav .nav-num{flex:0 0 auto;margin:0!important;font-size:9px!important;color:var(--muted)}
+body .site-nav a[aria-current="page"] .nav-num{color:inherit;opacity:.75}
+body .site-nav .nav-label{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+@media (max-width:920px){
+  body [id]{scroll-margin-top:152px!important}
+  body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
+  body .site-nav .nav-grid a:last-child{grid-column:span 2}
+}
 body .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px!important;line-height:1.4}
 body .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card{min-width:0}
 body .card>:first-child,.panel>:first-child{margin-top:0}
@@ -598,12 +604,19 @@ body .chapter-pager a{min-width:0}
 body footer{margin-top:48px}
 body .deep-explain{gap:14px}
 @media (max-width:640px){
-  body [id]{scroll-margin-top:184px!important}
+  body [id]{scroll-margin-top:84px!important}
   body .wrap{padding:22px 16px 56px!important}
-  body .site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:6px!important;margin-bottom:12px!important}
-  body .site-nav a{flex-direction:column!important;gap:0!important;min-height:34px!important;padding:3px 1px!important;font-size:10.5px!important}
+  body .site-nav{top:6px!important;margin-bottom:12px!important}
+  body .site-nav .menu-button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
+  body .site-nav .menu-here{color:var(--muted);font-weight:600}
+  body .site-nav .menu-caret{margin-left:auto;color:var(--muted);transition:transform .15s}
+  body .site-nav .menu-toggle:checked~.menu-button .menu-caret{transform:rotate(180deg)}
+  body .site-nav .menu-toggle:focus-visible~.menu-button{outline:3px solid color-mix(in srgb,var(--atlas-amber) 70%,transparent);outline-offset:2px}
+  body .site-nav .nav-grid{display:none;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:4px}
+  body .site-nav .menu-toggle:checked~.nav-grid{display:grid}
+  body .site-nav .nav-grid a:last-child{grid-column:span 5}
+  body .site-nav a{flex-direction:column!important;gap:0!important;min-height:38px!important;padding:4px 1px!important;font-size:10.5px!important}
   body .site-nav .nav-num{font-size:8px!important}
-  body .lifecycle-strip{display:none!important}
   body .breadcrumb{margin-bottom:16px!important}
   body .deep{margin-top:44px}
   body .chapter-pager{grid-template-columns:1fr;margin-top:40px}
@@ -613,6 +626,7 @@ body .deep-explain{gap:14px}
   body{background:#fff!important; background-image:none!important}
   body::before,body::after{display:none!important}
   .card,.panel,.box,.tile{box-shadow:none}
+  .site-nav,.sheetnav{display:none!important}
   a{color:inherit; text-decoration:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -621,22 +635,8 @@ body .deep-explain{gap:14px}
 </style><!-- /atlas-design --></head>
 <body class="atlas-page">
 <div class="wrap">
-  <nav class="site-nav" aria-label="How LLMs Work chapters">
-  <a href="../" title="Home" aria-label="Home"><span class="nav-label">Home</span></a>
-  <a href="../math/" title="Chapter 00: Math Foundations" aria-label="Chapter 00: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a>
-  <a href="./" aria-current="page" title="Chapter 01: Neural Networks" aria-label="Chapter 01: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a>
-  <a href="../embeddings/" title="Chapter 02: Embeddings" aria-label="Chapter 02: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a>
-  <a href="../transformer/" title="Chapter 03: The Transformer" aria-label="Chapter 03: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a>
-  <a href="../tokenization/" title="Chapter 04: Tokenization" aria-label="Chapter 04: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a>
-  <a href="../training/" title="Chapter 05: Training" aria-label="Chapter 05: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a>
-  <a href="../multimodal/" title="Chapter 06: Multimodal" aria-label="Chapter 06: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a>
-  <a href="../post-training/" title="Chapter 07: Post-training" aria-label="Chapter 07: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a>
-  <a href="../inference/" title="Chapter 08: Inference" aria-label="Chapter 08: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a>
-  <a href="../reasoning/" title="Chapter 09: Reasoning" aria-label="Chapter 09: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a>
-  <a href="../agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a>
-  <a href="../state-of-llms/"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="../systems/"><span class="nav-num">12</span><span class="nav-label">Systems</span></a><a href="../evaluation/"><span class="nav-num">13</span><span class="nav-label">Eval</span></a><a href="../rag/"><span class="nav-num">14</span><span class="nav-label">RAG</span></a><a href="../production/"><span class="nav-num">15</span><span class="nav-label">Prod</span></a><a href="../futures/"><span class="nav-num">16</span><span class="nav-label">Futures</span></a><a href="../notebooks/" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a>
-  </nav>
-  <nav class="lifecycle-strip" aria-label="Guide lifecycle: price, build, grade, represent, route, chop, train, sense, shape, serve, reason, act"><a href="../math/" class="">0 Math</a><a href="../neural-networks/" class="here" aria-current="page">1 Neural</a><a href="../core-ml/" class="">Core</a><a href="../embeddings/" class="">2 Embed</a><a href="../transformer/" class="">3 Transf.</a><a href="../tokenization/" class="">4 Tokens</a><a href="../data/">Data</a><a href="../pretraining/">Pretrain</a><a href="../training/" class="">5 Train</a><a href="../multimodal/" class="">6 Multi</a><a href="../post-training/" class="">7 Post</a><a href="../inference/" class="">8 Infer</a><a href="../reasoning/" class="">9 Reason</a><a href="../agents/" class="">10 Agents</a><a href="../state-of-llms/">11 State</a><a href="../systems/">12 Systems</a><a href="../evaluation/">13 Eval</a><a href="../rag/">14 RAG</a><a href="../production/">15 Prod</a><a href="../futures/">16 Futures</a><a href="../glossary/">Glossary</a></nav><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 1</span><span class="sep">/</span><span class="here">Neural Networks</span><span class="sep">·</span><a href="../core-ml/">Next: Core ML interlude →</a></nav>
+  <nav class="site-nav" aria-label="How LLMs Work menu"><input class="menu-toggle" type="checkbox" id="menu-toggle" aria-label="Toggle menu"><label class="menu-button" for="menu-toggle"><span>Menu</span><span class="menu-here">01 Neural</span><span class="menu-caret" aria-hidden="true">▾</span></label><div class="nav-grid"><a href="../" class="home" title="Home" aria-label="Home"><span class="nav-label">Home</span></a><a href="../math/" title="Chapter 0: Math Foundations" aria-label="Chapter 0: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a><a href="../neural-networks/" aria-current="page" title="Chapter 1: Neural Networks" aria-label="Chapter 1: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a><a href="../core-ml/" class="interlude" title="Core ML interlude" aria-label="Core ML interlude"><span class="nav-label">Core</span></a><a href="../embeddings/" title="Chapter 2: Embeddings" aria-label="Chapter 2: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a><a href="../transformer/" title="Chapter 3: The Transformer" aria-label="Chapter 3: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a><a href="../tokenization/" title="Chapter 4: Tokenization" aria-label="Chapter 4: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a><a href="../data/" class="interlude" title="Data interlude" aria-label="Data interlude"><span class="nav-label">Data</span></a><a href="../pretraining/" class="interlude" title="Pretraining interlude" aria-label="Pretraining interlude"><span class="nav-label">Pretrain</span></a><a href="../training/" title="Chapter 5: Training" aria-label="Chapter 5: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a><a href="../multimodal/" title="Chapter 6: Multimodal" aria-label="Chapter 6: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a><a href="../principles/" class="interlude" title="Principles Atlas interlude" aria-label="Principles Atlas interlude"><span class="nav-label">Atlas</span></a><a href="../post-training/" title="Chapter 7: Post-training" aria-label="Chapter 7: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a><a href="../inference/" title="Chapter 8: Inference" aria-label="Chapter 8: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a><a href="../reasoning/" title="Chapter 9: Reasoning" aria-label="Chapter 9: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a><a href="../agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a><a href="../state-of-llms/" title="Chapter 11: State of LLMs" aria-label="Chapter 11: State of LLMs"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="../systems/" title="Chapter 12: Systems" aria-label="Chapter 12: Systems"><span class="nav-num">12</span><span class="nav-label">Systems</span></a><a href="../evaluation/" title="Chapter 13: Evaluation" aria-label="Chapter 13: Evaluation"><span class="nav-num">13</span><span class="nav-label">Eval</span></a><a href="../rag/" title="Chapter 14: RAG" aria-label="Chapter 14: RAG"><span class="nav-num">14</span><span class="nav-label">RAG</span></a><a href="../production/" title="Chapter 15: Production" aria-label="Chapter 15: Production"><span class="nav-num">15</span><span class="nav-label">Prod</span></a><a href="../futures/" title="Chapter 16: Futures" aria-label="Chapter 16: Futures"><span class="nav-num">16</span><span class="nav-label">Futures</span></a><a href="../glossary/" class="companion" title="Glossary" aria-label="Glossary"><span class="nav-label">Glossary</span></a><a href="../notebooks/" class="companion" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a><a href="../quiz/" class="companion" title="Quiz" aria-label="Quiz"><span class="nav-label">Quiz</span></a><a href="../one-pagers/" class="companion" title="One-pagers" aria-label="One-pagers"><span class="nav-label">Sheets</span></a></div></nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Chapter 1</span><span class="sep">/</span><span class="here">Neural Networks</span><span class="sep">·</span><a href="../core-ml/">Next: Core ML interlude →</a></nav>
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/01-neural-networks.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=1" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · Neural Networks</span></div>
@@ -1820,9 +1820,6 @@ body .deep-explain{gap:14px}
   });
 })();
 </script>
-<style>/* Lifecycle scroll cue */
-.lifecycle-strip{position:relative;scroll-padding-inline:28px;mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
-.lifecycle-strip::after{content:"›";position:sticky;right:0;flex:0 0 22px;align-self:stretch;display:grid;place-items:center;margin:-7px -7px -7px 0;background:linear-gradient(to right,transparent,var(--surface) 45%);color:var(--coral);font-size:22px;font-weight:900;pointer-events:none}
-.lifecycle-strip.at-end{mask-image:none;-webkit-mask-image:none}.lifecycle-strip.at-end::after{opacity:0}
-</style><script>(function(){function init(){document.querySelectorAll(".lifecycle-strip").forEach(function(strip){var active=strip.querySelector(".here,[aria-current='page']");function cue(){strip.classList.toggle("at-end",strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-4);}if(active){strip.scrollLeft=Math.max(0,active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2);}cue();strip.addEventListener("scroll",cue,{passive:true});window.addEventListener("resize",cue);});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script><style id="nav15-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:158px!important}}</style><style id="nav16-fix">.site-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important}.site-nav a{min-width:0!important;min-height:34px!important;padding:5px 3px!important;font-size:11px!important;white-space:nowrap!important;overflow:visible!important}.site-nav .nav-label{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}[id]{scroll-margin-top:118px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;top:4px!important;padding:4px!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:42px!important;padding:3px 1px!important;font-size:10.5px!important;line-height:1.15!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}[id]{scroll-margin-top:178px!important}}</style><style id="lifecycle-wrap-fix">.lifecycle-strip{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}.lifecycle-strip::after{display:none!important;content:none!important}.lifecycle-strip a{min-width:0;padding:6px 3px!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15}@media(max-width:760px){.lifecycle-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.lifecycle-strip a{font-size:11px!important;padding:7px 2px!important}}</style><style id="nav19">.site-nav{grid-template-columns:repeat(10,minmax(0,1fr))!important}.lifecycle-strip{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;overflow:visible!important}.site-nav a,.lifecycle-strip a{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important}[id]{scroll-margin-top:132px!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}.lifecycle-strip{grid-template-columns:repeat(5,minmax(0,1fr))!important}.site-nav a{flex-direction:column!important;gap:0!important;min-height:40px!important;font-size:10px!important;padding:3px 1px!important}.site-nav .nav-num{font-size:8px!important;margin:0!important}.lifecycle-strip a{font-size:10.5px!important;padding:6px 1px!important}[id]{scroll-margin-top:238px!important}}</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><style id="lifecycle21">.lifecycle-strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;overflow:visible!important}.lifecycle-strip a{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}@media(max-width:640px){.lifecycle-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important}.lifecycle-strip a{font-size:10.5px!important;padding:6px 1px!important}}</style></body>
+<style>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
 </html>

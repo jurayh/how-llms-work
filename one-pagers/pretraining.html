@@ -217,13 +217,12 @@ table{border-collapse:collapse; font-variant-numeric:tabular-nums}
 th{font-family:var(--atlas-mono)!important; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text)}
 td,th{border-color:var(--border)}
 .opttable td.pros{border-left:3px solid var(--teal)} .opttable td.cons{border-left:3px solid var(--atlas-vermilion)}
-.site-nav,.lifecycle-strip,nav{
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-}
-.site-nav{background:color-mix(in srgb,var(--surface) 92%,transparent)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
-.site-nav a{border-radius:9px; font-family:var(--atlas-sans)}
-.site-nav a[aria-current="page"],.site-nav a.on,.site-nav a.here{background:var(--atlas-ink); color:var(--atlas-paper)}
-.lifecycle-strip a{font-family:var(--atlas-mono); font-size:11px; letter-spacing:.04em}
+.site-nav,nav{backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+.site-nav{background:color-mix(in srgb,var(--surface) 94%,transparent)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
+.site-nav a{border-radius:9px; font-family:var(--atlas-sans); color:var(--text); text-decoration:none}
+.site-nav a:hover{background:var(--surface-muted); color:var(--text)}
+.site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:600}
+.site-nav a[aria-current="page"]{background:var(--atlas-ink)!important; color:var(--atlas-paper)!important}
 .mantra span,.mantra>*{border-color:var(--text)!important; font-family:var(--atlas-sans); font-weight:700}
 .lead,.intro{font-size:1.08em; color:color-mix(in srgb,var(--text) 88%,var(--muted))}
 hr{border:0; border-top:1px solid var(--border)}
@@ -241,13 +240,20 @@ body.atlas-sheet .kick::before{content:none}
 body [id]{scroll-margin-top:112px!important}
 body .wrap{max-width:880px!important;margin-inline:auto!important;padding:34px 24px 72px!important}
 body .sheet{margin-inline:auto}
-body .site-nav{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;padding:5px!important;top:8px!important;margin:0 0 16px!important}
-body .site-nav a{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px;min-width:0!important;min-height:36px!important;padding:5px 2px!important;font-size:11.5px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
-body .site-nav .nav-num{flex:0 0 auto;margin:0!important}
-body .site-nav .nav-label{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
-body .lifecycle-strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;padding:7px!important;margin:0 0 14px!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
-body .lifecycle-strip::after{display:none!important;content:none!important}
-body .lifecycle-strip a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:32px;padding:5px 3px!important;font-size:11px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
+/* One menu: 26 destinations, two rows on desktop, disclosure on phone. */
+body .site-nav{display:block!important;position:sticky!important;top:8px!important;z-index:60;padding:5px!important;margin:0 0 16px!important}
+body .site-nav .menu-toggle{position:absolute;opacity:0;pointer-events:none}
+body .site-nav .menu-button{display:none}
+body .site-nav .nav-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+body .site-nav a{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px;min-width:0!important;min-height:36px!important;padding:5px 2px!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap!important;text-align:center!important}
+body .site-nav .nav-num{flex:0 0 auto;margin:0!important;font-size:9px!important;color:var(--muted)}
+body .site-nav a[aria-current="page"] .nav-num{color:inherit;opacity:.75}
+body .site-nav .nav-label{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+@media (max-width:920px){
+  body [id]{scroll-margin-top:152px!important}
+  body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
+  body .site-nav .nav-grid a:last-child{grid-column:span 2}
+}
 body .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px!important;line-height:1.4}
 body .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card{min-width:0}
 body .card>:first-child,.panel>:first-child{margin-top:0}
@@ -271,12 +277,19 @@ body .chapter-pager a{min-width:0}
 body footer{margin-top:48px}
 body .deep-explain{gap:14px}
 @media (max-width:640px){
-  body [id]{scroll-margin-top:184px!important}
+  body [id]{scroll-margin-top:84px!important}
   body .wrap{padding:22px 16px 56px!important}
-  body .site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:6px!important;margin-bottom:12px!important}
-  body .site-nav a{flex-direction:column!important;gap:0!important;min-height:34px!important;padding:3px 1px!important;font-size:10.5px!important}
+  body .site-nav{top:6px!important;margin-bottom:12px!important}
+  body .site-nav .menu-button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
+  body .site-nav .menu-here{color:var(--muted);font-weight:600}
+  body .site-nav .menu-caret{margin-left:auto;color:var(--muted);transition:transform .15s}
+  body .site-nav .menu-toggle:checked~.menu-button .menu-caret{transform:rotate(180deg)}
+  body .site-nav .menu-toggle:focus-visible~.menu-button{outline:3px solid color-mix(in srgb,var(--atlas-amber) 70%,transparent);outline-offset:2px}
+  body .site-nav .nav-grid{display:none;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:4px}
+  body .site-nav .menu-toggle:checked~.nav-grid{display:grid}
+  body .site-nav .nav-grid a:last-child{grid-column:span 5}
+  body .site-nav a{flex-direction:column!important;gap:0!important;min-height:38px!important;padding:4px 1px!important;font-size:10.5px!important}
   body .site-nav .nav-num{font-size:8px!important}
-  body .lifecycle-strip{display:none!important}
   body .breadcrumb{margin-bottom:16px!important}
   body .deep{margin-top:44px}
   body .chapter-pager{grid-template-columns:1fr;margin-top:40px}
@@ -286,12 +299,13 @@ body .deep-explain{gap:14px}
   body{background:#fff!important; background-image:none!important}
   body::before,body::after{display:none!important}
   .card,.panel,.box,.tile{box-shadow:none}
+  .site-nav,.sheetnav{display:none!important}
   a{color:inherit; text-decoration:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
 }
-</style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
+</style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet"><nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../pretraining/">← Pretraining interlude</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
 <div class="top"><div><p class="kick">One-pager · Interlude</p><h1>Pretraining at a glance</h1><p class="sub">Hide the next word trillions of times. Guessing well forces grammar, facts, code and reasoning into the weights.</p></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="scan" aria-label="How to scan this sheet"><div><b>ELI5 · 10 seconds</b><span>Hide the next word trillions of times. Guessing well forces grammar, facts, code and reasoning into the weights.</span></div><div><b>1 minute</b><span>Spine + four diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, notation, formulas, options, checkpoint.</span></div></div>
 <section class="spine" aria-label="Visual spine"><div class="spine-head"><span>Visual spine</span><b>Pretraining at a glance</b><small>follow the numbered shapes</small></div><div class="spine-scroll"><svg viewBox="0 0 1080 120" role="img" aria-label="Visual spine"><rect x="20" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="20" y="18" width="150" height="9" rx="4" fill="#0f766e"/><circle cx="95" cy="48" r="12" fill="none" stroke="#0f766e" stroke-width="3"/><text x="95" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">1</text><text x="95" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Predict</text><text x="95" y="92" text-anchor="middle" font-size="11" fill="#6b6257">next token</text><path d="M172 57 H192" stroke="#d94f30" stroke-width="3"/><path d="M188 52 L196 57 L188 62 Z" fill="#d94f30"/><rect x="196" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="196" y="18" width="150" height="9" rx="4" fill="#d94f30"/><circle cx="271" cy="48" r="12" fill="none" stroke="#d94f30" stroke-width="3"/><text x="271" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#d94f30">2</text><text x="271" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Pack</text><text x="271" y="92" text-anchor="middle" font-size="11" fill="#6b6257">fixed rows</text><path d="M348 57 H368" stroke="#d94f30" stroke-width="3"/><path d="M364 52 L372 57 L364 62 Z" fill="#d94f30"/><rect x="372" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="372" y="18" width="150" height="9" rx="4" fill="#6d5bd0"/><circle cx="447" cy="48" r="12" fill="none" stroke="#6d5bd0" stroke-width="3"/><text x="447" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#6d5bd0">3</text><text x="447" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Scale</text><text x="447" y="92" text-anchor="middle" font-size="11" fill="#6b6257">P and D</text><path d="M524 57 H544" stroke="#d94f30" stroke-width="3"/><path d="M540 52 L548 57 L540 62 Z" fill="#d94f30"/><rect x="548" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="548" y="18" width="150" height="9" rx="4" fill="#b45309"/><circle cx="623" cy="48" r="12" fill="none" stroke="#b45309" stroke-width="3"/><text x="623" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">4</text><text x="623" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Schedule</text><text x="623" y="92" text-anchor="middle" font-size="11" fill="#6b6257">warm, decay</text><path d="M700 57 H720" stroke="#d94f30" stroke-width="3"/><path d="M716 52 L724 57 L716 62 Z" fill="#d94f30"/><rect x="724" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="724" y="18" width="150" height="9" rx="4" fill="#0f766e"/><circle cx="799" cy="48" r="12" fill="none" stroke="#0f766e" stroke-width="3"/><text x="799" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">5</text><text x="799" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Anneal</text><text x="799" y="92" text-anchor="middle" font-size="11" fill="#6b6257">premium tail</text><path d="M876 57 H896" stroke="#d94f30" stroke-width="3"/><path d="M892 52 L900 57 L892 62 Z" fill="#d94f30"/><rect x="900" y="18" width="150" height="78" rx="13" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="900" y="18" width="150" height="9" rx="4" fill="#d94f30"/><circle cx="975" cy="48" r="12" fill="none" stroke="#d94f30" stroke-width="3"/><text x="975" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#d94f30">6</text><text x="975" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1a16">Base</text><text x="975" y="92" text-anchor="middle" font-size="11" fill="#6b6257">completion engine</text></svg></div><div class="spine-stack"><ol><li><b>1 · Predict</b><span>next token</span></li><li><b>2 · Pack</b><span>fixed rows</span></li><li><b>3 · Scale</b><span>P and D</span></li><li><b>4 · Schedule</b><span>warm, decay</span></li><li><b>5 · Anneal</b><span>premium tail</span></li><li><b>6 · Base</b><span>completion engine</span></li></ol></div></section>
