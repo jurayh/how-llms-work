@@ -11,7 +11,7 @@ const end = html.indexOf('/* /QUIZ-BANK */');
 assert(start >= 0 && end > start, 'quiz bank markers missing');
 const code = html.slice(start, end);
 const QUESTIONS = new Function(code + '; return QUESTIONS;')();
-assert(Array.isArray(QUESTIONS) && QUESTIONS.length === 84, 'bank must contain 84 questions: ' + QUESTIONS.length);
+assert(Array.isArray(QUESTIONS) && QUESTIONS.length === 86, 'bank must contain 86 questions: ' + QUESTIONS.length);
 assert(!html.includes('—'), 'em dash found in quiz page');
 
 const chapters = ['0','1','core','2','3','4','data','pretraining','5','6','7','8','9','10','11','12','13','14','15','16','principles'];
@@ -65,7 +65,7 @@ for (const q of QUESTIONS) {
 }
 
 for (const ch of chapters) {
-  const want = ch === '3' ? 5 : ch === 'core' ? 4 : ch === 'principles' ? 3 : 4;
+  const want = ch === '0' ? 6 : ch === '3' ? 5 : ch === 'core' ? 4 : ch === 'principles' ? 3 : 4;
   assert((counts[ch] || 0) === want, 'chapter ' + ch + ' has ' + (counts[ch] || 0) + ' questions, want ' + want);
 }
 const total = QUESTIONS.length;

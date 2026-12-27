@@ -184,7 +184,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @media(prefers-color-scheme:dark){.formula-card .example{background:#3a2f1d;color:var(--text)}.site-nav a[aria-current="page"],.seg button.on{color:#15181d}a[href="../one-pagers/00-math.html"]{color:#15181d!important}}
 @media(max-width:720px){.formula-grid{grid-template-columns:minmax(0,1fr)}.formula-card{padding:16px}.formula-pill{font-size:13px}}
 </style>
-<style>/* Agents nav: 14 destinations */.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style><!-- atlas-design --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><style id="atlas-design">
+<style>/* Agents nav: 14 destinations */.site-nav{grid-template-columns:repeat(15,minmax(0,1fr))!important}@media(max-width:640px){.site-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.site-nav a{font-size:10px!important;padding:4px 1px!important}[id]{scroll-margin-top:150px}}</style><style>/* Cohesion lifecycle strip */.lifecycle-strip{display:flex;gap:5px;overflow-x:auto;padding:7px;margin:0 0 18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);scrollbar-width:thin}.lifecycle-strip a{flex:1 0 auto;text-align:center;padding:6px 8px;border-radius:9px;color:var(--muted);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}.lifecycle-strip a.here{background:var(--teal);color:#fff}.lifecycle-strip a:hover{background:var(--surface-muted);color:var(--text)}.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
 /* Clean guide design system: final override layer.
    Crisp, light and readable. Restrained accents, no paper texture or map motifs. */
 :root{
@@ -285,6 +285,54 @@ body.atlas-page::before,body.atlas-page::after{content:none!important; display:n
 body.atlas-sheet{background-image:none}
 body.atlas-sheet .top{border-bottom:2px solid var(--ink)}
 body.atlas-sheet .kick::before{content:none}
+
+/* Alignment system: one gutter, one nav geometry, no orphan rows.
+   Body-prefixed selectors win over accumulated page-local fix layers. */
+*{box-sizing:border-box}
+body [id]{scroll-margin-top:112px!important}
+body .wrap{max-width:880px!important;margin-inline:auto!important;padding:34px 24px 72px!important}
+body .sheet{margin-inline:auto}
+body .site-nav{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;padding:5px!important;top:8px!important;margin:0 0 16px!important}
+body .site-nav a{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px;min-width:0!important;min-height:36px!important;padding:5px 2px!important;font-size:11.5px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
+body .site-nav .nav-num{flex:0 0 auto;margin:0!important}
+body .site-nav .nav-label{min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+body .lifecycle-strip{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;padding:7px!important;margin:0 0 14px!important;overflow:visible!important;mask-image:none!important;-webkit-mask-image:none!important}
+body .lifecycle-strip::after{display:none!important;content:none!important}
+body .lifecycle-strip a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:32px;padding:5px 3px!important;font-size:11px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center!important}
+body .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px!important;line-height:1.4}
+body .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card{min-width:0}
+body .card>:first-child,.panel>:first-child{margin-top:0}
+body .card>:last-child,.panel>:last-child{margin-bottom:0}
+body .deep{margin-top:64px}
+body img,body svg,body video,body canvas{max-width:100%}
+body .optwrap,.tablewrap,.tblwrap{max-width:100%!important;overflow-x:auto!important}
+body th,body td{padding:10px 12px;vertical-align:top}
+body .formula,.formula-pill{white-space:normal!important;overflow-wrap:anywhere}
+body .bar .word{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+body .timeline span{white-space:normal!important}
+body .timeline div{min-width:0}
+body .phaseflow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0}
+body .phase{border:2px solid var(--border);border-radius:12px;padding:9px 11px;background:var(--surface);font-weight:750}
+body .phase small{display:block;color:var(--muted);font-weight:600}
+body button,body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+body .chips,body .seg,body nav.steps{display:flex;flex-wrap:wrap;gap:8px}
+body .chapter-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:52px}
+body .chapter-pager a{min-width:0}
+body footer{margin-top:48px}
+body .deep-explain{gap:14px}
+@media (max-width:640px){
+  body [id]{scroll-margin-top:184px!important}
+  body .wrap{padding:22px 16px 56px!important}
+  body .site-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;top:6px!important;margin-bottom:12px!important}
+  body .site-nav a{flex-direction:column!important;gap:0!important;min-height:34px!important;padding:3px 1px!important;font-size:10.5px!important}
+  body .site-nav .nav-num{font-size:8px!important}
+  body .lifecycle-strip{display:none!important}
+  body .breadcrumb{margin-bottom:16px!important}
+  body .deep{margin-top:44px}
+  body .chapter-pager{grid-template-columns:1fr;margin-top:40px}
+  body th,body td{padding:9px 10px}
+}
 @media print{
   body{background:#fff!important; background-image:none!important}
   body::before,body::after{display:none!important}
@@ -526,6 +574,128 @@ body.atlas-sheet .kick::before{content:none}
 </div>
 <div class="takeaway">One thread through all thirteen: <b>scores become probabilities, probabilities become surprise, surprise averaged is loss, and its gradient is prediction minus truth.</b></div>
 </section>
+
+<section class="deep" id="matrices">
+<p class="kicker">Deep dive · Matrix operations</p>
+<h2 class="sec">Matrices: batched dot products with a shape contract</h2>
+<p class="lead">A <b>matrix</b> is a rectangular grid of numbers with rows and columns. Its <b>shape</b> is written [rows, columns]. Almost everything a Transformer does is one move repeated: multiply matrices so that every output entry is a dot product of one row from the left matrix with one column from the right matrix. If you can read shapes, you can read the architecture.</p>
+<p class="small">Symbols used here, defined once: <b>B</b> is batch size, the number of sequences processed together. <b>T</b> is sequence length in tokens. <b>d</b> is model width, numbers per token. <b>h</b> is attention heads, and <b>d<sub>h</sub> = d / h</b> is width per head. <b>V</b> is vocabulary size. <b>X</b> is the token matrix for one sequence, shape [T, d]: one row per token, d numbers describing it. A batch stacks B copies, shape [B, T, d]. That stack of matrices is a <b>tensor</b>: the same idea with more axes.</p>
+
+<div class="card">
+<h3>Try it: one output cell is one dot product</h3>
+<p class="small">Left matrix A has shape [3, 4], right matrix B has shape [4, 2]. The inner 4s must match; they are summed away. The output C has shape [3, 2], the outer numbers. Tap any output cell to see its row, its column, and the arithmetic. Hand-set teaching numbers, computed live.</p>
+<div class="mx-grid" id="mxgrid" aria-label="Interactive matrix multiplication grid"></div>
+<p class="small" id="mxexplain" aria-live="polite"></p>
+</div>
+
+<div class="deep-explain">
+<div class="panel"><h4>Rows ask, columns answer</h4><p>Read A by rows and B by columns. Row i of A is one item, often one token. Column j of B is one feature detector. Their dot product asks how much item i matches detector j. A weight matrix W of shape [d, 4d] holds 4d detector columns, so XW gives every token 4d new feature scores at once. Transposing swaps rows and columns: W<sup>T</sup> has shape [4d, d], and (XW)<sup>T</sup> = W<sup>T</sup>X<sup>T</sup>, order reversed.</p></div>
+<div class="panel"><h4>Elementwise is not matmul</h4><p>Elementwise multiply, written with a circle dot, pairs matching positions and keeps the shape: [T, d] with [T, d] gives [T, d]. Activations, gates, masks and residual adds are elementwise. Matmul mixes across positions or features and changes shape. Confusing the two is the classic shape bug: same inputs, completely different operation.</p></div>
+<div class="panel"><h4>Broadcasting stretches size-1 axes</h4><p>Adding a bias vector of shape [d] to X of shape [T, d] reuses the same d numbers on every token row. Adding a column of shape [T, 1] to [T, d] reuses one number across each row. Axes of size 1 stretch; other axes must match exactly. Broadcasting saves memory because the stretched copy is never stored.</p></div>
+<div class="panel"><h4>Outer product and matrix-vector</h4><p>A column [m, 1] times a row [1, n] gives an [m, n] grid where every entry is one product: rank 1, one pattern scaled. A matrix times one vector, [d, 4d] by [d], is the single-token case of XW, and it is what decode does per token. Batching turns many matrix-vector products back into one matrix-matrix product, which GPUs prefer.</p></div>
+</div>
+
+<div class="card">
+<h3>Shape calculator: the five matmuls that run an LLM</h3>
+<p class="small">Pick an operation and turn the knobs. FLOPs count one multiply plus one add as 2, the usual convention. Output memory assumes bf16, 2 bytes per number, if the output were fully stored. Real kernels often avoid storing it, which is the FlashAttention story in Chapter 12.</p>
+<div class="seg teal" id="mxseg">
+<button data-mxop="scores" class="on">Attention scores QK<sup>T</sup></button>
+<button data-mxop="mix">Attention mix AV</button>
+<button data-mxop="mlp">MLP up-projection</button>
+<button data-mxop="head">Output head</button>
+<button data-mxop="embed">Embedding lookup</button>
+</div>
+<div class="sliderlab"><span>Batch B, sequences together</span><span id="mxbval"></span></div>
+<input type="range" id="mxb" min="1" max="32" value="1">
+<div class="sliderlab"><span>Sequence length T, tokens</span><span id="mxtval"></span></div>
+<input type="range" id="mxt" min="7" max="17" value="13">
+<div class="sliderlab"><span>Model width d, numbers per token</span><span id="mxdval"></span></div>
+<input type="range" id="mxd" min="9" max="13" value="12">
+<div class="stats" id="mxstats"></div>
+<p class="small" id="mxnote"></p>
+</div>
+
+<div class="deep-explain">
+<div class="panel"><h4>Attention is two matmuls and a softmax</h4><p>Per head, Q and K have shape [T, d<sub>h</sub>]. QK<sup>T</sup> transposes K so token rows meet token rows, giving scores [T, T]: how much each token wants each other token. Softmax turns rows into weights. Then AV mixes value rows of V [T, d<sub>h</sub>] into [T, d<sub>h</sub>]. With d = 4096 and T = 8192, one head score grid holds 67.1 million numbers, about 134 MB in bf16 if stored. That quadratic grid is why long context is expensive and why FlashAttention tiles instead of storing it.</p></div>
+<div class="panel"><h4>MLP, embedding and head are the same move</h4><p>The MLP maps [T, d] to [T, 4d] and back to [T, d]; at d = 4096 those two matrices hold about 134 million parameters. Embedding lookup is a one-hot row [V] times the table [V, d], which just selects one row, so code gathers instead of multiplying. The output head maps [d] to logits [V]; at V = 128,256 and d = 4096 that is about 525 million parameters scoring every possible next token.</p></div>
+<div class="panel"><h4>Rank, SVD and why LoRA works</h4><p><b>Rank</b> is the number of independent directions a matrix can express. The <b>singular value decomposition</b>, SVD, writes any matrix as rotate, stretch along independent axes, rotate again. The stretch factors are singular values, sorted large to small, and they often decay fast, so a low-rank approximation keeps most of the action. LoRA bets the update a fine-tune needs is low rank: instead of changing a [4096, 4096] matrix with 16.8 million entries, train two thin matrices [4096, 16] and [16, 4096], about 131 thousand entries. Eigenvalues are the symmetric-matrix cousin, useful for Hessians and PCA; most LLM weight matrices are not symmetric, so singular values are the right lens.</p></div>
+<div class="panel"><h4>Scale and conditioning</h4><p>Dot products grow with width: summing d random terms makes typical size grow like sqrt(d), which is why attention divides scores by sqrt(d<sub>h</sub>) and why weights are initialized near 1/sqrt(fan-in). <b>Conditioning</b> is the ratio of largest to smallest singular value. A badly conditioned matrix stretches some directions enormously and crushes others, so gradients and signals distort. Normalization, residual paths and careful initialization all exist to keep that spread tame through depth.</p></div>
+<div class="panel wide"><h4>FLOPs and memory, in one identity</h4><p>Multiplying [m, k] by [k, n] costs about 2·m·k·n FLOPs and produces m·n numbers. Arithmetic intensity, FLOPs per byte moved, decides whether the GPU waits on math or on memory, the roofline of <a href="../systems/#lab">Chapter 12</a>. Big square-ish matmuls reuse each loaded number many times and run near peak. Skinny decode matmuls, one token against a whole weight matrix, reuse almost nothing and run at memory speed. Same operation, opposite regime, decided by shape alone. The block-level view lives in <a href="../transformer/#notation">Chapter 3 notation</a>.</p></div>
+</div>
+<div class="takeaway">Read every LLM operation as a shape sentence: <b>inner dimensions must match and vanish, outer dimensions survive, and the cost is twice the product of all three.</b> Attention, MLP, embedding and head are that sentence with different nouns.</div>
+</section>
+
+<style>
+.mx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin:14px 0}
+.mx-mat{display:grid;gap:4px}
+.mx-mat .mx-cap{grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:700;text-align:center}
+.mx-cell{border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);padding:8px 2px;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;min-width:0}
+button.mx-cell{cursor:pointer;color:var(--text);min-height:38px}
+.mx-cell.hot-row{box-shadow:inset 0 0 0 2px var(--teal)}
+.mx-cell.hot-col{box-shadow:inset 0 0 0 2px var(--violet)}
+.mx-cell.hot-out{box-shadow:inset 0 0 0 2px var(--coral);font-weight:800}
+@media(max-width:640px){.mx-grid{grid-template-columns:1fr}.mx-cell{padding:6px 1px;font-size:12px}}
+</style>
+<script>
+/* MODEL:matrix */
+function matrixModel(o){
+  var B=o.B,T=o.T,d=o.d,h=o.h||32,V=o.V||128256,dh=d/h;
+  var ops={
+    scores:{left:'Q [B, h, T, d_h]',right:'K^T [B, h, d_h, T]',out:'[B, h, T, T]',flops:2*B*T*T*d,elems:B*h*T*T,note:'Scores grow with T squared. FlashAttention tiles this product so the full grid never sits in memory.'},
+    mix:{left:'A [B, h, T, T]',right:'V [B, h, T, d_h]',out:'[B, h, T, d_h]',flops:2*B*T*T*d,elems:B*h*T*dh,note:'Each output row is a weighted average of value rows. Same FLOPs as scores, far smaller output.'},
+    mlp:{left:'X [B, T, d]',right:'W [d, 4d]',out:'[B, T, 4d]',flops:2*B*T*d*4*d,elems:B*T*4*d,note:'One of two MLP matrices. The down-projection back to d costs the same again.'},
+    head:{left:'x [B, T, d]',right:'W_head [d, V]',out:'[B, T, V] logits',flops:2*B*T*d*V,elems:B*T*V,note:'Scoring every vocabulary entry per position. Serving usually computes only the last position.'},
+    embed:{left:'one-hot [B, T, V]',right:'E [V, d]',out:'[B, T, d]',flops:2*B*T*V*d,elems:B*T*d,note:'Dense math would cost the FLOPs shown. Real code gathers rows: B*T*d numbers copied, no multiply.'}
+  };
+  var r=ops[o.op]; if(!r) throw new Error('unknown op '+o.op);
+  return {left:r.left,right:r.right,out:r.out,flops:r.flops,elems:r.elems,bytes:r.elems*2,note:r.note,dh:dh};
+}
+/* /MODEL:matrix */
+(function(){
+  var A=[[1,0,2,-1],[0,3,1,1],[2,1,0,2]], Bm=[[2,1],[0,-1],[1,3],[1,0]];
+  var C=A.map(function(row){return [0,1].map(function(j){return row.reduce(function(s,v,k){return s+v*Bm[k][j]},0)})});
+  var sel={i:0,j:1};
+  function matHTML(name,M,cols,hot){
+    var h='<div class="mx-mat" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))"><div class="mx-cap">'+name+'</div>';
+    M.forEach(function(row,i){row.forEach(function(v,j){
+      var cls='mx-cell'+(hot&&hot(i,j)?' '+hot(i,j):'');
+      if(name.indexOf('C =')===0) h+='<button type="button" class="'+cls+'" data-mxi="'+i+'" data-mxj="'+j+'" aria-label="Output row '+(i+1)+' column '+(j+1)+'">'+v+'</button>';
+      else h+='<div class="'+cls+'">'+v+'</div>';
+    })});
+    return h+'</div>';
+  }
+  function renderGrid(){
+    var g=document.getElementById('mxgrid'); if(!g)return;
+    g.innerHTML=matHTML('A [3, 4]',A,4,function(i){return i===sel.i?'hot-row':''})
+      +matHTML('B [4, 2]',Bm,2,function(i,j){return j===sel.j?'hot-col':''})
+      +matHTML('C = A B [3, 2]',C,2,function(i,j){return i===sel.i&&j===sel.j?'hot-out':''});
+    var terms=A[sel.i].map(function(v,k){return v+'×'+Bm[k][sel.j]}).join(' + ');
+    document.getElementById('mxexplain').textContent='C row '+(sel.i+1)+', column '+(sel.j+1)+' = row '+(sel.i+1)+' of A dot column '+(sel.j+1)+' of B = '+terms+' = '+C[sel.i][sel.j]+'.';
+    g.querySelectorAll('button[data-mxi]').forEach(function(b){b.addEventListener('click',function(){sel={i:+b.dataset.mxi,j:+b.dataset.mxj};renderGrid()})});
+  }
+  var op='scores';
+  function fmt(n){if(n>=1e12)return (n/1e12).toFixed(2)+' TFLOP';if(n>=1e9)return (n/1e9).toFixed(2)+' GFLOP';if(n>=1e6)return (n/1e6).toFixed(1)+' MFLOP';return Math.round(n)+' FLOP'}
+  function fmtB(n){if(n>=1e9)return (n/1e9).toFixed(2)+' GB';if(n>=1e6)return (n/1e6).toFixed(1)+' MB';if(n>=1e3)return (n/1e3).toFixed(1)+' KB';return n+' B'}
+  function renderCalc(){
+    var B=+document.getElementById('mxb').value,T=Math.pow(2,+document.getElementById('mxt').value),d=Math.pow(2,+document.getElementById('mxd').value);
+    document.getElementById('mxbval').textContent=B;
+    document.getElementById('mxtval').textContent=T.toLocaleString('en-US');
+    document.getElementById('mxdval').textContent=d.toLocaleString('en-US');
+    var r=matrixModel({op:op,B:B,T:T,d:d,h:32,V:128256});
+    document.getElementById('mxstats').innerHTML=
+      '<div class="stat"><b>'+r.left+'</b><span>left shape, h = 32 heads</span></div>'
+      +'<div class="stat"><b>'+r.right+'</b><span>right shape, V = 128,256</span></div>'
+      +'<div class="stat"><b>'+r.out+'</b><span>output shape</span></div>'
+      +'<div class="stat"><b>'+fmt(r.flops)+'</b><span>multiply-add FLOPs</span></div>'
+      +'<div class="stat"><b>'+fmtB(r.bytes)+'</b><span>output if stored in bf16</span></div>';
+    document.getElementById('mxnote').textContent=r.note;
+  }
+  var seg=document.getElementById('mxseg');
+  if(seg){seg.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){op=b.dataset.mxop;seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});renderCalc()})});
+  ['mxb','mxt','mxd'].forEach(function(id){document.getElementById(id).addEventListener('input',renderCalc)});
+  renderGrid();renderCalc();}
+})();
+</script>
 
 <section class="deep" id="lab">
 <p class="kicker">Hands on</p>

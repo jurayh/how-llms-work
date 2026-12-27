@@ -111,7 +111,7 @@ whole guide. Each sheet opens with a visual spine diagram and four mini diagrams
 
 ## Quiz
 
-Concept questions live in [quiz/](quiz/): 84 multiple-choice questions, four or five per
+Concept questions live in [quiz/](quiz/): 86 multiple-choice questions, three to six per
 chapter plus Core ML, Data, Pretraining and Principles, testing mechanisms, tradeoffs and
 calculations rather than trivia. Choose all chapters, the first chapters up to
 a point, a coherent range, custom chapters, or only questions missed before.

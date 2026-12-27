@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -155,4 +155,16 @@ const prr = preM({paramsB:8,tokensT:2,context:8192,batch:128,docTokens:900});
 assert(Math.abs(prr.ratio-250)<1e-9 && Math.abs(prr.flops-6*8e9*2e12)<1e6, 'pretraining scale');
 assert(prr.steps>1900000 && prr.steps<1920000, 'steps '+prr.steps);
 assert(prr.padWaste>0.88 && prr.padWaste<0.9, 'padding waste');
-console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag, production, futures, data, pretraining');
+console.log('model tests pass: attention-variant, inference-workload, post-training, reasoning, core-ml, agents, systems, evaluation, rag, production, futures, data, pretraining, matrix');
+
+const mx = extract('math/index.html', 'matrix');
+const scores = mx({op:'scores', B:1, T:8192, d:4096, h:32, V:128256});
+assert.equal(scores.flops, 2*8192*8192*4096);
+assert.equal(scores.elems, 32*8192*8192);
+assert.equal(scores.bytes, 32*8192*8192*2);
+const mlp = mx({op:'mlp', B:2, T:1024, d:4096, h:32, V:128256});
+assert.equal(mlp.flops, 2*2*1024*4096*4*4096);
+const emb = mx({op:'embed', B:1, T:128, d:4096, h:32, V:128256});
+assert.equal(emb.elems, 128*4096);
+assert.ok(emb.flops > 1000*emb.elems, 'dense one-hot math dwarfs gather');
+console.log('matrix model ok');

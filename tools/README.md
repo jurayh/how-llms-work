@@ -60,3 +60,13 @@ No paper texture, contour rings, coordinate grid, margin coordinates,
 stamp tags or plate motifs. Dark mode is clean charcoal. Type: Fraunces
 for large display headings only, Inter for body and section headings,
 IBM Plex Mono for labels and numbers, with system fallbacks.
+
+The style block stays in `head` so anchor jumps use final margins, and
+alignment selectors carry body-prefixed specificity so they win over
+page-local fix layers accumulated at body end. It also carries the
+alignment system: one 880px wrap with 24px desktop / 16px phone gutters,
+10-column desktop nav (10+9) and 5-column phone nav (5+5+5+4) with no
+orphan row, 7-column lifecycle strip on desktop and hidden on phones
+where it only duplicates the nav, matching scroll margins for anchors
+under the sticky nav, scrollable table wrappers that cannot widen the
+page, and wrapping bar labels, formulas and timeline text.
