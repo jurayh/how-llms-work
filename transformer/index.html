@@ -1307,6 +1307,46 @@ body .deep-explain{gap:14px}
 <div class="fb coral"><b>Dynamic: the work</b><span>Activations computed for this request. They change with prompt, position, layer, batch and sampled tokens.</span></div>
 <div class="fb violet"><b>Matrix versus product</b><span>W<sub>Q</sub> is a frozen matrix. Q = XW<sub>Q</sub> is a dynamic activation. Same distinction for K, V, MLP hidden units and logits.</span></div>
 </div>
+
+<div class="card" id="shape-flow" style="margin-top:14px">
+<h4>Shape flow: frozen matrices, dynamic vectors</h4>
+<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Every arrow is labelled with the tensor shape moving along it. GQA example: h<sub>kv</sub> = h / 4.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<label class="small">Batch B <b id="sf-blabel">1</b><input type="range" id="sf-b" min="1" max="8" step="1" value="1" aria-label="Shape flow batch"></label>
+<label class="small">Tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
+<label class="small">Width d <b id="sf-dlabel">4,096</b><input type="range" id="sf-d" min="10" max="13" step="1" value="12" aria-label="Shape flow width"></label>
+<label class="small">Heads h <b id="sf-hlabel">32</b><input type="range" id="sf-h" min="3" max="6" step="1" value="5" aria-label="Shape flow heads"></label>
+</div>
+<div id="sf-diagram" aria-live="polite" style="margin-top:14px"></div>
+<p class="small" id="sf-note"></p>
+</div>
+<script>
+(function(){var ids=["sf-b","sf-t","sf-d","sf-h"],els=ids.map(function(id){return document.getElementById(id)}),out=document.getElementById("sf-diagram"),note=document.getElementById("sf-note");if(!out||els.some(function(e){return !e}))return;
+function fmt(n){return n.toLocaleString("en-US")}
+function box(title,shape,frozen){var c=frozen?"var(--teal)":"var(--coral)";return '<div style="border:2px solid '+c+';border-radius:12px;padding:9px 10px;background:var(--surface);min-width:0"><b style="display:block;color:'+c+'">'+title+'</b><span style="font-family:monospace;font-size:12px;overflow-wrap:anywhere">'+shape+'</span></div>'}
+function arrow(label){return '<div style="text-align:center;color:var(--muted);font-family:monospace;font-size:12px;padding:3px 0">↓ '+label+'</div>'}
+function row(items){return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'+items.join("")+'</div>'}
+function render(){var B=+els[0].value,T=Math.pow(2,+els[1].value),d=Math.pow(2,+els[2].value),h=Math.pow(2,+els[3].value),hkv=Math.max(1,h/4),dh=d/h,dff=Math.round(8*d/3/256)*256,V=128256;
+document.getElementById("sf-blabel").textContent=B;document.getElementById("sf-tlabel").textContent=fmt(T);document.getElementById("sf-dlabel").textContent=fmt(d);document.getElementById("sf-hlabel").textContent=h;
+out.innerHTML=
+row([box("Token ids","["+B+", "+fmt(T)+"]",false),box("Embedding table E","["+fmt(V)+", "+fmt(d)+"] frozen",true),box("LM head","["+fmt(d)+", "+fmt(V)+"] frozen, often tied",true)])+
+arrow("lookup rows → residual X ["+B+", "+fmt(T)+", "+fmt(d)+"]")+
+row([box("Residual X","["+B+", "+fmt(T)+", "+fmt(d)+"]",false)])+
+arrow("multiply by frozen projections")+
+row([box("W_Q","["+fmt(d)+", "+fmt(d)+"]",true),box("W_K","["+fmt(d)+", "+fmt(hkv*dh)+"]",true),box("W_V","["+fmt(d)+", "+fmt(hkv*dh)+"]",true)])+
+arrow("products are dynamic")+
+row([box("Q","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("K","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false),box("V","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false)])+
+arrow("QK^T scores ["+B+", "+h+", "+fmt(T)+", "+fmt(T)+"] → softmax weights, same shape")+
+row([box("Head outputs","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("Concat","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("W_O","["+fmt(d)+", "+fmt(d)+"] frozen",true)])+
+arrow("attention update ["+B+", "+fmt(T)+", "+fmt(d)+"] → residual add")+
+row([box("Residual after attention","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("MLP gate + up","["+fmt(d)+", "+fmt(dff)+"] each, frozen",true),box("MLP hidden","["+B+", "+fmt(T)+", "+fmt(dff)+"] dynamic",false),box("MLP down","["+fmt(dff)+", "+fmt(d)+"] frozen",true)])+
+arrow("MLP update ["+B+", "+fmt(T)+", "+fmt(d)+"] → residual add → next layer")+
+row([box("Final residual","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Final norm gains","["+fmt(d)+"] frozen",true),box("Logits","["+B+", "+fmt(T)+", "+fmt(V)+"] dynamic",false)]);
+note.innerHTML="<b>Read the colors:</b> changing B or T changes only coral activation shapes and KV cache size. Changing d or h describes a different frozen model architecture. Classic MLP hidden width is near 4d = "+fmt(4*d)+"; SwiGLU here uses d_ff = "+fmt(dff)+" with gate and up matrices. KV cache for 32 layers would hold "+fmt(2*32*B*T*hkv*dh)+" numbers.";
+}
+els.forEach(function(e){e.addEventListener("input",render)});render()})();
+</script>
+
 <h4>Frozen after training: learned parameters</h4>
 <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Parameter</th><th>Shape</th><th>Intuition</th></tr></thead><tbody>
 <tr><td><b>Token embedding</b></td><td><code>[V, d]</code></td><td>One learned starting vector for each vocabulary token. Lookup copies one row per input token.</td></tr>
