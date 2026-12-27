@@ -671,8 +671,8 @@ table{border-collapse:collapse; font-variant-numeric:tabular-nums}
 th{font-family:var(--atlas-mono)!important; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text)}
 td,th{border-color:var(--border)}
 .opttable td.pros{border-left:3px solid var(--teal)} .opttable td.cons{border-left:3px solid var(--atlas-vermilion)}
-.site-nav,nav{backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
-.site-nav{background:var(--surface)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
+html{scrollbar-gutter:stable}
+.site-nav{background:var(--surface)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 -48px 0 var(--bg),0 12px 30px -26px var(--shadow)}
 .site-nav a{border-radius:9px; font-family:var(--atlas-sans); color:var(--text); text-decoration:none}
 .site-nav a:hover{background:var(--surface-muted); color:var(--text)}
 .site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:600}
@@ -704,8 +704,10 @@ body .site-nav .nav-num{flex:0 0 auto;margin:0!important;font-size:9px!important
 body .site-nav a[aria-current="page"] .nav-num{color:inherit;opacity:.75}
 body .site-nav{border-top:0!important;border-radius:0 0 14px 14px!important}
 body .site-nav .nav-label{flex:0 0 auto;min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+body .mini-toc{top:96px!important}
 @media (max-width:920px){
   body [id]{scroll-margin-top:152px!important}
+  body .mini-toc{top:136px!important}
   body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
   body .site-nav .nav-grid a:last-child{grid-column:span 2}
 }
@@ -733,6 +735,7 @@ body footer{margin-top:48px}
 body .deep-explain{gap:14px}
 @media (max-width:640px){
   body [id]{scroll-margin-top:84px!important}
+  body .mini-toc{top:62px!important}
   body .wrap{padding:22px 16px 56px!important}
   body .site-nav{top:0!important;margin-bottom:12px!important}
   body .site-nav .menu-button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}

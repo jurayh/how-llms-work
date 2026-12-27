@@ -644,8 +644,8 @@ table{border-collapse:collapse; font-variant-numeric:tabular-nums}
 th{font-family:var(--atlas-mono)!important; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--text)}
 td,th{border-color:var(--border)}
 .opttable td.pros{border-left:3px solid var(--teal)} .opttable td.cons{border-left:3px solid var(--atlas-vermilion)}
-.site-nav,nav{backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
-.site-nav{background:var(--surface)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 12px 30px -26px var(--shadow)}
+html{scrollbar-gutter:stable}
+.site-nav{background:var(--surface)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 -48px 0 var(--bg),0 12px 30px -26px var(--shadow)}
 .site-nav a{border-radius:9px; font-family:var(--atlas-sans); color:var(--text); text-decoration:none}
 .site-nav a:hover{background:var(--surface-muted); color:var(--text)}
 .site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:600}
@@ -677,8 +677,10 @@ body .site-nav .nav-num{flex:0 0 auto;margin:0!important;font-size:9px!important
 body .site-nav a[aria-current="page"] .nav-num{color:inherit;opacity:.75}
 body .site-nav{border-top:0!important;border-radius:0 0 14px 14px!important}
 body .site-nav .nav-label{flex:0 0 auto;min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+body .mini-toc{top:96px!important}
 @media (max-width:920px){
   body [id]{scroll-margin-top:152px!important}
+  body .mini-toc{top:136px!important}
   body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
   body .site-nav .nav-grid a:last-child{grid-column:span 2}
 }
@@ -706,6 +708,7 @@ body footer{margin-top:48px}
 body .deep-explain{gap:14px}
 @media (max-width:640px){
   body [id]{scroll-margin-top:84px!important}
+  body .mini-toc{top:62px!important}
   body .wrap{padding:22px 16px 56px!important}
   body .site-nav{top:0!important;margin-bottom:12px!important}
   body .site-nav .menu-button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer}
@@ -1310,7 +1313,7 @@ body .deep-explain{gap:14px}
 
 <div class="card" id="shape-flow" style="margin-top:14px">
 <h4>Shape flow: frozen matrices, dynamic vectors</h4>
-<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Every arrow is labelled with the tensor shape moving along it. GQA example: h<sub>kv</sub> = h / 4.</p>
+<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
 <label class="small">Batch B <b id="sf-blabel">1</b><input type="range" id="sf-b" min="1" max="8" step="1" value="1" aria-label="Shape flow batch"></label>
 <label class="small">Tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
@@ -1329,26 +1332,26 @@ function row(items){return '<div style="display:grid;grid-template-columns:repea
 function render(){var B=+els[0].value,T=Math.pow(2,+els[1].value),d=Math.pow(2,+els[2].value),h=Math.pow(2,+els[3].value),hkv=Math.max(1,h/4),dh=d/h,dff=Math.round(8*d/3/256)*256,V=128256;
 document.getElementById("sf-blabel").textContent=B;document.getElementById("sf-tlabel").textContent=fmt(T);document.getElementById("sf-dlabel").textContent=fmt(d);document.getElementById("sf-hlabel").textContent=h;
 out.innerHTML=
-row([box("Token ids","["+B+", "+fmt(T)+"]",false),box("Embedding table E","["+fmt(V)+", "+fmt(d)+"] frozen",true),box("LM head","["+fmt(d)+", "+fmt(V)+"] frozen, often tied",true)])+
-arrow("lookup rows → residual X ["+B+", "+fmt(T)+", "+fmt(d)+"]")+
-row([box("Residual X","["+B+", "+fmt(T)+", "+fmt(d)+"]",false)])+
-arrow("multiply by frozen projections")+
+row([box("Token ids: numbers","["+B+", "+fmt(T)+"]",false),box("Embedding table","["+fmt(V)+", "+fmt(d)+"] frozen",true)])+
+arrow("look up one row per token id")+
+row([box("Residual stream","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Norm gains","["+fmt(d)+"] frozen",true)])+
+arrow("norm resets scale, then multiply by frozen matrices")+
 row([box("W_Q","["+fmt(d)+", "+fmt(d)+"]",true),box("W_K","["+fmt(d)+", "+fmt(hkv*dh)+"]",true),box("W_V","["+fmt(d)+", "+fmt(hkv*dh)+"]",true)])+
-arrow("products are dynamic")+
+arrow("fresh Q, K, V for this request")+
 row([box("Q","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("K","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false),box("V","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false)])+
-arrow("QK^T scores ["+B+", "+h+", "+fmt(T)+", "+fmt(T)+"] → softmax weights, same shape")+
+arrow("RoPE rotates Q and K by position; scores ["+B+", "+h+", "+fmt(T)+", "+fmt(T)+"]; softmax turns scores into weights")+
 row([box("Head outputs","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("Concat","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("W_O","["+fmt(d)+", "+fmt(d)+"] frozen",true)])+
-arrow("attention update ["+B+", "+fmt(T)+", "+fmt(d)+"] → residual add")+
+arrow("add attention update back to the residual stream")+
 row([box("Residual after attention","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("MLP gate + up","["+fmt(d)+", "+fmt(dff)+"] each, frozen",true),box("MLP hidden","["+B+", "+fmt(T)+", "+fmt(dff)+"] dynamic",false),box("MLP down","["+fmt(dff)+", "+fmt(d)+"] frozen",true)])+
-arrow("MLP update ["+B+", "+fmt(T)+", "+fmt(d)+"] → residual add → next layer")+
-row([box("Final residual","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Final norm gains","["+fmt(d)+"] frozen",true),box("Logits","["+B+", "+fmt(T)+", "+fmt(V)+"] dynamic",false)]);
+arrow("norm, MLP, then add the update back; repeat next layer")+
+row([box("Final residual","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Final norm gains","["+fmt(d)+"] frozen",true),box("LM head","["+fmt(d)+", "+fmt(V)+"] frozen, often tied",true),box("Logits","["+B+", "+fmt(T)+", "+fmt(V)+"] dynamic",false)]);
 note.innerHTML="<b>Read the colors:</b> changing B or T changes only coral activation shapes and KV cache size. Changing d or h describes a different frozen model architecture. Classic MLP hidden width is near 4d = "+fmt(4*d)+"; SwiGLU here uses d_ff = "+fmt(dff)+" with gate and up matrices. KV cache for 32 layers would hold "+fmt(2*32*B*T*hkv*dh)+" numbers.";
 }
 els.forEach(function(e){e.addEventListener("input",render)});render()})();
 </script>
 
 <h4>Frozen after training: learned parameters</h4>
-<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Parameter</th><th>Shape</th><th>Intuition</th></tr></thead><tbody>
+<span class="scrollcue">Scroll sideways for shape and intuition →</span><div class="tablewrap" style="overflow-x:auto"><table class="cmp" style="min-width:640px;width:100%"><thead><tr><th>Parameter</th><th>Shape</th><th>Intuition</th></tr></thead><tbody>
 <tr><td><b>Token embedding</b></td><td><code>[V, d]</code></td><td>One learned starting vector for each vocabulary token. Lookup copies one row per input token.</td></tr>
 <tr><td><b>W<sub>Q</sub></b>, per layer</td><td><code>[d, h x d_head]</code>, often [d, d]</td><td>Turns residual notes into questions. Frozen matrix, fresh Q vectors.</td></tr>
 <tr><td><b>W<sub>K</sub>, W<sub>V</sub></b>, per layer</td><td><code>[d, h_kv x d_head]</code></td><td>Turn notes into advertisements and payloads. GQA makes h<sub>kv</sub> smaller than h, so these matrices and the KV cache shrink.</td></tr>
@@ -1361,7 +1364,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 </tbody></table></div>
 <p class="small">Example: d = 4,096, h = 32, h<sub>kv</sub> = 8, d<sub>head</sub> = 128. Then W<sub>Q</sub> and W<sub>O</sub> are each [4,096, 4,096], about 16.8 million parameters. W<sub>K</sub> and W<sub>V</sub> are each [4,096, 1,024], about 4.2 million. That GQA saving is why stored K and V are smaller, while 32 query heads still ask questions.</p>
 <h4>Dynamic during inference: activations for this request</h4>
-<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Activation</th><th>Shape</th><th>What changes it</th></tr></thead><tbody>
+<span class="scrollcue">Scroll sideways for shape and what changes it →</span><div class="tablewrap" style="overflow-x:auto"><table class="cmp" style="min-width:640px;width:100%"><thead><tr><th>Activation</th><th>Shape</th><th>What changes it</th></tr></thead><tbody>
 <tr><td><b>Token ids</b></td><td><code>[B, T]</code></td><td>The prompt plus tokens sampled so far. Integers, not learned vectors.</td></tr>
 <tr><td><b>Embeddings and residual stream</b></td><td><code>[B, T, d]</code></td><td>Starts as looked-up rows, then every layer adds edits. Same shape, changing contents.</td></tr>
 <tr><td><b>Q activations</b></td><td><code>[B, T, h, d_head]</code></td><td>Fresh questions from current notes. During decode, only the newest token needs a new Q.</td></tr>
