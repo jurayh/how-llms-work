@@ -934,7 +934,22 @@ body .deep-explain{gap:14px}
   </footer>
 
 
-  <section class="deep" id="prefill-anatomy">
+  <div class="card" id="bound-visual">
+<h3>Prefill parallel, decode serial: why the bottleneck flips</h3>
+<div class="flow">
+<div class="box"><b>Prefill: read prompt</b><span>T tokens together · big matmuls · KV cache written · compute-bound</span></div><div class="arrow">→</div>
+<div class="box"><b>Sample token 1</b><span>last prompt position scores vocabulary</span></div><div class="arrow">→</div>
+<div class="box"><b>Decode: write answer</b><span>one token per sequence per step · weights streamed again · memory-bandwidth-bound</span></div><div class="arrow">↺</div>
+<div class="box"><b>Append KV</b><span>cache grows by one token, repeat</span></div>
+</div>
+<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Phase</th><th>Parallelism</th><th>Weight reuse</th><th>Usual bottleneck</th></tr></thead><tbody>
+<tr><td><b>Training</b></td><td>Batch × sequence positions</td><td>Very high</td><td>Compute</td></tr>
+<tr><td><b>Prefill</b></td><td>Prompt positions together</td><td>About T tokens per weight read</td><td>Compute, then attention at long T</td></tr>
+<tr><td><b>Decode</b></td><td>Serial inside one sequence; parallel across batch</td><td>About batch size</td><td>Memory bandwidth at small batch</td></tr>
+</tbody></table></div>
+<p class="small">GQA helps the decode side by shrinking KV cache reads: 32 query heads can share 8 KV heads. It does not remove the serial dependency: token n+1 still waits for token n. <a href="../transformer/#gqa-visual" style="color:var(--coral);font-weight:700">GQA groups in Chapter 3 →</a> · <a href="../transformer/#attention-t2" style="color:var(--coral);font-weight:700">Attention T² shapes →</a></p>
+</div>
+<section class="deep" id="prefill-anatomy">
     <p class="kicker">Diagrams</p>
     <h2>Prefill, up close</h2>
     <p class="intro"><button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
