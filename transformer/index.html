@@ -1297,6 +1297,55 @@ body .deep-explain{gap:14px}
       <div class="panel"><h4>LM head</h4><p>The LM head, also called the unembedding, is a learned matrix of shape <b>d × V</b>. V is vocabulary size. It maps one token vector of d numbers to V logits, one raw score for each possible next token. Softmax turns those logits into probabilities. The head often shares, or ties, weights with the token embedding table.</p></div>
     </div>
   </div>
+
+<div class="card" id="frozen-dynamic">
+<h3>Frozen versus dynamic: matrices stay, activations flow</h3>
+<p class="small"><b>Short answer:</b> after training, the learned matrices are frozen during ordinary inference. The Q, K and V <b>vectors</b> are not frozen. They are computed fresh from each prompt, at every layer, by multiplying the current residual stream by frozen projection matrices. Fine-tuning is the exception: then some or all parameters update again.</p>
+<p class="small"><b>Symbols, plainly:</b> B is batch size, meaning sequences processed together. T is tokens per sequence. d is model width, numbers per token. L is layer count. h is query heads, h<sub>kv</sub> is stored key/value heads, d<sub>head</sub> is numbers per head, d<sub>ff</sub> is MLP hidden width, and V is vocabulary size. A shape such as [B, T, d] means B sequences, T token positions, d numbers at each position.</p>
+<div class="flowboxes">
+<div class="fb teal"><b>Frozen: the machine</b><span>Learned parameters stored in the checkpoint. Same for every user and prompt until someone fine-tunes or swaps the model.</span></div>
+<div class="fb coral"><b>Dynamic: the work</b><span>Activations computed for this request. They change with prompt, position, layer, batch and sampled tokens.</span></div>
+<div class="fb violet"><b>Matrix versus product</b><span>W<sub>Q</sub> is a frozen matrix. Q = XW<sub>Q</sub> is a dynamic activation. Same distinction for K, V, MLP hidden units and logits.</span></div>
+</div>
+<h4>Frozen after training: learned parameters</h4>
+<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Parameter</th><th>Shape</th><th>Intuition</th></tr></thead><tbody>
+<tr><td><b>Token embedding</b></td><td><code>[V, d]</code></td><td>One learned starting vector for each vocabulary token. Lookup copies one row per input token.</td></tr>
+<tr><td><b>W<sub>Q</sub></b>, per layer</td><td><code>[d, h x d_head]</code>, often [d, d]</td><td>Turns residual notes into questions. Frozen matrix, fresh Q vectors.</td></tr>
+<tr><td><b>W<sub>K</sub>, W<sub>V</sub></b>, per layer</td><td><code>[d, h_kv x d_head]</code></td><td>Turn notes into advertisements and payloads. GQA makes h<sub>kv</sub> smaller than h, so these matrices and the KV cache shrink.</td></tr>
+<tr><td><b>W<sub>O</sub></b>, per layer</td><td><code>[h x d_head, d]</code>, often [d, d]</td><td>Mixes concatenated head outputs back into one residual update.</td></tr>
+<tr><td><b>MLP gate and up</b>, per layer</td><td><code>[d, d_ff]</code> each in SwiGLU</td><td>Gate decides how much passes. Up carries candidate features. Classic MLP has one up matrix, often d<sub>ff</sub> near 4d.</td></tr>
+<tr><td><b>MLP down</b>, per layer</td><td><code>[d_ff, d]</code></td><td>Projects hidden features back to residual width d.</td></tr>
+<tr><td><b>Norm gains</b></td><td><code>[d]</code> per norm</td><td>One learned volume knob per feature. The normalization arithmetic is dynamic, the gains are frozen.</td></tr>
+<tr><td><b>Biases, if present</b></td><td>Output width, such as [d] or [d_ff]</td><td>Learned offsets added after a projection. Many modern LLMs omit most biases.</td></tr>
+<tr><td><b>LM head</b></td><td><code>[d, V]</code></td><td>Scores every vocabulary token. If tied, it reuses the embedding table transposed instead of storing a second matrix.</td></tr>
+</tbody></table></div>
+<p class="small">Example: d = 4,096, h = 32, h<sub>kv</sub> = 8, d<sub>head</sub> = 128. Then W<sub>Q</sub> and W<sub>O</sub> are each [4,096, 4,096], about 16.8 million parameters. W<sub>K</sub> and W<sub>V</sub> are each [4,096, 1,024], about 4.2 million. That GQA saving is why stored K and V are smaller, while 32 query heads still ask questions.</p>
+<h4>Dynamic during inference: activations for this request</h4>
+<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Activation</th><th>Shape</th><th>What changes it</th></tr></thead><tbody>
+<tr><td><b>Token ids</b></td><td><code>[B, T]</code></td><td>The prompt plus tokens sampled so far. Integers, not learned vectors.</td></tr>
+<tr><td><b>Embeddings and residual stream</b></td><td><code>[B, T, d]</code></td><td>Starts as looked-up rows, then every layer adds edits. Same shape, changing contents.</td></tr>
+<tr><td><b>Q activations</b></td><td><code>[B, T, h, d_head]</code></td><td>Fresh questions from current notes. During decode, only the newest token needs a new Q.</td></tr>
+<tr><td><b>K and V activations</b></td><td><code>[B, T, h_kv, d_head]</code> each</td><td>Fresh advertisements and payloads. Past K and V stay valid for this request, so they are cached.</td></tr>
+<tr><td><b>Attention scores and weights</b></td><td><code>[B, h, T, T]</code></td><td>One score for each query position and source position, per head. This T squared term is why long context gets expensive, even when kernels avoid storing the full matrix.</td></tr>
+<tr><td><b>Head outputs, MLP hidden units</b></td><td><code>[B, T, d]</code> and <code>[B, T, d_ff]</code></td><td>Computed, used, then usually discarded after the residual add.</td></tr>
+<tr><td><b>KV cache</b></td><td><code>L x B x T x h_kv x d_head</code> for K, same for V</td><td>Stored dynamic activations, not parameters. It grows by one token position per decode step and is freed or reused after the request.</td></tr>
+<tr><td><b>Logits and probabilities</b></td><td><code>[B, T, V]</code>, often only last position in decode</td><td>Vocabulary scores for the next token. Sampling chooses one token id, appends it, and the dynamic state grows.</td></tr>
+</tbody></table></div>
+<div class="formula">Training: activations flow forward, gradients flow backward, parameters update. Inference: parameters stay fixed, activations flow forward only.</div>
+<p class="small"><b>Memory intuition:</b> frozen parameter memory is mostly fixed once the model loads, set by parameter count and precision. Dynamic memory scales with B and T: residual and MLP activations grow roughly linearly with B x T, attention score work grows with B x T squared, and KV cache grows with L x B x T x h<sub>kv</sub> x d<sub>head</sub>. Batching shares the frozen weights across requests, but each sequence still pays for its own activations and KV cache.</p>
+<div class="card" style="margin-top:14px">
+<h4>Try the scaling</h4>
+<p class="small">Fixed example model: d = 4,096, L = 32, h = 32, h<sub>kv</sub> = 8, d<sub>head</sub> = 128, V = 128,256. Move batch B and context T. Frozen weights do not move. Dynamic tensors do.</p>
+<label class="sliderlab"><span>Batch B</span><b id="fd-blabel">1</b></label><input type="range" id="fd-b" min="1" max="32" step="1" value="1" aria-label="Batch size">
+<label class="sliderlab"><span>Context T</span><b id="fd-tlabel">8,192</b></label><input type="range" id="fd-t" min="512" max="131072" step="512" value="8192" aria-label="Context tokens">
+<p class="small" id="fd-out" aria-live="polite"></p>
+</div>
+<script>
+(function(){var b=document.getElementById("fd-b"),t=document.getElementById("fd-t"),o=document.getElementById("fd-out");if(!b||!t||!o)return;function fmt(n){return n.toLocaleString("en-US")}function gb(bytes){return (bytes/1e9).toFixed(2)+" GB"}function render(){var B=+b.value,T=+t.value,d=4096,L=32,h=32,hkv=8,dh=128,V=128256;document.getElementById("fd-blabel").textContent=B;document.getElementById("fd-tlabel").textContent=fmt(T);var residual=B*T*d,scores=B*h*T*T,kv=2*L*B*T*hkv*dh,logits=B*V;o.innerHTML="<b>Residual stream:</b> "+fmt(residual)+" numbers. <b>Attention score positions per layer:</b> "+fmt(scores)+". <b>KV cache:</b> "+fmt(kv)+" numbers, about "+gb(kv*2)+" in bf16. <b>Last-position logits:</b> "+fmt(logits)+" numbers. Frozen weights are unchanged by B and T."}b.addEventListener("input",render);t.addEventListener("input",render);render()})();
+</script>
+<p class="small">See also <a href="../glossary/#parameter">parameter</a>, <a href="../glossary/#activation">activation</a>, <a href="../glossary/#kv-cache">KV cache</a>, and the <a href="../one-pagers/03-transformer.html">Chapter 3 one-pager</a>. <a href="../quiz/?ch=3">Quiz this chapter</a>.</p>
+</div>
+
   <div class="deep" id="lab">
     <p class="kicker">Part 6 · Intuition lab</p>
     <h2>Why it works, in three experiments</h2>
