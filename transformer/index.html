@@ -1122,7 +1122,7 @@ body .deep-explain{gap:14px}
       <div class="fb teal"><b>F(x): edit</b><span>The correction computed by attention or by the MLP. Same width d, so it can be added entry by entry.</span></div>
       <div class="fb coral"><b>y: updated note</b><span>Old information plus the new edit. If F(x) is near zero, the token passes through almost unchanged.</span></div>
     </div>
-    <p class="small"><b>Why do it twice in one block?</b> The two sub-layers have different jobs. First attention <b>communicates</b>: it gathers information from other tokens, then residual add writes that gathered context into the note. Then the MLP <b>computes</b>: it works on each updated note alone, then residual add writes its conclusion. Communicate, add. Compute, add. The identity path x also gives gradients a direct route backward, which helps deep stacks train.</p>
+    <p class="small"><b>Why do it twice in one block?</b> The two sub-layers have different jobs. First attention <b>communicates</b>: it gathers information from other tokens, then residual add writes that gathered context into the note. Then the MLP <b>computes</b>: it works on each updated note alone, then residual add writes its conclusion. Communicate, add. Compute, add. The identity path x also gives gradients a direct route backward, which helps deep stacks train.</p><p class="small"><b>Worked stream example.</b> Suppose one token note is x = [2, -1, 0.5] and attention computes edit F(x) = [0.3, 0.8, -0.5]. Residual add gives y = [2.3, -0.2, 0]. In words, the note for “it” keeps its pronoun information, attention adds “animal is my referent”, then the MLP adds features such as “subject of the clause”. Each sub-layer proposes an edit; neither replaces the stream.</p>
   </div>
 <details class="checkpoint"><summary>Checkpoint, predict first: why add updates instead of replacing the note each layer?</summary><p>Replacement forces every layer to re-encode everything and gives gradients no clean path. Adding lets a layer start near “change nothing” and learn only its edit. Depth becomes refinement, not reinvention.</p></details>
 <section class="part-signpost" id="attention-part">
@@ -1268,7 +1268,28 @@ body .deep-explain{gap:14px}
         </div>
         <p class="small">Modern models mostly use the gated form: one projection carries content, the other acts as a per-feature valve deciding how much passes. Same parameter budget, measurably better, which is why Llama’s hidden width is the odd-looking 11,008 instead of 16,384.</p>
       </div>
-      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div>
+      <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div><div class="card" id="mlp-plain">
+<h3>The Transformer MLP, plainly: one hidden layer per block</h3>
+<p class="small">Each Transformer block contains <b>one MLP with one hidden layer</b>. It is applied separately to every token position, using the same matrices for all positions in that block. Attention mixes information <b>across tokens</b>. The MLP does not look sideways at other tokens; it computes features <b>inside each token note</b>.</p>
+<div class="flow">
+<div class="box"><b>Token note x</b><span>[B, T, d] dynamic</span></div><div class="arrow">→</div>
+<div class="box"><b style="color:var(--teal)">Gate branch</b><span>W<sub>gate</sub> [d, d<sub>ff</sub>] frozen</span></div><div class="arrow">+</div>
+<div class="box"><b style="color:var(--teal)">Up branch</b><span>W<sub>up</sub> [d, d<sub>ff</sub>] frozen, in parallel</span></div><div class="arrow">→</div>
+<div class="box"><b style="color:var(--coral)">One hidden layer</b><span>[B, T, d<sub>ff</sub>] dynamic</span></div><div class="arrow">→</div>
+<div class="box"><b style="color:var(--teal)">Down</b><span>W<sub>down</sub> [d<sub>ff</sub>, d] frozen</span></div><div class="arrow">→</div>
+<div class="box"><b>Residual add</b><span>back to [B, T, d]</span></div>
+</div>
+<div class="formula">SwiGLU(x) = [SiLU(x W<sub>gate</sub>) ⊙ (x W<sub>up</sub>)] W<sub>down</sub></div>
+<p class="small"><b>Gate and up are parallel branches, not two hidden layers.</b> Both read the same x. The gate branch passes through SiLU and acts like a learned per-feature valve. The up branch carries candidate feature values. Their elementwise product is the single hidden layer. W<sub>down</sub> then writes a d-wide edit back to the residual stream.</p>
+<p class="small"><b>What is d<sub>ff</sub>?</b> It is the MLP hidden width: how many intermediate features each token gets before compression back to d. It is an architecture choice, not learned as a number. The matrices with that shape are learned.</p>
+<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Design</th><th>Hidden width</th><th>Matrices</th><th>Parameters per block, rough</th></tr></thead><tbody>
+<tr><td><b>Classic MLP</b></td><td>d<sub>ff</sub> = 4d</td><td>up [d, 4d], down [4d, d]</td><td>2 × d × 4d = 8d²</td></tr>
+<tr><td><b>SwiGLU, same budget</b></td><td>d<sub>ff</sub> ≈ 8d/3</td><td>gate, up, down: three matrices</td><td>3 × d × 8d/3 = 8d²</td></tr>
+<tr><td><b>Example d = 4,096</b></td><td>classic 16,384; SwiGLU 8/3 × 4,096 ≈ 10,923, rounded to 11,008</td><td>11,008 is hardware-friendly, a multiple of 256</td><td>about 135M MLP parameters either way</td></tr>
+</tbody></table></div>
+<p class="small">Some models choose a wider SwiGLU hidden layer, such as 14,336 at d = 4,096, spending more parameters for quality. So 11,008 is not a law. It is the rounded same-budget choice: three matrices need a narrower hidden layer than the classic two-matrix 4d design.</p>
+</div>
+
     <div class="deep-explain"><div class="panel"><h4>The bend creates regions</h4><p>Each hidden unit divides input space with a boundary and contributes on one side. Many units create a patchwork of regions, each with its own local linear behavior.</p><p>Depth composes those regions. That is how a stack of simple weighted sums becomes a flexible function approximator.</p></div><div class="panel"><h4>Why gated MLPs won</h4><p>SwiGLU lets one projection decide how much of another projection passes. The gate is input-dependent, so the MLP can route features conditionally instead of applying the same bend to everything.</p><p>The cost is three matrices instead of two, usually balanced by a narrower hidden width.</p></div></div>
     </section>
 <div class="deep-explain">
@@ -1568,7 +1589,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
         <div class="row"><b>Layers L</b><div><code>32ish at 7-9B, 80 at 70B, 96-126 at the top</code><span>Depth grows too, but slower than width. More layers means more sequential rounds of revision, and more latency per token.</span></div></div>
         <div class="row"><b>Heads h / KV heads</b><div><code>h 16-128, h_kv often 8</code><span>Query heads scale with width. Stored KV heads stay small on purpose: grouped-query attention shares each stored head across many query heads to shrink the cache.</span></div></div>
         <div class="row"><b>Head width d_head</b><div><code>64, 96, 128 or 256</code><span>Nearly fixed across sizes. A head is one lookup; making lookups much wider buys little, so bigger models add heads instead. Gemma 2 is the 256 outlier below.</span></div></div>
-        <div class="row"><b>MLP width</b><div><code>about 3.5×d gated, 4×d plain</code><span>Gated SwiGLU blocks use three matrices, so the hidden width is trimmed to about 3.5d to keep the parameter count near the classic 4d two-matrix block.</span></div></div>
+        <div class="row"><b>MLP width</b><div><code>about 8d/3 gated, 4d plain</code><span>Gated SwiGLU blocks use three matrices, so a same-budget hidden width is about 8d/3. Some models spend more and choose wider, such as 3.5d.</span></div></div>
         <div class="row"><b>Maximum context</b><div><code>2k in 2020, 8k-128k now</code><span>Context length is the maximum current sequence length T the model supports, not the T of every request. It is a training and serving choice, not a size consequence. It grew because position methods and cache tricks improved, not because models got wider.</span></div></div>
         <div class="row"><b>KV cache</b><div><code>about 70-500 KiB per token, bf16</code><span>DeepSeek V3 compresses to about 69 KiB despite 671B total parameters. GPT-3, with full multi-head attention, would need about 4.5 MiB per token. Architecture, not size, sets this bill.</span></div></div>
         <div class="row"><b>Parameters</b><div><code>dense 4-405B here; MoE counts split</code><span>For mixture-of-experts models, total parameters set the memory bill and active parameters set the compute bill. DeepSeek V3: 671B total, about 37B active per token.</span></div></div>
