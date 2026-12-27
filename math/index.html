@@ -634,7 +634,15 @@ button.mx-cell{cursor:pointer;color:var(--text);min-height:38px}
 .mx-cell.hot-row{box-shadow:inset 0 0 0 2px var(--teal)}
 .mx-cell.hot-col{box-shadow:inset 0 0 0 2px var(--violet)}
 .mx-cell.hot-out{box-shadow:inset 0 0 0 2px var(--coral);font-weight:800}
-@media(max-width:640px){.mx-grid{grid-template-columns:1fr}.mx-cell{padding:6px 1px;font-size:12px}}
+/* Five result cards: three shapes over two metrics, never a 4+1 orphan. */
+#mxstats{grid-template-columns:repeat(6,minmax(0,1fr))}
+#mxstats .stat{grid-column:span 2;min-width:0}
+#mxstats .stat:nth-child(4),#mxstats .stat:nth-child(5){grid-column:span 3}
+#mxstats .stat b{overflow-wrap:anywhere}
+@media(max-width:640px){.mx-grid{grid-template-columns:1fr}.mx-cell{padding:6px 1px;font-size:12px}
+#mxstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mxstats .stat,#mxstats .stat:nth-child(4){grid-column:span 1}
+#mxstats .stat:nth-child(5){grid-column:1/-1}}
 </style>
 <script>
 /* MODEL:matrix */
