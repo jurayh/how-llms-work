@@ -801,8 +801,8 @@ body .deep-explain{gap:14px}
         <a href="#mlp-residual-norm"><b>MLP, per token</b><span>compute alone: widen, bend, project back</span></a><div class="down">↓</div>
         <a href="#one-block"><b>+ residual add</b><span>note = old note + MLP update</span></a>
       </div><div class="down">↓</div>
-      <a href="#stack-output"><b>Final norm</b><span>one last volume reset</span></a><div class="down">↓</div>
-      <a href="#stack-output"><b>LM head</b><span>project d numbers to a score for every vocabulary token</span></a><div class="down">↓</div>
+      <a href="#final-norm-lm-head"><b>Final norm</b><span>one last RMSNorm volume reset before scoring</span></a><div class="down">↓</div>
+      <a href="#final-norm-lm-head"><b>LM head</b><span>d by V matrix: one logit for every vocabulary token</span></a><div class="down">↓</div>
       <a href="#stack-output"><b>Softmax, then choose</b><span>probabilities over the next token. Append it and repeat</span></a>
     </div>
 <div class="dataflow" id="dataflow">
@@ -1110,6 +1110,17 @@ body .deep-explain{gap:14px}
     <p class="small">Want the canonical blueprint with every block tappable, including the full 2017 encoder-decoder figure? It lives in the tour:</p>
     <div class="btnrow"><button class="btn primary" data-action="goto" data-val="4">Open tour Step 5 blueprint</button></div>
   </div>
+<div class="card" id="residual-add">
+    <h3>Residual add, literally</h3>
+    <p class="small">First the literal object. Each token has a <b>residual stream</b>: one vector of <b>d numbers</b>, where d is the model width. Only after that, picture it as a <b>running note</b>. The analogy helps because later blocks add edits, but the note is not readable text. Many features share the same numbers, a pattern called superposition.</p>
+    <div class="formula">y = x + F(x)</div>
+    <div class="flowboxes">
+      <div class="fb"><b>x: keep</b><span>The token vector before this sub-layer, shape [d] for one token or [B, T, d] for a batch.</span></div>
+      <div class="fb teal"><b>F(x): edit</b><span>The correction computed by attention or by the MLP. Same width d, so it can be added entry by entry.</span></div>
+      <div class="fb coral"><b>y: updated note</b><span>Old information plus the new edit. If F(x) is near zero, the token passes through almost unchanged.</span></div>
+    </div>
+    <p class="small"><b>Why do it twice in one block?</b> The two sub-layers have different jobs. First attention <b>communicates</b>: it gathers information from other tokens, then residual add writes that gathered context into the note. Then the MLP <b>computes</b>: it works on each updated note alone, then residual add writes its conclusion. Communicate, add. Compute, add. The identity path x also gives gradients a direct route backward, which helps deep stacks train.</p>
+  </div>
 <details class="checkpoint"><summary>Checkpoint, predict first: why add updates instead of replacing the note each layer?</summary><p>Replacement forces every layer to re-encode everything and gives gradients no clean path. Adding lets a layer start near “change nothing” and learn only its edit. Depth becomes refinement, not reinvention.</p></details>
 <section class="part-signpost" id="attention-part">
     <p class="kicker">Part 4 · Attention, slowly</p><h2>How does “it” find “animal”?</h2><p class="question">Tokens need context from other tokens, at any distance, all at once.</p>
@@ -1160,6 +1171,14 @@ body .deep-explain{gap:14px}
           <div class="fb violet"><b>Why split it?</b><span>A head can route to “animal” for one reason and write “subject, animate, singular” for another. Where and what are separate learned choices.</span></div>
         </div>
       </div>
+      <div class="card" id="why-key-value">
+        <h3 style="font-family:Georgia,serif">Why separate keys from values?</h3>
+        <p class="small">Matching and delivering are different jobs. A <b>key</b> is the advertisement used for matching: “find me if you need a recent singular noun.” A <b>value</b> is the payload delivered after matching: the vector that actually gets blended into the asking token. If one vector had to do both jobs, a token could not be easy to find for one reason while delivering different content.</p>
+        <div class="flowboxes">
+          <div class="fb teal"><b>QK routing</b><span>Query and key decide where information comes from and how much weight each position gets.</span></div>
+          <div class="fb coral"><b>OV writing</b><span>Value and output projection W<sub>O</sub> decide what vector is written into the asker residual stream.</span></div>
+        </div>
+      </div>
       <div class="card">
         <h3 style="font-family:Georgia,serif">Self-attention versus cross-attention</h3>
         <div class="flowboxes">
@@ -1188,6 +1207,18 @@ body .deep-explain{gap:14px}
           <div class="box"><b>Concat + W<sub>O</sub></b><span>[T, d] again, heads vote into one update</span></div>
         </div>
         <div class="formula">head<sub>i</sub> = softmax( Q<sub>i</sub>K<sub>i</sub>ᵀ / √d<sub>head</sub> + mask ) V<sub>i</sub> &nbsp;·&nbsp; out = concat(head<sub>1…h</sub>) W<sub>O</sub></div>
+        <div id="head-shapes">
+        <p class="small"><b>How heads are reconciled:</b> each head has its own Q, K and V projections. In code this is often one larger matrix sliced into heads, which is the same math. Head outputs are <b>concatenated</b>, not averaged, then W<sub>O</sub> mixes the concatenated vector into one residual update. Averaging would blur different findings before the model could weight them.</p>
+        <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Object</th><th>Shape</th><th>Example: d = 4,096, h = 32</th></tr></thead><tbody>
+        <tr><td><b>Head width</b></td><td><code>d_head = d / h</code></td><td>4,096 / 32 = 128 numbers per head</td></tr>
+        <tr><td><b>Q, K, V per layer</b></td><td><code>[T, h, d_head]</code></td><td>[T, 32, 128], where T is token count</td></tr>
+        <tr><td><b>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></b></td><td><code>[d, h × d_head]</code>, usually [d, d]</td><td>[4,096, 4,096] each in classic MHA</td></tr>
+        <tr><td><b>One head output</b></td><td><code>[T, d_head]</code></td><td>[T, 128]</td></tr>
+        <tr><td><b>Concat, then W<sub>O</sub></b></td><td><code>[T, h × d_head] → [T, d]</code></td><td>[T, 4,096] → [T, 4,096]</td></tr>
+        <tr><td><b>GQA K and V</b></td><td><code>[T, h_kv, d_head]</code></td><td>32 query heads can share 8 KV heads: K and V are [T, 8, 128]</td></tr>
+        </tbody></table></div>
+        <p class="small">With GQA, W<sub>K</sub> and W<sub>V</sub> project to h<sub>kv</sub> × d<sub>head</sub> instead of d. Query heads stay numerous; stored KV heads shrink. Batch adds a leading B axis to activations.</p>
+        </div>
         <div class="sliderlab"><span>Heads h (splitting d = 768)</span><span id="headlabel"></span></div>
         <input type="range" id="headslider" min="0" max="4" step="1" aria-label="Number of heads">
         <div class="flow" id="headboxes"></div>
@@ -1253,6 +1284,19 @@ body .deep-explain{gap:14px}
     </div>
     <p class="bridge-line"><b>Logits</b>, defined: raw vocabulary scores before softmax turns them into probabilities. <b>Recap so far:</b> story, tour, one block, attention, MLP. Now watch the guess sharpen, break parts, and see copying emerge.</p>
   </section>
+  <div class="card" id="final-norm-lm-head">
+    <h3>Final norm and LM head: from note to next-token scores</h3>
+    <div class="flow">
+      <div class="box"><b>Last block output</b><span>residual stream, [B, T, d]</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--amber)">Final norm</b><span>one last RMSNorm per token</span></div><div class="arrow">→</div>
+      <div class="box"><b style="color:var(--violet)">LM head</b><span>d by V matrix</span></div><div class="arrow">→</div>
+      <div class="box"><b>Logits, then softmax</b><span>[B, T, V] scores become probabilities</span></div>
+    </div>
+    <div class="deep-explain">
+      <div class="panel"><h4>Final norm</h4><p>After L blocks of residual adds, each token vector can drift in scale. Final norm is one last RMSNorm before scoring. It rescales each d-number vector to a predictable root-mean-square size, with learned per-feature gains. It adds no new information. It makes the final note readable at a consistent volume.</p></div>
+      <div class="panel"><h4>LM head</h4><p>The LM head, also called the unembedding, is a learned matrix of shape <b>d × V</b>. V is vocabulary size. It maps one token vector of d numbers to V logits, one raw score for each possible next token. Softmax turns those logits into probabilities. The head often shares, or ties, weights with the token embedding table.</p></div>
+    </div>
+  </div>
   <div class="deep" id="lab">
     <p class="kicker">Part 6 · Intuition lab</p>
     <h2>Why it works, in three experiments</h2>
