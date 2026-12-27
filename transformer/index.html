@@ -1311,6 +1311,40 @@ body .deep-explain{gap:14px}
 <div class="fb violet"><b>Matrix versus product</b><span>W<sub>Q</sub> is a frozen matrix. Q = XW<sub>Q</sub> is a dynamic activation. Same distinction for K, V, MLP hidden units and logits.</span></div>
 </div>
 
+<div class="card" id="vector-plain" style="margin-top:14px">
+<h4>What a vector is, plainly</h4>
+<p class="small">A <b>vector</b> is an ordered list of numbers, such as <code>[3, 4]</code> in a toy example or <code>[0.2, -1.1, 0.7, ...]</code> with d entries for a token. It has two useful readings. <b>Direction</b> is the relative pattern of entries. <b>Size</b>, also called length or norm, is how large the numbers are overall: square each entry, add, then take the square root.</p>
+<div class="flowboxes">
+<div class="fb coral"><b>[3, 4]</b><span>Length 5, because sqrt(3² + 4²) = 5.</span></div>
+<div class="fb coral"><b>[6, 8]</b><span>Same direction, twice the size. Length 10.</span></div>
+<div class="fb violet"><b>[-3, -4]</b><span>Opposite direction, same size. Length 5.</span></div>
+</div>
+<p class="small">In an LLM, entries are learned feature coordinates, not map directions. Still, direction says which pattern is present and size says how strongly. Q, K and V are vectors produced for each token and head. <a href="../math/#matrices" style="color:var(--teal);font-weight:700">Geometry in Chapter 0 →</a></p>
+</div>
+
+<div class="card" id="t-over-time" style="margin-top:14px">
+<h4>T over time: training stages versus inference</h4>
+<p class="small"><b>T is not a learned parameter.</b> It is the sequence length in the current computation. Context length is the maximum T supported. The same model can train at one T, extend to a larger T in a later stage, then serve prompts with many smaller T values.</p>
+<div class="flowboxes">
+<div class="fb teal"><b>Training stage: T fixed</b><span>Example rows of T = 4,096 tokens. Documents are packed into fixed-length rows, so batches form neat rectangles. Every position predicts its next token in parallel.</span></div>
+<div class="fb violet"><b>Long-context stage: T increases</b><span>Example T = 32,768 or 128,000. Learned weights carry over from the checkpoint. Activations do not: each longer row is recomputed in a fresh forward and backward pass.</span></div>
+<div class="fb coral"><b>Inference: T grows</b><span>A 1,000-token prompt starts at T = 1,000. Each generated token appends one position, so T becomes 1,001, then 1,002, until stopping or the context limit.</span></div>
+</div>
+<p class="small"><b>No KV-cache reuse in ordinary training.</b> Training computes all positions together and needs activations for gradients, sometimes recomputing selected activations to save memory. It does not carry a decode cache from row to row or stage to stage. KV cache is an inference optimization for one request. <a href="../pretraining/#training-t" style="color:var(--teal);font-weight:700">Training T in Pretraining →</a> · <a href="../inference/#kv-cache-why-q" style="color:var(--teal);font-weight:700">KV cache in Inference →</a></p>
+<p class="small"><b>RoPE scaling</b> helps the longer stage: position rotations are stretched or remapped, with methods such as NTK-aware scaling or YaRN, so far-apart positions do not produce wildly unfamiliar angles. Scaling alone is not enough. Long-document training teaches the weights to actually use distant evidence.</p>
+</div>
+
+<div class="card" id="kv-cache-plain" style="margin-top:14px">
+<h4>KV cache: stored advertisements and payloads</h4>
+<p class="small">The <b>KV cache</b> stores past tokens' K and V vectors for every layer and KV head during generation. Prefill computes them for the prompt. Decode computes fresh Q, K and V only for the newest token, appends its K and V, and lets its Q attend over the stored past.</p>
+<div class="flowboxes">
+<div class="fb coral"><b>Past K vectors</b><span>Advertisements future queries can match. Stored.</span></div>
+<div class="fb coral"><b>Past V vectors</b><span>Payloads future queries can blend in. Stored.</span></div>
+<div class="fb violet"><b>Past Q vectors</b><span>Questions already asked at their own step. Nobody looks them up later, so Q is not cached.</span></div>
+</div>
+<p class="small">The matrices W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> stay frozen. Q, K, V and the cache are dynamic activations, rebuilt for each request and discarded or evicted when no longer needed.</p>
+</div>
+
 <div class="card" id="shape-flow" style="margin-top:14px">
 <h4>Shape flow: frozen matrices, dynamic vectors</h4>
 <p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4.</p>
