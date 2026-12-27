@@ -1311,6 +1311,28 @@ body .deep-explain{gap:14px}
 <div class="fb violet"><b>Matrix versus product</b><span>W<sub>Q</sub> is a frozen matrix. Q = XW<sub>Q</sub> is a dynamic activation. Same distinction for K, V, MLP hidden units and logits.</span></div>
 </div>
 
+<div class="card" id="qkv-naming" style="margin-top:14px">
+<h4>Naming: W<sub>Q</sub> is the learned matrix, q is one vector, Q is the stack</h4>
+<p class="small">Yes, there is a multiplication. Papers do not all use the same letters, so this guide keeps three levels separate. <b>W<sub>Q</sub></b> is the learned projection matrix. <b>q<sub>t</sub></b> is the query vector made for one token position t. <b>Q</b> is the stack of query vectors for every token in the sequence. The same naming applies to K and V.</p>
+<div class="flowboxes" aria-label="One token query multiplication">
+<div class="fb coral"><b>x<sub>t</sub> · one token note</b><span>Dynamic vector, shape [d]. Example: 4,096 numbers.</span></div><div class="arr">×</div>
+<div class="fb teal"><b>W<sub>Q</sub> · learned matrix</b><span>Frozen after training, shape [d, h × d<sub>head</sub>]. Often [d, d].</span></div><div class="arr">=</div>
+<div class="fb coral"><b>q<sub>t</sub> · one query vector</b><span>Dynamic, shape [h × d<sub>head</sub>], then split as [h, d<sub>head</sub>]. Example: 32 heads × 128 numbers.</span></div>
+</div>
+<div class="formula">one token: q<sub>t</sub> = x<sub>t</sub> W<sub>Q</sub> &nbsp;·&nbsp; all tokens: Q = X W<sub>Q</sub></div>
+<div class="flowboxes" aria-label="All token query stack shapes">
+<div class="fb coral"><b>X · all token notes</b><span>Dynamic activation matrix [T, d]. With batch: [B, T, d].</span></div><div class="arr">×</div>
+<div class="fb teal"><b>W<sub>Q</sub> · same frozen matrix</b><span>Applied to every token row. Shape [d, h × d<sub>head</sub>].</span></div><div class="arr">=</div>
+<div class="fb coral"><b>Q · all query vectors stacked</b><span>Dynamic activation matrix [T, h × d<sub>head</sub>], reshaped [T, h, d<sub>head</sub>]. With batch: [B, T, h, d<sub>head</sub>].</span></div>
+</div>
+<span class="scrollcue">Scroll sideways for the naming table →</span><div class="tablewrap" style="overflow-x:auto"><table class="cmp" style="min-width:640px;width:100%"><thead><tr><th>Name</th><th>What it is</th><th>Shape</th><th>Frozen or dynamic?</th></tr></thead><tbody>
+<tr><td><b>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></b></td><td>Learned projection matrices, one set per layer</td><td><code>W_Q [d, h x d_head]</code>; <code>W_K, W_V [d, h_kv x d_head]</code></td><td><b>Frozen</b> after training</td></tr>
+<tr><td><b>q<sub>t</sub>, k<sub>t</sub>, v<sub>t</sub></b></td><td>Vectors for one token position t, across heads</td><td><code>q_t [h, d_head]</code>; <code>k_t, v_t [h_kv, d_head]</code></td><td><b>Dynamic</b>, made from x<sub>t</sub></td></tr>
+<tr><td><b>Q, K, V</b></td><td>All token vectors stacked for the sequence</td><td><code>Q [T, h, d_head]</code>; <code>K, V [T, h_kv, d_head]</code>; add B first for batch</td><td><b>Dynamic</b> activations</td></tr>
+</tbody></table></div>
+<p class="small"><b>Why Q can look like a matrix:</b> one q<sub>t</sub> is a vector, but stacking T of them makes Q a matrix or tensor. That does not make Q a learned parameter. It is the product <code>X W_Q</code>. Likewise <code>K = X W_K</code> and <code>V = X W_V</code>. Some papers write W<sup>Q</sup> for the learned matrix and Q for the product. A few call the learned matrix itself the query matrix, which is why checking shapes matters more than checking capital letters.</p>
+</div>
+
 <div class="card" id="vector-plain" style="margin-top:14px">
 <h4>What a vector is, plainly</h4>
 <p class="small">A <b>vector</b> is an ordered list of numbers, such as <code>[3, 4]</code> in a toy example or <code>[0.2, -1.1, 0.7, ...]</code> with d entries for a token. It has two useful readings. <b>Direction</b> is the relative pattern of entries. <b>Size</b>, also called length or norm, is how large the numbers are overall: square each entry, add, then take the square root.</p>
