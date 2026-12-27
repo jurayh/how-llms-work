@@ -589,7 +589,7 @@ body .deep-explain{gap:14px}
 <p class="kicker">Deep dive · Matrix operations</p>
 <h2 class="sec">Matrices: batched dot products with a shape contract</h2>
 <p class="lead">A <b>matrix</b> is a rectangular grid of numbers with rows and columns. Its <b>shape</b> is written [rows, columns]. Almost everything a Transformer does is one move repeated: multiply matrices so that every output entry is a dot product of one row from the left matrix with one column from the right matrix. If you can read shapes, you can read the architecture.</p>
-<p class="small">Symbols used here, defined once: <b>B</b> is batch size, the number of sequences processed together. <b>T</b> is sequence length in tokens. <b>d</b> is model width, numbers per token. <b>h</b> is attention heads, and <b>d<sub>h</sub> = d / h</b> is width per head. <b>V</b> is vocabulary size. <b>X</b> is the token matrix for one sequence, shape [T, d]: one row per token, d numbers describing it. A batch stacks B copies, shape [B, T, d]. That stack of matrices is a <b>tensor</b>: the same idea with more axes.</p>
+<p class="small">Symbols used here, defined once: <b>B</b> is batch size, the number of sequences processed together. <b>T</b> is sequence length in tokens. <b>d</b> is model width, numbers per token. <b>h</b> is attention heads, and <b>d<sub>h</sub> = d / h</b> is width per head. <b>V</b> is vocabulary size. <b>P</b> is total parameter count, every learned stored number in the model: weights in the loose sense, including embeddings, biases and norm gains. An 8B model has P = 8 billion, written 8e9. Keep the three apart: <b>d</b> is width per token, <b>P</b> is stored numbers in the whole model, <b>D</b> is training tokens seen. <b>X</b> is the token matrix for one sequence, shape [T, d]: one row per token, d numbers describing it. A batch stacks B copies, shape [B, T, d]. That stack of matrices is a <b>tensor</b>: the same idea with more axes.</p>
 
 <div class="card">
 <h3>Try it: one output cell is one dot product</h3>
@@ -607,7 +607,7 @@ body .deep-explain{gap:14px}
 
 <div class="card">
 <h3>Shape calculator: the five matmuls that run an LLM</h3>
-<p class="small">Pick an operation and turn the knobs. FLOPs count one multiply plus one add as 2, the usual convention. Output memory assumes bf16, 2 bytes per number, if the output were fully stored. Real kernels often avoid storing it, which is the FlashAttention story in Chapter 12.</p>
+<p class="small">Pick an operation and turn the knobs. First the unit: a <b>FLOP</b> is one floating-point operation, one add or one multiply. <b>FLOPs</b>, lowercase s, is a total amount of work, and a multiply-add counts as 2 FLOPs by the usual convention, since it is a multiply and then an add. <b>FLOPS</b>, capital S, is a rate: FLOPs per second, how fast hardware does that work. Orientation: inference costs about <b>2P FLOPs per token</b>, each parameter joining roughly one multiply-add, and training about <b>6PD FLOPs</b> total, forward plus backward over D tokens. Both ignore attention and other extras, so treat them as floors, not bills. Output memory assumes bf16, 2 bytes per number, if the output were fully stored. Real kernels often avoid storing it, which is the FlashAttention story in Chapter 12.</p>
 <div class="seg teal" id="mxseg">
 <button data-mxop="scores" class="on">Attention scores QK<sup>T</sup></button>
 <button data-mxop="mix">Attention mix AV</button>

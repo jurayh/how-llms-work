@@ -913,7 +913,7 @@ body .deep-explain{gap:14px}
 
 <section class="card" id="eli5"><p class="kicker">ELI5</p><h2>A huge kitchen that hates walking</h2><p class="lead">Imagine thousands of cooks who can chop insanely fast, but ingredients sit in a warehouse across the building. If every cook keeps walking back for one onion, the kitchen looks busy and dinner is late. Fast LLM systems keep ingredients on the counter, give every cook a big batch, reuse what is already chopped, and only call everyone together when the recipe truly needs agreement.</p><p class="small"><b>Analogy limit:</b> GPU workers do not get tired or improvise. They execute fixed instructions in lockstep groups, and the real costs are bytes moved, memory capacity, synchronization and idle time, all measurable.</p></section>
 
-<section class="card"><p class="kicker">Where we are · why now</p><h2>From model choices to physical limits</h2><p>Chapter 11 compared models as products. Systems explains why those products have their shapes: why width beats depth for parallelism, why <a href="../glossary/#kv-cache">KV cache</a> dominates serving, why batch size changes economics, and why a bigger model can be slower to train than its FLOP count suggests.</p><p><b>You need:</b> <a href="../transformer/#notation">tensor notation</a>, <a href="../training/">training step</a>, <a href="../inference/">prefill and decode</a>. New symbols are defined where they first appear.</p></section>
+<section class="card"><p class="kicker">Where we are · why now</p><h2>From model choices to physical limits</h2><p>Chapter 11 compared models as products. Systems explains why those products have their shapes: why width beats depth for parallelism, why <a href="../glossary/#kv-cache">KV cache</a> dominates serving, why batch size changes economics, and why a bigger model can be slower to train than its FLOP count suggests. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work; FLOPS with a capital S is the rate, FLOPs per second. Here P is total parameter count, all learned stored numbers, so inference runs about 2P FLOPs per token and training about 6P per token, 6PD over D training tokens.</p><p><b>You need:</b> <a href="../transformer/#notation">tensor notation</a>, <a href="../training/">training step</a>, <a href="../inference/">prefill and decode</a>. New symbols are defined where they first appear.</p></section>
 
 <section id="canonical"><p class="kicker">The canonical picture</p><h2>One training step, end to end</h2>
 <div class="phaseflow" role="img" aria-label="Training step flow: load batch, forward, loss, backward, synchronize gradients, optimizer step, checkpoint occasionally">
@@ -964,7 +964,7 @@ body .deep-explain{gap:14px}
 </section>
 
 <section class="panel" data-panel="2" id="roofline"><p class="kicker">03 · Roofline</p><h2>Compute-bound or memory-bound? Count both</h2>
-<p class="lead"><b>Arithmetic intensity</b> is FLOPs divided by bytes moved, in FLOP per byte. Below the ridge point, bandwidth caps you. Above it, arithmetic caps you.</p>
+<p class="lead"><b>Arithmetic intensity</b> is FLOPs divided by bytes moved, in FLOP per byte. It compares total work with total traffic; divide either by seconds and you get rates, FLOPS and bytes per second, with the same ratio. Below the ridge point, bandwidth caps you. Above it, arithmetic caps you.</p>
 <div class="formula">attainable FLOP/s = min(peak FLOP/s, bandwidth × arithmetic intensity)</div>
 <svg class="roof" viewBox="0 0 640 300" role="img" aria-label="Roofline chart: attainable performance rises with arithmetic intensity then flattens at peak">
 <line x1="70" y1="260" x2="600" y2="260" stroke="currentColor" opacity=".4"/><line x1="70" y1="260" x2="70" y2="30" stroke="currentColor" opacity=".4"/>
@@ -983,7 +983,7 @@ body .deep-explain{gap:14px}
 </div></section>
 
 <section class="panel" data-panel="3" id="step"><p class="kicker">04 · Training step</p><h2>Where the time and memory actually go</h2>
-<p class="lead">Forward plus backward costs about <b>6P FLOPs per token</b>, where P is parameter count: roughly 2P forward, 4P backward. Memory is the stricter master.</p>
+<p class="lead">Forward plus backward costs about <b>6P FLOPs per token</b>, where P is total parameter count, embeddings, biases and norm gains included: roughly 2P forward, 4P backward, each multiply-add counted as 2 FLOPs. Memory is the stricter master.</p>
 <div class="memstack" role="img" aria-label="Mixed precision Adam memory stack per parameter: master weights 4 bytes, Adam moments 8, bf16 weights 2, gradients 2, total 16 bytes">
 <div style="flex:4;background:#14665c">master fp32 · 4</div><div style="flex:8;background:#5b5f97">Adam m+v · 8</div><div style="flex:2;background:#c94f2e">bf16 w · 2</div><div style="flex:2;background:#b97d10;color:#1d1a16">grad · 2</div></div>
 <p><b>16 bytes per parameter</b> is the classic mixed-precision Adam budget before activations: an 8B model needs about 128 GB just for weights, gradients and optimizer state. One 80 GB GPU cannot hold it unsharded. That arithmetic, not ambition, forces ZeRO, FSDP or tensor parallelism.</p>

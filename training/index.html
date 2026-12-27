@@ -747,7 +747,7 @@ body .deep-explain{gap:14px}
     <h2>Back of the envelope: training</h2>
     <p class="intro">The estimates worth carrying:</p>
     <div class="card"><div class="shapes">
-      <div class="row"><b>Cost</b><div><code>about 6 · N · D FLOPs</code><span>7B params, 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilisation, roughly two to three weeks.</span></div></div>
+      <div class="row"><b>Cost</b><div><code>about 6 · N · D FLOPs</code><span>N is total parameter count, the same P used elsewhere, embeddings, biases and norm gains included; D is training tokens. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work, while FLOPS with a capital S is the rate per second. So 7B params, P = 7e9, on 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilisation, roughly two to three weeks.</span></div></div>
       <div class="row"><b>Memory</b><div><code>about 16 bytes per parameter</code><span>fp16 weights and gradients, fp32 master weights and two Adam moments. 7B parameters needs about 112 GB before activations. That is why training is sharded across GPUs.</span></div></div>
       <div class="row"><b>Batch</b><div><code>0.5M to 4M tokens per step</code><span>Typical pretraining. At 2M tokens a step, 2T tokens is a million steps. Each step is one gradient, one update.</span></div></div>
       <div class="row"><b>Loss anchors</b><div><code>10.4 → about 2</code><span>Random guessing over 32k vocab starts at 10.4 nats. Good models land near 1.8 to 2.2 on held-out text. Perplexity 6 to 9.</span></div></div>

@@ -1348,8 +1348,8 @@ body .deep-explain{gap:14px}
         <div class="row"><b>KV heads</b><div><code>h_kv</code><span>Stored key/value heads. Fewer than h under grouped-query attention. Llama 8B: h_kv = 8, which is why its cache is small.</span></div></div>
         <div class="row"><b>Head width</b><div><code>d_head = d / h</code><span>Numbers per head. Llama 8B: 4,096 / 32 = 128.</span></div></div>
         <div class="row"><b>Vocabulary</b><div><code>V</code><span>Tokens the model can read or emit. Llama 8B: V = 128,256. Embedding table is V × d numbers.</span></div></div>
-        <div class="row"><b>Parameters</b><div><code>P, also N</code><span>Total learned numbers. Scaling laws often write N; serving math often writes P. Same thing.</span></div></div>
-        <div class="row"><b>Training tokens</b><div><code>D</code><span>Tokens seen in training. Training cost is about 6 · P · D FLOPs, from Chapter 5.</span></div></div>
+        <div class="row"><b>Parameters</b><div><code>P, also N</code><span>Total parameter count: every learned stored number in the model. People say weights loosely, but P also counts embeddings, biases and norm gains. Llama 8B: P = 8 billion, 8e9. Scaling laws often write N; serving math often writes P. Same thing. Not d, the width per token, and not D, training tokens.</span></div></div>
+        <div class="row"><b>Training tokens</b><div><code>D</code><span>Tokens seen in training. Training cost is about 6 · P · D FLOPs, from Chapter 5. A FLOP is one floating-point operation and a multiply-add counts as 2, so FLOPs measure total work; FLOPS with a capital S is the rate, FLOPs per second. Inference is about 2P FLOPs per token by the same counting.</span></div></div>
       </div>
       <div class="formula">Activations for one batch: X has shape [B, T, d]<br>B sequences × T tokens × d numbers each. d counts numbers per token, never tokens</div>
       <div class="shapes">
