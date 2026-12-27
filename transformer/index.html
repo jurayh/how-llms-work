@@ -1421,6 +1421,13 @@ body .deep-explain{gap:14px}
 <div class="fb coral"><b>Past V vectors</b><span>Payloads future queries can blend in. Stored.</span></div>
 <div class="fb violet"><b>Past Q vectors</b><span>Questions already asked at their own step. Nobody looks them up later, so Q is not cached.</span></div>
 </div>
+<p class="small"><b>Why past K/V can be reused exactly:</b> the causal mask stops token 5 from seeing token 6. When token 6 arrives, token 5's representation cannot change, because nothing token 5 was allowed to read has changed. Its K and V therefore stay identical, so storing and reusing them gives same result as recomputing them.</p>
+<div class="flowboxes" role="img" aria-label="Timeline: token 5 cannot see future token 6, so token 5 key and value stay unchanged and are reused from cache while token 6 brings a fresh query">
+<div class="fb teal"><b>Step 1 · token 5 arrives</b><span>Token 5 may read tokens 1 to 5. Compute q<sub>5</sub>, k<sub>5</sub>, v<sub>5</sub>. Store k<sub>5</sub> and v<sub>5</sub>.</span></div>
+<div class="fb violet"><b>Mask · no future peeking</b><span>Token 5 cannot see token 6. Future token cannot rewrite token 5's note.</span></div>
+<div class="fb coral"><b>Step 2 · token 6 arrives</b><span>Token 5 note, k<sub>5</sub> and v<sub>5</sub> unchanged. Reuse cache. Compute fresh q<sub>6</sub>, k<sub>6</sub>, v<sub>6</sub>; append k<sub>6</sub>, v<sub>6</sub>.</span></div>
+</div>
+<p class="small"><b>Past Q is unchanged too, just useless.</b> q<sub>5</sub> already asked token 5's question at step 1. Token 6 does not look up old questions. It brings q<sub>6</sub>, matches it against stored keys, and blends stored values. Cache what future tokens will read: K and V. Do not cache what nobody reads again: Q.</p>
 <p class="small">The matrices W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> stay frozen. Q, K, V and the cache are dynamic activations, rebuilt for each request and discarded or evicted when no longer needed.</p>
 </div>
 
@@ -1839,7 +1846,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
     <section class="deepsec">
       <p class="kicker">Appendix C1 · KV cache</p>
       <h3>Never recompute the past</h3>
-      <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. But masking means <b>past keys and values never change</b> when a new token arrives, so store them. That store is the <b>KV cache</b>. Step through it:</p>
+      <p class="lead">Generating token by token, the naive way re-runs the whole prefix every step. The causal mask means token 5 cannot see token 6, so token 6 cannot change token 5's representation. <b>Past keys and values stay identical</b> when a new token arrives, so store and reuse them instead of recomputing them. That store is the <b>KV cache</b>. Past Q also stays identical, but nobody reads it again: new token brings its own fresh Q. Step through it:</p>
       <div class="card">
         <div class="sentence" id="kvsentence"></div>
         <div class="kvtable" id="kvtable"></div>
