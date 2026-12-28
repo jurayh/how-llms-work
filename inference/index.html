@@ -816,7 +816,7 @@ body .deep-explain{gap:14px}
     <div class="card">
       <div class="stageflow" id="lifecycle"></div>
       <div class="partdetail" id="lifedetail"></div>
-      <p class="small">Notation, kept concrete: <b>P</b> is the number of model parameters, the weights. An 8B model has P = 8 billion. <b>B</b> is how many sequences travel together, <b>T</b> is tokens in one sequence, <b>d</b> is how many numbers describe each token, <b>L</b> is the number of layers. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
+      <p class="small">Notation, kept concrete: <b>P</b> is the number of model parameters, the weights. An 8B model has P = 8 billion. <b>B</b> is how many sequences travel together, <b>T</b> is the current sequence length in tokens, not the maximum context length, <b>d</b> is model width, the numbers in each token vector, and <b>L</b> is the number of Transformer layers. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
       <div class="diag"><h4>Anatomy of one request</h4>
       <div class="segbar" role="img" aria-label="Request timeline: queue, tokenize, prefill, sample first token, then decode streaming"><div class="q">Queue</div><div class="tok">Tokenize</div><div class="pre">Prefill: read T prompt tokens</div><div class="sam">Sample token 1</div><div class="dec">Decode: one token per step, streamed</div></div>
       <div class="seglegend"><span><i style="background:var(--muted)"></i>Queue</span><span><i style="background:var(--violet)"></i>Tokenize</span><span><i style="background:var(--teal)"></i>Prefill</span><span><i style="background:var(--coral)"></i>Sample token 1, then Decode</span></div>
@@ -947,6 +947,19 @@ body .deep-explain{gap:14px}
 <tr><td><b>Prefill</b></td><td>Prompt positions together</td><td>About T tokens per weight read</td><td>Compute, then attention at long T</td></tr>
 <tr><td><b>Decode</b></td><td>Serial inside one sequence; parallel across batch</td><td>About batch size</td><td>Memory bandwidth at small batch</td></tr>
 </tbody></table></div>
+<div id="inference-complexity" style="margin-top:16px">
+<h4>Overall complexity, with the symbols defined</h4>
+<p class="small"><b>T</b> = current sequence length in tokens. It starts at prompt length and grows by one per generated token; context length is the maximum allowed T. <b>d</b> = model width, numbers in each token vector, for example d = 4,096. <b>L</b> = number of Transformer layers, for example L = 32. Big-O hides constants such as MLP width ratio, head count and GQA sharing.</p>
+<div class="flow">
+<div class="box"><b>Prefill, whole prompt</b><span><code>O(L(Td² + T²d))</code><br>Td²: projections and MLP for T positions<br>T²d: attention pairs</span></div><div class="arrow">→</div>
+<div class="box"><b>Decode, each new token</b><span><code>O(L(d² + Td))</code><br>d²: one token through matrices<br>Td: attend over cached past</span></div>
+</div>
+<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>If T doubles</th><th>Prefill</th><th>Decode per token</th></tr></thead><tbody>
+<tr><td><b>Matrix and MLP work</b></td><td>About 2×, because twice as many positions</td><td>About unchanged, still one new position</td></tr>
+<tr><td><b>Attention work</b></td><td>About 4×, because query-key pairs grow as T²</td><td>About 2×, because one query reads twice as much cache</td></tr>
+</tbody></table></div>
+<p class="small">So prefill is parallel but not free: all prompt positions build KV together and the last position predicts token 1. Decode then appends one token and its K/V at a time. For N generated tokens, repeat the decode cost N times while T keeps growing.</p>
+</div>
 <p class="small">GQA helps the decode side by shrinking KV cache reads: 32 query heads can share 8 KV heads. It does not remove the serial dependency: token n+1 still waits for token n. <a href="../transformer/#gqa-visual" style="color:var(--coral);font-weight:700">GQA groups in Chapter 3 →</a> · <a href="../transformer/#attention-t2" style="color:var(--coral);font-weight:700">Attention T² shapes →</a></p>
 </div>
 <section class="deep" id="prefill-anatomy">
@@ -1209,8 +1222,8 @@ body .deep-explain{gap:14px}
     <p class="intro">Five formulas price almost every inference decision. <b>P</b> is the number of model parameters (weights): P = 8 billion for an 8B model, so 2P is about 16 GFLOPs per token. B is sequences together, T tokens per sequence, d numbers per token. Symbols in full: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3 notation card</a>.</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>Decode cap</b><div><code>tokens/s ≤ bandwidth / weight bytes</code><span>8B at bf16 is 16 GB of weights. At 2 TB/s that caps one sequence near 125 tokens/s before overhead. Int4 weights, 4 GB, cap near 500. Batching shares the stream across users.</span></div></div>
-      <div class="row"><b>Prefill cost</b><div><code>about 2P FLOPs per prompt token, 2PT per prompt</code><span>P is parameter count. Each weight does roughly one multiply-add per token, counted as 2 FLOPs, so an 8B model costs about 16 GFLOPs per prompt token. An 8k prompt is about 131 TFLOPs, roughly 0.65 s at 200 useful TFLOPS, meaning 200 trillion FLOPs per second of achieved rate. Attention adds about 2 · L · T² · d FLOPs, small at chat lengths, serious at book lengths.</span></div></div>
-      <div class="row"><b>Decode cost</b><div><code>about 2P FLOPs per token, mostly wasted</code><span>Same FLOPs as one prefill token, but for B = 1 the GPU math units idle while weights stream. Arithmetic intensity, FLOPs per byte moved, is near 1 in decode and near T in prefill. That one ratio explains the chapter.</span></div></div>
+      <div class="row"><b>Prefill cost</b><div><code>O(L(Td² + T²d)), about 2PT + 2LT²d FLOPs</code><span>P is parameter count. Each weight does roughly one multiply-add per token, counted as 2 FLOPs, so an 8B model costs about 16 GFLOPs per prompt token. An 8k prompt is about 131 TFLOPs, roughly 0.65 s at 200 useful TFLOPS, meaning 200 trillion FLOPs per second of achieved rate. Attention adds about 2 · L · T² · d FLOPs, small at chat lengths, serious at book lengths.</span></div></div>
+      <div class="row"><b>Decode cost</b><div><code>O(L(d² + Td)) per token, about 2P FLOPs plus cache attention</code><span>Same FLOPs as one prefill token, but for B = 1 the GPU math units idle while weights stream. Arithmetic intensity, FLOPs per byte moved, is near 1 in decode and near T in prefill. That one ratio explains the chapter.</span></div></div>
       <div class="row"><b>KV rent</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>Llama-3.1-8B shape: 128 KiB per token. One 128k sequence holds about 16 GiB of cache, as much as the bf16 weights. GQA and MLA exist to cut this line. See <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">field marks</a>.</span></div></div>
       <div class="row"><b>Cost per million</b><div><code>GPU $/hour ÷ (tokens/s × 3600) × 1,000,000</code><span>A $2/hour GPU sustaining 4,000 output tokens/s across its batch makes 14.4M tokens an hour, about $0.14 per million output tokens, before idle time, input tokens and margin. Utilization is the silent multiplier in every price list.</span></div></div>
       <div class="row"><b>The Pareto</b><div><code>latency, throughput, memory, quality: pick a point</code><span>Small batches for snappy chat, large batches for cheap bulk generation, quantization for fit and speed at some quality risk, speculation for latency at extra compute. There is no free corner, only chosen ones.</span></div></div>
