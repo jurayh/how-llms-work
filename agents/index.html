@@ -897,16 +897,17 @@ body .deep-explain{gap:14px}
 </div></section>
 
 <section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 17</span></div>
-<p class="chapter-map-intro">Tour first: loop, planning, tools, memory, guardrails, evaluation. Then a reliability lab, an improvement playbook for deciding what to iterate, three options tables, history, numbers, and an appendix on failure taxonomy, security, and multi-agent design.</p>
+<p class="chapter-map-intro">Tour first: loop, planning, tools, memory, guardrails, evaluation. Then a reliability lab, delegation inside and across systems, an improvement playbook for deciding what to iterate, three options tables, history, numbers, and an appendix on failure taxonomy, security, and multi-agent design.</p>
 <nav class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Loop, ReAct planning, schemas and MCP, memory and RAG, guardrails, evals</span></span><span class="route-arrow">↓</span></a>
 <a href="#lab"><span class="route-num">02</span><span><b>Reliability lab</b><span>Compounding success, recovery, cost, latency, context growth</span></span><span class="route-arrow">↓</span></a>
-<a href="#improvement-playbook"><span class="route-num">03</span><span><b>Improvement playbook</b><span>Trace taxonomy, oracle tests, skills vs architecture vs model</span></span><span class="route-arrow">↓</span></a>
-<a href="#methods"><span class="route-num">04</span><span><b>Options tables</b><span>Architectures, memory, guardrails: historical, common, niche, research</span></span><span class="route-arrow">↓</span></a>
-<a href="#history"><span class="route-num">05</span><span><b>History</b><span>ELIZA and SHRDLU to ReAct, SWE-bench, MCP, computer use</span></span><span class="route-arrow">↓</span></a>
-<a href="#numbers"><span class="route-num">06</span><span><b>Numbers</b><span>p to the n, retry math, token rent, pass rates with budgets</span></span><span class="route-arrow">↓</span></a>
-<a href="#deep"><span class="route-num">07</span><span><b>Appendix</b><span>Failure taxonomy, prompt injection, traces, multi-agent traps</span></span><span class="route-arrow">↓</span></a>
-<a href="#further-reading"><span class="route-num">08</span><span><b>Further reading</b><span>Guides, specs, landmark papers</span></span><span class="route-arrow">↓</span></a>
+<a href="#subagents"><span class="route-num">03</span><span><b>Delegation</b><span>Subagents, briefs and merging, then agent-to-agent and A2A vs MCP</span></span><span class="route-arrow">↓</span></a>
+<a href="#improvement-playbook"><span class="route-num">04</span><span><b>Improvement playbook</b><span>Trace taxonomy, oracle tests, skills vs architecture vs model</span></span><span class="route-arrow">↓</span></a>
+<a href="#methods"><span class="route-num">05</span><span><b>Options tables</b><span>Architectures, memory, guardrails: historical, common, niche, research</span></span><span class="route-arrow">↓</span></a>
+<a href="#history"><span class="route-num">06</span><span><b>History</b><span>ELIZA and SHRDLU to ReAct, SWE-bench, MCP, computer use</span></span><span class="route-arrow">↓</span></a>
+<a href="#numbers"><span class="route-num">07</span><span><b>Numbers</b><span>p to the n, retry math, token rent, pass rates with budgets</span></span><span class="route-arrow">↓</span></a>
+<a href="#deep"><span class="route-num">08</span><span><b>Appendix</b><span>Failure taxonomy, prompt injection, traces, multi-agent traps</span></span><span class="route-arrow">↓</span></a>
+<a href="#further-reading"><span class="route-num">09</span><span><b>Further reading</b><span>Guides, specs, landmark papers</span></span><span class="route-arrow">↓</span></a>
 </nav></section>
 
 <div id="tour"></div>
@@ -1023,12 +1024,147 @@ body .deep-explain{gap:14px}
 <tr><td><b>Interleaved thinking and tools</b></td><td><span class="chip now">Common now</span></td><td class="pros">Adaptive plans, evidence-driven repair</td><td class="cons">Thinking-token cost, loops</td></tr>
 <tr><td><b>Coding agents</b></td><td><span class="chip now">Common now</span></td><td class="pros">Tests and diffs verify work</td><td class="cons">Repo scope, flaky tests, destructive edits</td></tr>
 <tr><td><b>Computer and browser use</b></td><td><span class="chip now">Common now</span></td><td class="pros">Works where APIs do not</td><td class="cons">Visual ambiguity, latency, injection</td></tr>
-<tr><td><b>Subagents in parallel</b></td><td><span class="chip now">Common now</span></td><td class="pros">Search breadth, isolated context</td><td class="cons">Merge conflicts, duplicated work, cost</td></tr>
+<tr><td><b><a href="#subagents" style="color:var(--teal)">Subagents in parallel</a></b></td><td><span class="chip now">Common now</span></td><td class="pros">Search breadth, isolated context</td><td class="cons">Merge conflicts, duplicated work, cost</td></tr>
 <tr><td><b>MCP tools</b></td><td><span class="chip now">Common now</span></td><td class="pros">Standard tool discovery and schemas</td><td class="cons">Server trust, permission scope</td></tr>
-<tr><td><b>A2A agent handoffs</b></td><td><span class="chip niche">Niche</span></td><td class="pros">Cross-system delegation</td><td class="cons">Identity, accountability, state transfer</td></tr>
+<tr><td><b><a href="#agent-to-agent" style="color:var(--teal)">A2A agent handoffs</a></b></td><td><span class="chip niche">Niche</span></td><td class="pros">Cross-system delegation</td><td class="cons">Identity, accountability, state transfer</td></tr>
 <tr><td><b>Single ReAct prompt</b></td><td><span class="chip hist">Historical</span></td><td class="pros">Simple teaching model</td><td class="cons">No sandbox, checkpoint or verifier discipline</td></tr></tbody></table></div>
 <p><b>Context engineering</b> decides what enters the window: task state, retrieved evidence, tool results, summaries and instructions, each with provenance and expiry. <b>Long-horizon verification</b> uses milestones, tests, simulations, human gates and rollback points, because final-answer grading arrives too late.</p>
 </section>
+
+<section class="deep" id="subagents"><p class="kicker">Delegation inside one system</p><h2>Subagents: fork the context, keep one owner</h2>
+<p class="intro">A <b>subagent</b> is a separate agent loop spawned by a parent agent for one bounded job. It gets its own context window, its own tool calls, and usually a narrower permission set, then returns a report or artifact. The parent keeps the goal, the budget, the canonical state, and final verification. Think fork and join, not a committee with no chair.</p>
+<div class="phaseflow" role="img" aria-label="Subagent flow: parent owns the goal, writes a brief, child works in an isolated loop, returns evidence, parent verifies and merges">
+<span class="phase">Parent owns goal<small>state, budget, truth</small></span><span>→</span><span class="phase">Brief<small>scope, deliverable, stop rule</small></span><span>→</span><span class="phase">Child loop<small>isolated context, own tools</small></span><span>→</span><span class="phase">Report + artifacts<small>evidence, paths, risks</small></span><span>→</span><span class="phase">Verify + merge<small>parent decides</small></span></div>
+
+<h3>Subagent, tool, subprocess, or peer?</h3>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Thing</th><th>What runs</th><th>Context</th><th>Judgment</th><th>Returns</th><th>Reach for it when</th></tr></thead><tbody>
+<tr><td><b>Tool call</b></td><td>One function, API, or MCP tool</td><td>Arguments only</td><td>None beyond the function</td><td>Structured result</td><td>The action is already decided: search, run tests, fetch a record</td></tr>
+<tr><td><b>Subprocess / script</b></td><td>Deterministic code</td><td>Files and flags</td><td>None, by design</td><td>Exit code and output</td><td>The work is mechanical: build, lint, transform, count</td></tr>
+<tr><td><b>Subagent</b></td><td>A full model loop under the same harness</td><td>Fresh window, briefed by parent</td><td>Plans, explores, repairs within scope</td><td>Report, diff, or artifact with evidence</td><td>Judgment is needed but the parent context should stay clean</td></tr>
+<tr><td><b>Multi-agent peers</b></td><td>Several loops, often different systems</td><td>Each owns its own</td><td>Each plans for itself</td><td>Messages and artifacts</td><td>Ownership, vendor, or trust boundaries are real. See <a href="#agent-to-agent">agent-to-agent</a> below</td></tr>
+</tbody></table></div>
+<p class="small">The dividing line is who owns the loop and the state. A tool executes. A subprocess computes. A subagent decides inside a fence the parent built. A peer decides inside its own fence, and you negotiate at the boundary.</p>
+
+<div class="deep-explain">
+<div class="panel"><h4>Spawn when</h4><p><b>Independent pieces:</b> three modules, sources, or hypotheses that do not need each other's intermediate results. <b>Context isolation:</b> a long search, log dive, or untrusted document would flood or poison the parent window; the child returns only the distilled finding. <b>Specialist setup:</b> different tools, model, effort, or permissions fit the subtask. <b>Independent review:</b> a fresh context that did not write the code grades it against the spec, which catches errors the author's context rationalizes away. <b>Parallel breadth:</b> wall-clock matters and the merge is cheap.</p></div>
+<div class="panel"><h4>Do not spawn when</h4><p>The task is <b>serial</b>: each step needs the previous result, so children mostly wait or guess. The task is <b>small</b>: briefing and merging cost more than doing it. The <b>merge is the hard part</b>: one shared file, one design decision, one narrative voice. The child would need <b>almost all of the parent context</b> to start, so isolation buys nothing. Or the action is <b>irreversible</b> and needs one accountable owner with approval gates, not delegated confidence.</p></div>
+</div>
+
+<div class="card"><h3>Spawn calculator: latency is not cost</h3>
+<p class="small">Hand-set arithmetic, stated assumptions: equal subtasks, one merge step, independence is the share of work that truly overlaps. Parallel children cut wall-clock. Total child-minutes, and roughly total tokens, still add up, plus briefing and merge overhead. Reliability multiplies when every child must succeed.</p>
+<label class="sliderlab"><span>Subtasks <b id="subTasksOut"></b></span></label><input type="range" id="subTasks" min="1" max="8" step="1" value="3">
+<label class="sliderlab"><span>Minutes each, serial <b id="subMinOut"></b></span></label><input type="range" id="subMin" min="2" max="60" step="1" value="20">
+<label class="sliderlab"><span>Truly independent share <b id="subIndOut"></b></span></label><input type="range" id="subInd" min="0" max="100" step="5" value="80">
+<label class="sliderlab"><span>Merge and verify minutes <b id="subMergeOut"></b></span></label><input type="range" id="subMerge" min="0" max="60" step="1" value="10">
+<label class="sliderlab"><span>Success chance per child <b id="subSuccOut"></b></span></label><input type="range" id="subSucc" min="50" max="99" step="1" value="90">
+<p class="small" id="subOut" aria-live="polite"></p></div>
+<script>
+/* MODEL:subagents */
+function subagentModel(input){
+  var tasks=Math.max(1,Math.round(input.tasks));
+  var minutes=Math.max(0,input.minutesEach);
+  var independence=Math.min(1,Math.max(0,input.independence));
+  var merge=Math.max(0,input.mergeMinutes);
+  var success=Math.min(1,Math.max(0,input.childSuccess));
+  var serial=tasks*minutes;
+  var parallel=minutes+(1-independence)*(tasks-1)*minutes+merge;
+  var totalWork=serial+merge;
+  var allSuccess=Math.pow(success,tasks);
+  var verdict;
+  if(tasks===1) verdict='One subtask: just do it in the parent, or delegate only for context isolation or review.';
+  else if(parallel>=serial) verdict='No wall-clock win at this independence and merge cost. Split differently or stay serial.';
+  else if(allSuccess<0.5) verdict='Faster, but every child must succeed and the joint chance is low. Add verification, retry, or redundancy.';
+  else verdict='Worth spawning if the briefs are tight and the merge is really this cheap.';
+  return {serialMinutes:serial,parallelMinutes:parallel,totalWorkMinutes:totalWork,speedup:parallel>0?serial/parallel:1,allSuccess:allSuccess,verdict:verdict};
+}
+/* /MODEL:subagents */
+(function(){function r(){var o=subagentModel({tasks:+subTasks.value,minutesEach:+subMin.value,independence:+subInd.value/100,mergeMinutes:+subMerge.value,childSuccess:+subSucc.value/100});
+subTasksOut.textContent=subTasks.value;subMinOut.textContent=subMin.value;subIndOut.textContent=subInd.value+'%';subMergeOut.textContent=subMerge.value;subSuccOut.textContent=subSucc.value+'%';
+subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wall-clock: <b>'+o.parallelMinutes.toFixed(0)+' min</b> ('+o.speedup.toFixed(1)+'x). Total work: <b>'+o.totalWorkMinutes.toFixed(0)+' child-minutes</b>, so cost rises even as latency falls. All children succeed: <b>'+Math.round(o.allSuccess*100)+'%</b>. '+o.verdict;}
+['subTasks','subMin','subInd','subMerge','subSucc'].forEach(function(id){document.getElementById(id).addEventListener('input',r);});r();})();
+</script>
+
+<h3>The brief is the contract</h3>
+<p>A subagent does not inherit the parent conversation by magic. Whatever it needs must be in the brief, in files it can read, or in tools it can call. A weak brief is the most common cause of duplicated work and confident off-scope results.</p>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Brief field</th><th>Say explicitly</th><th>Failure it prevents</th></tr></thead><tbody>
+<tr><td><b>Goal</b></td><td>One outcome, and why it matters to the parent task</td><td>Locally sensible work that does not serve the whole</td></tr>
+<tr><td><b>Context in</b></td><td>Facts, files, links, prior decisions. Self-contained, not "as discussed"</td><td>Child re-deriving or inventing the setup</td></tr>
+<tr><td><b>Scope fence</b></td><td>Paths, systems, or questions in scope; named exclusions</td><td>Two children editing the same thing, scope creep</td></tr>
+<tr><td><b>Tools and permissions</b></td><td>What it may read, write, run, send. Approval gates it cannot cross</td><td>Delegated authority nobody granted</td></tr>
+<tr><td><b>Deliverable</b></td><td>Report shape, artifact paths, evidence required, what "done" means</td><td>A summary the parent cannot verify or merge</td></tr>
+<tr><td><b>Budget and stop rule</b></td><td>Time, tokens, steps, deadline; when to stop and escalate instead of pushing on</td><td>Runaway cost, silent wandering</td></tr>
+<tr><td><b>Uncertainty</b></td><td>Report blockers and guesses as such; never fill gaps silently</td><td>Hallucinated completion</td></tr>
+</tbody></table></div>
+
+<h3>Shared state, files, and merging</h3>
+<div class="deep-explain">
+<div class="panel"><h4>One canonical owner</h4><p>Parent owns the task state, checklist, and final artifact. Children read a snapshot and write to disjoint paths, branches, or worktrees. If two children must touch the same file, sequence them or give one the file and the other a review role.</p></div>
+<div class="panel"><h4>Reports carry evidence</h4><p>Paths changed, tests run, sources read, numbers measured, open risks. The parent verifies against evidence, not against the child's confidence. A claim with no path, log, or citation goes back or gets checked independently.</p></div>
+<div class="panel"><h4>Conflicts are information</h4><p>Overlapping edits, contradictory findings, or duplicate work mean the decomposition was wrong. Resolve by evidence and ownership, then fix the brief template. Do not let children negotiate state among themselves unless the architecture says so.</p></div>
+<div class="panel"><h4>Staleness</h4><p>A child briefed an hour ago may act on old state. Pin versions, commits, or timestamps in the brief, and re-check shared state at merge time. Long-running children need a way to receive corrections, or a short enough leash that it does not matter.</p></div>
+</div>
+
+<h3>Supervision, cancellation, and the bill</h3>
+<p><b>Supervision:</b> status and heartbeat, step and token caps, timeout, and a parent that can read partial progress without joining the child's context. <b>Cancellation</b> must propagate to tool calls and nested children, and partial results should land somewhere inspectable. Side effects need idempotency keys or rollback, because a cancelled child may have already sent, written, or paid. <b>Cost:</b> tokens roughly add across children, plus each child's own system prompt and brief. <b>Latency:</b> wall-clock follows the slowest child plus merge, so one straggler sets the pace. <b>Reliability:</b> if every child must succeed, chances multiply downward, the same p^n rule as the lab above. Redundancy and independent review push the other way, at extra cost. Correlated errors are the trap: children sharing a model, brief, and sources often fail together, so agreement is weaker evidence than it looks.</p>
+
+<h3>Patterns, pros and cons</h3>
+<div class="optwrap" style="overflow-x:auto"><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><table class="opttable"><thead><tr><th>Pattern</th><th>Status</th><th class="pros">Pros</th><th class="cons">Cons / failure mode</th></tr></thead><tbody>
+<tr><td><b>Parallel search or research</b></td><td><span class="chip now">Common now</span></td><td class="pros">Breadth, wall-clock, isolated reading</td><td class="cons">Duplicated sources, synthesis burden on parent</td></tr>
+<tr><td><b>Context isolation worker</b></td><td><span class="chip now">Common now</span></td><td class="pros">Parent window stays clean; untrusted material contained</td><td class="cons">Brief must carry everything; findings can lose nuance</td></tr>
+<tr><td><b>Specialist child</b></td><td><span class="chip now">Common now</span></td><td class="pros">Right model, tools, effort, permissions per subtask</td><td class="cons">Routing mistakes, inconsistent conventions</td></tr>
+<tr><td><b>Independent reviewer</b></td><td><span class="chip now">Common now</span></td><td class="pros">Fresh eyes, adversarial check against spec</td><td class="cons">Reviewer lacks author context; nitpick or false alarm cost</td></tr>
+<tr><td><b>Sequential handoff chain</b></td><td><span class="chip niche">Niche</span></td><td class="pros">Clean stage boundaries, artifact per stage</td><td class="cons">Handoff loss compounds; serial latency</td></tr>
+<tr><td><b>Open-ended swarm or debate</b></td><td><span class="chip res">Research</span></td><td class="pros">Exploration, diverse hypotheses</td><td class="cons">Coordination cost, groupthink, no clear owner of truth</td></tr>
+</tbody></table></div>
+<p class="optlegend"><span><span class="chip now">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip res">Research</span> active frontier, not settled</span></p>
+
+<div class="card"><h3>Worked example: fix a failing release</h3>
+<p class="small">Parent owns the release checklist and the final commit. Three children spawn in parallel with disjoint fences: one reads CI logs and isolates the failing test, read-only; one audits the last diff for the regression, read-only; one drafts release notes from merged changes, writing only to a notes file. Each brief names paths, deliverable, and a 15 minute stop rule. Reports return with log lines, a suspect commit, and a draft. Parent reproduces the failure, makes the one-line fix itself because the edit is serial and risky, runs the suite, and merges the notes. Wall-clock is set by the slowest child plus verification. Total tokens are higher than one serial agent. The win is breadth and a clean parent context, not savings.</p></div>
+<div class="takeaway">Spawn for <b>independence, isolation, specialization, or review</b>. Keep one owner of state and truth. If the merge is harder than the work, do not fork.</div>
+</section>
+
+<section class="deep" id="agent-to-agent"><p class="kicker">Delegation across systems</p><h2>Agent-to-agent: peers, not tools</h2>
+<p class="intro"><b>Agent-to-agent</b> delegation crosses an ownership boundary: another team, vendor, or organization runs the other agent, and you cannot see its prompt, tools, or reasoning. The <b>A2A (Agent2Agent) protocol</b> is the open standard for that boundary, originated by Google and now maintained under the Linux Foundation. The official specification reached version 1.0.0, checked December 2026. Its core idea is opacity: agents collaborate through advertised capabilities and task artifacts, without exposing internals.</p>
+<div class="phaseflow" role="img" aria-label="A2A flow: discover the agent card, authenticate, send a message, track the task, receive artifacts, verify before use">
+<span class="phase">Discover<small>Agent Card</small></span><span>→</span><span class="phase">Authenticate<small>declared scheme</small></span><span>→</span><span class="phase">Send message<small>parts: text, data, files</small></span><span>→</span><span class="phase">Task runs<small>stream, poll, or push</small></span><span>→</span><span class="phase">Artifacts return<small>deliverables</small></span><span>→</span><span class="phase">Verify<small>before acting on them</small></span></div>
+
+<h3>The objects</h3>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Object</th><th>What it is</th><th>Analogy, with limits</th></tr></thead><tbody>
+<tr><td><b>Agent Card</b></td><td>JSON manifest the server publishes, often at a well-known URL: identity, endpoint, capabilities, advertised skills, input and output modes, authentication requirements</td><td>Business card plus price list. It is a claim, not proof</td></tr>
+<tr><td><b>A2A client</b></td><td>The application or agent initiating requests on behalf of a user or system</td><td>The customer placing the order</td></tr>
+<tr><td><b>A2A server (remote agent)</b></td><td>The agent system exposing the endpoint and doing the work, internals opaque</td><td>The contractor. You see deliverables, not their workshop</td></tr>
+<tr><td><b>Message</b></td><td>One communication turn, with a role and content parts. Starts work, asks clarification, reports status</td><td>One email in the thread</td></tr>
+<tr><td><b>Part</b></td><td>Smallest content unit inside a message or artifact: text, structured data, or file bytes or URL, with a media type</td><td>A paragraph or an attachment</td></tr>
+<tr><td><b>Task</b></td><td>Stateful unit of work with an id and lifecycle: submitted, working, input required, completed, failed, canceled. Long-running and human-in-the-loop states are normal</td><td>Work ticket with a status field</td></tr>
+<tr><td><b>Context</b></td><td>Identifier grouping related tasks and messages into one continuing interaction</td><td>The case file the tickets belong to</td></tr>
+<tr><td><b>Artifact</b></td><td>The output a task produces, composed of parts: document, structured result, image, code</td><td>The deliverable, separate from chatter about it</td></tr>
+</tbody></table></div>
+<p class="small">Transport rides existing standards: HTTPS with JSON-RPC, gRPC, or HTTP and JSON bindings, streaming updates, and push notifications for long tasks. Naming trap: an Agent Card lists <b>skills</b>, meaning advertised capabilities. That is not the same as a procedural skill file your own harness loads. Same word, different layer.</p>
+
+<h3>MCP, A2A, subagent, or plain API?</h3>
+<div class="optwrap" style="overflow-x:auto"><span class="scrollcue">Scroll sideways for the comparison →</span><table class="opttable"><thead><tr><th>Route</th><th>Connects</th><th>Other side</th><th class="pros">Pros</th><th class="cons">Cons / failure mode</th></tr></thead><tbody>
+<tr><td><b>Plain API</b></td><td>Code to a service</td><td>Deterministic endpoint</td><td class="pros">Typed, testable, cheap, predictable</td><td class="cons">No judgment; you build all orchestration</td></tr>
+<tr><td><b>MCP tool</b></td><td>Agent to tools, data, resources</td><td>Structured capability</td><td class="pros">Standard discovery and schemas; agent keeps control</td><td class="cons">Server trust and permission scope; still your loop</td></tr>
+<tr><td><b>Subagent</b></td><td>Parent loop to child loop, same system</td><td>Your own agent, fenced</td><td class="pros">Shared state and files; full trace; cheap to supervise</td><td class="cons">Same model blind spots; you pay every token</td></tr>
+<tr><td><b>A2A peer</b></td><td>Agent system to agent system</td><td>Opaque, possibly another vendor</td><td class="pros">Delegation without sharing internals; task lifecycle and artifacts standardized</td><td class="cons">Trust, identity, data sharing, versioning, and accountability at the boundary</td></tr>
+</tbody></table></div>
+<p><b>MCP is vertical, A2A is horizontal.</b> MCP deepens one agent with tools and context. A2A gives a system reach across agents. They compose: your agent uses MCP for its database, delegates a subtask over A2A to a supplier agent, and that supplier uses its own MCP tools you never see. Choose A2A when the other side genuinely owns judgment, data, or a service you should not replicate. Choose an API or MCP tool when inputs and outputs are already well defined. Choose a subagent when it is your system and your state.</p>
+
+<h3>Identity, auth, and trust</h3>
+<div class="deep-explain">
+<div class="panel"><h4>A card is a claim</h4><p>Discovery tells you where to knock and what is advertised. It does not prove identity, quality, or honesty. Pin expected identities, verify signatures where offered, and treat capability claims as marketing until your evals say otherwise.</p></div>
+<div class="panel"><h4>Authenticate, then authorize narrowly</h4><p>The card declares security schemes such as OAuth, API keys, or mutual TLS. Authenticate the client, then scope what that identity may ask, spend, and receive. Per-tenant isolation, rate and budget limits, and audit logs are server-side duties, not protocol magic.</p></div>
+<div class="panel"><h4>Remote text is untrusted input</h4><p>Messages and artifacts from a peer can carry prompt injection, poisoned data, or simply errors. Validate schemas, scan files, check provenance, and verify artifacts independently before acting, especially before payments, sends, or writes.</p></div>
+<div class="panel"><h4>Data minimization</h4><p>Delegation sends context across a boundary. Send the task slice, not the whole history. Agree retention, region, and deletion terms contractually; the protocol moves bytes, it does not settle policy.</p></div>
+</div>
+<p><b>Accountability stays home.</b> If a peer agent books, buys, or advises wrongly, your user still blames your system. Keep human approval for irreversible steps, log task ids and artifacts for dispute and replay, version-pin peers where behavior matters, and design fallbacks for a peer that is down, slow, or suddenly different after an update.</p>
+
+<div class="card"><h3>Worked example: procurement across vendors</h3>
+<p class="small">A buyer agent needs a part sourced. It discovers a supplier agent from its Agent Card, authenticates with OAuth, and sends a message with a structured part: part number, quantity, delivery window. The supplier creates a task, replies input-required asking whether a substitute is acceptable, then completes with an artifact: quote, lead time, terms. Inside the supplier, MCP tools check inventory and pricing; the buyer never sees them. The buyer verifies the quote against its own budget and approved-vendor list, and a human approves before any purchase order. A2A carried the negotiation. Trust came from authentication, verification, and the approval gate, not from the protocol alone.</p></div>
+<div class="takeaway">Subagents fork <b>your</b> loop. A2A delegates to <b>someone else's</b> loop. MCP hands either loop its tools. Price the boundary before you cross it.</div>
+<p class="small">Primary sources: <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700">A2A specification ↗</a> and <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700">A2A and MCP compared ↗</a>.</p>
+</section>
+
 <section class="deep" id="agent-memory"><p class="kicker">Agent memory taxonomy</p><h2>Short-term state, long-term claims</h2>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Memory</th><th>Lifetime</th><th>Stored as</th><th>Main risk</th></tr></thead><tbody>
 <tr><td><b>Working context</b></td><td>One call or turn</td><td>Prompt tokens, KV cache</td><td>Overflow, distraction, injection</td></tr>
@@ -1177,6 +1313,8 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 <h3>Keep exploring</h3><div class="resource-list">
 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener"><span class="resource-type">Guide</span><span><span class="resource-title">Building Effective Agents ↗</span><span class="resource-source">Anthropic</span><span class="resource-why">Workflows versus agents, routing, parallelization, orchestrator workers, evaluator optimizer. Start here for architecture vocabulary.</span></span></a>
 <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"><span class="resource-type">Spec</span><span><span class="resource-title">Model Context Protocol ↗</span><span class="resource-source">MCP project</span><span class="resource-why">The open protocol for connecting hosts to tools, resources, and prompts. Read the architecture and security notes.</span></span></a>
+<a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener"><span class="resource-type">Spec</span><span><span class="resource-title">A2A Protocol specification ↗</span><span class="resource-source">A2A project, Linux Foundation</span><span class="resource-why">Agent Cards, tasks, messages, artifacts, bindings and security schemes for delegation between opaque agent systems.</span></span></a>
+<a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener"><span class="resource-type">Guide</span><span><span class="resource-title">A2A and MCP ↗</span><span class="resource-source">A2A project</span><span class="resource-why">Vertical tool integration versus horizontal agent collaboration, and how the two compose.</span></span></a>
 <a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener"><span class="resource-type">Survey post</span><span><span class="resource-title">LLM Powered Autonomous Agents ↗</span><span class="resource-source">Lilian Weng</span><span class="resource-why">Planning, memory, tool use taxonomy that shaped much agent vocabulary.</span></span></a>
 <a href="../reasoning/#lab"><span class="resource-type">Chapter 9</span><span><span class="resource-title">Reasoning lab: budgets and verifiers →</span><span class="resource-source">This guide</span><span class="resource-why">The thinking budget math that agent loops spend.</span></span></a>
 </div>

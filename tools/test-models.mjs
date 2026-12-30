@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -213,3 +213,12 @@ assert.equal(ai('model').layer, 'Model, effort, or routing');
 assert.ok(ai('context').oracle.includes('Gold context') && ai('harness').move.includes('verifier'));
 assert.equal(ai('unknown').layer, 'Data and evals');
 console.log('agent improvement model ok');
+
+const sa = extract('agents/index.html', 'subagents');
+const saPar = sa({tasks:3,minutesEach:20,independence:0.8,mergeMinutes:10,childSuccess:0.9});
+assert.equal(saPar.serialMinutes,60); assert.equal(saPar.parallelMinutes,38);
+assert.ok(saPar.speedup>1.5 && saPar.totalWorkMinutes===70 && Math.abs(saPar.allSuccess-0.729)<1e-9,'subagent parallel math');
+const saSer = sa({tasks:4,minutesEach:20,independence:0,mergeMinutes:10,childSuccess:0.9});
+assert.ok(saSer.parallelMinutes>saSer.serialMinutes && saSer.verdict.includes('No wall-clock win'),'subagent serial trap');
+assert.ok(sa({tasks:1,minutesEach:20,independence:1,mergeMinutes:0,childSuccess:0.9}).verdict.includes('just do it'),'subagent single');
+console.log('subagent model ok');
