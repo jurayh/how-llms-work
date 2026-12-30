@@ -1211,7 +1211,38 @@ body .deep-explain{gap:14px}
     <section class="deepsec" id="attention-intuition">
       <p class="kicker">Part 4 · Attention intuition</p>
       <h3 id="ask-advertise-deliver">Ask, advertise, deliver</h3>
-      <p class="lead">Every token plays three roles at once. Its <b>query</b> is a question: what am I looking for? Its <b>key</b> is an advertised label: here is what I contain, match against me. Its <b>value</b> is the content payload delivered if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
+      <p class="lead">Attention answers two separate questions for every token row. <b>1. How much of each earlier row should I take?</b> Query-key matching decides that. <b>2. What information do I want from each row?</b> The value vector carries that payload. Every token therefore plays three roles: its <b>query</b> says what it is looking for, its <b>key</b> advertises what it contains, and its <b>value</b> is what it delivers if matched. Key and value differ on purpose: a token can be easy to find for one reason and useful for another.</p>
+
+      <div class="card" id="attention-row-lab">
+<style>
+.attnlab{margin-top:18px}.attn-questions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.attn-questions div{border:1px solid var(--border);border-radius:14px;padding:13px;background:var(--surface-muted)}.attn-questions b{display:block;font-family:var(--atlas-serif);font-size:20px;line-height:1.25;margin-bottom:5px}.attn-questions span{color:var(--muted);font-size:13.5px;line-height:1.5}
+.attn-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.attn-controls h4{margin:0 0 7px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.attn-chips{display:flex;flex-wrap:wrap;gap:7px}.attn-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-weight:650;cursor:pointer}.attn-chips button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}.attn-chips.source button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#171B1A}
+.attn-shapes{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0;font:600 12px var(--atlas-mono)}.attn-shapes span{border:1px solid var(--border);border-radius:999px;padding:6px 9px;background:var(--surface-muted)}.attn-shapes i{font-style:normal;color:var(--coral)}
+.attn-mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow-x:auto;padding-bottom:4px}.attn-mat{min-width:250px}.attn-mat h4{margin:0 0 6px;font-size:15px}.attn-mat h4 span{color:var(--muted);font:500 12px var(--atlas-mono)}.attn-table{border-collapse:separate;border-spacing:3px;width:100%}.attn-table th{font-size:11px;color:var(--muted);text-align:right;padding:2px 5px;white-space:nowrap}.attn-table td{border:1px solid var(--border);border-radius:7px;padding:6px 4px;text-align:center;font:12px var(--atlas-mono);min-width:43px}.attn-table tr.qrow td{background:rgba(91,95,151,.24);outline:2px solid var(--violet);font-weight:700}.attn-table tr.krow td{background:rgba(232,179,75,.28);outline:2px solid var(--amber);font-weight:700}.attn-table tr.vrow td{background:rgba(20,102,92,.24);outline:2px solid var(--teal);font-weight:700}.attn-table tr.future{opacity:.42}.attn-table tr.qrow th,.attn-table tr.krow th,.attn-table tr.vrow th{color:var(--text)}
+.attn-arith{border-left:4px solid var(--coral);background:var(--surface-muted);border-radius:12px;padding:14px;margin:16px 0;overflow-x:auto}.attn-arith h4{margin:0 0 8px}.attn-equation{font:14px/1.75 var(--atlas-mono);white-space:nowrap}.attn-equation .qt{color:var(--violet);font-weight:700}.attn-equation .kt{color:var(--amber);font-weight:700}.attn-equation .vt{color:var(--teal);font-weight:700}
+.attn-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.attn-flow>*{min-width:0}.attn-flow .panelbox{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface)}.attn-flow h4{margin:0 0 9px}.attn-score-row{display:grid;grid-template-columns:58px minmax(0,1fr) 64px;gap:9px;align-items:center;margin:7px 0;font:12px var(--atlas-mono)}.attn-score-row .track{height:13px;background:var(--surface-muted);border-radius:99px;overflow:hidden}.attn-score-row .fill{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s ease}.attn-score-row.selected{font-weight:800}.attn-score-row.selected .fill{background:var(--coral)}.attn-score-row.masked{opacity:.45}.attn-contrib{overflow-x:auto}.attn-contrib table{border-collapse:collapse;width:100%;font:12px var(--atlas-mono)}.attn-contrib th,.attn-contrib td{border-bottom:1px solid var(--border);padding:7px 5px;text-align:right;white-space:nowrap}.attn-contrib th:first-child,.attn-contrib td:first-child{text-align:left}.attn-contrib tr.total td{font-weight:800;border-top:2px solid var(--teal)}
+@media(max-width:900px){.attn-mats{grid-template-columns:1fr}.attn-mat{min-width:0}.attn-flow{grid-template-columns:1fr}}
+@media(max-width:640px){.attn-questions,.attn-controls{grid-template-columns:1fr}.attn-table td{min-width:38px;font-size:11px}.attn-equation{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.attn-score-row .fill{transition:none}}
+</style>
+        <h3 id="attention-one-row-at-a-time">Attention, one row at a time</h3>
+        <p class="small">Same original tiny sentence as the scrollytelling example: <b>“Mia hid the key under ___”</b>. The matrices below use RoPE-rotated Q and K, so position is already inside the routing scores. V is not rotated. Pick the asking token and one source token. The arithmetic updates live from the hand-set toy weights.</p>
+        <div class="attn-questions">
+          <div><b>1. How much of each row should I take?</b><span><span class="term-q">Q</span> asks, <span class="term-k">K</span> advertises. Their dot products become scores, then mask and softmax turn scores into weights.</span></div>
+          <div><b>2. What information do I want from each row?</b><span><span class="term-v">V</span> is the payload. The answer is a weighted sum of value rows, not a copy of the winning token.</span></div>
+        </div>
+        <div class="attn-controls">
+          <div><h4 id="asking-token-choose-a-q-row">Asking token: choose a Q row</h4><div class="attn-chips" id="attn-query-chips" role="group" aria-label="Choose query token"></div></div>
+          <div><h4 id="source-token-choose-a-k-and-v-row">Source token: choose a K and V row</h4><div class="attn-chips source" id="attn-source-chips" role="group" aria-label="Choose source token"></div></div>
+        </div>
+        <div class="attn-shapes" aria-label="Attention shapes"><span>X 5×3</span><i>→</i><span>Q, K, V each 5×4</span><i>→</i><span>QK<sup>T</sup> scores 5×5</span><i>→</i><span>weights 5×5</span><i>→</i><span>weights × V = head output 5×4</span></div>
+        <div class="attn-mats" id="attn-mats"></div>
+        <div class="attn-arith" id="attn-dot" aria-live="polite"></div>
+        <div class="attn-flow">
+          <div class="panelbox"><h4 id="all-pairs-then-scale-mask-softmax">All pairs, then scale, mask, softmax</h4><p class="small" id="attn-score-note"></p><div id="attn-score-rows"></div><p class="small">Doing the selected dot product for every source gives one row of <b>QK<sup>T</sup></b>. Doing it for every asking token gives the full 5×5 score matrix. Divide by √4 = 2, set future scores to −∞, then softmax each row.</p></div>
+          <div class="panelbox"><h4 id="weighted-values-are-the-answer">Weighted values are the answer</h4><p class="small" id="attn-value-note"></p><div class="attn-contrib" id="attn-contrib"></div><p class="small">Each contribution is <b>weight × V row</b>. Add the contribution vectors entry by entry. That width-4 result is this head’s output for the asking token, before W<sub>O</sub> writes it back to residual width 3.</p></div>
+        </div>
+      </div>
       <div class="card">
         <h3 style="font-family:Georgia,serif" id="earn-attention-by-failures">Earn attention by failures</h3>
         <div class="flow">
@@ -3391,11 +3422,11 @@ function tinyTransformerModel(){
  };
  var steps=[
   {label:"1 Average",title:"Start by averaging the past",body:"Each token needs context. The simplest mixer gives every visible token equal weight. For “under”, all five rows count the same, so “key” is diluted by “the”.",fix:"Fix needed: let routing depend on content.",mats:["X","avgW","avg"],code:"avgW (5,5) @ X (5,3) -> avg (5,3)",note:"Causal means row i reads columns 0 through i only."},
-  {label:"2 Weighted",title:"Weight the useful tokens more",body:"Hand-picked weights already help: “under” takes 35% from “key”. But who chooses these numbers for a new sentence?",fix:"Fix needed: compute weights from the tokens themselves.",mats:["handW","weighted"],code:"handW (5,5) @ X (5,3) -> weighted (5,3)",note:"Rows sum to 1. These weights are illustrative, not learned."},
-  {label:"3 Q/K/V",title:"Ask, advertise, deliver",body:"Three frozen projections read the same note three ways. Q says what a token seeks, K advertises what it offers, V carries what it will deliver if selected.",fix:"Now routing can be computed, not hand-picked.",mats:["WQ","Q","WK","K","WV","V"],code:"Q=X@W_Q (5,3)@(3,4)->(5,4)\nK=X@W_K (5,4)   V=X@W_V (5,4)",note:"Coral matrices are frozen weights. Colored Q/K/V are dynamic activations for this sentence."},
+  {label:"2 Weighted",title:"Weight the useful tokens more",body:"Two questions are hiding here. How much of each row should I take, and what information do I want from that row? Hand-picked weights already help: “under” takes 35% from “key”. But who chooses these numbers for a new sentence?",fix:"Fix needed: compute weights from the tokens themselves.",mats:["handW","weighted"],code:"handW (5,5) @ X (5,3) -> weighted (5,3)",note:"Rows sum to 1. These weights are illustrative, not learned."},
+  {label:"3 Q/K/V",title:"Ask, advertise, deliver",body:"Three frozen projections read the same note three ways. Q says what a token is looking for, K advertises what it has, and V carries what it will deliver if selected. Q and K answer how much to take. V answers what to take.",fix:"Now routing can be computed, not hand-picked.",mats:["WQ","Q","WK","K","WV","V"],code:"Q=X@W_Q (5,3)@(3,4)->(5,4)\nK=X@W_K (5,4)   V=X@W_V (5,4)",note:"Coral matrices are frozen weights. Colored Q/K/V are dynamic activations for this sentence."},
   {label:"4 RoPE",title:"Rotate Q/K pairs for position",body:"Without position, “dog chased cat” and “cat chased dog” can route too similarly. RoPE rotates dimension pairs (0,1) by position x 30 degrees and pair (2,3) by position x 10 degrees in this toy. Real rates come from a fixed frequency ladder.",fix:"Relative distance now changes Q/K dot products.",mats:["Q","Qr","K","Kr"],code:"for pair in [(0,1),(2,3)]: rotate(Q,K, angle=pos*rate)",note:"V is not rotated. Position shapes routing, not payload."},
-  {label:"5 Mask + softmax",title:"Score, forbid the future, normalize",body:"Every query dot-products every key, divided by sqrt(4)=2 so scale stays tame. Future scores become minus infinity. Softmax turns each row into percentages.",fix:"Weights are now content-based, causal and normalized.",mats:["raw","masked","weights"],code:"scores=RoPE(Q)@RoPE(K).T/sqrt(4) (5,5)\nweights=softmax(mask(scores)) (5,5)",note:"Tap a masked cell: provenance explains the forbidden future."},
-  {label:"6 V + W_O",title:"Gather payload, write back to width 3",body:"Weights mix value rows. That gives a width-4 head output, so W_O projects it back to the residual width 3. Adding it to X keeps the old note and appends an edit.",fix:"Attention communicated. The residual accumulated.",mats:["weights","V","head","WO","attn","res1"],code:"head=weights@V (5,5)@(5,4)->(5,4)\nres1=X+head@W_O (5,3)",note:"One head here. Real blocks concatenate many heads before W_O."},
+  {label:"5 Mask + softmax",title:"Score, forbid the future, normalize",body:"Pick one query row and one key row: multiply matching entries, add the four products, then divide by sqrt(4)=2. Repeat for all token pairs to build QK^T, a 5 by 5 score matrix. Future scores become minus infinity. Softmax turns each row into percentages. The linked row lab in Part 4 lets you select the rows and inspect every term.",fix:"Weights are now content-based, causal and normalized.",mats:["raw","masked","weights"],code:"scores=RoPE(Q)@RoPE(K).T/sqrt(4) (5,5)\nweights=softmax(mask(scores)) (5,5)",note:"Tap a masked cell: provenance explains the forbidden future."},
+  {label:"6 V + W_O",title:"Gather payload, write back to width 3",body:"Now the second question gets its answer. Weights mix value rows. That gives a width-4 head output, so W_O projects it back to the residual width 3. Adding it to X keeps the old note and appends an edit.",fix:"Attention communicated. The residual accumulated.",mats:["weights","V","head","WO","attn","res1"],code:"head=weights@V (5,5)@(5,4)->(5,4)\nres1=X+head@W_O (5,3)",note:"One head here. Real blocks concatenate many heads before W_O."},
   {label:"7 MLP",title:"Compute alone, per token",body:"The MLP does not move information between tokens. It widens each note 3 to 6, bends with ReLU in this toy, projects back 6 to 3, and adds another residual edit. Modern blocks often use SwiGLU instead of plain ReLU.",fix:"Attention retrieved context. MLP transformed each note.",mats:["res1","Wup","hidden","Wdown","mlp","res2"],code:"hidden=ReLU(res1@W_up) (5,3)->(5,6)\nres2=res1+hidden@W_down (5,3)",note:"Heuristic: attention retrieves from context, MLP recalls and transforms learned patterns. Useful, not a strict division."},
   {label:"8 Predict",title:"Unembed the last note into vocabulary scores",body:"The final “under” row is dotted with one unembedding column per candidate token. Softmax gives probabilities. Read the last row: the toy favors “mat”, then “rug”.",fix:"Next-token prediction is one row of logits plus a choice rule.",mats:["res2","Wun","logits","probs"],code:"logits=res2@W_unembed (5,3)@(3,8)->(5,8)\nprobs=softmax(logits); read row 'under'",note:"Every row predicts its own next token during training. Generation reads only the last row."}
  ];
@@ -3461,6 +3492,52 @@ function tinyTransformerModel(){
  causal(false);
 })();
 </script>
+<script id="attention-row-lab-script">(function(){
+ var root=document.getElementById("attention-row-lab");if(!root||typeof tinyTransformerModel!=="function")return;
+ var M=tinyTransformerModel(),qi=4,si=3;
+ function fmt(v){return isFinite(v)?(v<0?"−":"")+Math.abs(v).toFixed(2):"−∞"}
+ function pct(v){return (v*100).toFixed(1)+"%"}
+ function chips(id,selected,kind){
+  document.getElementById(id).innerHTML=M.tokens.map(function(t,i){return "<button type='button' data-"+kind+"='"+i+"' aria-pressed='"+(i===selected)+"'>"+t+"</button>"}).join("");
+ }
+ function matrix(title,sub,A,rowClass,selected){
+  var h="<div class='attn-mat'><h4>"+title+" <span>"+sub+"</span></h4><table class='attn-table'><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th></tr>";
+  A.forEach(function(r,i){var cls=(i===selected?rowClass:"")+(i>qi?" future":"");h+="<tr class='"+cls+"'><th>"+M.tokens[i]+"</th>"+r.map(function(v){return "<td>"+fmt(v)+"</td>"}).join("")+"</tr>"});
+  return h+"</table></div>";
+ }
+ function render(){
+  chips("attn-query-chips",qi,"attnq");chips("attn-source-chips",si,"attns");
+  document.getElementById("attn-mats").innerHTML=
+   matrix("Q · looking for","RoPE(Q), 5×4",M.Qr,"qrow",qi)+
+   matrix("K · advertises","RoPE(K), 5×4",M.Kr,"krow",si)+
+   matrix("V · payload","values, 5×4",M.V,"vrow",si);
+  var terms=M.Qr[qi].map(function(q,j){return {q:q,k:M.Kr[si][j],p:q*M.Kr[si][j]}});
+  var rawDot=terms.reduce(function(a,t){return a+t.p},0),scaled=rawDot/2;
+  var masked=si>qi;
+  document.getElementById("attn-dot").innerHTML="<h4>One dot product, term by term: Q<sub>"+M.tokens[qi]+"</sub> · K<sub>"+M.tokens[si]+"</sub></h4>"+
+   "<div class='attn-equation'>"+terms.map(function(t){return "<span class='qt'>"+fmt(t.q)+"</span>×<span class='kt'>"+fmt(t.k)+"</span>"}).join(" + ")+" = "+fmt(rawDot)+"</div>"+
+   "<div class='attn-equation'>scale: "+fmt(rawDot)+" ÷ √4 = "+fmt(rawDot)+" ÷ 2 = <b>"+fmt(scaled)+"</b>"+(masked?" &nbsp;→&nbsp; causal mask: <b>−∞</b>, so softmax weight is exactly 0. The future row exists in the matrix, but this asking token may not use it.":" &nbsp;→&nbsp; visible source, so this score enters softmax.")+"</div>"+
+   "<p class='small'>Matching signs add evidence for a match. Opposite signs subtract. The score is compatibility between what “"+M.tokens[qi]+"” seeks and what “"+M.tokens[si]+"” advertises, not a probability yet.</p>";
+  document.getElementById("attn-score-note").innerHTML="Row for asking token <b>"+M.tokens[qi]+"</b>: scaled scores from QK<sup>T</sup>/2, causal mask, then softmax weights.";
+  document.getElementById("attn-score-rows").innerHTML=M.tokens.map(function(t,j){
+   var w=M.weights[qi][j],score=M.raw[qi][j],isMasked=j>qi;
+   return "<div class='attn-score-row"+(j===si?" selected":"")+(isMasked?" masked":"")+"'><span>"+t+"</span><span class='track'><span class='fill' style='width:"+(w*100)+"%'></span></span><span>"+(isMasked?"masked":fmt(score)+" → "+pct(w))+"</span></div>";
+  }).join("");
+  document.getElementById("attn-value-note").innerHTML="For <b>"+M.tokens[qi]+"</b>, multiply each visible V row by its softmax weight and add the vectors.";
+  var rows=M.tokens.map(function(t,j){
+   var w=M.weights[qi][j],contrib=M.V[j].map(function(v){return w*v});
+   return "<tr"+(j===si?" style='font-weight:800'":"")+"><td>"+t+"<br>"+pct(w)+" × V</td>"+contrib.map(function(v){return "<td>"+fmt(v)+"</td>"}).join("")+"</tr>";
+  }).join("");
+  document.getElementById("attn-contrib").innerHTML="<table><thead><tr><th>source contribution</th><th>dim 0</th><th>dim 1</th><th>dim 2</th><th>dim 3</th></tr></thead><tbody>"+rows+
+   "<tr class='total'><td>head output</td>"+M.head[qi].map(function(v){return "<td>"+fmt(v)+"</td>"}).join("")+"</tr></tbody></table>";
+ }
+ root.addEventListener("click",function(e){
+  var q=e.target.closest("[data-attnq]"),src=e.target.closest("[data-attns]");
+  if(q){qi=+q.getAttribute("data-attnq");render()}
+  if(src){si=+src.getAttribute("data-attns");render()}
+ });
+ render();
+})();</script>
 <!-- deep-links --><style id="deep-links-style">
 .deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
   color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
