@@ -32,7 +32,6 @@ ITEMS = [
     ('systems', '12', 'Systems', 'Chapter 12: Systems', ''),
     ('evaluation', '13', 'Eval', 'Chapter 13: Evaluation', ''),
     ('interpretability', '', 'Interp.', 'Interpretability interlude', 'interlude'),
-    ('interpretability', '', 'Interp.', 'Interpretability interlude', 'interlude'),
     ('rag', '14', 'RAG', 'Chapter 14: RAG', ''),
     ('production', '15', 'Prod', 'Chapter 15: Production', ''),
     ('futures', '16', 'Futures', 'Chapter 16: Futures', ''),
@@ -73,7 +72,7 @@ SHEET_CHAPTER = {
     '14-rag': ('../rag/', 'Chapter 14 · RAG'), '15-production': ('../production/', 'Chapter 15 · Production'),
     '16-futures': ('../futures/', 'Chapter 16 · Futures'), 'core-ml': ('../core-ml/', 'Core ML interlude'),
     'data': ('../data/', 'Data interlude'), 'pretraining': ('../pretraining/', 'Pretraining interlude'),
-    'principles': ('../principles/', 'Principles Atlas'), 'interpretability': ('../interpretability/', 'Interpretability interlude'), 'interpretability': ('../interpretability/', 'Interpretability interlude'), 'master': ('../', 'Guide home'),
+    'principles': ('../principles/', 'Principles Atlas'), 'interpretability': ('../interpretability/', 'Interpretability interlude'), 'master': ('../', 'Guide home'),
     'index': ('../', 'Guide chapters'),
 }
 

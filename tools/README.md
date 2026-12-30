@@ -66,8 +66,8 @@ alignment selectors carry body-prefixed specificity so they win over
 page-local fix layers accumulated at body end. It also carries the
 alignment system: one 880px wrap with 24px desktop / 16px phone gutters
 and exactly one menu per page. `python3 tools/single-menu.py` (idempotent)
-generates it: 26 destinations in reading order (Home, Chapters 0-16 with
-Core, Data, Pretraining and Principles Atlas interludes in place, then
+generates it: 27 destinations in reading order (Home, Chapters 0-16 with
+Core, Data, Pretraining, Principles Atlas and Interpretability interludes in place, then
 Glossary, Notebook, Quiz and Sheets companions), two rows of 13 on
 desktop, three rows at tablet width, and a collapsed Menu disclosure on
 phones. One-pager sheets keep one contextual sheetnav instead, hidden in

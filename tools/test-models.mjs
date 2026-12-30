@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -206,3 +206,10 @@ const rsLow = rs({difficulty:0.8,verifiability:0.1,base:0.55});
 assert.ok(rsHigh.strategies[3].accuracy>rsLow.strategies[3].accuracy,'verifier value depends on verifiability');
 assert.ok(rsHigh.strategies[1].accuracy>rsHigh.strategies[0].accuracy && rsHigh.strategies[2].tokens>rsHigh.strategies[1].tokens,'cot/vote tradeoff');
 console.log('reasoning strategy model ok');
+
+const ai = extract('agents/index.html', 'agent-improvement');
+assert.equal(ai('skill').layer, 'Skills and prompts');
+assert.equal(ai('model').layer, 'Model, effort, or routing');
+assert.ok(ai('context').oracle.includes('Gold context') && ai('harness').move.includes('verifier'));
+assert.equal(ai('unknown').layer, 'Data and evals');
+console.log('agent improvement model ok');

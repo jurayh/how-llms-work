@@ -122,7 +122,6 @@ body .mini-toc{top:96px!important}
   body [id]{scroll-margin-top:152px!important}
   body .mini-toc{top:136px!important}
   body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
-  body .site-nav .nav-grid a:last-child{grid-column:span 2}
 }
 body .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px!important;line-height:1.4}
 body .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card{min-width:0}
@@ -158,7 +157,7 @@ body .deep-explain{gap:14px}
   body .site-nav .menu-toggle:focus-visible~.menu-button{outline:3px solid color-mix(in srgb,var(--atlas-amber) 70%,transparent);outline-offset:2px}
   body .site-nav .nav-grid{display:none;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:4px}
   body .site-nav .menu-toggle:checked~.nav-grid{display:grid}
-  body .site-nav .nav-grid a:last-child{grid-column:span 5}
+  body .site-nav .nav-grid a:last-child{grid-column:span 4}
   body .site-nav a{flex-direction:column!important;gap:0!important;min-height:38px!important;padding:4px 1px!important;font-size:10.5px!important}
   body .site-nav .nav-num{font-size:8px!important}
   body .breadcrumb{margin-bottom:16px!important}
