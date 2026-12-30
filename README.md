@@ -97,7 +97,7 @@ and provenance; then the next-token task, shifted labels, packing, scale
 arithmetic, annealing and base models. *Source → Clean → Mix* and
 *Predict → Pack → Anneal.*
 
-**Interlude: [Principles Atlas](principles/)**: seven principles across the
+**Interlude: [Principles and Interpretability interludes Atlas](principles/)**: seven principles across the
 whole guide: representation, composition, inductive bias, optimization,
 generalization, scale and uncertainty, each shown in neural networks,
 embeddings, Transformers and training, plus causal chain, architectural

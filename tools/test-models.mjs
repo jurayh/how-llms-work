@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -194,3 +194,8 @@ assert.ok(Math.abs(ftm.flops-6*8e9*10240000)<1e6 && ftm.memoryGB>16 && ftm.memor
 const ftFull = ft({goal:'deep',method:'full',examples:5000,tokensPerExample:1024,completionShare:0.4,epochs:2,paramsB:8});
 assert.equal(ftFull.memoryGB,128); assert.ok(ft({goal:'knowledge',method:'lora',examples:100,tokensPerExample:128,completionShare:0.5,epochs:1,paramsB:8}).recommendation.startsWith('RAG'));
 console.log('fine-tuning model ok');
+
+const im = extract('interpretability/index.html', 'interpretability');
+const im1 = im({sparsity:0.9,clamp:10}); assert.ok(im1.packable>10 && im1.bridge===100 && im1.coherence<50,'interpretability clamp');
+const im0 = im({sparsity:0.5,clamp:0}); assert.ok(im0.packable<im1.packable && im0.bridge===0,'interpretability sparsity');
+console.log('interpretability model ok');
