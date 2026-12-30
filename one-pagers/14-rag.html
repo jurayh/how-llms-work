@@ -133,22 +133,22 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
  .tiles .tile b{font-size:14pt}.card{padding:6px 8px}.grid{gap:6px}
  .checkpoint p{font-size:8.4pt}
 }
-</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;650;750&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
+</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
 /* Clean guide design system: final override layer.
    Crisp, light and readable. Restrained accents, no paper texture or map motifs. */
 :root{
-  --atlas-paper:#FCFCFA; --atlas-ink:#171B1A;
+  --atlas-paper:#FBFAF7; --atlas-ink:#171B1A;
   --atlas-vermilion:#D94F26; --atlas-vermilion-text:#A93412;
   --atlas-teal:#0E6E6E; --atlas-violet:#6256D6; --atlas-violet-text:#4F42B8;
   --atlas-amber:#C88719; --atlas-amber-text:#7C5200;
-  --bg:#FCFCFA; --surface:#FFFFFF; --surface-muted:#F4F6F4;
+  --bg:#FBFAF7; --surface:#FFFFFF; --surface-muted:#F4F6F4;
   --text:#171B1A; --ink:#171B1A; --muted:#5D6661; --mut:#5D6661;
-  --border:#E1E6E1; --line:#E1E6E1; --card:#FFFFFF;
+  --border:#E2E5DF; --line:#E2E5DF; --card:#FFFFFF;
   --coral:var(--atlas-vermilion-text); --accent:var(--atlas-vermilion-text);
   --teal:var(--atlas-teal); --violet:var(--atlas-violet-text); --amber:var(--atlas-amber-text);
   --shadow:rgba(23,27,26,.08);
-  --atlas-serif:"Fraunces",Georgia,"Times New Roman",serif;
-  --atlas-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --atlas-serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --atlas-sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --atlas-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
@@ -162,8 +162,8 @@ a{color:var(--teal);font-weight:600;text-decoration:none}a:hover{text-decoration
   }
 }
 html[data-theme="light"]{
-  --bg:#FCFCFA; --surface:#FFFFFF; --surface-muted:#F4F6F4; --text:#171B1A; --ink:#171B1A;
-  --muted:#5D6661; --mut:#5D6661; --border:#E1E6E1; --line:#E1E6E1; --card:#FFFFFF;
+  --bg:#FBFAF7; --surface:#FFFFFF; --surface-muted:#F4F6F4; --text:#171B1A; --ink:#171B1A;
+  --muted:#5D6661; --mut:#5D6661; --border:#E2E5DF; --line:#E2E5DF; --card:#FFFFFF;
   --coral:#A93412; --accent:#A93412; --teal:#0E6E6E; --violet:#4F42B8; --amber:#7C5200;
 }
 html[data-theme="dark"]{
@@ -177,21 +177,22 @@ body{
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
 ::selection{background:color-mix(in srgb,var(--atlas-amber) 30%,transparent)}
-h1,.display{font-family:var(--atlas-serif)!important; letter-spacing:-.015em; text-wrap:balance; font-weight:600!important; line-height:1.02!important}
-h2,h3{font-family:var(--atlas-sans)!important; letter-spacing:-.02em; text-wrap:balance; font-weight:700!important; line-height:1.15!important}
+h1,.display{font-family:var(--atlas-serif)!important; letter-spacing:-.01em; text-wrap:balance; font-weight:560!important; line-height:1.04!important; font-optical-sizing:auto}
+h1 em,.display em{font-style:italic}
+h2,h3{font-family:var(--atlas-sans)!important; letter-spacing:-.01em; text-wrap:balance; font-weight:700!important; line-height:1.15!important}
 p,li{line-height:1.65}
 a{color:var(--teal); text-underline-offset:3px; text-decoration-thickness:1px}
 a:hover{color:var(--coral)}
 .kicker,.folio,.resource-type,.paper-year,.nav-num,.route-num,.step-time,small,.tag,.chip{
   font-family:var(--atlas-mono)!important; letter-spacing:.09em; text-transform:uppercase;
 }
-.kicker{color:var(--coral)!important; font-size:11px!important; font-weight:600}
+.kicker{color:var(--coral)!important; font-size:11px!important; font-weight:600; letter-spacing:.14em}
 .kicker::before{content:none}
 code,kbd,.formula,.num,.stat b,.tile b{font-family:var(--atlas-mono)!important; font-variant-numeric:tabular-nums}
 .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card,.checkpoint,.takeaway{
   background:var(--surface);
-  border:1px solid var(--border); border-radius:14px;
-  box-shadow:0 10px 28px -24px var(--shadow);
+  border:1px solid var(--border); border-radius:12px;
+  box-shadow:0 6px 20px -18px var(--shadow);
 }
 .card{position:relative}
 /* Number tiles keep dark fills so white tile text stays readable on every sheet. */
@@ -221,10 +222,13 @@ html{scrollbar-gutter:stable}
 .site-nav{background:var(--surface)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:0 -48px 0 var(--bg),0 12px 30px -26px var(--shadow)}
 .site-nav a{border-radius:9px; font-family:var(--atlas-sans); color:var(--text); text-decoration:none}
 .site-nav a:hover{background:var(--surface-muted); color:var(--text)}
-.site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:600}
+.site-nav a{font-weight:400}
+.site-nav a.interlude,.site-nav a.companion{color:var(--muted); font-weight:400}
+.site-nav a[aria-current="page"]{font-weight:700}
 .site-nav a[aria-current="page"]{background:var(--atlas-ink)!important; color:var(--atlas-paper)!important}
-.mantra span,.mantra>*{border-color:var(--text)!important; font-family:var(--atlas-sans); font-weight:700}
-.lead,.intro{font-size:1.08em; color:color-mix(in srgb,var(--text) 88%,var(--muted))}
+.mantra span,.mantra>*{border-color:var(--text)!important; font-family:var(--atlas-serif); font-weight:600; font-size:1.12em}
+.lead,.intro{font-family:var(--atlas-serif); font-size:1.18em; font-weight:450; line-height:1.55; color:color-mix(in srgb,var(--text) 90%,var(--muted))}
+body #eli5 p:not(.kicker){font-family:var(--atlas-serif)!important}
 hr{border:0; border-top:1px solid var(--border)}
 body.atlas-page::before,body.atlas-page::after{content:none!important; display:none!important}
 @media (max-width:640px){
@@ -238,7 +242,13 @@ body.atlas-sheet .kick::before{content:none}
    Body-prefixed selectors win over accumulated page-local fix layers. */
 *{box-sizing:border-box}
 body [id]{scroll-margin-top:112px!important}
-body .wrap{max-width:880px!important;margin-inline:auto!important;padding:34px 24px 72px!important}
+body .wrap{max-width:1240px!important;margin-inline:auto!important;padding:34px 32px 80px!important}
+/* Wide shell, readable prose: diagrams, tables, grids and menu use the
+   full 1240px shell; running text keeps a ~72ch measure. */
+body p,body li{max-width:68ch}
+body .lead,body .intro{max-width:68ch}
+body figcaption,body .caption,body .cap{max-width:68ch}
+body td p,body th p,body .stat p,body .tile p,body .site-nav li{max-width:none}
 body .sheet{margin-inline:auto}
 /* One menu: 27 destinations, three rows on desktop, disclosure on phone. */
 body .site-nav{display:block!important;position:sticky!important;top:0!important;z-index:60;padding:5px!important;margin:0 0 16px!important}
@@ -251,12 +261,19 @@ body .site-nav a[aria-current="page"] .nav-num{color:inherit;opacity:.75}
 body .site-nav{border-top:0!important;border-radius:0 0 14px 14px!important}
 body .site-nav .nav-label{flex:0 0 auto;min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
 body .mini-toc{top:96px!important}
-@media (max-width:920px){
+/* Desktop shell is wide enough for the 27-destination menu in two rows. */
+@media (min-width:1100px){
+  body .site-nav .nav-grid{grid-template-columns:repeat(14,minmax(0,1fr))}
+  body .site-nav .nav-grid a:last-child{grid-column:span 2}
+  body .site-nav a{font-size:11px!important}
+}
+@media (max-width:1099px){
   body [id]{scroll-margin-top:152px!important}
   body .mini-toc{top:136px!important}
   body .site-nav .nav-grid{grid-template-columns:repeat(9,minmax(0,1fr))}
 }
 body .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px!important;line-height:1.4}
+@media (min-width:900px){body .breadcrumb>span{white-space:nowrap}}
 body .card,.panel,.box,.tile,.stat,.sysbox,.deepsec,.step-card{min-width:0}
 body .card>:first-child,.panel>:first-child{margin-top:0}
 body .card>:last-child,.panel>:last-child{margin-bottom:0}
@@ -271,7 +288,10 @@ body .timeline div{min-width:0}
 body .phaseflow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 0}
 body .phase{border:2px solid var(--border);border-radius:12px;padding:9px 11px;background:var(--surface);font-weight:750}
 body .phase small{display:block;color:var(--muted);font-weight:600}
-body button,body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+body button,body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;max-width:100%}
+body nav.steps button{min-width:0;overflow-wrap:anywhere}
+body [class*="-grid"]>*{min-width:0}
+body button{overflow-wrap:anywhere}
 body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 body .chips,body .seg,body nav.steps{display:flex;flex-wrap:wrap;gap:8px}
 body .chapter-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:52px}
