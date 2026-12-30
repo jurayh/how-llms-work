@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -168,3 +168,12 @@ const emb = mx({op:'embed', B:1, T:128, d:4096, h:32, V:128256});
 assert.equal(emb.elems, 128*4096);
 assert.ok(emb.flops > 1000*emb.elems, 'dense one-hot math dwarfs gather');
 console.log('matrix model ok');
+
+const ps = extract('inference/index.html', 'practical-serving');
+const psm = ps({requests:100000,prompt:4000,output:500,cacheHit:0.3});
+assert.equal(psm.uncached,2800); assert.equal(psm.cached,1200);
+assert(Math.abs(psm.costDay-492)<1e-9,'practical serving cost '+psm.costDay);
+assert(Math.abs(psm.ttftMs-136)<1e-9 && Math.abs(psm.totalSec-6.136)<1e-9);
+const psCache = ps({requests:100000,prompt:4000,output:500,cacheHit:0.9});
+assert(psCache.costDay<psm.costDay && psCache.ttftMs<psm.ttftMs,'cache helps cost and TTFT');
+console.log('practical serving model ok');
