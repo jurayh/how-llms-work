@@ -1224,6 +1224,15 @@ body .deep-explain{gap:14px}
 @media(max-width:900px){.attn-mats{grid-template-columns:1fr}.attn-mat{min-width:0}.attn-flow{grid-template-columns:1fr}}
 @media(max-width:640px){.attn-questions,.attn-controls{grid-template-columns:1fr}.attn-table td{min-width:38px;font-size:11px}.attn-equation{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.attn-score-row .fill{transition:none}}
+.mlp-ill{margin-top:20px;border-top:1px solid var(--border);padding-top:18px}
+.mlp-ill-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:start;margin-top:14px}
+.mlp-ill-grid>*{min-width:0}.mlp-ill-grid h4{margin:0 0 9px}
+.mlp-variant{border:1.5px dashed var(--violet);border-radius:16px;padding:13px;margin-top:16px;background:var(--surface);text-align:center;font-family:var(--atlas-serif)}
+.mlp-variant h4{font-size:18px;margin:0 0 10px}
+.mlp-branches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mlp-branches>div{border:1px solid var(--border);border-radius:12px;padding:10px 6px;background:var(--surface-muted)}
+@media(max-width:900px){.mlp-ill-grid{grid-template-columns:1fr}.mlp-ill-diagram-wrap{order:-1}}
+
 .block-pattern{margin-top:22px;border-top:1px solid var(--border);padding-top:18px}
 .bp-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:14px}
 .bp-grid>*{min-width:0}
@@ -1309,7 +1318,7 @@ body .deep-explain{gap:14px}
         causal_mask(scores)) <span class="cm"># (5, 5)</span>
 
     head = weights @ <span class="term-v">V</span>   <span class="cm"># (5, 4)</span>
-    update = head @ <span class="term-w">W_O</span> <span class="cm"># (5,3) back to d</span>
+    update = head @ <span class="term-w">W_O</span> <span class="cm"># (5,3)</span>
     <span class="kw">return</span> X + update     <span class="cm"># (5, 3)</span></pre>
               <p class="small"><b><span class="term-w">W<sub>O</sub></span> is the translator back.</b> In this toy it is a frozen 4×3 matrix. In a real block, head outputs first concatenate to width h × d<sub>head</sub>, then W<sub>O</sub> maps that width back to d and mixes the heads into one residual edit. Often h × d<sub>head</sub> already equals d, so W<sub>O</sub> looks square, but its job is still mixing and writing, not passing values through unchanged.</p>
             </div>
@@ -1415,6 +1424,54 @@ body .deep-explain{gap:14px}
             <span class="ub"><span><span class="term-w">W<sub>down</sub></span></span><small>weights [4d, d]</small></span>
           </div>
           <p class="small"><b>Historical note:</b> the 2017 Transformer used ReLU with d<sub>ff</sub> = 4d. GELU became common next, then gated variants such as SwiGLU, usually with d<sub>ff</sub> near 8d/3 so the extra gate matrix keeps total parameters comparable. The toy keeps ReLU, 3 → 6 → 3, for readable arithmetic.</p>
+          <div class="mlp-ill" id="mlp-code-diagram">
+            <h4 id="mlp-code-and-diagram">MLP code and diagram: widen, bend, write back</h4>
+            <p class="small">Same reading pattern as attention. Code left, diagram right, shapes everywhere. The toy widens each note from 3 to 6 numbers, bends with ReLU, then <span class="term-w">W<sub>down</sub></span> writes back to residual width 3 so the plus sign works.</p>
+            <div class="mlp-ill-grid">
+              <div>
+                <h4 id="mlp-code-simple-relu-then-modern-swiglu">Code: simple ReLU, then modern SwiGLU</h4>
+<pre class="acd-code" aria-label="MLP pseudocode with tensor shapes"><span class="kw">def</span> mlp(x):            <span class="cm"># x (5,3)</span>
+    h = relu(x @ <span class="term-w">W_up</span>)  <span class="cm"># (5,6) widen</span>
+    update = h @ <span class="term-w">W_down</span> <span class="cm"># (5,3)</span>
+    <span class="kw">return</span> x + update    <span class="cm"># (5,3)</span>
+
+<span class="kw">def</span> mlp_swiglu(x):     <span class="cm"># x (T,d) modern</span>
+    gate = silu(x @ <span class="term-w">W_gate</span>)
+    up = x @ <span class="term-w">W_up</span>      <span class="cm"># (T,d_ff)</span>
+    h = gate * up        <span class="cm"># valve x payload</span>
+    update = h @ <span class="term-w">W_down</span> <span class="cm"># (T,d)</span>
+    <span class="kw">return</span> x + update    <span class="cm"># (T,d)</span></pre>
+                <p class="small"><b>Per token, no mixing.</b> Every row of x runs through the same MLP alone. Row 1 never sees row 2 here. That is the division of labour: attention moves information between rows, MLP transforms each row. In the toy, W<sub>up</sub> is 3×6 and W<sub>down</sub> is 6×3. At real sizes, d = 4,096 and d<sub>ff</sub> is near 11,008 for SwiGLU.</p>
+              </div>
+              <div class="mlp-ill-diagram-wrap">
+                <h4 id="mlp-diagram-with-residual-bypass">Diagram, with the residual bypass</h4>
+                <div class="acd-diagram" role="img" aria-label="MLP diagram: input X, 5 by 3, splits into a residual bypass around the MLP box. Inside, h equals ReLU of X times W up, 5 by 6, update equals h times W down, 5 by 3, and the bypass rejoins at a plus sign giving X prime equals X plus update, 5 by 3. Below, the modern SwiGLU variant runs gate and up branches in parallel, multiplies them, then projects down.">
+                  <div class="acd-input">Input <span class="term-v"><i>X</i></span><span class="acd-shape"><b>5</b> × <b>3</b> &nbsp;(T × d)</span></div>
+                  <div class="acd-bypass" aria-hidden="true"><span>Residual stream</span></div>
+                  <div class="acd-feed top" aria-hidden="true"></div>
+                  <div class="acd-feed bottom" aria-hidden="true"></div>
+                  <div class="acd-box">
+                    <h4 id="mlp-box-relu-toy">MLP · ReLU toy</h4>
+                    <div class="acd-formula"><i>h</i> = ReLU(<span class="term-v"><i>X</i></span> <span class="term-w">W<sub>up</sub></span>)<span class="acd-shape"><b>5</b> × <b>6</b> &nbsp;widen + bend</span></div>
+                    <div class="acd-arrow" aria-hidden="true">↓</div>
+                    <div class="acd-formula"><i>Update</i> = <i>h</i> <span class="term-w">W<sub>down</sub></span><span class="acd-shape"><b>5</b> × <b>3</b> &nbsp;back to d</span></div>
+                  </div>
+                  <div class="acd-plus"><i aria-hidden="true">+</i><span><span class="term-v"><i>X′</i></span> = <span class="term-v"><i>X</i></span> + <i>Update</i><span class="acd-shape"><b>5</b> × <b>3</b></span></span></div>
+                </div>
+                <div class="mlp-variant">
+                  <h4 id="modern-variant-swiglu-gate-and-up-in-parallel">Modern variant: SwiGLU, gate and up in parallel</h4>
+                  <div class="mlp-branches">
+                    <div class="acd-formula">gate = SiLU(<span class="term-v"><i>X</i></span> <span class="term-w">W<sub>gate</sub></span>)<span class="acd-shape"><b>T</b> × <b>d_ff</b> · valve</span></div>
+                    <div class="acd-formula">up = <span class="term-v"><i>X</i></span> <span class="term-w">W<sub>up</sub></span><span class="acd-shape"><b>T</b> × <b>d_ff</b> · payload</span></div>
+                  </div>
+                  <div class="acd-arrow" aria-hidden="true">↓ &nbsp;gate ⊙ up&nbsp; ↓</div>
+                  <div class="acd-formula"><i>Update</i> = (gate ⊙ up) <span class="term-w">W<sub>down</sub></span><span class="acd-shape"><b>T</b> × <b>d</b> · back to residual width</span></div>
+                  <p class="small">Two widening matrices instead of one, so d<sub>ff</sub> shrinks from 4d toward 8d/3 to keep the parameter bill comparable. The residual contract is unchanged: d in, d out, plus sign at the end.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 <script>
 (function(){
