@@ -923,16 +923,16 @@ body .deep-explain{gap:14px}
 <style>
 .tinywrap{border:2px solid var(--teal);border-radius:20px;padding:18px;background:var(--surface);margin:26px 0}
 .tinysteps{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tinysteps button{border:1px solid var(--border);background:var(--surface-muted);color:var(--text);border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}.tinysteps button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
-.tiny-scroll{display:grid;grid-template-columns:minmax(230px,.82fr) minmax(0,1.35fr);gap:22px;align-items:start}
-.tiny-prose article{min-height:68vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.42;transition:opacity .25s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 8px}.tiny-prose p{line-height:1.6;color:var(--muted)}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
-.tiny-panel{position:sticky;top:86px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 104px);overflow:auto}
+.tiny-scroll{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
+.tiny-prose article{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:31px;font-weight:600;line-height:1.12}.tiny-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}.term-q{color:var(--violet);font-weight:700}.term-k{color:var(--amber);font-weight:700}.term-v{color:var(--teal);font-weight:700}.term-w{color:var(--coral);font-weight:700}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
+.tiny-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 116px);overflow:auto}
 .tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
-.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
+.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{animation:tinyRise .38s ease both}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}.tiny-probbars{flex-basis:100%;margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
 .tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
 .tinyprov{border-left:4px solid var(--coral);background:var(--surface);border-radius:10px;padding:11px 13px;margin:14px 0;font-size:14px;line-height:1.55}.tinycode{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre}
 .causalgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px;max-width:620px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
-@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:block}.tiny-panel{top:64px;max-height:56vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
-@media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i{transition:none}}
+@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:flex;flex-direction:column}.tiny-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
+@media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i,.tiny-stack span,.tiny-probbars i{transition:none}.tinymat{animation:none}}
 </style>
 <div class="tinywrap">
 <p class="kicker">Tiny worked example · scroll the story, watch the matrices</p>
@@ -945,6 +945,7 @@ body .deep-explain{gap:14px}
 <div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
 <div class="small"><b id="tiny-count"></b> · <span id="tiny-title"></span></div>
 <div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
+<div class="tiny-stack" id="tiny-stack" aria-label="Residual stream stages"></div>
 <div class="tinymats" id="tiny-mats"></div>
 <div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
 <div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
@@ -3294,6 +3295,8 @@ function tinyTransformerModel(){
   {label:"7 MLP",title:"Compute alone, per token",body:"The MLP does not move information between tokens. It widens each note 3 to 6, bends with ReLU in this toy, projects back 6 to 3, and adds another residual edit. Modern blocks often use SwiGLU instead of plain ReLU.",fix:"Attention retrieved context. MLP transformed each note.",mats:["res1","Wup","hidden","Wdown","mlp","res2"],code:"hidden=ReLU(res1@W_up) (5,3)->(5,6)\nres2=res1+hidden@W_down (5,3)",note:"Heuristic: attention retrieves from context, MLP recalls and transforms learned patterns. Useful, not a strict division."},
   {label:"8 Predict",title:"Unembed the last note into vocabulary scores",body:"The final “under” row is dotted with one unembedding column per candidate token. Softmax gives probabilities. Read the last row: the toy favors “mat”, then “rug”.",fix:"Next-token prediction is one row of logits plus a choice rule.",mats:["res2","Wun","logits","probs"],code:"logits=res2@W_unembed (5,3)@(3,8)->(5,8)\nprobs=softmax(logits); read row 'under'",note:"Every row predicts its own next token during training. Generation reads only the last row."}
  ];
+ function probBars(){var row=M.probs[M.probs.length-1],order=V.map(function(v,j){return j}).sort(function(a,b){return row[b]-row[a]});
+  return "<div class='tiny-probbars' aria-label='Next-token probabilities after under'>"+order.map(function(j,i){return "<div class='"+(i===0?"top":"")+"'><span>"+V[j]+"</span><span><i style='width:"+Math.round(row[j]*100)+"%'></i></span><span>"+Math.round(row[j]*100)+"%</span></div>"}).join("")+"</div>";}
  var cur=0,fmt=function(v){return isFinite(v)?v.toFixed(2):"-inf"};
  function prov(key,i,j){
   var s=specs[key],v=M[key][i][j],head="<b>"+s.t+"["+s.rows[i]+", "+s.cols[j]+"] = "+fmt(v)+"</b>. ";
@@ -3307,9 +3310,9 @@ function tinyTransformerModel(){
   if(s.op==="relu"){var pre=M.res1[i].reduce(function(sum,a,k){return sum+a*M.Wup[k][j]},0);return head+"Pre-activation "+fmt(pre)+", then ReLU keeps it if positive, else 0."}
   return head;
  }
- function matHTML(key){
-  var s=specs[key],h="<div class='tinymat'><h4>"+s.t+" <span>"+M[key].length+"x"+M[key][0].length+"</span></h4><table class='tinytable'><tr><th></th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
-  M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){return "<td><button class='tinycell "+s.c+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
+ function matHTML(key,mi){
+  var s=specs[key],h="<div class='tinymat' style='animation-delay:"+(mi*60)+"ms'><h4>"+s.t+" <span>"+M[key].length+"x"+M[key][0].length+"</span></h4><table class='tinytable'><tr><th></th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
+  M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){var hot=(key==='probs'||key==='logits'||key==='weights')&&v===Math.max.apply(null,r)?' hot':'';return "<td><button class='tinycell "+s.c+hot+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
   return h+"</table></div>";
  }
  function render(n,scroll){
@@ -3317,7 +3320,9 @@ function tinyTransformerModel(){
   document.getElementById("tiny-count").textContent="Step "+(cur+1)+" of "+steps.length;
   document.getElementById("tiny-title").textContent=st.title;
   document.getElementById("tiny-bar").style.width=((cur+1)/steps.length*100)+"%";
-  document.getElementById("tiny-mats").innerHTML=st.mats.map(matHTML).join("");
+  document.getElementById("tiny-mats").innerHTML=st.mats.map(matHTML).join("")+(cur===steps.length-1?probBars():"");
+  var stages=["Embed","Route","Attend","Residual","MLP","Residual","Head"],stageOf=[1,1,2,2,2,3,4,6];
+  document.getElementById("tiny-stack").innerHTML=stages.map(function(n,i){return "<span class='"+(i<stageOf[cur]?"done":i===stageOf[cur]?"now":"")+"'>"+n+"</span>"}).join("");
   document.getElementById("tiny-code").textContent=st.code;
   document.getElementById("tiny-note").textContent=st.note;
   document.getElementById("tiny-prov").innerHTML="Tap or hover any number to see where it came from.";
@@ -3328,7 +3333,8 @@ function tinyTransformerModel(){
  var stepsEl=document.getElementById("tiny-steps"),prose=document.getElementById("tiny-prose");
  steps.forEach(function(st,i){
   var b=document.createElement("button");b.textContent=st.label;b.setAttribute("aria-pressed",i===0?"true":"false");b.addEventListener("click",function(){render(i,true)});stepsEl.appendChild(b);
-  var a=document.createElement("article");a.dataset.step=i;a.innerHTML="<p class='kicker'>Step "+(i+1)+"</p><h3>"+st.title+"</h3><p>"+st.body+"</p><p class='fix'><b>"+st.fix+"</b></p>";prose.appendChild(a);
+  var a=document.createElement("article");a.dataset.step=i;var hl=function(t){return t.replace(/\bQ\b/g,"<span class='term-q'>Q</span>").replace(/\bK\b/g,"<span class='term-k'>K</span>").replace(/\bV\b/g,"<span class='term-v'>V</span>").replace(/\b(W_Q|W_K|W_V|W_O|RoPE|softmax|residual|MLP)\b/g,"<span class='term-w'>$1</span>")};
+  a.innerHTML="<p class='kicker'>Step "+(i+1)+"</p><h3>"+hl(st.title)+"</h3><p>"+hl(st.body)+"</p><p class='fix'><b>"+hl(st.fix)+"</b></p>";prose.appendChild(a);
  });
  document.getElementById("tiny-mats").addEventListener("click",function(e){var b=e.target.closest(".tinycell");if(!b)return;Array.prototype.forEach.call(document.querySelectorAll(".tinycell.sel"),function(x){x.classList.remove("sel")});b.classList.add("sel");document.getElementById("tiny-prov").innerHTML=prov(b.dataset.key,+b.dataset.i,+b.dataset.j)});
  document.getElementById("tiny-mats").addEventListener("mouseover",function(e){var b=e.target.closest(".tinycell");if(b)document.getElementById("tiny-prov").innerHTML=prov(b.dataset.key,+b.dataset.i,+b.dataset.j)});

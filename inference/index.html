@@ -1128,7 +1128,93 @@ body .deep-explain{gap:14px}
     </div>
   </section>
 
-  <section class="deep" id="lab">
+
+<section class="scrolly" id="inference-scrolly">
+<style>
+.scrolly{margin:64px 0}
+.scrolly-grid{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
+.scrolly-prose article{min-height:66vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}
+.scrolly-prose article.active{opacity:1}
+.scrolly-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:30px;font-weight:600;line-height:1.12}
+.scrolly-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}
+.scrolly-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
+.scrolly-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:16px;max-height:calc(100vh - 116px);overflow:auto}
+.scrolly-stages{display:flex;gap:5px;margin:0 0 14px}
+.scrolly-stages span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}
+.scrolly-stages span.done{background:rgba(20,102,92,.16);color:var(--text)}
+.scrolly-stages span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.scrolly-viz{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-height:230px}
+.scrolly-viz>*{animation:scrollyRise .38s ease both}
+@keyframes scrollyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scrolly-note{font-size:14px;color:var(--muted);line-height:1.55;margin:12px 2px 0}
+.scrolly-dots{display:flex;gap:6px;margin-top:12px}
+.scrolly-dots button{flex:1;min-height:34px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:600 11px var(--atlas-mono);cursor:pointer}
+.scrolly-dots button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.sv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sv-chips span{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:12.5px var(--atlas-mono);background:var(--surface-muted)}
+.sv-chips span.hot{border-color:var(--coral);color:var(--coral);font-weight:700}
+.sv-chips span.good{border-color:var(--teal);color:var(--teal);font-weight:700}
+.sv-bars{display:grid;gap:7px}
+.sv-bars div{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;font:12.5px var(--atlas-mono)}
+.sv-bars i{display:block;height:14px;border-radius:4px;background:var(--teal);transition:width .45s ease}
+.sv-bars div.hot i{background:var(--coral)} .sv-bars div.hot{font-weight:700}
+.sv-bars div.dim{opacity:.45}
+.sv-grid{display:grid;gap:4px}
+.sv-grid span{border:1px solid var(--border);border-radius:6px;min-height:26px;display:flex;align-items:center;justify-content:center;font:11px var(--atlas-mono);color:var(--muted)}
+.sv-grid span.on{background:rgba(20,102,92,.20);color:var(--text)}
+.sv-grid span.hot{background:rgba(217,79,48,.22);color:var(--text);font-weight:700}
+.sv-flow{display:grid;gap:8px}
+.sv-flow div{border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;background:var(--surface-muted);font-size:14.5px}
+.sv-flow div b{display:block}
+.sv-flow div.now{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.sv-flow div.done{border-color:var(--teal)}
+.sv-big{font-family:var(--atlas-serif);font-size:44px;font-weight:600;line-height:1.05}
+.sv-sub{color:var(--muted);font-size:14.5px;line-height:1.55}
+@media(max-width:760px){.scrolly-grid{display:flex;flex-direction:column}.scrolly-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.scrolly-prose article{min-height:58vh;padding:26px 2px}}
+@media(prefers-reduced-motion:reduce){.scrolly-prose article,.scrolly-stages span,.sv-bars i{transition:none}.scrolly-viz>*{animation:none}}
+</style>
+<p class="kicker">Scrollytelling · one request</p>
+<h2>Prefill reads. Decode drips.</h2>
+<p class="lead">Scroll through one request from prompt to streamed answer. Cache cells are schematic; the phases and costs are real.</p>
+<div class="scrolly-grid">
+<div class="scrolly-prose" id="inference-scrolly-prose"></div>
+<div class="scrolly-panel" aria-label="Sticky diagram for Prefill reads. Decode drips.">
+<div class="scrolly-stages" id="inference-scrolly-stages"></div>
+<div class="scrolly-viz" id="inference-scrolly-viz"></div>
+<p class="scrolly-note" id="inference-scrolly-note" aria-live="polite"></p>
+<div class="scrolly-dots" id="inference-scrolly-dots" role="group" aria-label="Jump to step"></div>
+</div>
+</div>
+<script>
+(function(){
+ var D={"stages": ["Prompt", "Prefill", "First token", "Decode", "Share"], "steps": [{"t": "The prompt arrives", "stage": 0, "b": "A request is tokens: system prompt, history, documents, question. Nothing has been computed yet. The clock that matters first is time to first token.", "f": "Prefill sets TTFT. Decode sets the rest.", "viz": "<div class='sv-chips'><span class=''>System</span><span class=''>You</span><span class=''>are</span><span class=''>helpful</span><span class=''>.</span><span class=''>User</span><span class=''>Why</span><span class=''>is</span><span class=''>the</span><span class=''>sky</span><span class=''>blue</span><span class='hot'>?</span></div>", "note": "12 prompt tokens in this toy request."}, {"t": "Prefill reads it all at once", "stage": 1, "b": "Prefill runs the whole prompt through every layer in parallel, like training without the backward pass. Each position writes its keys and values into the KV cache for later.", "f": "Parallel reading, cache writing, one pass.", "viz": "<div class='sv-grid' style='grid-template-columns:repeat(12,1fr)'><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span></div><p class='sv-sub'>KV cache after prefill: every layer (rows) holds K/V for all 12 prompt tokens (columns).</p>", "note": "Compute-bound: many tokens reuse each weight."}, {"t": "First token out", "stage": 2, "b": "The last prompt position predicts the first answer token. Time to first token ends here. Everything after is generation, one token at a time.", "f": "TTFT is prefill plus queueing. Then the drip starts.", "viz": "<div class='sv-bars'><div class='hot'><span>Rayleigh</span><span><i style='width:44%'></i></span><span>44%</span></div><div class=''><span>Light</span><span><i style='width:27%'></i></span><span>27%</span></div><div class=''><span>The</span><span><i style='width:16%'></i></span><span>16%</span></div><div class='dim'><span>Because</span><span><i style='width:8%'></i></span><span>8%</span></div></div>", "note": "Illustrative first-token probabilities."}, {"t": "Decode: one token, full weight read", "stage": 3, "b": "Each decode step computes one new token per sequence. It reads nearly all the weights from memory, attends over the cached K/V, appends one new K/V column, and repeats.", "f": "Decode is memory-bandwidth-bound. Batching shares the read.", "viz": "<div class='sv-grid' style='grid-template-columns:repeat(13,1fr)'><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='hot'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='hot'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='hot'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='on'>K/V</span><span class='hot'>K/V</span></div><p class='sv-sub'>One new KV column per generated token. The cache grows; the prompt is never recomputed.</p>", "note": "Why a 10x bigger model is roughly 10x slower per token at batch 1."}, {"t": "Share and batch the work", "stage": 4, "b": "Serving stacks tricks: continuous batching fills seats as requests finish, prefix caching reuses KV for shared beginnings, quantization shrinks the bytes streamed each step.", "f": "Economics come from sharing reads, not from faster math alone.", "viz": "<div class='sv-flow'><div class='done'><b>Prefix cache hit</b>shared system prompt KV reused, prefill only the suffix</div><div class='now'><b>Continuous batching</b>32 sequences share one weight read per step</div><div class=''><b>Speculative decoding</b>draft tokens verified in one target pass</div></div>", "note": "Each trick attacks a different term: prefill, weight reads, serial steps."}]},cur=0;
+ var prose=document.getElementById("inference-scrolly-prose"),dots=document.getElementById("inference-scrolly-dots");
+ D.steps.forEach(function(st,i){
+  var a=document.createElement("article");a.dataset.step=i;
+  a.innerHTML="<p class='kicker'>Step "+(i+1)+" of "+D.steps.length+"</p><h3>"+st.t+"</h3><p>"+st.b+"</p><p class='fix'><b>"+st.f+"</b></p>";
+  prose.appendChild(a);
+  var btn=document.createElement("button");btn.textContent=i+1;btn.setAttribute("aria-label","Step "+(i+1)+": "+st.t);
+  btn.addEventListener("click",function(){render(i,true)});dots.appendChild(btn);
+ });
+ function render(n,scroll){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));var st=D.steps[cur];
+  document.getElementById("inference-scrolly-viz").innerHTML=st.viz;
+  document.getElementById("inference-scrolly-note").textContent=st.note;
+  document.getElementById("inference-scrolly-stages").innerHTML=D.stages.map(function(s,i){
+    return "<span class='"+(i<st.stage?"done":i===st.stage?"now":"")+"'>"+s+"</span>"}).join("");
+  Array.prototype.forEach.call(prose.children,function(a,i){a.classList.toggle("active",i===cur)});
+  Array.prototype.forEach.call(dots.children,function(b,i){b.setAttribute("aria-pressed",i===cur?"true":"false")});
+  if(scroll)prose.children[cur].scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+ }
+ if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)render(+en.target.dataset.step,false)})},{rootMargin:"-42% 0px -42% 0px",threshold:0});
+  Array.prototype.forEach.call(prose.children,function(a){io.observe(a)});
+ }
+ render(0,false);
+})();
+</script>
+</section>
+<section class="deep" id="lab">
     <p class="kicker">Hands on</p>
     <h2>Inference lab</h2>
     <p class="intro">Five calculators, all real arithmetic under stated assumptions. One imaginary GPU throughout: about 200 useful TFLOPs per second for prefill, 2 TB/s memory bandwidth for decode, 80 GiB of memory. Change the knobs and watch which clock complains.</p>

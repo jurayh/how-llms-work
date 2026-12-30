@@ -983,6 +983,92 @@ body .deep-explain{gap:14px}
 <div class="takeaway">Debug the funnel stage that failed, not the whole system at once.</div></section>
 <footer class="nav"><button class="btn" id="prev" disabled>← Previous</button><span class="where" id="where">Step 1 of 6</span><button class="btn primary" id="next">Next →</button></footer></section>
 
+
+<section class="scrolly" id="rag-scrolly">
+<style>
+.scrolly{margin:64px 0}
+.scrolly-grid{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
+.scrolly-prose article{min-height:66vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}
+.scrolly-prose article.active{opacity:1}
+.scrolly-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:30px;font-weight:600;line-height:1.12}
+.scrolly-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}
+.scrolly-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
+.scrolly-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:16px;max-height:calc(100vh - 116px);overflow:auto}
+.scrolly-stages{display:flex;gap:5px;margin:0 0 14px}
+.scrolly-stages span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}
+.scrolly-stages span.done{background:rgba(20,102,92,.16);color:var(--text)}
+.scrolly-stages span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.scrolly-viz{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-height:230px}
+.scrolly-viz>*{animation:scrollyRise .38s ease both}
+@keyframes scrollyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scrolly-note{font-size:14px;color:var(--muted);line-height:1.55;margin:12px 2px 0}
+.scrolly-dots{display:flex;gap:6px;margin-top:12px}
+.scrolly-dots button{flex:1;min-height:34px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:600 11px var(--atlas-mono);cursor:pointer}
+.scrolly-dots button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.sv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sv-chips span{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:12.5px var(--atlas-mono);background:var(--surface-muted)}
+.sv-chips span.hot{border-color:var(--coral);color:var(--coral);font-weight:700}
+.sv-chips span.good{border-color:var(--teal);color:var(--teal);font-weight:700}
+.sv-bars{display:grid;gap:7px}
+.sv-bars div{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;font:12.5px var(--atlas-mono)}
+.sv-bars i{display:block;height:14px;border-radius:4px;background:var(--teal);transition:width .45s ease}
+.sv-bars div.hot i{background:var(--coral)} .sv-bars div.hot{font-weight:700}
+.sv-bars div.dim{opacity:.45}
+.sv-grid{display:grid;gap:4px}
+.sv-grid span{border:1px solid var(--border);border-radius:6px;min-height:26px;display:flex;align-items:center;justify-content:center;font:11px var(--atlas-mono);color:var(--muted)}
+.sv-grid span.on{background:rgba(20,102,92,.20);color:var(--text)}
+.sv-grid span.hot{background:rgba(217,79,48,.22);color:var(--text);font-weight:700}
+.sv-flow{display:grid;gap:8px}
+.sv-flow div{border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;background:var(--surface-muted);font-size:14.5px}
+.sv-flow div b{display:block}
+.sv-flow div.now{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.sv-flow div.done{border-color:var(--teal)}
+.sv-big{font-family:var(--atlas-serif);font-size:44px;font-weight:600;line-height:1.05}
+.sv-sub{color:var(--muted);font-size:14.5px;line-height:1.55}
+@media(max-width:760px){.scrolly-grid{display:flex;flex-direction:column}.scrolly-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.scrolly-prose article{min-height:58vh;padding:26px 2px}}
+@media(prefers-reduced-motion:reduce){.scrolly-prose article,.scrolly-stages span,.sv-bars i{transition:none}.scrolly-viz>*{animation:none}}
+</style>
+<p class="kicker">Scrollytelling · one question</p>
+<h2>Find, ground, cite</h2>
+<p class="lead">Scroll through one retrieval-augmented answer, from chunking to a cited sentence.</p>
+<div class="scrolly-grid">
+<div class="scrolly-prose" id="rag-scrolly-prose"></div>
+<div class="scrolly-panel" aria-label="Sticky diagram for Find, ground, cite">
+<div class="scrolly-stages" id="rag-scrolly-stages"></div>
+<div class="scrolly-viz" id="rag-scrolly-viz"></div>
+<p class="scrolly-note" id="rag-scrolly-note" aria-live="polite"></p>
+<div class="scrolly-dots" id="rag-scrolly-dots" role="group" aria-label="Jump to step"></div>
+</div>
+</div>
+<script>
+(function(){
+ var D={"stages": ["Chunk", "Index", "Retrieve", "Rerank", "Ground"], "steps": [{"t": "Documents become chunks", "stage": 0, "b": "Source documents are split into retrievable chunks with metadata and access rules attached. Chunk boundaries decide what can ever be found together later.", "f": "Retrieval quality is capped at indexing time.", "viz": "<div class='sv-chips'><span class='good'>handbook \u00a74.1</span><span class='good'>handbook \u00a74.2</span><span class=''>policy p.12</span><span class=''>runbook</span><span class=''>FAQ</span><span class=''>ticket 881</span><span class=''>wiki: refunds</span></div>", "note": "Chunks carry source, section, date and permissions."}, {"t": "Embed and index", "stage": 1, "b": "Each chunk becomes a vector; keyword indexes keep exact terms. Hybrid retrieval runs both, because names and error codes are lexical while paraphrases are semantic.", "f": "Dense finds meaning. BM25 finds the exact string.", "viz": "<div class='sv-bars'><div class=''><span>dense ANN</span><span><i style='width:86%'></i></span><span>top 50</span></div><div class=''><span>BM25</span><span><i style='width:64%'></i></span><span>top 50</span></div><div class='good'><span>metadata filter</span><span><i style='width:100%'></i></span><span>ACL ok</span></div></div>", "note": "Permission filtering happens before ranking, not after."}, {"t": "Retrieve wide, then fuse", "stage": 2, "b": "The query, sometimes rewritten, pulls candidates from both indexes. Reciprocal rank fusion merges the lists without needing comparable scores.", "f": "Recall first: the right chunk must be in the room.", "viz": "<div class='sv-chips'><span class='hot'>\u00a74.2 refund window</span><span class=''>FAQ returns</span><span class=''>ticket 881</span><span class=''>policy p.12</span><span class=''>wiki: refunds</span><span class=''>runbook</span></div>", "note": "Six candidates survive fusion in this toy example."}, {"t": "Rerank and pack the context", "stage": 3, "b": "A cross-encoder reranker reads query and chunk together and reorders by actual relevance. The best few are packed into the prompt with citations attached.", "f": "Precision second: context budget is spent, not filled.", "viz": "<div class='sv-bars'><div class='hot'><span>\u00a74.2 refund window</span><span><i style='width:94%'></i></span><span>0.94</span></div><div class=''><span>policy p.12</span><span><i style='width:81%'></i></span><span>0.81</span></div><div class='dim'><span>FAQ returns</span><span><i style='width:57%'></i></span><span>0.57</span></div><div class='dim'><span>ticket 881</span><span><i style='width:33%'></i></span><span>0.33</span></div></div>", "note": "Illustrative reranker scores. Top chunks earn prompt space."}, {"t": "Answer grounded, or abstain", "stage": 4, "b": "Generation is constrained to the packed evidence, with citations a reader can check. When evidence is thin or conflicting, the correct move is to say so.", "f": "Find, ground, cite. Abstention is a feature.", "viz": "<div class='sv-big' style='font-size:24px'>\u201cRefunds run 30 days from delivery.\u201d</div><p class='sv-sub'>Cited to handbook \u00a74.2. No citation, no claim: unsupported sentences are flagged before shipping.</p>", "note": "Faithfulness is measured against retrieved evidence, not plausibility."}]},cur=0;
+ var prose=document.getElementById("rag-scrolly-prose"),dots=document.getElementById("rag-scrolly-dots");
+ D.steps.forEach(function(st,i){
+  var a=document.createElement("article");a.dataset.step=i;
+  a.innerHTML="<p class='kicker'>Step "+(i+1)+" of "+D.steps.length+"</p><h3>"+st.t+"</h3><p>"+st.b+"</p><p class='fix'><b>"+st.f+"</b></p>";
+  prose.appendChild(a);
+  var btn=document.createElement("button");btn.textContent=i+1;btn.setAttribute("aria-label","Step "+(i+1)+": "+st.t);
+  btn.addEventListener("click",function(){render(i,true)});dots.appendChild(btn);
+ });
+ function render(n,scroll){
+  cur=Math.max(0,Math.min(D.steps.length-1,n));var st=D.steps[cur];
+  document.getElementById("rag-scrolly-viz").innerHTML=st.viz;
+  document.getElementById("rag-scrolly-note").textContent=st.note;
+  document.getElementById("rag-scrolly-stages").innerHTML=D.stages.map(function(s,i){
+    return "<span class='"+(i<st.stage?"done":i===st.stage?"now":"")+"'>"+s+"</span>"}).join("");
+  Array.prototype.forEach.call(prose.children,function(a,i){a.classList.toggle("active",i===cur)});
+  Array.prototype.forEach.call(dots.children,function(b,i){b.setAttribute("aria-pressed",i===cur?"true":"false")});
+  if(scroll)prose.children[cur].scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+ }
+ if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)render(+en.target.dataset.step,false)})},{rootMargin:"-42% 0px -42% 0px",threshold:0});
+  Array.prototype.forEach.call(prose.children,function(a){io.observe(a)});
+ }
+ render(0,false);
+})();
+</script>
+</section>
 <section id="lab" class="deep"><p class="kicker">Interactive lab</p><h2>Chunk, recall and cost</h2><p class="intro">Move one dial at a time. Index and context arithmetic is exact under the stated assumptions. Recall is a hand-set illustrative curve, not a benchmark. Predict whether packed evidence fits an 8,192 token budget before revealing readouts.</p>
 <div class="card"><div class="grid2"><div>
 <label class="sliderlab"><span>Documents</span><b id="docsOut"></b></label><input id="docs" type="range" min="1000" max="1000000" step="1000" value="100000">
