@@ -1664,7 +1664,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
   <div class="deep" id="numbers">
     <p class="kicker">Part 7 · Numbers</p>
     <h2 id="back-of-the-envelope-transformers">Back of the envelope: Transformers</h2>
-    <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first. For rough modern sizings, jump to <a href="#magnitudes">typical magnitudes</a> and <a href="#famous-models">famous models on the same axes</a>.</p>
+    <p class="intro">The estimates worth carrying in your head. Symbols are defined in the notation card first. For rough modern sizings, jump to <a href="#magnitudes">typical magnitudes</a>, <a href="#architecture-knobs">what each architecture knob buys and bills</a>, and <a href="#famous-models">famous models on the same axes</a>.</p>
     <div class="card" id="notation"><p class="small">Shape refresher: <a href="../math/#matrices">Chapter 0, matrix operations</a> derives QK<sup>T</sup>, AV, MLP and head shapes from batched dot products.</p>
       <h3 id="notation-in-plain-words-first">Notation, in plain words first</h3>
       <p class="small">Every formula below is built from these letters. Read the words, then the symbol. Typical values are Llama 3.1 8B.</p>
@@ -1711,6 +1711,106 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
       </div>
       <p class="small">Closed models such as GPT-4, Claude and Gemini do not publish these internals. Any table that fills them in is guessing, so this page leaves them out rather than inventing numbers.</p>
     </div>
+
+    <div class="card" id="architecture-knobs">
+      <h3 id="architecture-knobs-what-each-dial-buys-and-what-it-bills">Architecture knobs: what each dial buys, and what it bills</h3>
+      <p class="small">Scaling is not one dial called size. Each knob buys a different kind of capacity and sends a different bill. <b>Depth buys more sequential rounds of revision. Width buys a bigger note per token. Heads buy more parallel lookups. Context buys more working memory.</b> Data and precision are not architecture, but they decide whether the architecture is fed and how cheaply it can be stored. The table uses doubling as the thought experiment, because doubling exposes the exponent: linear knobs double the bill, quadratic knobs quadruple part of it.</p>
+      <span class="scrollcue">Scroll sideways for unlocks, bills and failure modes →</span>
+      <div class="optwrap"><table class="opttable"><thead><tr><th>Knob, doubled</th><th>What it unlocks</th><th>The bill</th><th>Diminishing return / failure</th></tr></thead><tbody>
+      <tr><td><b>Layers L</b><br>32 → 64 rounds</td><td class="pros">More sequential refinement and composition: later rounds can use earlier rounds' conclusions, build multi-step circuits, and revise a guess instead of making it in one shot. This is the closest architecture gets to more thinking steps per token.</td><td>Parameters, FLOPs per token and KV cache all scale linearly with L. Latency also grows linearly and cannot be parallelized away within one token, because layer 64 needs layer 63.</td><td class="cons">Very deep stacks are harder to optimize and each added round usually edits less than the one before. Depth without enough width or data gives many rounds of a cramped note.</td></tr>
+      <tr><td><b>Width d</b><br>4,096 → 8,192 numbers per token</td><td class="pros">A bigger residual note: more features can coexist per token with less superposition interference, wider attention and MLP matrices, more knowledge capacity per layer.</td><td>Parameters and dense FLOPs per layer grow with d squared, so doubling d roughly quadruples them. Embedding table V × d only doubles. KV cache doubles only if stored head width grows with d.</td><td class="cons">The most expensive dial per unit. Width without depth is one very wide round of revision; width without data is capacity that training never fills.</td></tr>
+      <tr><td><b>Heads h, width fixed</b><br>32 → 64 heads, d_head 128 → 64</td><td class="pros">More parallel lookups per layer: more distinct routing patterns at once, for example syntax, coreference, position and copying in the same round.</td><td>Almost free in parameters and FLOPs at fixed d, since the same width is sliced thinner. KV cache is unchanged if h_kv and total KV width stay fixed.</td><td class="cons">Each head gets narrower, so each lookup carries less content and matches less sharply. Past a point heads duplicate each other or go unused.</td></tr>
+      <tr><td><b>Head width d_head, heads fixed</b><br>128 → 256</td><td class="pros">Each lookup matches on more features and delivers a richer payload. Useful when one relation needs a detailed comparison, not just a label.</td><td>Attention projection parameters and attention FLOPs roughly double. KV cache doubles, because stored keys and values are wider.</td><td class="cons">Why d_head sits near 128 across model sizes: wider lookups buy little once matching is already sharp, and the cache bill is permanent.</td></tr>
+      <tr><td><b>MLP width d_ff</b><br>14,336 → 28,672</td><td class="pros">More per-token pattern detectors and stored associations. The MLP holds about two thirds of dense parameters, so this is where much memorized knowledge and feature transformation lives.</td><td>MLP parameters and FLOPs double. No KV cost, since MLPs act per token and store nothing across positions.</td><td class="cons">Knowledge capacity without routing: a wider MLP cannot fetch context it was never shown. Rare facts still hallucinate; see <a href="../evaluation/#hallucinations">hallucinations</a>.</td></tr>
+      <tr><td><b>Vocabulary V</b><br>128k → 256k tokens</td><td class="pros">Shorter sequences for rare words, code symbols and under-served languages: fewer tokens per document means less attention and cache spent on spelling.</td><td>Embedding table V × d doubles, and the output head scores twice as many candidates per token. Tied embeddings pay once in storage, still twice in logits compute.</td><td class="cons">Rare tokens get few training examples, so their embeddings stay poor. Small models keep V small because the table would crowd out layers.</td></tr>
+      <tr><td><b>Context T</b><br>8k → 16k tokens</td><td class="pros">More working memory in one request: whole documents, long codebases, many examples in the prompt. No new knowledge, just more evidence on the desk.</td><td>KV cache doubles. Prefill attention work grows with T squared, so doubling T quadruples that term; decode reads a cache twice as long per token.</td><td class="cons">Long context is not long memory: attention dilutes, middle content gets used less reliably, and quality at 16k needs training at 16k, not just a bigger cache.</td></tr>
+      <tr><td><b>MoE experts</b><br>8 → 16 experts, top-2 fixed</td><td class="pros">More total knowledge capacity at nearly fixed compute per token: each token visits the same number of experts, but the library it can be routed to is twice as large.</td><td>Total parameters and weight memory roughly double for the expert part. Active parameters, FLOPs and KV barely move. Routing and all-to-all communication grow.</td><td class="cons">Memory still has to hold every expert, load balancing can collapse onto popular experts, and small batches underuse the capacity you paid to store. See <a href="../systems/#moe">Systems MoE economics</a>.</td></tr>
+      <tr><td><b>Precision, bits halved</b><br>bf16 → 8-bit class</td><td class="pros">Same architecture, half the weight bytes: fits on smaller hardware, decode reads half as much per token, or the savings buy a bigger model or longer cache.</td><td>Parameters and FLOPs unchanged on paper. Real speed depends on kernels and hardware support for the format.</td><td class="cons">Rounding error, worst in outliers and small models. Aggressive 4-bit can cost noticeable quality; calibration and grouping decide how much.</td></tr>
+      <tr><td><b>Training tokens D</b><br>2T → 4T tokens</td><td class="pros">The same architecture, better filled: smoother loss, broader coverage, fewer gaps. Often the cheapest capability per dollar once a good recipe exists.</td><td>Training compute about 6 · P · D FLOPs, so it doubles. Inference cost is untouched, which is the beauty of it.</td><td class="cons">Repeated epochs on the same data give diminishing returns and memorization. Past the compute-optimal point, a bigger model on fewer tokens can win. See <a href="../pretraining/">Pretraining</a>.</td></tr>
+      <tr><td><b>Data quality</b><br>same D, cleaner mix</td><td class="pros">Better signal per token: deduplicated, filtered, well-mixed data can match a much larger run on raw web text, and targeted data teaches skills size alone does not.</td><td>Filtering, licensing, decontamination and curation cost effort and compute before training starts. No inference bill.</td><td class="cons">Aggressive filtering biases the mix toward whatever the filter likes and can delete dialects, niches and hard examples the model needed. See <a href="../data/">Data</a>.</td></tr>
+      </tbody></table></div>
+      <p class="small"><b>How to read a model card with this table:</b> L and d tell you rounds and note size, h_kv and d_head price the cache, total versus active parameters split memory from compute, context prices working memory, and training tokens plus data recipe say how well the capacity was filled. <a href="../state-of-llms/#model-sizing">State of LLMs model sizing</a> turns that into expected capability, and <a href="../systems/#model-sizing">Systems model sizing</a> turns it into hardware fit.</p>
+      <h4 id="doubling-calculator-one-knob-at-a-time">Doubling calculator: one knob at a time</h4>
+      <p class="small">Baseline is a Llama-like dense shape: L = 32, d = 4,096, h = 32, h_kv = 8, d_head = 128, d_ff = 14,336, V = 128,256, T = 8,192, bf16 weights, tied embeddings, D = 2 trillion training tokens. Pick a knob to double it, or halve precision, and compare. FLOPs per token is the dense 2 · active parameters plus the average attention term. Decode floor assumes batch 1 streaming active weights at 2 TB/s, before KV reads and overhead. Stated-assumption arithmetic, not a benchmark.</p>
+      <div class="seg teal" id="knobseg" aria-label="Choose a knob to double"></div>
+      <div class="bigstats" id="knobstats"></div>
+      <div class="formula" id="knobformula"></div>
+      <p class="small" id="knobnote" aria-live="polite"></p>
+    </div>
+<script>
+/* MODEL:architecture-knobs */
+function architectureKnobsModel(o){
+  function shape(m){
+    var attnPerLayer=m.d*m.h*m.dHead + 2*m.d*m.hKv*m.dHead + m.d*m.h*m.dHead;
+    var mlpPerLayer=3*m.d*m.dFf;
+    var experts=m.experts||1, topK=m.topK||1;
+    var total=m.L*(attnPerLayer+experts*mlpPerLayer)+m.V*m.d;
+    var active=m.L*(attnPerLayer+topK*mlpPerLayer)+m.V*m.d;
+    var kvKiB=2*m.L*m.hKv*m.dHead*m.bytes/1024;
+    var flopsPerToken=2*active+2*m.L*m.T*m.d;
+    return {total:total,active:active,kvKiB:kvKiB,weightGB:total*m.bytes/1e9,
+      decodeMs:active*m.bytes/2e12*1000,flopsPerToken:flopsPerToken,
+      trainFlops:6*active*m.D,depth:m.L,kvTotalGiB:kvKiB*1024*m.T/1073741824};
+  }
+  var base={L:32,d:4096,h:32,hKv:8,dHead:128,dFf:14336,V:128256,T:8192,bytes:2,D:2e12,experts:1,topK:1};
+  var m=Object.assign({},base);
+  if(o.knob==='layers')m.L*=2;
+  else if(o.knob==='width'){m.d*=2;m.dHead*=2;m.dFf*=2;}
+  else if(o.knob==='heads'){m.h*=2;m.hKv*=2;m.dHead/=2;}
+  else if(o.knob==='headwidth'){m.dHead*=2;}
+  else if(o.knob==='mlp')m.dFf*=2;
+  else if(o.knob==='vocab')m.V*=2;
+  else if(o.knob==='context')m.T*=2;
+  else if(o.knob==='experts'){base.experts=8;base.topK=2;m.experts=16;m.topK=2;}
+  else if(o.knob==='precision')m.bytes/=2;
+  else if(o.knob==='tokens')m.D*=2;
+  else if(o.knob==='quality'){}
+  var b=shape(base),c=shape(m);
+  return {base:b,changed:c,ratios:{total:c.total/b.total,active:c.active/b.active,
+    kv:c.kvKiB/b.kvKiB,weights:c.weightGB/b.weightGB,decode:c.decodeMs/b.decodeMs,
+    flops:c.flopsPerToken/b.flopsPerToken,train:c.trainFlops/b.trainFlops,depth:c.depth/b.depth}};
+}
+/* /MODEL:architecture-knobs */
+(function(){
+  var knobs=[['layers','Layers L ×2'],['width','Width d ×2'],['heads','Heads h ×2'],['headwidth','d_head ×2'],['mlp','MLP d_ff ×2'],['vocab','Vocab V ×2'],['context','Context T ×2'],['experts','Experts ×2'],['precision','Bits ÷2'],['tokens','Train tokens ×2'],['quality','Data quality ↑']];
+  var notes={
+    layers:'Unlock: twice the sequential revision rounds, more composition per token. Bill: parameters, FLOPs, KV and serial latency all double. Failure: optimization gets harder and late rounds edit less.',
+    width:'Unlock: note per token doubles, MLP width scaled with it, features interfere less. Bill: dense parameters and FLOPs roughly quadruple, the steepest exponent on the table. Failure: capacity training may never fill.',
+    heads:'Unlock: twice the parallel lookups per round. Bill: nearly zero at fixed width, each head narrows from 128 to 64. Failure: lookups get too thin to match sharply or carry much.',
+    headwidth:'Unlock: each lookup matches and delivers more. Bill: attention parameters, attention FLOPs and KV cache double. Failure: past about 128, matching is already sharp and the cache bill is permanent.',
+    mlp:'Unlock: more stored associations and pattern detectors, where most dense parameters live. Bill: MLP parameters and FLOPs double, KV untouched. Failure: knowledge without routing still cannot fetch missing context.',
+    vocab:'Unlock: shorter sequences for rare text and languages. Bill: embedding table and logits scoring double. Failure: rare tokens train rarely, so their embeddings stay poor.',
+    context:'Unlock: twice the working memory per request. Bill: KV doubles and prefill attention work quadruples. Failure: dilution and middle-content neglect; quality needs training at that length.',
+    experts:'Unlock: twice the routed knowledge library at fixed top-2. Bill: total parameters and weight memory jump, active compute and KV barely move. Failure: every expert must be stored and load must stay balanced.',
+    precision:'Unlock: half the weight bytes, smaller hardware or room for more cache. Bill: no parameter or FLOP change, speed depends on kernels. Failure: rounding error, worst for outliers and small models.',
+    tokens:'Unlock: same architecture, better filled, inference bill unchanged. Bill: training compute doubles. Failure: repeated data memorizes; past compute-optimal, size can beat tokens.',
+    quality:'Unlock: better signal per token, sometimes matching a much larger raw run. Bill: curation effort up front, nothing at inference. Failure: filters bias the mix and can delete exactly the hard examples needed.'};
+  var seg=document.getElementById('knobseg'),stats=document.getElementById('knobstats'),
+      formula=document.getElementById('knobformula'),note=document.getElementById('knobnote');
+  if(!seg)return;
+  var cur='layers';
+  function fmt(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0});}
+  function stat(b,c,label,unit,dec){return '<div><b>'+fmt(c,dec)+' '+unit+'</b><span>'+label+' (was '+fmt(b,dec)+', ×'+(c/b).toFixed(2)+')</span></div>';}
+  function render(){
+    seg.innerHTML=knobs.map(function(k){return '<button data-knob="'+k[0]+'" class="'+(k[0]===cur?'on':'')+'" aria-pressed="'+(k[0]===cur)+'">'+k[1]+'</button>';}).join('');
+    var r=architectureKnobsModel({knob:cur}),b=r.base,c=r.changed;
+    stats.innerHTML=
+      stat(b.total/1e9,c.total/1e9,'total parameters','B')+
+      stat(b.active/1e9,c.active/1e9,'active parameters per token','B')+
+      stat(b.flopsPerToken/1e9,c.flopsPerToken/1e9,'FLOPs per token, dense plus attention','GFLOP',1)+
+      stat(b.kvKiB,c.kvKiB,'KV cache per token','KiB',0)+
+      stat(b.weightGB,c.weightGB,'resident weight bytes','GB',1)+
+      stat(b.decodeMs,c.decodeMs,'decode floor at batch 1, 2 TB/s','ms/token')+
+      stat(b.trainFlops/1e24,c.trainFlops/1e24,'training compute, 6 · active · D','×10²⁴ FLOPs')+
+      stat(b.depth,c.depth,'sequential layers per token','rounds',0)+
+      stat(b.kvTotalGiB,c.kvTotalGiB,'KV for one full-context sequence','GiB');
+    formula.textContent='Ratios vs baseline: total ×'+r.ratios.total.toFixed(2)+' · active ×'+r.ratios.active.toFixed(2)+' · FLOPs/token ×'+r.ratios.flops.toFixed(2)+' · KV/token ×'+r.ratios.kv.toFixed(2)+' · weights ×'+r.ratios.weights.toFixed(2)+' · decode floor ×'+r.ratios.decode.toFixed(2)+' · training ×'+r.ratios.train.toFixed(2);
+    note.textContent=notes[cur];
+  }
+  seg.addEventListener('click',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-knob');if(k){cur=k;render();}});
+  render();
+})();
+</script>
   <div class="deep" id="field-marks">
     <p class="kicker">Part 7 · Architecture field marks</p>
     <h2 id="same-skeleton-different-plumbing">Same skeleton, different plumbing</h2>

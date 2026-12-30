@@ -1065,7 +1065,7 @@ body .deep-explain{gap:14px}
 
 
 <section class="deep" id="model-sizing"><p class="kicker">Model sizing intuition</p><h2 id="what-each-size-class-is-for">What each size class is for</h2>
-<p class="intro"><b>Orientation only.</b> Parameter count is not capability. Data quality, post-training, context, tools, reasoning budget and serving stack can move a model up or down a class. Memory below is weights only: Q4-class about 0.55 bytes/parameter, bf16 2 bytes/parameter, before KV cache and reserve.</p>
+<p class="intro"><b>Orientation only.</b> Parameter count is not capability. <a href="../transformer/#architecture-knobs" style="color:var(--teal);font-weight:700">Architecture knobs</a> separates what layers, width, heads, context and experts each buy. Data quality, post-training, context, tools, reasoning budget and serving stack can move a model up or down a class. Memory below is weights only: Q4-class about 0.55 bytes/parameter, bf16 2 bytes/parameter, before KV cache and reserve.</p>
 <span class="scrollcue">Scroll sideways for size classes →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Size</th><th>Weights Q4 / bf16</th><th class="pros">Expected tasks</th><th class="cons">Failure modes</th><th>Routing</th></tr></thead><tbody>
 <tr><td><b>0.1B</b></td><td>0.06 / 0.2 GB</td><td class="pros">Classification, extraction, autocomplete, edge routing</td><td class="cons">Weak reasoning, brittle instructions, hallucination</td><td>Default for narrow, verified jobs</td></tr>
 <tr><td><b>1B</b></td><td>0.6 / 2 GB</td><td class="pros">Summarize, rewrite, simple chat, local tools</td><td class="cons">Multi-step errors, shallow knowledge</td><td>Cheap first pass, escalate uncertainty</td></tr>

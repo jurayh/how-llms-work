@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel','tiny-transformer':'tinyTransformerModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel','tiny-transformer':'tinyTransformerModel','architecture-knobs':'architectureKnobsModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -231,3 +231,28 @@ const last=tiny.probs[4], best=last.indexOf(Math.max(...last));
 assert.equal(tiny.vocab[best],'mat');
 assert.ok(Math.abs(Math.hypot(tiny.Qr[4][0],tiny.Qr[4][1])-Math.hypot(tiny.Q[4][0],tiny.Q[4][1]))<1e-9,'RoPE preserves pair length');
 assert.equal(tiny.hidden[0].length,6); assert.equal(tiny.logits[0].length,8);
+
+const knobs = extract('transformer/index.html', 'architecture-knobs');
+const kBase = knobs({knob:'quality'});
+assert.ok(Math.abs(kBase.base.total/1e9 - 7.505) < 0.01, 'knob baseline total ' + kBase.base.total);
+assert.equal(kBase.base.kvKiB, 128);
+assert.ok(Object.values(kBase.ratios).every(r => r === 1), 'quality knob changes no arithmetic');
+const kLayers = knobs({knob:'layers'});
+assert.ok(kLayers.ratios.kv === 2 && kLayers.ratios.depth === 2 && kLayers.ratios.total > 1.9 && kLayers.ratios.total < 2, 'layers linear, embedding fixed');
+const kWidth = knobs({knob:'width'});
+assert.ok(kWidth.ratios.total > 3.8 && kWidth.ratios.total < 4, 'width near-quadratic ' + kWidth.ratios.total);
+assert.equal(kWidth.ratios.kv, 2);
+const kHeads = knobs({knob:'heads'});
+assert.ok(Math.abs(kHeads.ratios.total - 1) < 1e-12 && kHeads.ratios.kv === 1, 'heads at fixed width nearly free');
+const kCtx = knobs({knob:'context'});
+assert.ok(kCtx.ratios.total === 1 && kCtx.ratios.kv === 1 && kCtx.changed.kvTotalGiB/kCtx.base.kvTotalGiB === 2 && kCtx.ratios.flops > 1 && kCtx.ratios.flops < 1.2, 'context bills cache and attention only');
+const kExp = knobs({knob:'experts'});
+assert.ok(kExp.ratios.total > 1.9 && Math.abs(kExp.ratios.active - 1) < 1e-12, 'experts: total jumps, active flat');
+const kPrec = knobs({knob:'precision'});
+assert.ok(kPrec.ratios.weights === 0.5 && kPrec.ratios.decode === 0.5 && kPrec.ratios.total === 1, 'precision halves bytes only');
+const kTok = knobs({knob:'tokens'});
+assert.ok(kTok.ratios.train === 2 && kTok.ratios.total === 1 && kTok.ratios.decode === 1, 'tokens bill training only');
+for (const knob of ['layers','width','heads','headwidth','mlp','vocab','context','experts','precision','tokens','quality']) {
+  const r = knobs({knob});
+  assert.ok(Object.values(r.ratios).every(Number.isFinite), knob + ' ratios finite');
+}
