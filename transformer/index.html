@@ -899,8 +899,56 @@ body .deep-explain{gap:14px}
 <p class="small">Lab Build 21 runs these gates on a tiny causal attention block.</p></div>
 </section>
 
+<section class="story" id="tiny-worked-example">
+<style>
+.tinywrap{border:2px solid var(--teal);border-radius:20px;padding:18px;background:var(--surface);margin:26px 0}
+.tinysteps{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tinysteps button{border:1px solid var(--border);background:var(--surface-muted);color:var(--text);border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}.tinysteps button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tiny-scroll{display:grid;grid-template-columns:minmax(230px,.82fr) minmax(0,1.35fr);gap:22px;align-items:start}
+.tiny-prose article{min-height:68vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.42;transition:opacity .25s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 8px}.tiny-prose p{line-height:1.6;color:var(--muted)}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
+.tiny-panel{position:sticky;top:86px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 104px);overflow:auto}
+.tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
+.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
+.tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
+.tinyprov{border-left:4px solid var(--coral);background:var(--surface);border-radius:10px;padding:11px 13px;margin:14px 0;font-size:14px;line-height:1.55}.tinycode{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre}
+.causalgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px;max-width:620px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
+@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:block}.tiny-panel{top:64px;max-height:56vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
+@media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i{transition:none}}
+</style>
+<div class="tinywrap">
+<p class="kicker">Tiny worked example · scroll the story, watch the matrices</p>
+<h2>One miniature Transformer, end to end</h2>
+<p class="lead">Sentence: <b>“Mia hid the key under ___”</b>. Five tokens, model width <b>d = 3</b> numbers per token, one attention head of width <b>4</b>, vocabulary of 8. Weights are hand-set for readable arithmetic, not trained. Every matrix is computed live from those weights.</p>
+<p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling.</p>
+<div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
+<div class="tiny-scroll">
+<div class="tiny-prose" id="tiny-prose"></div>
+<div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
+<div class="small"><b id="tiny-count"></b> · <span id="tiny-title"></span></div>
+<div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
+<div class="tinymats" id="tiny-mats"></div>
+<div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
+<div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
+<p class="small" id="tiny-note"></p>
+</div>
+</div>
+</div>
+<div class="card" id="repeat-instruction">
+<h3>Why repeating the instruction at the end can help</h3>
+<p class="small">Causal attention lets a token read itself and earlier tokens, never later ones. An instruction placed before a long article forms its representation before the article exists in context. The same instruction repeated after the article can attend back over the whole article, so its final representation is instruction-plus-evidence. Toggle the layout:</p>
+<div class="tinysteps"><button id="causal-before" aria-pressed="true">Instruction first only</button><button id="causal-repeat" aria-pressed="false">Repeat instruction at end</button></div>
+<div class="causalgrid" id="causal-grid" aria-label="Causal visibility of instruction tokens"></div>
+<p class="small" id="causal-note" aria-live="polite"></p>
+<p class="small">Implications of the same mechanism: hallucination is a sampled or top-ranked token with nonzero probability, not a separate lying module. Compression is the training pressure: better next-token probabilities require storing reusable patterns in weights, without guaranteeing exact recall. Tokenization explains letter-counting failures when several letters share one token.</p>
+</div>
+<div class="grid2" id="ambiguity-notes">
+<div class="card"><h3>Ambiguity is the job description</h3><p class="small">Same token, different needed note: <b>bank</b> beside river versus loan; <b>magazine</b> as issue you read versus store of ammunition; <b>it</b> pointing to animal, street, trophy or suitcase. Static embeddings start identical. Attention gathers disambiguating context, MLP transforms it, residual keeps both starting identity and selected sense.</p></div>
+<div class="card"><h3>Useful heuristic, with limits</h3><p class="small"><b>Attention retrieves from context. MLP recalls and transforms learned patterns.</b> That predicts where to look first: pronoun resolution needs routing, factual completion often leans on MLP key-value memories. Limit: attention can encode learned biases, MLPs can process retrieved context, and real circuits cross both. Treat it as a map legend, not anatomy.</p></div>
+</div>
+<div class="card" id="layer-notes"><h3>Layer-by-layer hypothetical notes</h3><p class="small">For “The animal did not cross the street because it was tired”, a plausible reading of depth is:</p><div class="flowboxes"><div class="fb"><b>Embedding</b><span>it = pronoun, position 9</span></div><span class="arr">→</span><div class="fb"><b>Early layers</b><span>syntax: subject candidate, verb nearby</span></div><span class="arr">→</span><div class="fb"><b>Middle layers</b><span>animal is animate; street is location</span></div><span class="arr">→</span><div class="fb"><b>Late layers</b><span>tired selects animal; prepare was</span></div></div><p class="small">Hypothetical labels, not readouts. Interpretability earns such labels only with probes plus causal patching or ablation, and superposition means one note carries many features at once.</p></div>
+</section>
+
 <nav class="mini-toc" aria-label="Chapter 3 parts">
-    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#token-journey"><b>★</b>Journey</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
+    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#token-journey"><b>★</b>Journey</a><a href="#tiny-worked-example"><b>5×3</b>Tiny</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
   </nav>
 <section class="part-signpost" id="tour-part">
     <p class="kicker">Part 2 · Guided tour</p><h2>Walk the whole machine once</h2><p class="question">What happens to “it”, from raw token to next-token scores?</p>
@@ -1934,6 +1982,8 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
     <h3>Keep exploring</h3>
     <div class="resource-list">
+      <a href="https://www.jonathanlhuang.com/llms/" target="_blank" rel="noopener"><span class="resource-type">Explainer</span><span><span class="resource-title">How LLMs Work ↗</span><span class="resource-source">Jonathan Huang</span><span class="resource-why">One tiny numeric example carried through attention, RoPE, MLP and unembedding. The miniature above uses original sentence, numbers and copy, inspired by that pattern.</span></span></a>
+      <a href="https://www.understandingai.org/p/large-language-models-explained-with" target="_blank" rel="noopener"><span class="resource-type">Explainer</span><span><span class="resource-title">Large Language Models, Explained With a Minimum of Math and Jargon ↗</span><span class="resource-source">Understanding AI</span><span class="resource-why">Ambiguity-first intuition, layer-by-layer notes and careful scale caveats. Borrowed patterns here are rewritten in original copy.</span></span></a>
       <a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">The Illustrated Transformer ↗</span><span class="resource-source">Jay Alammar</span><span class="resource-why">The canonical diagram-first walk through the original encoder-decoder model.</span></span></a>
       <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Transformer Explainer ↗</span><span class="resource-source">Georgia Tech Polo Club</span><span class="resource-why">A real GPT-2 running in your browser, with attention and sampling exposed.</span></span></a>
       <a href="https://bbycroft.net/llm" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">LLM Visualization ↗</span><span class="resource-source">Brendan Bycroft</span><span class="resource-why">A 3D walk through a tiny GPT, down to individual matrix operations.</span></span></a>
@@ -3159,5 +3209,127 @@ render();
 })();
 </script>
 <style>
-</style><script id="looped-calculator">(function(){var core=document.getElementById("loopcore"),pass=document.getElementById("looppass"),kv=document.getElementById("loopkv");if(!core||!pass||!kv)return;function fmt(n){return n.toLocaleString("en-US");}function render(){var k=+core.value,r=+pass.value,b=+kv.value,unique=4+k,visited=4+k*r,separate=k*r*b,shared=k*b;document.getElementById("loopcorelabel").textContent=k;document.getElementById("looppasslabel").textContent=r;document.getElementById("loopkvlabel").textContent=b+" KiB";document.getElementById("loopstats").innerHTML="<div><b>"+unique+"</b><span>unique stored layers</span></div><div><b>"+visited+"</b><span>visited layers per token</span></div><div><b>"+fmt(separate)+" KiB</b><span>core KV per token, separate planes</span></div><div><b>"+fmt(shared)+" KiB</b><span>core KV per token, one shared plane</span></div>";document.getElementById("loopnote").textContent="At R = "+r+", the core does "+r+" times the layer visits of one pass. Separate KV planes cost "+r+" times the one-plane core cache in this toy accounting; prelude and coda KV are not included.";}[core,pass,kv].forEach(function(el){el.addEventListener("input",render);});render();})();</script></body>
+</style><script id="looped-calculator">(function(){var core=document.getElementById("loopcore"),pass=document.getElementById("looppass"),kv=document.getElementById("loopkv");if(!core||!pass||!kv)return;function fmt(n){return n.toLocaleString("en-US");}function render(){var k=+core.value,r=+pass.value,b=+kv.value,unique=4+k,visited=4+k*r,separate=k*r*b,shared=k*b;document.getElementById("loopcorelabel").textContent=k;document.getElementById("looppasslabel").textContent=r;document.getElementById("loopkvlabel").textContent=b+" KiB";document.getElementById("loopstats").innerHTML="<div><b>"+unique+"</b><span>unique stored layers</span></div><div><b>"+visited+"</b><span>visited layers per token</span></div><div><b>"+fmt(separate)+" KiB</b><span>core KV per token, separate planes</span></div><div><b>"+fmt(shared)+" KiB</b><span>core KV per token, one shared plane</span></div>";document.getElementById("loopnote").textContent="At R = "+r+", the core does "+r+" times the layer visits of one pass. Separate KV planes cost "+r+" times the one-plane core cache in this toy accounting; prelude and coda KV are not included.";}[core,pass,kv].forEach(function(el){el.addEventListener("input",render);});render();})();</script><script>
+/* MODEL:tiny-transformer */
+function tinyTransformerModel(){
+ var tokens=["Mia","hid","the","key","under"],vocab=["Mia","hid","key","under","mat","rug","door","the"];
+ var X=[[1,0,.2],[.2,1,0],[0,.2,.5],[.8,.3,1],[.1,.7,.4]];
+ var WQ=[[1,0,.5,0],[0,1,0,.5],[.5,0,1,0]],WK=[[0,1,0,.5],[1,0,.5,0],[0,.5,1,0]],WV=[[1,.2,0,.5],[0,1,.3,0],[.4,0,1,.2]],WO=[[1,0,.2],[0,1,.3],[.3,0,1],[0,.4,0]];
+ var Wup=[[1,0,.5,0,.2,0],[0,1,0,.5,0,.3],[.4,0,1,0,.6,0]],Wdown=[[1,0,.2],[0,1,.3],[.3,0,1],[0,.4,0],[.5,.2,0],[0,.3,.4]];
+ var Wun=[[.2,0,.4,.1,1,.7,.3,0],[0,.3,.2,.6,.8,.5,.1,.2],[.1,0,.7,.3,.9,.6,.2,.4]];
+ function mm(A,B){return A.map(function(r){return B[0].map(function(_,j){return r.reduce(function(s,v,k){return s+v*B[k][j]},0)})})}
+ function add(A,B){return A.map(function(r,i){return r.map(function(v,j){return v+B[i][j]})})}
+ function softmaxRows(A){return A.map(function(r){var m=Math.max.apply(null,r.filter(isFinite)),e=r.map(function(v){return isFinite(v)?Math.exp(v-m):0}),s=e.reduce(function(a,b){return a+b},0);return e.map(function(v){return v/s})})}
+ function rope(A){return A.map(function(r,pos){var o=r.slice();[0,2].forEach(function(j,p){var a=pos*(p?10:30)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=r[j],y=r[j+1];o[j]=x*c-y*s;o[j+1]=x*s+y*c});return o})}
+ var avgW=X.map(function(_,i){return X.map(function(_,j){return j<=i?1/(i+1):0})});
+ var handW=[[.7,.1,.05,.1,.05],[.15,.65,.05,.1,.05],[.05,.1,.6,.15,.1],[.05,.05,.1,.7,.1],[.05,.1,.05,.35,.45]];
+ var avg=mm(avgW,X),weighted=mm(handW,X),Q=mm(X,WQ),K=mm(X,WK),V=mm(X,WV),Qr=rope(Q),Kr=rope(K);
+ var raw=Qr.map(function(q){return Kr.map(function(k){return q.reduce(function(s,v,j){return s+v*k[j]},0)/2})});
+ var masked=raw.map(function(r,i){return r.map(function(v,j){return j<=i?v:-Infinity})});
+ var weights=softmaxRows(masked),head=mm(weights,V),attn=mm(head,WO),res1=add(X,attn);
+ var hidden=mm(res1,Wup).map(function(r){return r.map(function(v){return Math.max(0,v)})});
+ var mlp=mm(hidden,Wdown),res2=add(res1,mlp),logits=mm(res2,Wun),probs=softmaxRows(logits);
+ return {tokens:tokens,vocab:vocab,X:X,WQ:WQ,WK:WK,WV:WV,WO:WO,Wup:Wup,Wdown:Wdown,Wun:Wun,avgW:avgW,handW:handW,avg:avg,weighted:weighted,Q:Q,K:K,V:V,Qr:Qr,Kr:Kr,raw:raw,masked:masked,weights:weights,head:head,attn:attn,res1:res1,hidden:hidden,mlp:mlp,res2:res2,logits:logits,probs:probs};
+}
+/* /MODEL:tiny-transformer */
+(function(){
+ var M=tinyTransformerModel(),T=M.tokens,V=M.vocab;
+ var specs={
+  X:{t:"X embeddings",c:"tiny-x",rows:T,cols:["d0","d1","d2"],op:"input",why:"hand-set starting note for this token"},
+  avgW:{t:"Average weights",c:"tiny-s",rows:T,cols:T,op:"input",why:"causal uniform weight: 1 divided by visible tokens"},
+  avg:{t:"Averaged X",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"avgW",b:"X"},
+  handW:{t:"Hand-picked weights",c:"tiny-s",rows:T,cols:T,op:"input",why:"hand-set routing preference, rows sum to 1"},
+  weighted:{t:"Weighted X",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"handW",b:"X"},
+  WQ:{t:"W_Q frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:["q0","q1","q2","q3"],op:"input",why:"learned query projection, frozen after training"},
+  WK:{t:"W_K frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:["k0","k1","k2","k3"],op:"input",why:"learned key projection, frozen after training"},
+  WV:{t:"W_V frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:["v0","v1","v2","v3"],op:"input",why:"learned value projection, frozen after training"},
+  Q:{t:"Q queries",c:"tiny-q",rows:T,cols:["q0","q1","q2","q3"],op:"mm",a:"X",b:"WQ"},
+  K:{t:"K keys",c:"tiny-k",rows:T,cols:["k0","k1","k2","k3"],op:"mm",a:"X",b:"WK"},
+  V:{t:"V values",c:"tiny-v",rows:T,cols:["v0","v1","v2","v3"],op:"mm",a:"X",b:"WV"},
+  Qr:{t:"RoPE(Q)",c:"tiny-q",rows:T,cols:["q0","q1","q2","q3"],op:"rope",a:"Q"},
+  Kr:{t:"RoPE(K)",c:"tiny-k",rows:T,cols:["k0","k1","k2","k3"],op:"rope",a:"K"},
+  raw:{t:"Scores QK^T/sqrt(4)",c:"tiny-s",rows:T,cols:T,op:"scores"},
+  masked:{t:"Masked scores",c:"tiny-s",rows:T,cols:T,op:"mask"},
+  weights:{t:"Attention weights",c:"tiny-s",rows:T,cols:T,op:"softmax"},
+  head:{t:"Head output",c:"tiny-v",rows:T,cols:["h0","h1","h2","h3"],op:"mm",a:"weights",b:"V"},
+  WO:{t:"W_O frozen",c:"tiny-w",rows:["h0","h1","h2","h3"],cols:["d0","d1","d2"],op:"input",why:"learned output projection back to width 3"},
+  attn:{t:"Attention update",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"head",b:"WO"},
+  res1:{t:"Residual after attention",c:"tiny-x",rows:T,cols:["d0","d1","d2"],op:"add",a:"X",b:"attn"},
+  Wup:{t:"W_up frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:["u0","u1","u2","u3","u4","u5"],op:"input",why:"MLP widening projection, 3 to 6"},
+  hidden:{t:"ReLU hidden",c:"tiny-q",rows:T,cols:["u0","u1","u2","u3","u4","u5"],op:"relu"},
+  Wdown:{t:"W_down frozen",c:"tiny-w",rows:["u0","u1","u2","u3","u4","u5"],cols:["d0","d1","d2"],op:"input",why:"MLP projection back, 6 to 3"},
+  mlp:{t:"MLP update",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"hidden",b:"Wdown"},
+  res2:{t:"Final residual",c:"tiny-x",rows:T,cols:["d0","d1","d2"],op:"add",a:"res1",b:"mlp"},
+  Wun:{t:"Unembedding frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:V,op:"input",why:"one column per vocabulary token"},
+  logits:{t:"Logits",c:"tiny-s",rows:T,cols:V,op:"mm",a:"res2",b:"Wun"},
+  probs:{t:"Probabilities",c:"tiny-o",rows:T,cols:V,op:"softmax"}
+ };
+ var steps=[
+  {label:"1 Average",title:"Start by averaging the past",body:"Each token needs context. The simplest mixer gives every visible token equal weight. For “under”, all five rows count the same, so “key” is diluted by “the”.",fix:"Fix needed: let routing depend on content.",mats:["X","avgW","avg"],code:"avgW (5,5) @ X (5,3) -> avg (5,3)",note:"Causal means row i reads columns 0 through i only."},
+  {label:"2 Weighted",title:"Weight the useful tokens more",body:"Hand-picked weights already help: “under” takes 35% from “key”. But who chooses these numbers for a new sentence?",fix:"Fix needed: compute weights from the tokens themselves.",mats:["handW","weighted"],code:"handW (5,5) @ X (5,3) -> weighted (5,3)",note:"Rows sum to 1. These weights are illustrative, not learned."},
+  {label:"3 Q/K/V",title:"Ask, advertise, deliver",body:"Three frozen projections read the same note three ways. Q says what a token seeks, K advertises what it offers, V carries what it will deliver if selected.",fix:"Now routing can be computed, not hand-picked.",mats:["WQ","Q","WK","K","WV","V"],code:"Q=X@W_Q (5,3)@(3,4)->(5,4)\nK=X@W_K (5,4)   V=X@W_V (5,4)",note:"Coral matrices are frozen weights. Colored Q/K/V are dynamic activations for this sentence."},
+  {label:"4 RoPE",title:"Rotate Q/K pairs for position",body:"Without position, “dog chased cat” and “cat chased dog” can route too similarly. RoPE rotates dimension pairs (0,1) by position x 30 degrees and pair (2,3) by position x 10 degrees in this toy. Real rates come from a fixed frequency ladder.",fix:"Relative distance now changes Q/K dot products.",mats:["Q","Qr","K","Kr"],code:"for pair in [(0,1),(2,3)]: rotate(Q,K, angle=pos*rate)",note:"V is not rotated. Position shapes routing, not payload."},
+  {label:"5 Mask + softmax",title:"Score, forbid the future, normalize",body:"Every query dot-products every key, divided by sqrt(4)=2 so scale stays tame. Future scores become minus infinity. Softmax turns each row into percentages.",fix:"Weights are now content-based, causal and normalized.",mats:["raw","masked","weights"],code:"scores=RoPE(Q)@RoPE(K).T/sqrt(4) (5,5)\nweights=softmax(mask(scores)) (5,5)",note:"Tap a masked cell: provenance explains the forbidden future."},
+  {label:"6 V + W_O",title:"Gather payload, write back to width 3",body:"Weights mix value rows. That gives a width-4 head output, so W_O projects it back to the residual width 3. Adding it to X keeps the old note and appends an edit.",fix:"Attention communicated. The residual accumulated.",mats:["weights","V","head","WO","attn","res1"],code:"head=weights@V (5,5)@(5,4)->(5,4)\nres1=X+head@W_O (5,3)",note:"One head here. Real blocks concatenate many heads before W_O."},
+  {label:"7 MLP",title:"Compute alone, per token",body:"The MLP does not move information between tokens. It widens each note 3 to 6, bends with ReLU in this toy, projects back 6 to 3, and adds another residual edit. Modern blocks often use SwiGLU instead of plain ReLU.",fix:"Attention retrieved context. MLP transformed each note.",mats:["res1","Wup","hidden","Wdown","mlp","res2"],code:"hidden=ReLU(res1@W_up) (5,3)->(5,6)\nres2=res1+hidden@W_down (5,3)",note:"Heuristic: attention retrieves from context, MLP recalls and transforms learned patterns. Useful, not a strict division."},
+  {label:"8 Predict",title:"Unembed the last note into vocabulary scores",body:"The final “under” row is dotted with one unembedding column per candidate token. Softmax gives probabilities. Read the last row: the toy favors “mat”, then “rug”.",fix:"Next-token prediction is one row of logits plus a choice rule.",mats:["res2","Wun","logits","probs"],code:"logits=res2@W_unembed (5,3)@(3,8)->(5,8)\nprobs=softmax(logits); read row 'under'",note:"Every row predicts its own next token during training. Generation reads only the last row."}
+ ];
+ var cur=0,fmt=function(v){return isFinite(v)?v.toFixed(2):"-inf"};
+ function prov(key,i,j){
+  var s=specs[key],v=M[key][i][j],head="<b>"+s.t+"["+s.rows[i]+", "+s.cols[j]+"] = "+fmt(v)+"</b>. ";
+  if(s.op==="input")return head+s.why+".";
+  if(s.op==="mm"){var terms=M[s.a][i].map(function(a,k){return fmt(a)+" x "+fmt(M[s.b][k][j])}).join(" + ");return head+"Row "+s.rows[i]+" of "+specs[s.a].t+" dot column "+s.cols[j]+" of "+specs[s.b].t+": "+terms+" = "+fmt(v)+"."}
+  if(s.op==="add")return head+fmt(M[s.a][i][j])+" from "+specs[s.a].t+" + "+fmt(M[s.b][i][j])+" from "+specs[s.b].t+". Residual keeps old note, adds edit.";
+  if(s.op==="rope"){var p=j<2?0:1,rate=p?10:30;return head+"Position "+i+" rotates pair "+p+" by "+(i*rate)+" degrees. Pair partner and this coordinate rotate together; length of the pair is preserved."}
+  if(s.op==="scores"){var terms=M.Qr[i].map(function(a,k){return fmt(a)+" x "+fmt(M.Kr[j][k])}).join(" + ");return head+"RoPE(Q) row "+T[i]+" dot RoPE(K) row "+T[j]+", divided by 2: ("+terms+") / 2."}
+  if(s.op==="mask")return head+(j>i?"Column "+T[j]+" is in the future for row "+T[i]+", so causal mask sets it to -infinity before softmax.":"Visible past or self, score passes through unchanged.");
+  if(s.op==="softmax"){var row=M[key==="weights"?"masked":"logits"][i];return head+"exp("+fmt(row[j])+") divided by the sum of exp(score) across row "+s.rows[i]+". Row probabilities sum to 1."}
+  if(s.op==="relu"){var pre=M.res1[i].reduce(function(sum,a,k){return sum+a*M.Wup[k][j]},0);return head+"Pre-activation "+fmt(pre)+", then ReLU keeps it if positive, else 0."}
+  return head;
+ }
+ function matHTML(key){
+  var s=specs[key],h="<div class='tinymat'><h4>"+s.t+" <span>"+M[key].length+"x"+M[key][0].length+"</span></h4><table class='tinytable'><tr><th></th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
+  M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){return "<td><button class='tinycell "+s.c+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
+  return h+"</table></div>";
+ }
+ function render(n,scroll){
+  cur=Math.max(0,Math.min(steps.length-1,n));var st=steps[cur];
+  document.getElementById("tiny-count").textContent="Step "+(cur+1)+" of "+steps.length;
+  document.getElementById("tiny-title").textContent=st.title;
+  document.getElementById("tiny-bar").style.width=((cur+1)/steps.length*100)+"%";
+  document.getElementById("tiny-mats").innerHTML=st.mats.map(matHTML).join("");
+  document.getElementById("tiny-code").textContent=st.code;
+  document.getElementById("tiny-note").textContent=st.note;
+  document.getElementById("tiny-prov").innerHTML="Tap or hover any number to see where it came from.";
+  Array.prototype.forEach.call(document.querySelectorAll("#tiny-steps button"),function(b,i){b.setAttribute("aria-pressed",i===cur?"true":"false")});
+  Array.prototype.forEach.call(document.querySelectorAll("#tiny-prose article"),function(a,i){a.classList.toggle("active",i===cur)});
+  if(scroll){var a=document.querySelectorAll("#tiny-prose article")[cur];if(a)a.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}
+ }
+ var stepsEl=document.getElementById("tiny-steps"),prose=document.getElementById("tiny-prose");
+ steps.forEach(function(st,i){
+  var b=document.createElement("button");b.textContent=st.label;b.setAttribute("aria-pressed",i===0?"true":"false");b.addEventListener("click",function(){render(i,true)});stepsEl.appendChild(b);
+  var a=document.createElement("article");a.dataset.step=i;a.innerHTML="<p class='kicker'>Step "+(i+1)+"</p><h3>"+st.title+"</h3><p>"+st.body+"</p><p class='fix'><b>"+st.fix+"</b></p>";prose.appendChild(a);
+ });
+ document.getElementById("tiny-mats").addEventListener("click",function(e){var b=e.target.closest(".tinycell");if(!b)return;Array.prototype.forEach.call(document.querySelectorAll(".tinycell.sel"),function(x){x.classList.remove("sel")});b.classList.add("sel");document.getElementById("tiny-prov").innerHTML=prov(b.dataset.key,+b.dataset.i,+b.dataset.j)});
+ document.getElementById("tiny-mats").addEventListener("mouseover",function(e){var b=e.target.closest(".tinycell");if(b)document.getElementById("tiny-prov").innerHTML=prov(b.dataset.key,+b.dataset.i,+b.dataset.j)});
+ document.getElementById("tiny-panel").addEventListener("keydown",function(e){if(e.key==="ArrowRight"){render(cur+1,true);e.preventDefault()}if(e.key==="ArrowLeft"){render(cur-1,true);e.preventDefault()}});
+ if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting)render(+en.target.dataset.step,false)})},{rootMargin:"-42% 0px -42% 0px",threshold:0});
+  Array.prototype.forEach.call(prose.children,function(a){io.observe(a)});
+ }
+ render(0,false);
+ function causal(repeat){
+  document.getElementById("causal-before").setAttribute("aria-pressed",repeat?"false":"true");
+  document.getElementById("causal-repeat").setAttribute("aria-pressed",repeat?"true":"false");
+  var labels=repeat?["Instr.","Article","Article","Article","Article","Instr.","Answer"]:["Instr.","Article","Article","Article","Article","Answer",""];
+  var focus=repeat?5:0;
+  document.getElementById("causal-grid").innerHTML=labels.map(function(l,i){if(!l)return "<span></span>";var cls=i<=focus?"yes":"no";if(i===focus)cls+=" inst";return "<span class='"+cls+"'>"+l+"<br>"+(i<=focus?"visible":"future")+"</span>"}).join("");
+  document.getElementById("causal-note").textContent=repeat?"Repeated instruction at position 6 can attend to the instruction and all four article chunks before answering.":"Instruction at position 1 can attend only to itself. Article tokens can read it, but its own representation never absorbed the article.";
+ }
+ document.getElementById("causal-before").addEventListener("click",function(){causal(false)});
+ document.getElementById("causal-repeat").addEventListener("click",function(){causal(true)});
+ causal(false);
+})();
+</script>
+</body>
 </html><section id="moe" class="deep"><p class="kicker">Mixture of experts</p><h2>Dense uses everyone. MoE calls specialists.</h2><p class="lead">In a dense block, every token passes through the same MLP. In an MoE block, a router scores expert MLPs and sends each token to the top-k. A shared expert may always run for common skills.</p><div class="card"><div class="flow"><div class="box"><b>Router</b><span>score experts per token</span></div><span class="arrow">→</span><div class="box"><b>Top-k</b><span>usually 1, 2 or more experts</span></div><span class="arrow">→</span><div class="box"><b>Combine</b><span>weighted expert outputs</span></div><span class="arrow">→</span><div class="box"><b>Residual</b><span>same stream width d</span></div></div><p class="small"><b>Total parameters</b> set memory. <b>Active parameters</b> set most compute per token. Load-balancing losses and expert capacity stop collapse onto one popular expert. See <a href="../systems/#moe">Systems MoE economics</a> for memory, local fit and expert parallelism.</p></div></section>

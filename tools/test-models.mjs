@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel','tiny-transformer':'tinyTransformerModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -222,3 +222,12 @@ const saSer = sa({tasks:4,minutesEach:20,independence:0,mergeMinutes:10,childSuc
 assert.ok(saSer.parallelMinutes>saSer.serialMinutes && saSer.verdict.includes('No wall-clock win'),'subagent serial trap');
 assert.ok(sa({tasks:1,minutesEach:20,independence:1,mergeMinutes:0,childSuccess:0.9}).verdict.includes('just do it'),'subagent single');
 console.log('subagent model ok');
+
+const tiny = extract('transformer/index.html','tiny-transformer')();
+assert.equal(tiny.X.length,5); assert.equal(tiny.X[0].length,3); assert.equal(tiny.Q[0].length,4);
+assert.ok(tiny.weights.every((r,i)=>Math.abs(r.reduce((a,b)=>a+b,0)-1)<1e-9 && r.every((v,j)=>j>i?v===0:v>0)));
+assert.ok(tiny.probs.every(r=>Math.abs(r.reduce((a,b)=>a+b,0)-1)<1e-9));
+const last=tiny.probs[4], best=last.indexOf(Math.max(...last));
+assert.equal(tiny.vocab[best],'mat');
+assert.ok(Math.abs(Math.hypot(tiny.Qr[4][0],tiny.Qr[4][1])-Math.hypot(tiny.Q[4][0],tiny.Q[4][1]))<1e-9,'RoPE preserves pair length');
+assert.equal(tiny.hidden[0].length,6); assert.equal(tiny.logits[0].length,8);
