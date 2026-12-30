@@ -330,19 +330,19 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../systems/">← Chapter 12 · Systems</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
-<div class="top"><div><div class="kick">How LLMs Work · One-pager 12</div><h1>Systems <em>at a glance</em></h1><div class="sub">Move less, multiply in tiles, synchronize rarely, measure honestly.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="top"><div><div class="kick">How LLMs Work · One-pager 12</div><h1 id="systems-at-a-glance">Systems <em>at a glance</em></h1><div class="sub">Move less, multiply in tiles, synchronize rarely, measure honestly.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Move</span><b>→</b><span>Multiply</span><b>→</b><span>Synchronize</span></div>
 <div class="scan" aria-label="How to scan this sheet"><div><b>ELI5 · 10 seconds</b><span>A huge kitchen that hates walking. Keep ingredients on the counter, batch work, agree rarely.</span></div><div><b>1 minute</b><span>Spine + mechanism diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, options, failures, checkpoint.</span></div></div>
-<section class="spine" aria-label="Systems visual spine"><div class="spine-head"><span>Visual spine</span><b>Move, multiply, synchronize</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Tensors, GPU, Roofline, Step, Parallel, Kernels"><rect x="10" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Tensors</text><text x="82" y="140" text-anchor="middle" class="sv-sub">shape + strides</text><path d="M155 70 H175" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M169 61 L177 70 L169 79 Z" fill="#d94f30"/><rect x="177" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="177" y="18" width="143" height="10" rx="5" fill="#6d5bd0"/><circle cx="249" cy="58" r="16" fill="none" stroke="#6d5bd0" stroke-width="3"/><text x="249" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#6d5bd0">2</text><text x="249" y="102" text-anchor="middle" class="sv-lab">GPU</text><text x="249" y="140" text-anchor="middle" class="sv-sub">lanes + hierarchy</text><path d="M323 70 H343" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M337 61 L345 70 L337 79 Z" fill="#d94f30"/><rect x="345" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="345" y="18" width="143" height="10" rx="5" fill="#d94f30"/><circle cx="416" cy="58" r="16" fill="none" stroke="#d94f30" stroke-width="3"/><text x="416" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#d94f30">3</text><text x="416" y="102" text-anchor="middle" class="sv-lab">Roofline</text><text x="416" y="140" text-anchor="middle" class="sv-sub">FLOP per byte</text><path d="M490 70 H510" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M504 61 L512 70 L504 79 Z" fill="#d94f30"/><rect x="512" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="512" y="18" width="143" height="10" rx="5" fill="#b45309"/><circle cx="584" cy="58" r="16" fill="none" stroke="#b45309" stroke-width="3"/><text x="584" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">4</text><text x="584" y="102" text-anchor="middle" class="sv-lab">Step</text><text x="584" y="140" text-anchor="middle" class="sv-sub">6P, 16 B/param</text><path d="M657 70 H677" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M671 61 L679 70 L671 79 Z" fill="#d94f30"/><rect x="679" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#1d1a16" stroke-width="3"/><rect x="679" y="18" width="143" height="10" rx="5" fill="#1d1a16"/><circle cx="751" cy="58" r="16" fill="none" stroke="#1d1a16" stroke-width="3"/><text x="751" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#1d1a16">5</text><text x="751" y="102" text-anchor="middle" class="sv-lab">Parallel</text><text x="751" y="140" text-anchor="middle" class="sv-sub">split + sync</text><path d="M825 70 H845" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M839 61 L847 70 L839 79 Z" fill="#d94f30"/><rect x="847" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="847" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="918" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="918" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">6</text><text x="918" y="102" text-anchor="middle" class="sv-lab">Kernels</text><text x="918" y="140" text-anchor="middle" class="sv-sub">fewer trips</text><path d="M918 152 C700 176 300 176 82 152" fill="none" stroke="#6b6257" stroke-width="2.5" stroke-dasharray="6 6"/><text x="500" y="193" text-anchor="middle" class="sv-loop">profile, fix the longest bar, profile again</text></svg></div><div class="spine-stack"><ol><li><b>1 · Tensors</b><span>shape + strides</span></li><li><b>2 · GPU</b><span>lanes + hierarchy</span></li><li><b>3 · Roofline</b><span>FLOP per byte</span></li><li><b>4 · Step</b><span>6P, 16 B/param</span></li><li><b>5 · Parallel</b><span>split + sync</span></li><li><b>6 · Kernels</b><span>fewer trips</span></li></ol><p class="spine-loop-note">↺ profile, fix the longest bar, profile again</p></div></section>
+<section class="spine" aria-label="Systems visual spine" id="systems-visual-spine"><div class="spine-head"><span>Visual spine</span><b>Move, multiply, synchronize</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Tensors, GPU, Roofline, Step, Parallel, Kernels"><rect x="10" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Tensors</text><text x="82" y="140" text-anchor="middle" class="sv-sub">shape + strides</text><path d="M155 70 H175" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M169 61 L177 70 L169 79 Z" fill="#d94f30"/><rect x="177" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="177" y="18" width="143" height="10" rx="5" fill="#6d5bd0"/><circle cx="249" cy="58" r="16" fill="none" stroke="#6d5bd0" stroke-width="3"/><text x="249" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#6d5bd0">2</text><text x="249" y="102" text-anchor="middle" class="sv-lab">GPU</text><text x="249" y="140" text-anchor="middle" class="sv-sub">lanes + hierarchy</text><path d="M323 70 H343" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M337 61 L345 70 L337 79 Z" fill="#d94f30"/><rect x="345" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="345" y="18" width="143" height="10" rx="5" fill="#d94f30"/><circle cx="416" cy="58" r="16" fill="none" stroke="#d94f30" stroke-width="3"/><text x="416" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#d94f30">3</text><text x="416" y="102" text-anchor="middle" class="sv-lab">Roofline</text><text x="416" y="140" text-anchor="middle" class="sv-sub">FLOP per byte</text><path d="M490 70 H510" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M504 61 L512 70 L504 79 Z" fill="#d94f30"/><rect x="512" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="512" y="18" width="143" height="10" rx="5" fill="#b45309"/><circle cx="584" cy="58" r="16" fill="none" stroke="#b45309" stroke-width="3"/><text x="584" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">4</text><text x="584" y="102" text-anchor="middle" class="sv-lab">Step</text><text x="584" y="140" text-anchor="middle" class="sv-sub">6P, 16 B/param</text><path d="M657 70 H677" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M671 61 L679 70 L671 79 Z" fill="#d94f30"/><rect x="679" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#1d1a16" stroke-width="3"/><rect x="679" y="18" width="143" height="10" rx="5" fill="#1d1a16"/><circle cx="751" cy="58" r="16" fill="none" stroke="#1d1a16" stroke-width="3"/><text x="751" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#1d1a16">5</text><text x="751" y="102" text-anchor="middle" class="sv-lab">Parallel</text><text x="751" y="140" text-anchor="middle" class="sv-sub">split + sync</text><path d="M825 70 H845" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M839 61 L847 70 L839 79 Z" fill="#d94f30"/><rect x="847" y="18" width="143" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="847" y="18" width="143" height="10" rx="5" fill="#0f766e"/><circle cx="918" cy="58" r="16" fill="none" stroke="#0f766e" stroke-width="3"/><text x="918" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">6</text><text x="918" y="102" text-anchor="middle" class="sv-lab">Kernels</text><text x="918" y="140" text-anchor="middle" class="sv-sub">fewer trips</text><path d="M918 152 C700 176 300 176 82 152" fill="none" stroke="#6b6257" stroke-width="2.5" stroke-dasharray="6 6"/><text x="500" y="193" text-anchor="middle" class="sv-loop">profile, fix the longest bar, profile again</text></svg></div><div class="spine-stack"><ol><li><b>1 · Tensors</b><span>shape + strides</span></li><li><b>2 · GPU</b><span>lanes + hierarchy</span></li><li><b>3 · Roofline</b><span>FLOP per byte</span></li><li><b>4 · Step</b><span>6P, 16 B/param</span></li><li><b>5 · Parallel</b><span>split + sync</span></li><li><b>6 · Kernels</b><span>fewer trips</span></li></ol><p class="spine-loop-note">↺ profile, fix the longest bar, profile again</p></div></section>
 <div class="minis" aria-label="Core mechanism diagrams"><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Tensor strides diagram"><rect x="35" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="77" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/><rect x="119" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="161" y="10" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="35" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/><rect x="77" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="119" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="161" y="34" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="35" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.65"/><rect x="77" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.8500000000000001"/><rect x="119" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.25"/><rect x="161" y="58" width="34" height="17" rx="4" fill="#6d5bd0" opacity="0.45"/></svg><figcaption><b>Tensor strides</b><span>Views remap, copies move</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Roofline diagram"><path d="M15 74 L120 22 L225 22" fill="none" stroke="#14665c" stroke-width="5"/><circle cx="120" cy="22" r="8" fill="#c94f2e"/></svg><figcaption><b>Roofline</b><span>Bandwidth slope, compute roof</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Memory stack diagram"><rect x="20" y="52" width="30" height="18" rx="5" fill="#0f766e" opacity="0.35"/><rect x="62" y="36" width="30" height="34" rx="5" fill="#0f766e" opacity="0.5"/><rect x="104" y="18" width="30" height="52" rx="5" fill="#0f766e" opacity="0.6499999999999999"/><rect x="146" y="4" width="30" height="66" rx="5" fill="#0f766e" opacity="0.7999999999999999"/></svg><figcaption><b>Memory stack</b><span>16 bytes per parameter</span></figcaption></figure><figure class="mini"><svg viewBox="0 0 240 86" role="img" aria-label="Parallel map diagram"><circle cx="45" cy="43" r="16" fill="#d94f30"/><circle cx="120" cy="25" r="13" fill="#0f766e"/><circle cx="120" cy="62" r="13" fill="#b45309"/><circle cx="198" cy="43" r="16" fill="#6d5bd0"/><path d="M61 38 L107 28 M61 50 L107 58 M133 30 L182 40 M133 57 L182 47" stroke="#6b6257" stroke-width="3"/></svg><figcaption><b>Parallel map</b><span>Split work, pay collectives</span></figcaption></figure></div>
 <div class="tiles"><div class="tile"><b>6P</b><small>train FLOPs / token</small></div><div class="tile"><b>16 B/param</b><small>Adam state, unsharded</small></div><div class="tile"><b>~330</b><small>ridge FLOP/byte, example GPU</small></div><div class="tile"><b>35–55%</b><small>healthy MFU band</small></div></div>
 <div class="grid">
-<section class="card z-teal"><h2><span class="dot"></span>3 principles</h2><ul><li>Bytes moved usually beat FLOPs as the binding constraint.</li><li>Reuse raises arithmetic intensity; batching and fusion create reuse.</li><li>Every split forces a collective. Name the bill before splitting.</li></ul></section>
-<section class="card z-violet"><h2><span class="dot"></span>Notation, defined</h2><dl><dt>P</dt><dd>parameters</dd><dt>B,T,d</dt><dd>batch, tokens, width</dd><dt>MFU</dt><dd>achieved / peak FLOPs</dd><dt>HBM</dt><dd>GPU main memory</dd><dt>AI</dt><dd>FLOP per byte</dd></dl></section>
-<section class="card z-coral"><h2><span class="dot"></span>Core mechanism</h2><ul><li><b>Tensor:</b> shape + strides + dtype over flat storage.</li><li><b>Warp:</b> 32 lanes in lockstep; divergence serializes.</li><li><b>FlashAttention:</b> SRAM tiles, online softmax, exact.</li><li><b>FSDP:</b> shard state, gather just in time.</li></ul></section>
-<section class="card wide z-amber"><h2><span class="dot"></span>Numbers / formulas, worked</h2><span class="pill">step ≈ 6·P·tokens/(GPUs·peak·MFU)</span><span class="pill">attainable = min(peak, BW·AI)</span><span class="pill">Adam ≈ 16·P bytes</span><div class="worked"><b>Worked:</b> 8B, 524k tokens, 64 GPUs, 989 TFLOP/s, MFU 45% → step ≈0.88 s. Unsharded Adam state 128 GB; ZeRO-3 on 64 ranks ≈2 GB/rank before activations.</div></section>
-<section class="card z-coral conf"><h2><span class="dot"></span>Failures</h2><ul><li><b>Straggler:</b> slowest rank gates collectives.</li><li><b>Bubble:</b> pipeline stages idle at fill/drain.</li><li><b>Silent copy:</b> layout conversion eats the win.</li></ul></section>
-<section class="card full z-teal"><h2><span class="dot"></span>Options / failures</h2><div class="tblwrap"><table><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure</th></tr>
+<section class="card z-teal"><h2 id="3-principles"><span class="dot"></span>3 principles</h2><ul><li>Bytes moved usually beat FLOPs as the binding constraint.</li><li>Reuse raises arithmetic intensity; batching and fusion create reuse.</li><li>Every split forces a collective. Name the bill before splitting.</li></ul></section>
+<section class="card z-violet"><h2 id="notation-defined"><span class="dot"></span>Notation, defined</h2><dl><dt>P</dt><dd>parameters</dd><dt>B,T,d</dt><dd>batch, tokens, width</dd><dt>MFU</dt><dd>achieved / peak FLOPs</dd><dt>HBM</dt><dd>GPU main memory</dd><dt>AI</dt><dd>FLOP per byte</dd></dl></section>
+<section class="card z-coral"><h2 id="core-mechanism"><span class="dot"></span>Core mechanism</h2><ul><li><b>Tensor:</b> shape + strides + dtype over flat storage.</li><li><b>Warp:</b> 32 lanes in lockstep; divergence serializes.</li><li><b>FlashAttention:</b> SRAM tiles, online softmax, exact.</li><li><b>FSDP:</b> shard state, gather just in time.</li></ul></section>
+<section class="card wide z-amber"><h2 id="numbers-formulas-worked"><span class="dot"></span>Numbers / formulas, worked</h2><span class="pill">step ≈ 6·P·tokens/(GPUs·peak·MFU)</span><span class="pill">attainable = min(peak, BW·AI)</span><span class="pill">Adam ≈ 16·P bytes</span><div class="worked"><b>Worked:</b> 8B, 524k tokens, 64 GPUs, 989 TFLOP/s, MFU 45% → step ≈0.88 s. Unsharded Adam state 128 GB; ZeRO-3 on 64 ranks ≈2 GB/rank before activations.</div></section>
+<section class="card z-coral conf"><h2 id="failures"><span class="dot"></span>Failures</h2><ul><li><b>Straggler:</b> slowest rank gates collectives.</li><li><b>Bubble:</b> pipeline stages idle at fill/drain.</li><li><b>Silent copy:</b> layout conversion eats the win.</li></ul></section>
+<section class="card full z-teal"><h2 id="options-failures"><span class="dot"></span>Options / failures</h2><div class="tblwrap"><table><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure</th></tr>
 <tr><td>bf16 + FSDP</td><td><span class="chip now">Common now</span></td><td>Stable, memory divided</td><td>All-gather traffic</td></tr>
 <tr><td>fp8</td><td><span class="chip now">Common now</span></td><td>Half bf16 bytes</td><td>Scaling care</td></tr>
 <tr><td>Tensor parallel</td><td><span class="chip now">Common now</span></td><td>Huge layers fit</td><td>Per-layer collectives</td></tr>
@@ -350,5 +350,109 @@ body .deep-explain{gap:14px}
 <tr><td>fp4</td><td><span class="chip res">Research</span></td><td>Extreme bandwidth saving</td><td>Accuracy and hardware support settling</td></tr>
 <tr><td>fp32 training</td><td><span class="chip hist">Historical</span></td><td>Reference numerics</td><td>Bytes and idle tensor cores</td></tr></table></div>
 <div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div></section>
-<section class="card full z-teal"><h2>Local fit</h2><p><b>Weights + KV + reserve.</b> 8B Q4 fits 16 GB class, 32B Q4 needs 24 to 32 GB, 70B Q4 needs 64 GB class. Q8 near-lossless, Q5 close, Q4 practical, Q3 prove it. GGUF portable, MLX Apple, AWQ/GPTQ GPU. Decode ceiling about bandwidth / weight GB.</p></section><section class="card full checkpoint"><h2><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain why decode is memory-bound, why 8B Adam does not fit one 80 GB GPU unsharded, and which collective each parallelism split pays.</p></section>
-</div><footer><div><a href="../systems/">Chapter 12</a> · <a href="../systems/#roofline">Roofline</a> · <a href="../systems/#lab">Lab</a> · <a href="../systems/#parallel">Parallelism</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers are orientation magnitudes. Worked examples state assumptions.</div></footer></main></body></html>
+<section class="card full z-teal"><h2 id="local-fit">Local fit</h2><p><b>Weights + KV + reserve.</b> 8B Q4 fits 16 GB class, 32B Q4 needs 24 to 32 GB, 70B Q4 needs 64 GB class. Q8 near-lossless, Q5 close, Q4 practical, Q3 prove it. GGUF portable, MLX Apple, AWQ/GPTQ GPU. Decode ceiling about bandwidth / weight GB.</p></section><section class="card full checkpoint"><h2 id="takeaways-checkpoint"><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain why decode is memory-bound, why 8B Adam does not fit one 80 GB GPU unsharded, and which collective each parallelism split pays.</p></section>
+</div><footer><div><a href="../systems/">Chapter 12</a> · <a href="../systems/#roofline">Roofline</a> · <a href="../systems/#lab">Lab</a> · <a href="../systems/#parallel">Parallelism</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers are orientation magnitudes. Worked examples state assumptions.</div></footer></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

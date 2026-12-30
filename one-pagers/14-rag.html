@@ -330,10 +330,10 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../rag/">← Chapter 14 · RAG</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
-<div class="top"><div><div class="kick">How LLMs Work · One-pager 14</div><h1>RAG <em>at a glance</em></h1><div class="sub">Find evidence, ground claims, cite exact sources.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="top"><div><div class="kick">How LLMs Work · One-pager 14</div><h1 id="rag-at-a-glance">RAG <em>at a glance</em></h1><div class="sub">Find evidence, ground claims, cite exact sources.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span class="pill">Find</span><span class="pill">Ground</span><span class="pill">Cite</span></div>
 <div class="scan"><div><b>ELI5 · 10 seconds</b><span>Open-book exam: librarian fetches pages, student answers only from them.</span></div><div><b>1 minute</b><span>Spine + mechanism diagrams + tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, options, failures.</span></div></div>
-<section class="spine"><div class="spine-head"><span>Visual spine</span><b>Find, ground, cite</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Index, Retrieve, Rewrite, Rerank, Ground, Prove"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Index</text><text x="82" y="140" text-anchor="middle" class="sv-sub">parse + chunk</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">Retrieve</text><text x="247" y="140" text-anchor="middle" class="sv-sub">BM25 + dense</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Rewrite</text><text x="412" y="140" text-anchor="middle" class="sv-sub">searchable query</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Rerank</text><text x="577" y="140" text-anchor="middle" class="sv-sub">read shortlist</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Ground</text><text x="742" y="140" text-anchor="middle" class="sv-sub">claim evidence</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Prove</text><text x="907" y="140" text-anchor="middle" class="sv-sub">grade funnel</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">evaluate recall and faithfulness, refresh index, fix funnel stage</text></svg></div><div class="spine-stack"><ol><li><b>1 · Index</b><span>parse + chunk</span></li><li><b>2 · Retrieve</b><span>BM25 + dense</span></li><li><b>3 · Rewrite</b><span>searchable query</span></li><li><b>4 · Rerank</b><span>read shortlist</span></li><li><b>5 · Ground</b><span>claim evidence</span></li><li><b>6 · Prove</b><span>grade funnel</span></li></ol><p class="spine-loop-note">evaluate, refresh, fix the failing funnel stage</p></div></section>
+<section class="spine" id="visual-spinefind-ground-citefollow-the-numbered-steps1inde"><div class="spine-head"><span>Visual spine</span><b>Find, ground, cite</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Index, Retrieve, Rewrite, Rerank, Ground, Prove"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Index</text><text x="82" y="140" text-anchor="middle" class="sv-sub">parse + chunk</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">Retrieve</text><text x="247" y="140" text-anchor="middle" class="sv-sub">BM25 + dense</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Rewrite</text><text x="412" y="140" text-anchor="middle" class="sv-sub">searchable query</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Rerank</text><text x="577" y="140" text-anchor="middle" class="sv-sub">read shortlist</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Ground</text><text x="742" y="140" text-anchor="middle" class="sv-sub">claim evidence</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Prove</text><text x="907" y="140" text-anchor="middle" class="sv-sub">grade funnel</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">evaluate recall and faithfulness, refresh index, fix funnel stage</text></svg></div><div class="spine-stack"><ol><li><b>1 · Index</b><span>parse + chunk</span></li><li><b>2 · Retrieve</b><span>BM25 + dense</span></li><li><b>3 · Rewrite</b><span>searchable query</span></li><li><b>4 · Rerank</b><span>read shortlist</span></li><li><b>5 · Ground</b><span>claim evidence</span></li><li><b>6 · Prove</b><span>grade funnel</span></li></ol><p class="spine-loop-note">evaluate, refresh, fix the failing funnel stage</p></div></section>
 <div class="minis">
 <div class="mini"><b>Hybrid recall</b><svg viewBox="0 0 240 90"><circle cx="85" cy="45" r="32" fill="#0f766e" opacity=".65"/><circle cx="155" cy="45" r="32" fill="#6d5bd0" opacity=".65"/><text x="62" y="50" fill="#fff" font-weight="800">BM25</text><text x="132" y="50" fill="#fff" font-weight="800">Dense</text></svg><span>Exact words plus meaning, fused by rank</span></div>
 <div class="mini"><b>Chunk overlap</b><svg viewBox="0 0 240 90"><rect x="20" y="25" width="105" height="40" rx="8" fill="#0f766e"/><rect x="100" y="25" width="105" height="40" rx="8" fill="#d94f30" opacity=".8"/></svg><span>Boundary facts survive, duplicates grow</span></div>
@@ -341,9 +341,113 @@ body .deep-explain{gap:14px}
 <div class="mini"><b>Citation audit</b><svg viewBox="0 0 240 90"><rect x="25" y="18" width="125" height="16" rx="8" fill="#0f766e"/><rect x="25" y="45" width="90" height="16" rx="8" fill="#6d5bd0"/><path d="M155 26 H205 M120 53 H205" stroke="#d94f30" stroke-width="4"/><circle cx="212" cy="40" r="12" fill="#d94f30"/></svg><span>Each claim points to its source span</span></div></div>
 <div class="tiles"><div class="tile"><b>434k</b><span>chunks: 100k docs, 512, 10% overlap</span></div><div class="tile"><b>1.11 GB</b><span>index with 25% overhead, 1024 dims</span></div><div class="tile"><b>4,096</b><span>packed tokens: 8 × 512</span></div><div class="tile"><b>Recall@k</b><span>evidence present before generation</span></div></div>
 <div class="grid">
-<section class="card z-teal"><h2>3 principles</h2><p><b>Recall first.</b> Missing evidence cannot be cited.</p><p><b>Permissions before ranking.</b> Never retrieve then hide.</p><p><b>Grade stages separately.</b> Retrieval, packing, faithfulness.</p></section>
-<section class="card z-violet"><h2>Notation</h2><p><b>k</b> shortlist size · <b>ACL</b> access list · <b>ANN</b> approximate neighbors · <b>HNSW</b> graph index · <b>RRF</b> rank fusion · <b>MRR</b> reciprocal rank</p></section>
-<section class="card wide z-amber"><h2>Numbers and formulas</h2><p class="worked">Chunks = docs × tokens/doc ÷ (chunk × (1-overlap)). 100k×2k÷(512×0.9)=434k.</p><p class="worked">Index ≈ chunks × dims × 2 bytes ×1.25 = 1.11 GB. Context = packed × chunk = 4,096 tokens.</p></section>
-<section class="card z-coral"><h2>Options and failures</h2><p><span class="chip now">Common now</span> hybrid, rerank, parent-child, contextual headers.</p><p><span class="chip niche">Niche</span> GraphRAG, ColBERT. <span class="chip res">Research</span> agentic retrieval.</p><p><b>Failures:</b> stale index, ACL leak, injection in docs, citation theater, lost middle.</p></section>
-<section class="card full checkpoint"><h2>Takeaways / 30-second checkpoint</h2><p>Can you name recall@k, rerank depth, packed tokens, citation precision, index age, ACL test and cost per grounded answer? If not, RAG is a demo, not a system.</p></section></div>
-<footer><div class="note">Chapter: <a href="../rag/">14 RAG</a> · Lab: <a href="../rag/#lab">chunk and cost calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#reranker">Glossary</a></div></footer></main></body></html>
+<section class="card z-teal"><h2 id="3-principles">3 principles</h2><p><b>Recall first.</b> Missing evidence cannot be cited.</p><p><b>Permissions before ranking.</b> Never retrieve then hide.</p><p><b>Grade stages separately.</b> Retrieval, packing, faithfulness.</p></section>
+<section class="card z-violet"><h2 id="notation">Notation</h2><p><b>k</b> shortlist size · <b>ACL</b> access list · <b>ANN</b> approximate neighbors · <b>HNSW</b> graph index · <b>RRF</b> rank fusion · <b>MRR</b> reciprocal rank</p></section>
+<section class="card wide z-amber"><h2 id="numbers-and-formulas">Numbers and formulas</h2><p class="worked">Chunks = docs × tokens/doc ÷ (chunk × (1-overlap)). 100k×2k÷(512×0.9)=434k.</p><p class="worked">Index ≈ chunks × dims × 2 bytes ×1.25 = 1.11 GB. Context = packed × chunk = 4,096 tokens.</p></section>
+<section class="card z-coral"><h2 id="options-and-failures">Options and failures</h2><p><span class="chip now">Common now</span> hybrid, rerank, parent-child, contextual headers.</p><p><span class="chip niche">Niche</span> GraphRAG, ColBERT. <span class="chip res">Research</span> agentic retrieval.</p><p><b>Failures:</b> stale index, ACL leak, injection in docs, citation theater, lost middle.</p></section>
+<section class="card full checkpoint"><h2 id="takeaways-30-second-checkpoint">Takeaways / 30-second checkpoint</h2><p>Can you name recall@k, rerank depth, packed tokens, citation precision, index age, ACL test and cost per grounded answer? If not, RAG is a demo, not a system.</p></section></div>
+<footer><div class="note">Chapter: <a href="../rag/">14 RAG</a> · Lab: <a href="../rag/#lab">chunk and cost calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#reranker">Glossary</a></div></footer></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

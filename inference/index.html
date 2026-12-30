@@ -789,7 +789,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/08-inference.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:#b54426;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=8" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Serving ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 08 · Inference</span></div>
-    <h1>Reading is fast. <em>Writing is serial.</em></h1>
+    <h1 id="reading-is-fast-writing-is-serial">Reading is fast. <em>Writing is serial.</em></h1>
     <p class="sub">Training built the model. Inference is running it for a user: read the prompt once, remember what mattered, then write one token at a time while many strangers share the same GPU. Almost every serving trick in this chapter exists because those two phases have opposite physics.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Prefill</b></div>
@@ -804,7 +804,7 @@ body .deep-explain{gap:14px}
 
 
   <section class="chapter-map" aria-label="Chapter map">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 8 of 17</span></div>
     <p class="chapter-map-intro">It assumes Chapters 3, 5 and 7: the Transformer block, the KV cache, and sampling. Tour first, then prefill up close with diagrams, the lab calculators, history, numbers, and an appendix on paging, prefix caching, scheduling, structured output, speculation and <a class="gloss" href="../glossary/#quantization" title="Glossary: quantization">quantization</a>.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: lifecycle, prefill, decode, cache, batching, tricks</span></span><span class="route-arrow">↓</span></a>
@@ -830,13 +830,13 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · The lifecycle</p>
-    <h2>One request, five jobs</h2>
+    <h2 id="one-request-five-jobs">One request, five jobs</h2>
     <p class="lead">A chat request is not one forward pass. It is a small pipeline, and each stage waits on a different resource. Tap the stages:</p>
     <div class="card">
       <div class="stageflow" id="lifecycle"></div>
       <div class="partdetail" id="lifedetail"></div>
       <p class="small">Notation, kept concrete: <b>P</b> is the number of model parameters, the weights. An 8B model has P = 8 billion. <b>B</b> is how many sequences travel together, <b>T</b> is the current sequence length in tokens, not the maximum context length, <b>d</b> is model width, the numbers in each token vector, and <b>L</b> is the number of Transformer layers. A batch of activations has shape [B, T, d]. Full notation card lives in <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
-      <div class="diag"><h4>Anatomy of one request</h4>
+      <div class="diag"><h4 id="anatomy-of-one-request">Anatomy of one request</h4>
       <div class="segbar" role="img" aria-label="Request timeline: queue, tokenize, prefill, sample first token, then decode streaming"><div class="q">Queue</div><div class="tok">Tokenize</div><div class="pre">Prefill: read T prompt tokens</div><div class="sam">Sample token 1</div><div class="dec">Decode: one token per step, streamed</div></div>
       <div class="seglegend"><span><i style="background:var(--muted)"></i>Queue</span><span><i style="background:var(--violet)"></i>Tokenize</span><span><i style="background:var(--teal)"></i>Prefill</span><span><i style="background:var(--coral)"></i>Sample token 1, then Decode</span></div>
       <div class="bracket"><div style="flex:5.9">TTFT: everything before token 1 is visible</div><div style="flex:4">TPOT: gap between streamed tokens</div></div>
@@ -847,7 +847,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · Prefill</p>
-    <h2>Reading the prompt is a compute job</h2>
+    <h2 id="reading-the-prompt-is-a-compute-job">Reading the prompt is a compute job</h2>
     <p class="lead">Prefill runs the whole prompt through the model in parallel, the way training does. Every prompt token gets keys and values stored in the KV cache, and the last position produces the first output token. Long prompt, long wait. Pick a prompt size for an 8B model:</p>
     <div class="card">
       <div class="seg teal" id="prefillseg">
@@ -864,7 +864,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2">
     <p class="kicker">Step 03 · Decode</p>
-    <h2>Writing is a memory job</h2>
+    <h2 id="writing-is-a-memory-job">Writing is a memory job</h2>
     <p class="lead">Decode generates one token, feeds it back, generates the next. Each step must stream essentially all the weights from GPU memory past the cores, to do a tiny amount of math for one token. The cap is bandwidth divided by weight bytes:</p>
     <div class="card">
       <div class="seg" id="decodeseg">
@@ -875,7 +875,7 @@ body .deep-explain{gap:14px}
       </div>
       <div id="decodeview"></div>
       <p class="small">Assumes 2 TB/s of memory bandwidth, roughly an H100-class GPU, one sequence, no batching. Real systems lose some to kernel overhead and KV reads, and gain some from batching, which is Step 5.</p>
-      <div class="diag"><h4>The decode loop, one lap per token</h4>
+      <div class="diag"><h4 id="the-decode-loop-one-lap-per-token">The decode loop, one lap per token</h4>
       <div class="flowboxes">
         <div class="fb coral"><b>Last token in</b><span>One position, shape [B, 1, d]</span></div><span class="arr">→</span>
         <div class="fb"><b>Forward pass</b><span>Stream all weights, read KV cache, append new K and V</span></div><span class="arr">→</span>
@@ -889,7 +889,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3" id="prefix-cache">
     <p class="kicker">Step 04 · The cache</p>
-    <h2>Remember, do not recompute</h2>
+    <h2 id="remember-do-not-recompute">Remember, do not recompute</h2>
     <p class="lead">Chapter 3 introduced the KV cache: keys and values for past tokens, stored so each new token only computes its own. Serving adds a second cache on top: reuse across requests that share a prompt prefix, like a system prompt or a retrieved document. Compare:</p>
     <div class="card">
       <div class="seg teal" id="cacheseg">
@@ -899,18 +899,18 @@ body .deep-explain{gap:14px}
       </div>
       <div id="cacheview"></div>
       <p class="small">KV size per token by model is priced in <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">Chapter 3 field marks</a>: about 128 KiB per token for a Llama-3.1-8B shape at bf16, far less for DeepSeek-style latent attention.</p>
-      <div class="diag"><h4>Prefix cache: hit path versus miss path</h4>
+      <div class="diag"><h4 id="prefix-cache-hit-path-versus-miss-path">Prefix cache: hit path versus miss path</h4>
       <div class="segbar" role="img" aria-label="Prefix hit reuses shared KV and prefills only the suffix; miss prefills the whole prompt"><div class="hit">Hit: shared prefix, KV reused, no compute</div><div class="suf">Prefill new suffix only</div><div class="sam">Token 1</div></div>
       <div class="segbar" role="img" aria-label="Prefix miss prefills the entire prompt"><div class="miss">Miss: prefill the entire prompt from scratch</div><div class="sam">Token 1</div></div>
       <p class="cap">Same prompt, same first token, very different TTFT. The match must be exact, token for token and position for position. One changed token early in the prefix turns the rest into a miss.</p></div>
     </div>
-    <div class="deep-explain"><div class="panel" id="kv-cache-why-q"><h4>Why K and V, never Q</h4><p>T starts at the prompt length and grows by one with each generated token, up to the context limit. Each decode step brings one fresh query, used once: past Q vectors already asked their questions, and no future token looks them up. Token 5 cannot see token 6 under causal mask, so token 6 cannot change token 5's representation, key or value. Past keys and values are matched and read by every future query, so they are worth storing. Past Q is unchanged too, but useless after its own step; token 6 brings fresh q<sub>6</sub>. The W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> matrices are frozen; Q, K, V vectors and this cache are dynamic for the request. Prefill writes K/V for the whole prompt in parallel; decode appends one pair per token and reuses the rest. GQA, MQA and MLA shrink what is stored per token, which is why architecture sets the serving bill. <a href="../transformer/#kv-cache-plain" style="color:var(--coral);font-weight:700">KV cache plainly in Chapter 3 →</a> · <a href="../pretraining/#training-t" style="color:var(--coral);font-weight:700">Training T, no cache reuse →</a></p></div></div>
+    <div class="deep-explain"><div class="panel" id="kv-cache-why-q"><h4 id="why-k-and-v-never-q">Why K and V, never Q</h4><p>T starts at the prompt length and grows by one with each generated token, up to the context limit. Each decode step brings one fresh query, used once: past Q vectors already asked their questions, and no future token looks them up. Token 5 cannot see token 6 under causal mask, so token 6 cannot change token 5's representation, key or value. Past keys and values are matched and read by every future query, so they are worth storing. Past Q is unchanged too, but useless after its own step; token 6 brings fresh q<sub>6</sub>. The W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub> matrices are frozen; Q, K, V vectors and this cache are dynamic for the request. Prefill writes K/V for the whole prompt in parallel; decode appends one pair per token and reuses the rest. GQA, MQA and MLA shrink what is stored per token, which is why architecture sets the serving bill. <a href="../transformer/#kv-cache-plain" style="color:var(--coral);font-weight:700">KV cache plainly in Chapter 3 →</a> · <a href="../pretraining/#training-t" style="color:var(--coral);font-weight:700">Training T, no cache reuse →</a></p></div></div>
       <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
   </section>
 
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · Batching</p>
-    <h2>Share the weight stream</h2>
+    <h2 id="share-the-weight-stream">Share the weight stream</h2>
     <p class="lead">If decode streams all weights for one token, stream them once for many users at the same time. Batch B sequences together and each step produces B tokens for barely more time, until compute or KV memory catches up. Pick a batch size:</p>
     <div class="card">
       <div class="seg" id="batchseg">
@@ -921,7 +921,7 @@ body .deep-explain{gap:14px}
       </div>
       <div id="batchview"></div>
       <p class="small">Illustrative model, stated plainly: an 8B bf16 model, step time 8 ms at B = 1 growing as 8 × (1 + B/48) ms as KV reads and compute add up. The shape is the lesson: total throughput climbs steeply, per-user speed sags gently, then both bend.</p>
-      <div class="diag"><h4>Batching seats over time, continuous batching</h4>
+      <div class="diag"><h4 id="batching-seats-over-time-continuous-batching">Batching seats over time, continuous batching</h4>
       <div class="seats" role="img" aria-label="Sequences join and leave the batch at decode step boundaries"><div class="srow"><span>Seq A</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="srow"><span>Seq B</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i></div><div class="srow"><span>Seq C</span><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i></div><div class="srow"><span>Seq D</span><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i></div></div>
       <div class="legend2"><span><i style="background:var(--teal)"></i>Decoding in this step</span><span><i style="background:var(--violet)"></i>Joins (prefill first)</span><span><i style="background:var(--coral)"></i>Finishes, seat frees</span></div>
       <p class="cap">Columns are decode steps. A seat is one sequence slot in the batch. Finished sequences leave at the next step boundary and waiting requests take the seat, after their own prefill. Static batching would hold every seat until the slowest sequence finished.</p></div>
@@ -931,7 +931,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · The tricks</p>
-    <h2>Cheat the serial loop, legally</h2>
+    <h2 id="cheat-the-serial-loop-legally">Cheat the serial loop, legally</h2>
     <p class="lead">Three families of tricks attack the decode bottleneck from different sides. Tap each:</p>
     <div class="card">
       <div class="seg teal" id="trickseg">
@@ -954,7 +954,7 @@ body .deep-explain{gap:14px}
 
 
   <div class="card" id="bound-visual">
-<h3>Prefill parallel, decode serial: why the bottleneck flips</h3>
+<h3 id="prefill-parallel-decode-serial-why-the-bottleneck-flips">Prefill parallel, decode serial: why the bottleneck flips</h3>
 <div class="flow">
 <div class="box"><b>Prefill: read prompt</b><span>T tokens together · big matmuls · KV cache written · compute-bound</span></div><div class="arrow">→</div>
 <div class="box"><b>Sample token 1</b><span>last prompt position scores vocabulary</span></div><div class="arrow">→</div>
@@ -967,7 +967,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>Decode</b></td><td>Serial inside one sequence; parallel across batch</td><td>About batch size</td><td>Memory bandwidth at small batch</td></tr>
 </tbody></table></div>
 <div id="inference-complexity" style="margin-top:16px">
-<h4>Overall complexity, with the symbols defined</h4>
+<h4 id="overall-complexity-with-the-symbols-defined">Overall complexity, with the symbols defined</h4>
 <p class="small"><b>T</b> = current sequence length in tokens. It starts at prompt length and grows by one per generated token; context length is the maximum allowed T. <b>d</b> = model width, numbers in each token vector, for example d = 4,096. <b>L</b> = number of Transformer layers, for example L = 32. Big-O hides constants such as MLP width ratio, head count and GQA sharing.</p>
 <div class="flow">
 <div class="box"><b>Prefill, whole prompt</b><span><code>O(L(Td² + T²d))</code><br>Td²: projections and MLP for T positions<br>T²d: attention pairs</span></div><div class="arrow">→</div>
@@ -981,9 +981,9 @@ body .deep-explain{gap:14px}
 </div>
 <p class="small">GQA helps the decode side by shrinking KV cache reads: 32 query heads can share 8 KV heads. It does not remove the serial dependency: token n+1 still waits for token n. <a href="../transformer/#gqa-visual" style="color:var(--coral);font-weight:700">GQA groups in Chapter 3 →</a> · <a href="../transformer/#attention-t2" style="color:var(--coral);font-weight:700">Attention T² shapes →</a></p>
 </div>
-<section class="deep" id="parameter-scaling"><p class="kicker">Rule of thumb</p><h2>10x parameters means about 10x time and weight memory, not 100x</h2>
+<section class="deep" id="parameter-scaling"><p class="kicker">Rule of thumb</p><h2 id="10x-parameters-means-about-10x-time-and-weight-memory-not-100x">10x parameters means about 10x time and weight memory, not 100x</h2>
 <p class="intro"><b>P</b> is parameter count, the learned numbers stored as weights. Compare a dense 0.8B model with a dense 8B model on the same hardware, precision and batch: P grows 10x, so weight bytes, prefill math per token and decode weight-streaming time each grow about 10x. Nothing squares P. The squares in this chapter belong to context length T in attention, not to model size.</p>
-<div class="card"><h3>0.8B versus 8B, same conditions</h3>
+<div class="card"><h3 id="0-8b-versus-8b-same-conditions">0.8B versus 8B, same conditions</h3>
 <p class="scrollcue">Table scrolls sideways on phones.</p><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Quantity</th><th>0.8B</th><th>8B</th><th>Ratio</th><th>Why</th></tr></thead><tbody>
 <tr><td><b>Weights, bf16 (2 bytes each)</b></td><td>1.6 GB</td><td>16 GB</td><td><b>10x</b></td><td>weight bytes = P x bytes per weight</td></tr>
 <tr><td><b>Weights, Q4-class (about 4.5 bits each)</b></td><td>about 0.45 GB</td><td>about 4.5 GB</td><td><b>10x</b></td><td>quantization shrinks both, ratio stays</td></tr>
@@ -997,7 +997,7 @@ body .deep-explain{gap:14px}
 <div class="krow"><span>8B bf16</span><div class="kbar"><i style="flex:10"></i></div></div>
 </div>
 <p class="cap">Bars are weight bytes at the same precision. Ten times the parameters, ten times the bar. That is the whole intuition: inference cost is mostly reading and multiplying weights, and both bills are linear in how many weights there are.</p>
-<h4>Try it: move precision, bandwidth and batch</h4>
+<h4 id="try-it-move-precision-bandwidth-and-batch">Try it: move precision, bandwidth and batch</h4>
 <div class="grid2"><div>
 <label class="sliderlab"><span>Bits per weight</span><b id="scBitsOut"></b></label><input id="scBits" type="range" min="4" max="16" step="0.5" value="16">
 <label class="sliderlab"><span>Memory bandwidth</span><b id="scBwOut"></b></label><input id="scBw" type="range" min="100" max="3000" step="50" value="2000">
@@ -1006,19 +1006,19 @@ body .deep-explain{gap:14px}
 <p class="small">Calculator assumptions: dense models, every weight read once per decode step, no KV reads, sampling or kernel overhead. It prices the bandwidth floor only, so treat tokens per second as a ceiling. Batching shares one weight read across sequences, which lifts total throughput; per-sequence speed holds only until compute, KV reads or scheduling become the limit.</p>
 </div>
 <div class="deep-explain">
-<div class="panel"><h4>Where the 10x rule bends</h4><p><b>Batching:</b> at large batch, decode stops being purely bandwidth-bound and compute per token takes over; the ratio stays near the parameter ratio, but both models get faster per token. <b>Quantization:</b> an 8B at Q4 reads about as many bytes as a 2B at bf16, so precision can erase a size gap. <b>MoE:</b> total parameters set memory, active parameters per token set most of the time; a sparse 80B with 8B active decodes closer to an 8B, if the needed experts fit and routing is balanced. <b>Small-model overhead:</b> kernel launches and sampling are fixed costs, so a 0.8B rarely reaches its ceiling and the real gap is often less than 10x.</p></div>
-<div class="panel"><h4>What does not scale with P</h4><p>KV cache scales with layers, KV heads, head width, context and batch. Activations scale with batch, context and width. So total memory is weights (linear in P) plus KV (architecture and context) plus reserve. At short context the 8B is about 10x the memory; at very long context with many users, KV can dominate both and the ratio shrinks. Price the pieces separately, as in the <a href="../systems/#local-models" style="color:var(--coral);font-weight:700">Systems fit calculator</a>.</p></div>
+<div class="panel"><h4 id="where-the-10x-rule-bends">Where the 10x rule bends</h4><p><b>Batching:</b> at large batch, decode stops being purely bandwidth-bound and compute per token takes over; the ratio stays near the parameter ratio, but both models get faster per token. <b>Quantization:</b> an 8B at Q4 reads about as many bytes as a 2B at bf16, so precision can erase a size gap. <b>MoE:</b> total parameters set memory, active parameters per token set most of the time; a sparse 80B with 8B active decodes closer to an 8B, if the needed experts fit and routing is balanced. <b>Small-model overhead:</b> kernel launches and sampling are fixed costs, so a 0.8B rarely reaches its ceiling and the real gap is often less than 10x.</p></div>
+<div class="panel"><h4 id="what-does-not-scale-with-p">What does not scale with P</h4><p>KV cache scales with layers, KV heads, head width, context and batch. Activations scale with batch, context and width. So total memory is weights (linear in P) plus KV (architecture and context) plus reserve. At short context the 8B is about 10x the memory; at very long context with many users, KV can dominate both and the ratio shrinks. Price the pieces separately, as in the <a href="../systems/#local-models" style="color:var(--coral);font-weight:700">Systems fit calculator</a>.</p></div>
 </div>
 <div class="takeaway">Rule of thumb: <b>time and weight memory scale linearly with parameters</b>. 0.8B to 8B is about 10x slower and 10x the weight bytes at equal precision, hardware and batch. Context length is the thing that squares.</div>
 </section>
 <section class="deep" id="prefill-anatomy">
     <p class="kicker">Diagrams</p>
-    <h2>Prefill, up close</h2>
+    <h2 id="prefill-up-close">Prefill, up close</h2>
     <p class="intro"><button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
     <p class="intro">Prefill is one parallel pass over the whole prompt, but parallel does not mean free, instant, or unordered. This section follows a prompt through it, with the prompt length as a knob. Model shape for the numbers: an 8B model, P = 8 billion parameters, L = 32 layers, d = 4,096 numbers per token, 8 KV heads, bf16 KV at 128 KiB per token. Same imaginary GPU as the lab: 200 useful TFLOPs, 2 TB/s. Stated assumptions, not benchmarks.</p>
 
     <div class="deepsec">
-      <h3>1 · The parallel matrix: tokens across, layers down</h3>
+      <h3 id="1-the-parallel-matrix-tokens-across-layers-down">1 · The parallel matrix: tokens across, layers down</h3>
       <p class="lead">Drag the prompt length. Columns are prompt positions, rows are layer bands. Every filled cell is work done and K and V written for those positions at those layers. The coral column is the last prompt position, the only one whose logits are needed to sample the first output token.</p>
       <div class="card">
         <div class="sliderlab"><span>Prompt length T</span><span id="pfalabel"></span></div>
@@ -1030,8 +1030,8 @@ body .deep-explain{gap:14px}
         <p class="small">How to read the arithmetic: <b>P</b> is parameter count, so the dense math is about <b>2PT FLOPs</b>, 2P per token because each weight does roughly one multiply-add, counted as 2 FLOPs, for each token. Attention adds about <b>2 · L · T² · d</b> FLOPs with the causal mask halving the score work, which is why it is a footnote at chat length and the main bill at book length. TTFT readout uses the shared workload model, 2PT term only, so treat it as a floor at very long T.</p>
       </div>
       <div class="deep-explain">
-        <div class="panel"><h4>What actually happens, in order</h4><p><b>Tokenize.</b> Text becomes T token ids, plus special tokens and the chat template. Cheap, but T is decided here and prices everything after. <b>Embed.</b> Each id looks up its row of the embedding table and gains position information, giving activations of shape [1, T, d] for one request. <b>Layers.</b> All T positions flow through each of the L layers together: attention lets each position read earlier positions, the MLP rewrites each position on its own. Matmuls are shaped [T, d] times [d, 4d] and friends, big dense matrices that keep GPU math units busy. That is what compute-bound means here. <b>Write KV.</b> At every layer, every position stores its key and value vectors, per KV head, into the cache. Prefill is as much a memory-writing job as a math job. <b>First token.</b> The final position goes through the output head to vocabulary logits, sampling picks token 1, and TTFT ends. Logits for earlier positions are usually not computed at all, unless logprobs were requested.</p></div>
-        <div class="panel"><h4>Parallel, but still causal</h4><p>All positions compute at once, yet position 50 must not see position 51. The causal mask enforces that inside attention, exactly as in training. Parallelism is across positions and matrix rows, not across time travel.</p>
+        <div class="panel"><h4 id="what-actually-happens-in-order">What actually happens, in order</h4><p><b>Tokenize.</b> Text becomes T token ids, plus special tokens and the chat template. Cheap, but T is decided here and prices everything after. <b>Embed.</b> Each id looks up its row of the embedding table and gains position information, giving activations of shape [1, T, d] for one request. <b>Layers.</b> All T positions flow through each of the L layers together: attention lets each position read earlier positions, the MLP rewrites each position on its own. Matmuls are shaped [T, d] times [d, 4d] and friends, big dense matrices that keep GPU math units busy. That is what compute-bound means here. <b>Write KV.</b> At every layer, every position stores its key and value vectors, per KV head, into the cache. Prefill is as much a memory-writing job as a math job. <b>First token.</b> The final position goes through the output head to vocabulary logits, sampling picks token 1, and TTFT ends. Logits for earlier positions are usually not computed at all, unless logprobs were requested.</p></div>
+        <div class="panel"><h4 id="parallel-but-still-causal">Parallel, but still causal</h4><p>All positions compute at once, yet position 50 must not see position 51. The causal mask enforces that inside attention, exactly as in training. Parallelism is across positions and matrix rows, not across time travel.</p>
         <div class="maskgrid2" role="img" aria-label="Causal mask: each position attends to itself and earlier positions only">
         <i class="on"></i><i></i><i></i><i></i><i></i><i></i>
         <i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i>
@@ -1045,7 +1045,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>2 · Why a long prompt delays the first token</h3>
+      <h3 id="2-why-a-long-prompt-delays-the-first-token">2 · Why a long prompt delays the first token</h3>
       <div class="card">
         <div class="flowboxes">
           <div class="fb"><b>More tokens</b><span>T grows: a document, a codebase, a book</span></div><span class="arr">→</span>
@@ -1055,7 +1055,7 @@ body .deep-explain{gap:14px}
         </div>
         <p class="small" style="margin-top:12px">Parallel means the GPU is well used, not that time stops scaling. Double T and the dense prefill math doubles; the attention part roughly quadruples. A 256-token chat prompt is a blink. A 131k book is seconds of pure reading before the model says anything, and it writes about 16 GiB of KV for this 8B shape while doing it. That KV then has to fit beside the weights and every other request sharing the GPU.</p>
       </div>
-      <div class="diag card"><h4>KV cache growth: a cliff, then steps</h4>
+      <div class="diag card"><h4 id="kv-cache-growth-a-cliff-then-steps">KV cache growth: a cliff, then steps</h4>
         <div class="kvgrow" role="img" aria-label="KV cache jumps by the whole prompt during prefill, then grows one token per decode step">
           <div class="krow"><span>After prefill</span><div class="kbar"><i style="flex:1"></i></div></div>
           <div class="krow"><span>Decode +1</span><div class="kbar"><i style="flex:1"></i><i class="add"></i></div></div>
@@ -1067,7 +1067,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>3 · TTFT anatomy: prefill is only one slice</h3>
+      <h3 id="3-ttft-anatomy-prefill-is-only-one-slice">3 · TTFT anatomy: prefill is only one slice</h3>
       <div class="card">
         <div class="segbar" role="img" aria-label="TTFT components: queue, tokenize, prefill, sample, network"><div class="q">Queue wait</div><div class="tok">Tokenize</div><div class="pre">Prefill compute</div><div class="sam">Sample</div><div class="net">Network</div></div>
         <div class="seglegend"><span><i style="background:var(--muted)"></i>Queue wait</span><span><i style="background:var(--violet)"></i>Tokenize</span><span><i style="background:var(--teal)"></i>Prefill compute</span><span><i style="background:var(--coral)"></i>Sample</span><span><i style="background:var(--amber)"></i>Network</span></div>
@@ -1082,7 +1082,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>4 · Chunked prefill and head-of-line blocking</h3>
+      <h3 id="4-chunked-prefill-and-head-of-line-blocking">4 · Chunked prefill and head-of-line blocking</h3>
       <div class="card">
         <p class="small" style="margin-top:0"><b>One long prefill, unchunked.</b> Everyone already streaming waits while it runs:</p>
         <div class="chunkrow" role="img" aria-label="Unchunked long prefill blocks decode steps"><div class="pre">Long prefill, 32k tokens, GPU monopolized</div><div class="dec">Decode resumes</div></div>
@@ -1092,13 +1092,13 @@ body .deep-explain{gap:14px}
         <p class="small">The trade: chunking protects TPOT for requests already streaming, at the cost of a later TTFT for the long prompt itself and some scheduling overhead. Unchunked prefill is the head-of-line problem in GPU form: one big reader blocks many small writers. Schedulers pick chunk sizes to balance the two clocks, and disaggregated fleets sidestep it by giving prefill its own GPUs.</p>
       </div>
       <div class="deep-explain">
-        <div class="panel"><h4>Prefill meets batching</h4><p>A joining request cannot decode until its prefill finishes, so every admission is a prefill-shaped interruption. Continuous batching decides each step how much of the step budget goes to new prefills versus ongoing decode. That split is a latency policy, not an implementation detail.</p></div>
-        <div class="panel"><h4>Prefix reuse skips compute, not memory</h4><p>A prefix hit reuses stored KV, so the shared span costs no prefill FLOPs. The KV still occupies memory, still gets read by every decode step, and still had to be written by whoever computed it first. Calculator 2 in the lab prices the saving.</p></div>
+        <div class="panel"><h4 id="prefill-meets-batching">Prefill meets batching</h4><p>A joining request cannot decode until its prefill finishes, so every admission is a prefill-shaped interruption. Continuous batching decides each step how much of the step budget goes to new prefills versus ongoing decode. That split is a latency policy, not an implementation detail.</p></div>
+        <div class="panel"><h4 id="prefix-reuse-skips-compute-not-memory">Prefix reuse skips compute, not memory</h4><p>A prefix hit reuses stored KV, so the shared span costs no prefill FLOPs. The KV still occupies memory, still gets read by every decode step, and still had to be written by whoever computed it first. Calculator 2 in the lab prices the saving.</p></div>
       </div>
     </div>
 
     <div class="deepsec" id="decode-anatomy">
-      <h3>5 · Decode, up close: one token, one full weight stream</h3>
+      <h3 id="5-decode-up-close-one-token-one-full-weight-stream">5 · Decode, up close: one token, one full weight stream</h3>
       <p class="lead">Decode is the opposite shape from prefill. Each step produces exactly <b>one token per sequence</b>, because token n+1 is sampled from a distribution that only exists after token n is chosen and fed back in. That serial dependency cannot be parallelized away inside one sequence. What can be shared is the weight stream, across sequences in a batch.</p>
       <div class="card">
         <div class="flowboxes">
@@ -1120,10 +1120,10 @@ body .deep-explain{gap:14px}
         <p class="small">Assumptions, stated: 8B model, P = 8 billion, bf16 weights 16 GB, bandwidth 2 TB/s, prompt already prefilled at 2,048 tokens, KV 128 KiB per token per sequence. The bandwidth floor for one step is 16 GB divided by 2 TB/s, about <b>8 ms</b>, before KV reads and overhead. The shared workload model adds its stated (1 + B/48) step growth. Arithmetic intensity is the deep reason: decode does about 2P FLOPs while moving about 2P bytes of bf16 weights, near <b>1 FLOP per byte</b> at B = 1, so math units starve waiting on memory. Prefill reuses each weight byte for T tokens, intensity near T. Batching raises decode intensity toward B, which is the whole trick.</p>
       </div>
       <div class="deep-explain">
-        <div class="panel"><h4>Why output length dominates</h4><p>Prefill is paid once per prompt. Decode is paid once per output token, serially, at a full weight stream per step. A 1,000-token answer at 8 ms TPOT is 8 seconds of streaming no matter how fast prefill was, and it reads about 16 TB of weights along the way for one sequence. Verbose answers are not a style choice, they are a latency and cost multiplier. Reasoning models that think for thousands of tokens live entirely inside this arithmetic.</p></div>
-        <div class="panel"><h4>KV read grows while you write</h4><p>Every decode step attends over all previous tokens, so KV bytes read per step grow with context length, and total KV read over a generation grows roughly with the square of length. At 2k context it is small beside 16 GB of weights. At 128k context and large batch, KV reads rival the weight stream, which is why GQA, MLA and KV quantization are decode-speed features, not just memory features.</p></div>
-        <div class="panel"><h4>Speculation bends the serial loop</h4><p>Speculative decoding drafts several tokens cheaply, then verifies them in one parallel, prefill-shaped pass. Accepted tokens skip serial laps; the first rejection is resampled so the output distribution stays exact. It converts serial steps into parallel checks, at the cost of extra compute that only pays when acceptance is high and the batch is small. Calculator 4 prices the cliff.</p></div>
-        <div class="panel"><h4>Batching amortizes, then saturates</h4><p>One weight stream serves B sequences, so total tokens per second climbs steeply with B while each user slows gently. Eventually KV reads, compute, and cache capacity catch up, TPOT sags, and admission control says no. The seats diagram in Step 5 shows sequences joining and leaving; the sliders above put numbers on the same trade.</p></div>
+        <div class="panel"><h4 id="why-output-length-dominates">Why output length dominates</h4><p>Prefill is paid once per prompt. Decode is paid once per output token, serially, at a full weight stream per step. A 1,000-token answer at 8 ms TPOT is 8 seconds of streaming no matter how fast prefill was, and it reads about 16 TB of weights along the way for one sequence. Verbose answers are not a style choice, they are a latency and cost multiplier. Reasoning models that think for thousands of tokens live entirely inside this arithmetic.</p></div>
+        <div class="panel"><h4 id="kv-read-grows-while-you-write">KV read grows while you write</h4><p>Every decode step attends over all previous tokens, so KV bytes read per step grow with context length, and total KV read over a generation grows roughly with the square of length. At 2k context it is small beside 16 GB of weights. At 128k context and large batch, KV reads rival the weight stream, which is why GQA, MLA and KV quantization are decode-speed features, not just memory features.</p></div>
+        <div class="panel"><h4 id="speculation-bends-the-serial-loop">Speculation bends the serial loop</h4><p>Speculative decoding drafts several tokens cheaply, then verifies them in one parallel, prefill-shaped pass. Accepted tokens skip serial laps; the first rejection is resampled so the output distribution stays exact. It converts serial steps into parallel checks, at the cost of extra compute that only pays when acceptance is high and the batch is small. Calculator 4 prices the cliff.</p></div>
+        <div class="panel"><h4 id="batching-amortizes-then-saturates">Batching amortizes, then saturates</h4><p>One weight stream serves B sequences, so total tokens per second climbs steeply with B while each user slows gently. Eventually KV reads, compute, and cache capacity catch up, TPOT sags, and admission control says no. The seats diagram in Step 5 shows sequences joining and leaving; the sliders above put numbers on the same trade.</p></div>
       </div>
     </div>
   </section>
@@ -1174,7 +1174,7 @@ body .deep-explain{gap:14px}
 @media(prefers-reduced-motion:reduce){.scrolly-prose article,.scrolly-stages span,.sv-bars i{transition:none}.scrolly-viz>*{animation:none}}
 </style>
 <p class="kicker">Scrollytelling · one request</p>
-<h2>Prefill reads. Decode drips.</h2>
+<h2 id="prefill-reads-decode-drips">Prefill reads. Decode drips.</h2>
 <p class="lead">Scroll through one request from prompt to streamed answer. Cache cells are schematic; the phases and costs are real.</p>
 <div class="scrolly-grid">
 <div class="scrolly-prose" id="inference-scrolly-prose"></div>
@@ -1216,12 +1216,12 @@ body .deep-explain{gap:14px}
 </section>
 <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
-    <h2>Inference lab</h2>
+    <h2 id="inference-lab">Inference lab</h2>
     <p class="intro">Five calculators, all real arithmetic under stated assumptions. One imaginary GPU throughout: about 200 useful TFLOPs per second for prefill, 2 TB/s memory bandwidth for decode, 80 GiB of memory. Change the knobs and watch which clock complains.</p>
 
 
     <div class="deepsec" id="workload-challenge">
-      <h3>Variant, tune, challenge: which clock dominates?</h3>
+      <h3 id="variant-tune-challenge-which-clock-dominates">Variant, tune, challenge: which clock dominates?</h3>
       <p class="lead">Pick a workload shape, tune it, then predict. One pure model drives this card, the timeline calculator below and the tour telemetry. Assumptions match the lab: 200 useful TFLOPs, 2 TB/s bandwidth, bf16 weights, no queueing.</p>
       <div class="card">
         <div class="seg teal" id="workvariantseg">
@@ -1237,7 +1237,7 @@ body .deep-explain{gap:14px}
         <input type="range" id="workbatch" min="0" max="3" step="1" aria-label="Challenge batch">
         <div class="stats" id="workstats"></div>
         <div class="challenge">
-          <h4>Now you try</h4>
+          <h4 id="now-you-try">Now you try</h4>
           <p class="small">Predict before checking: for one request, which phase takes more wall-clock time?</p>
           <div class="opts" id="workopts">
             <button data-action="workpick" data-val="prefill">Prefill dominates</button>
@@ -1250,7 +1250,7 @@ body .deep-explain{gap:14px}
       </div>
     </div>
     <div class="deepsec">
-      <h3>1 · The request timeline</h3>
+      <h3 id="1-the-request-timeline">1 · The request timeline</h3>
       <p class="lead">Prompt length sets the wait for the first token. Output length and batch size set the stream after it. Pick a model, then move the sliders.</p>
       <div class="card">
         <div class="seg" id="tlmodelseg">
@@ -1272,7 +1272,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>2 · Prefix-cache hit calculator</h3>
+      <h3 id="2-prefix-cache-hit-calculator">2 · Prefix-cache hit calculator</h3>
       <p class="lead">If many requests share the same opening tokens, a system prompt or a retrieved document, prefill for that prefix can be done once and reused. The match must be exact, token for token. How much work does the hit save?</p>
       <div class="card">
         <div class="sliderlab"><span>Total prompt tokens</span><span id="pfpromptlabel"></span></div>
@@ -1288,7 +1288,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>3 · Batching: throughput versus latency</h3>
+      <h3 id="3-batching-throughput-versus-latency">3 · Batching: throughput versus latency</h3>
       <p class="lead">The serving tradeoff in one slider. Bigger batches amortize the weight stream, so the GPU produces far more tokens per second in total, while each individual user waits a little longer per token.</p>
       <div class="card">
         <div class="sliderlab"><span>Batch B</span><span id="btlabel"></span></div>
@@ -1300,7 +1300,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>4 · Speculative decoding knob</h3>
+      <h3 id="4-speculative-decoding-knob">4 · Speculative decoding knob</h3>
       <p class="lead">A small draft model guesses the next k tokens. The big model checks all k in one parallel pass and accepts the longest correct prefix. Acceptance rate is everything: predictable text accepts often, surprising text rarely.</p>
       <div class="card">
         <div class="sliderlab"><span>Acceptance rate per draft token</span><span id="spacclabel"></span></div>
@@ -1314,7 +1314,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="deepsec">
-      <h3>5 · Memory fit calculator</h3>
+      <h3 id="5-memory-fit-calculator">5 · Memory fit calculator</h3>
       <p class="lead">Weights plus KV cache must fit in GPU memory, with room left to work. Precision shrinks weights. Context and batch grow the cache. See what fits on 80 GiB cards.</p><figure style="margin:12px 0" role="img" aria-label="GPU memory stack: weights fixed, KV cache grows with context and batch, activations and fragmentation need headroom">
 <div style="display:flex;height:34px;border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12px;font-weight:700">
 <span style="flex:0 0 42%;background:#0f5a50;color:#fff;display:flex;align-items:center;justify-content:center">Weights · fixed</span>
@@ -1340,7 +1340,7 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>From batch jobs to token streams</h2>
+    <h2 id="from-batch-jobs-to-token-streams">From batch jobs to token streams</h2>
     <p class="intro">Serving used to mean classifying a batch of images. Generative models broke that: outputs have unknown length, state grows per token, and users watch the answer arrive. The full line lives on the <a href="../#timescale" style="color:var(--coral);font-weight:700">home-page timescale</a>.</p>
     <div class="card">
       <div id="histview"></div>
@@ -1353,7 +1353,7 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="numbers">
     <p class="kicker">Numbers</p>
-    <h2>Back of the envelope, serving edition</h2>
+    <h2 id="back-of-the-envelope-serving-edition">Back of the envelope, serving edition</h2>
     <p class="intro">Five formulas price almost every inference decision. <b>P</b> is the number of model parameters (weights): P = 8 billion for an 8B model, so 2P is about 16 GFLOPs per token. B is sequences together, T tokens per sequence, d numbers per token. Symbols in full: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3 notation card</a>.</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>Decode cap</b><div><code>tokens/s ≤ bandwidth / weight bytes</code><span>8B at bf16 is 16 GB of weights. At 2 TB/s that caps one sequence near 125 tokens/s before overhead. Int4 weights, 4 GB, cap near 500. Batching shares the stream across users.</span></div></div>
@@ -1368,12 +1368,12 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="deep">
     <p class="kicker">Appendix · The deep dive</p>
-    <h2>How serving actually works</h2>
+    <h2 id="how-serving-actually-works">How serving actually works</h2>
     <p class="intro">Six deep dives: paging the KV cache, prefix trees, scheduling, structured output, speculation in detail, and quantization with kernels and parallelism.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · KV cache management</p>
-      <h3>Paging, eviction and smaller caches</h3>
+      <h3 id="paging-eviction-and-smaller-caches">Paging, eviction and smaller caches</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>The waste</b><div><code>reserve max length, use a fraction</code><span>Early systems reserved KV space for the maximum sequence length per request. Most sequences are short, so most reserved memory sat empty while new requests queued.</span></div></div>
         <div class="row"><b>PagedAttention</b><div><code>fixed blocks, block table per sequence</code><span>vLLM borrows virtual memory: KV lives in fixed-size blocks, allocated on demand, mapped through a per-sequence block table. Fragmentation nearly vanishes, and blocks can be shared between sequences with a common prefix.</span></div></div>
@@ -1381,14 +1381,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Smaller KV</b><div><code>GQA, MLA, KV quantization, sliding window</code><span>Architecture cuts the cache at the source: fewer KV heads (GQA), a compressed latent (MLA), fp8 or int8 cache values, or a sliding window that forgets old tokens by design. Each trades a little quality or recall for a lot of room.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Why paging unlocked batching</h4><p>Continuous batching needs memory to flex as sequences grow and finish. Paging turns KV into an allocatable pool, so the scheduler can admit work until the pool is genuinely full instead of guessing lengths up front.</p></div>
-        <div class="panel"><h4>Cache is state, state is liability</h4><p>KV blocks pin a request to a GPU, complicate failover, and hold user content in memory. Serving systems treat them like database pages: reference-counted, evictable, and never shared across trust boundaries by accident.</p></div>
+        <div class="panel"><h4 id="why-paging-unlocked-batching">Why paging unlocked batching</h4><p>Continuous batching needs memory to flex as sequences grow and finish. Paging turns KV into an allocatable pool, so the scheduler can admit work until the pool is genuinely full instead of guessing lengths up front.</p></div>
+        <div class="panel"><h4 id="cache-is-state-state-is-liability">Cache is state, state is liability</h4><p>KV blocks pin a request to a GPU, complicate failover, and hold user content in memory. Serving systems treat them like database pages: reference-counted, evictable, and never shared across trust boundaries by accident.</p></div>
       </div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 2 · Prefix caching</p>
-      <h3>The radix tree of shared beginnings</h3>
+      <h3 id="the-radix-tree-of-shared-beginnings">The radix tree of shared beginnings</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Exact match</b><div><code>same tokens, same positions, same KV</code><span>KV for a token depends only on the tokens before it. Two requests with identical opening tokens have identical KV for that span, so it can be computed once and shared read-only.</span></div></div>
         <div class="row"><b>Radix tree</b><div><code>trie over token sequences</code><span>SGLang stores cached prefixes in a radix tree keyed by tokens, with LRU eviction. Longest-prefix lookup finds reusable work for system prompts, few-shot examples, retrieved documents and multi-turn chat history.</span></div></div>
@@ -1396,14 +1396,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Privacy</b><div><code>hits can leak presence</code><span>A fast first token can reveal that someone else cached the same prefix. Serious deployments isolate caches per tenant or accept and document the timing channel.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Where the win is biggest</h4><p>Agents and RAG repeat huge stable contexts: instructions, tools, documents. Prefix hits can cut most of prefill, which is why cached-input pricing exists and why it is cheaper.</p></div>
-        <div class="panel"><h4>Hit arithmetic</h4><p>Saving is prefix tokens times prefill cost per token, minus lookup and memory rent. Calculator 2 in the lab puts numbers on it. A cache that evicts before reuse is just expensive decoration.</p></div>
+        <div class="panel"><h4 id="where-the-win-is-biggest">Where the win is biggest</h4><p>Agents and RAG repeat huge stable contexts: instructions, tools, documents. Prefix hits can cut most of prefill, which is why cached-input pricing exists and why it is cheaper.</p></div>
+        <div class="panel"><h4 id="hit-arithmetic">Hit arithmetic</h4><p>Saving is prefix tokens times prefill cost per token, minus lookup and memory rent. Calculator 2 in the lab puts numbers on it. A cache that evicts before reuse is just expensive decoration.</p></div>
       </div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · Scheduling</p>
-      <h3>Continuous batching and its queues</h3>
+      <h3 id="continuous-batching-and-its-queues">Continuous batching and its queues</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Static batching</b><div><code>wait for the slowest</code><span>Group requests, run until all finish. Short answers wait for long ones, slots idle, latency suffers. Fine for offline jobs, poor for chat.</span></div></div>
         <div class="row"><b>Continuous batching</b><div><code>admit and retire every step</code><span>Orca's iteration-level scheduling: the batch is rebuilt each decode step. Finished sequences leave, waiting ones join, the GPU stays fed. Throughput multiplies at the same latency.</span></div></div>
@@ -1411,14 +1411,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Admission</b><div><code>KV budget is the real queue</code><span>Requests wait not for compute but for cache room. Schedulers reserve blocks, estimate output length, preempt low-priority work, and shed load before latency collapses for everyone.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Latency is a percentile</h4><p>Users feel p95 TTFT, not the mean. One giant prompt or a burst of arrivals wrecks the tail unless scheduling, chunking and admission control defend it. Serving SLOs are queueing theory with GPUs.</p></div>
-        <div class="panel"><h4>Fairness versus efficiency</h4><p>Long-context requests consume cache that could serve dozens of chats. Pricing, quotas and priority lanes are scheduling decisions wearing a business costume.</p></div>
+        <div class="panel"><h4 id="latency-is-a-percentile">Latency is a percentile</h4><p>Users feel p95 TTFT, not the mean. One giant prompt or a burst of arrivals wrecks the tail unless scheduling, chunking and admission control defend it. Serving SLOs are queueing theory with GPUs.</p></div>
+        <div class="panel"><h4 id="fairness-versus-efficiency">Fairness versus efficiency</h4><p>Long-context requests consume cache that could serve dozens of chats. Pricing, quotas and priority lanes are scheduling decisions wearing a business costume.</p></div>
       </div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Sampling and structured output</p>
-      <h3>Choosing tokens, constraining tokens</h3>
+      <h3 id="choosing-tokens-constraining-tokens">Choosing tokens, constraining tokens</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Sampling</b><div><code>temperature, top-k, top-p, penalties</code><span>Chapter 5's filter stack, applied once per decode step. Greedy decoding is deterministic and dull; sampling trades reproducibility for variety. Seeds make sampled runs repeatable on the same stack.</span></div></div>
         <div class="row"><b>Grammar masks</b><div><code>forbid tokens that break the schema</code><span>For JSON or code-shaped output, a grammar or regex compiles to a state machine. At each step, tokens that would make the output invalid get probability zero before sampling. Validity becomes structural, not hoped for.</span></div></div>
@@ -1426,14 +1426,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Stop rules</b><div><code>EOS, stop strings, max tokens</code><span>Generation ends by model choice, caller rule or budget. Every wasted token after the answer is a full weight stream, so stop discipline is cost discipline.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Constraint is not correctness</h4><p>A grammar guarantees parseable JSON, not true values. Schema-valid hallucination is still hallucination, now with better manners. Validate semantics downstream.</p></div>
-        <div class="panel"><h4>Bridge</h4><p>Sampling choices live in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>; here they are also a serving cost and a product surface: temperature is a latency-neutral quality knob, output length is not.</p></div>
+        <div class="panel"><h4 id="constraint-is-not-correctness">Constraint is not correctness</h4><p>A grammar guarantees parseable JSON, not true values. Schema-valid hallucination is still hallucination, now with better manners. Validate semantics downstream.</p></div>
+        <div class="panel"><h4 id="bridge">Bridge</h4><p>Sampling choices live in <a href="../training/#sampling" style="color:var(--coral);font-weight:700">Chapter 5</a>; here they are also a serving cost and a product surface: temperature is a latency-neutral quality knob, output length is not.</p></div>
       </div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 5 · Speculative decoding</p>
-      <h3>Draft cheap, verify in parallel</h3>
+      <h3 id="draft-cheap-verify-in-parallel">Draft cheap, verify in parallel</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Draft</b><div><code>small model or extra heads</code><span>A tiny model, extra prediction heads (Medusa), or a feature-level drafter (EAGLE) proposes k tokens quickly. Drafts can branch into a tree of candidates.</span></div></div>
         <div class="row"><b>Verify</b><div><code>one parallel pass, rejection sampling</code><span>The target model scores all drafted positions at once, prefill-style. Accepted tokens keep the target distribution exactly; the first rejection is resampled correctly. Same output distribution, fewer serial steps.</span></div></div>
@@ -1441,14 +1441,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Self-speculation</b><div><code>early exit, layer skipping</code><span>The same model drafts with fewer layers, then verifies with all of them. No second model to host, at the cost of trickier acceptance.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>The asymmetry it exploits</h4><p>Verifying k tokens costs little more than generating one, because verification is prefill-shaped: parallel, compute-bound, weight stream shared. Speculation converts serial decode steps into parallel checks.</p></div>
-        <div class="panel"><h4>Try the knob</h4><p>Calculator 4 shows the cliff: below about 50 percent acceptance, longer drafts waste work. Draft quality, not draft length, is the lever.</p></div>
+        <div class="panel"><h4 id="the-asymmetry-it-exploits">The asymmetry it exploits</h4><p>Verifying k tokens costs little more than generating one, because verification is prefill-shaped: parallel, compute-bound, weight stream shared. Speculation converts serial decode steps into parallel checks.</p></div>
+        <div class="panel"><h4 id="try-the-knob">Try the knob</h4><p>Calculator 4 shows the cliff: below about 50 percent acceptance, longer drafts waste work. Draft quality, not draft length, is the lever.</p></div>
       </div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 6 · Quantization, kernels, parallelism</p>
-      <h3>Fewer bytes, fused math, more GPUs</h3>
+      <h3 id="fewer-bytes-fused-math-more-gpus">Fewer bytes, fused math, more GPUs</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Weight quantization</b><div><code>bf16 → fp8 → int4</code><span>Fewer bytes to stream means faster decode and smaller fit. Group-wise scales protect quality; int4 usually needs calibration data and careful kernels. Activations and KV can quantize separately.</span></div></div>
         <div class="row"><b>Kernels</b><div><code>FlashAttention, fusion, CUDA graphs</code><span>FlashAttention tiles attention to avoid materializing T² scores in slow memory. Kernel fusion cuts launch and memory round-trips. CUDA graphs replay a whole step with one launch. torch.compile generates much of this automatically.</span></div></div>
@@ -1456,14 +1456,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Disaggregation</b><div><code>prefill fleet, decode fleet</code><span>Prefill wants compute, decode wants bandwidth and memory. Splitting them onto different GPUs, shipping KV between pools, lets each scale and schedule independently. DistServe and Mooncake made the case.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Quality accounting</h4><p>Every byte saved should be billed against evals: perplexity drift, task scores, worst-case prompts. Quantization that wins benchmarks on average can still break rare formats. Measure on your traffic shape.</p></div>
-        <div class="panel"><h4>The systems horizon</h4><p>Roofline models, memory hierarchies and interconnects decide these trades. That is the proposed Systems chapter; this chapter is its applied preview.</p></div>
+        <div class="panel"><h4 id="quality-accounting">Quality accounting</h4><p>Every byte saved should be billed against evals: perplexity drift, task scores, worst-case prompts. Quantization that wins benchmarks on average can still break rare formats. Measure on your traffic shape.</p></div>
+        <div class="panel"><h4 id="the-systems-horizon">The systems horizon</h4><p>Roofline models, memory hierarchies and interconnects decide these trades. That is the proposed Systems chapter; this chapter is its applied preview.</p></div>
       </div>
     </section>
   </section>
 
-  <section class="deepsec"><h3>Parallelism options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>Data parallel / FSDP</b><br><span class="chip common">Common now</span></td><td class="pros">Replicate or shard training across GPUs, simple scaling</td><td class="cons">Communication and straggler costs</td></tr><tr><td><b>Tensor parallel</b><br><span class="chip common">Common now</span></td><td class="pros">Split matrices within a layer for huge models</td><td class="cons">All-reduce every layer, needs fast interconnect</td></tr><tr><td><b>Pipeline parallel</b><br><span class="chip common">Common now</span></td><td class="pros">Split layers across devices, large model fit</td><td class="cons">Pipeline bubbles, scheduling complexity</td></tr><tr><td><b>Sequence / context parallel</b><br><span class="chip niche">Niche</span></td><td class="pros">Split long context attention work</td><td class="cons">Communication grows with context</td></tr><tr><td><b>Expert parallel (MoE)</b><br><span class="chip common">Common now</span></td><td class="pros">Experts on different devices, sparse compute</td><td class="cons">Routing imbalance, all-to-all traffic</td></tr><tr><td><b>Single GPU</b><br><span class="chip hist">Historical</span></td><td class="pros">Simplest debugging and small models</td><td class="cons">Memory wall arrives fast</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section><section class="deep" id="thinking-tokens"><p class="kicker">Thinking tokens</p><h2>Reasoning effort is a serving bill</h2><p class="intro"><b>Thinking tokens</b> are generated reasoning tokens. Hidden or summarized, they still decode serially, occupy KV cache, hold batch seats, and may be billed. Low effort buys fewer serial steps; high and xhigh buy more checking at latency and memory cost. See <a href="../reasoning/#effort" style="color:var(--teal);font-weight:700">Chapter 9 reasoning effort</a> for routing and provider caveats.</p></section>
-<section class="deep" id="local-models"><p class="kicker">Local serving</p><h2>Local models: bandwidth is the product spec</h2><p class="intro">A local model fits when weights, KV cache and runtime reserve fit memory. It feels fast when memory bandwidth divided by weight bytes gives enough decode tokens per second. Q4 roughly halves decode weight traffic versus Q8 and quarters it versus bf16, with quality checked on your tasks. GGUF and llama.cpp favor portability and CPU offload, MLX favors Apple unified memory, AWQ and GPTQ favor GPU kernels. Use the <a href="../systems/#local-models" style="color:var(--teal);font-weight:700">Systems local fit calculator</a> for 8, 16, 24, 32 and 64 GB budgets, context and batch.</p><div class="phaseflow"><span class="phase">Weights<small>params x bits</small></span><span>+</span><span class="phase">KV cache<small>context x batch</small></span><span>+</span><span class="phase">Reserve<small>runtime</small></span><span>=</span><span class="phase">Fit or offload</span></div></section><section class="deep" id="practical-serving"><p class="kicker">Practical playbook</p><h2>Serving economics: price the clocks</h2><p class="intro"><b>TTFT</b> is time to first token. <b>TPOT</b> is time per output token. Users feel both. Finance feels requests times tokens times price, minus cache hits.</p><div class="card"><div class="flow"><div class="box"><b>Prompt</b><span>prefill sets TTFT</span></div><span class="arrow">→</span><div class="box"><b>Cache</b><span>prefix hit skips prefill</span></div><span class="arrow">→</span><div class="box"><b>Batch</b><span>throughput up, TPOT up</span></div><span class="arrow">→</span><div class="box"><b>Quantize</b><span>bytes down, quality check</span></div><span class="arrow">→</span><div class="box"><b>Bill</b><span>cost per successful task</span></div></div><div class="grid2"><div><label class="sliderlab"><span>Requests per day</span><b id="psReqOut"></b></label><input id="psReq" type="range" min="1000" max="1000000" step="1000" value="100000"><label class="sliderlab"><span>Prompt tokens</span><b id="psPromptOut"></b></label><input id="psPrompt" type="range" min="100" max="32000" step="100" value="4000"><label class="sliderlab"><span>Output tokens</span><b id="psOutOut"></b></label><input id="psOut" type="range" min="10" max="4000" step="10" value="500"><label class="sliderlab"><span>Prefix cache hit</span><b id="psCacheOut"></b></label><input id="psCache" type="range" min="0" max="90" step="5" value="30"></div><div><p class="small"><b>Stated toy prices:</b> input $1 per million uncached tokens, cached input $0.10, output $4 per million. TTFT toy rate 0.02 ms per uncached prompt token plus 80 ms fixed. TPOT 12 ms. Replace prices before budgeting.</p><div class="stats" id="psStats"></div><p class="small" id="psNote"></p></div></div></div><div class="deep-explain"><div class="panel"><h4>Batching rule</h4><p>Raise batch until TPOT or queue delay breaks the SLO. Throughput past that point is a cheaper way to disappoint more people.</p></div><div class="panel"><h4>Quantization rule</h4><p>Q8, Q4 and fp8 buy bandwidth and capacity. Gate each format on task slices, long context and tool-call validity, not only perplexity.</p></div></div></section><script>
+  <section class="deepsec"><h3 id="parallelism-options-side-by-side">Parallelism options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>Data parallel / FSDP</b><br><span class="chip common">Common now</span></td><td class="pros">Replicate or shard training across GPUs, simple scaling</td><td class="cons">Communication and straggler costs</td></tr><tr><td><b>Tensor parallel</b><br><span class="chip common">Common now</span></td><td class="pros">Split matrices within a layer for huge models</td><td class="cons">All-reduce every layer, needs fast interconnect</td></tr><tr><td><b>Pipeline parallel</b><br><span class="chip common">Common now</span></td><td class="pros">Split layers across devices, large model fit</td><td class="cons">Pipeline bubbles, scheduling complexity</td></tr><tr><td><b>Sequence / context parallel</b><br><span class="chip niche">Niche</span></td><td class="pros">Split long context attention work</td><td class="cons">Communication grows with context</td></tr><tr><td><b>Expert parallel (MoE)</b><br><span class="chip common">Common now</span></td><td class="pros">Experts on different devices, sparse compute</td><td class="cons">Routing imbalance, all-to-all traffic</td></tr><tr><td><b>Single GPU</b><br><span class="chip hist">Historical</span></td><td class="pros">Simplest debugging and small models</td><td class="cons">Memory wall arrives fast</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section><section class="deep" id="thinking-tokens"><p class="kicker">Thinking tokens</p><h2 id="reasoning-effort-is-a-serving-bill">Reasoning effort is a serving bill</h2><p class="intro"><b>Thinking tokens</b> are generated reasoning tokens. Hidden or summarized, they still decode serially, occupy KV cache, hold batch seats, and may be billed. Low effort buys fewer serial steps; high and xhigh buy more checking at latency and memory cost. See <a href="../reasoning/#effort" style="color:var(--teal);font-weight:700">Chapter 9 reasoning effort</a> for routing and provider caveats.</p></section>
+<section class="deep" id="local-models"><p class="kicker">Local serving</p><h2 id="local-models-bandwidth-is-the-product-spec">Local models: bandwidth is the product spec</h2><p class="intro">A local model fits when weights, KV cache and runtime reserve fit memory. It feels fast when memory bandwidth divided by weight bytes gives enough decode tokens per second. Q4 roughly halves decode weight traffic versus Q8 and quarters it versus bf16, with quality checked on your tasks. GGUF and llama.cpp favor portability and CPU offload, MLX favors Apple unified memory, AWQ and GPTQ favor GPU kernels. Use the <a href="../systems/#local-models" style="color:var(--teal);font-weight:700">Systems local fit calculator</a> for 8, 16, 24, 32 and 64 GB budgets, context and batch.</p><div class="phaseflow"><span class="phase">Weights<small>params x bits</small></span><span>+</span><span class="phase">KV cache<small>context x batch</small></span><span>+</span><span class="phase">Reserve<small>runtime</small></span><span>=</span><span class="phase">Fit or offload</span></div></section><section class="deep" id="practical-serving"><p class="kicker">Practical playbook</p><h2 id="serving-economics-price-the-clocks">Serving economics: price the clocks</h2><p class="intro"><b>TTFT</b> is time to first token. <b>TPOT</b> is time per output token. Users feel both. Finance feels requests times tokens times price, minus cache hits.</p><div class="card"><div class="flow"><div class="box"><b>Prompt</b><span>prefill sets TTFT</span></div><span class="arrow">→</span><div class="box"><b>Cache</b><span>prefix hit skips prefill</span></div><span class="arrow">→</span><div class="box"><b>Batch</b><span>throughput up, TPOT up</span></div><span class="arrow">→</span><div class="box"><b>Quantize</b><span>bytes down, quality check</span></div><span class="arrow">→</span><div class="box"><b>Bill</b><span>cost per successful task</span></div></div><div class="grid2"><div><label class="sliderlab"><span>Requests per day</span><b id="psReqOut"></b></label><input id="psReq" type="range" min="1000" max="1000000" step="1000" value="100000"><label class="sliderlab"><span>Prompt tokens</span><b id="psPromptOut"></b></label><input id="psPrompt" type="range" min="100" max="32000" step="100" value="4000"><label class="sliderlab"><span>Output tokens</span><b id="psOutOut"></b></label><input id="psOut" type="range" min="10" max="4000" step="10" value="500"><label class="sliderlab"><span>Prefix cache hit</span><b id="psCacheOut"></b></label><input id="psCache" type="range" min="0" max="90" step="5" value="30"></div><div><p class="small"><b>Stated toy prices:</b> input $1 per million uncached tokens, cached input $0.10, output $4 per million. TTFT toy rate 0.02 ms per uncached prompt token plus 80 ms fixed. TPOT 12 ms. Replace prices before budgeting.</p><div class="stats" id="psStats"></div><p class="small" id="psNote"></p></div></div></div><div class="deep-explain"><div class="panel"><h4 id="batching-rule">Batching rule</h4><p>Raise batch until TPOT or queue delay breaks the SLO. Throughput past that point is a cheaper way to disappoint more people.</p></div><div class="panel"><h4 id="quantization-rule">Quantization rule</h4><p>Q8, Q4 and fp8 buy bandwidth and capacity. Gate each format on task slices, long context and tool-call validity, not only perplexity.</p></div></div></section><script>
 /* MODEL:practical-serving */
 function practicalServingModel(o){var uncached=o.prompt*(1-o.cacheHit),cached=o.prompt*o.cacheHit;var costDay=o.requests*(uncached*1+cached*0.1+o.output*4)/1e6;var ttftMs=80+uncached*0.02;var totalSec=(ttftMs+o.output*12)/1000;return{uncached:uncached,cached:cached,costDay:costDay,costMonth:costDay*30,ttftMs:ttftMs,tpotMs:12,totalSec:totalSec,tokensDay:o.requests*(o.prompt+o.output)};}
 /* /MODEL:practical-serving */
@@ -1477,9 +1477,9 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
 </script>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for docs, code and books. <b>Landmark papers</b> for the primary sources, in historical order.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener"><span class="resource-type">Docs</span><span><span class="resource-title">vLLM documentation ↗</span><span class="resource-source">vLLM project</span><span class="resource-why">PagedAttention in production: serving flags, prefix caching, chunked prefill, quantization and metrics, with the knobs named.</span></span></a>
       <a href="https://docs.sglang.ai/" target="_blank" rel="noopener"><span class="resource-type">Docs</span><span><span class="resource-title">SGLang documentation ↗</span><span class="resource-source">SGLang project</span><span class="resource-why">RadixAttention prefix reuse and structured generation, documented as a serving system you can run.</span></span></a>
@@ -1488,7 +1488,7 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Production chapter: model choice as a latency, cost and security decision. Examples date to 2024; mechanisms hold.</span></span></a>
       <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">vLLM ↗</span><span class="resource-source">vLLM project</span><span class="resource-why">Read a real scheduler and block manager. The appendix of this chapter, as running code.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <div class="paper-list">
       <a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness ↗</span><span class="paper-authors">Dao et al.</span><span class="paper-why">Tiled attention around the memory hierarchy instead of materializing T² scores. Exact results, far fewer slow-memory trips.</span><span class="paper-read"><b>How to read it:</b> Read the IO-complexity argument and the tiling diagram.</span></span></a>
       <a href="https://www.usenix.org/conference/osdi22/presentation/yu" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Orca: A Distributed Serving System for Transformer-Based Generative Models ↗</span><span class="paper-authors">Yu et al.</span><span class="paper-why">Iteration-level scheduling, the continuous batching idea: rebuild the batch every decode step.</span><span class="paper-read"><b>How to read it:</b> Read the scheduling design and the latency-throughput results.</span></span></a>
@@ -1924,5 +1924,109 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
 })();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

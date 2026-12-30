@@ -330,16 +330,120 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../production/">← Chapter 15 · Production</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
-<div class="top"><div><div class="kick">How LLMs Work · One-pager 15</div><h1>Production <em>at a glance</em></h1><div class="sub">Ship safely, observe real use, improve without the echo trap.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="top"><div><div class="kick">How LLMs Work · One-pager 15</div><h1 id="production-at-a-glance">Production <em>at a glance</em></h1><div class="sub">Ship safely, observe real use, improve without the echo trap.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span class="pill">Ship</span><span class="pill">Observe</span><span class="pill">Improve</span></div>
 <div class="scan"><div><b>ELI5 · 10 seconds</b><span>Restaurant, not recipe: serve every table, watch complaints, change menu a few tables at a time.</span></div><div><b>1 minute</b><span>Spine + mechanism diagrams + tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, options, failures.</span></div></div>
-<section class="spine"><div class="spine-head"><span>Visual spine</span><b>Ship to Operate</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Ship, Route, Observe, Listen, Learn, Operate"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Ship</text><text x="82" y="140" text-anchor="middle" class="sv-sub">shadow + canary</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">Route</text><text x="247" y="140" text-anchor="middle" class="sv-sub">small / large / cache</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Observe</text><text x="412" y="140" text-anchor="middle" class="sv-sub">traces + slices</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Listen</text><text x="577" y="140" text-anchor="middle" class="sv-sub">feedback funnel</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Learn</text><text x="742" y="140" text-anchor="middle" class="sv-sub">eval-gated fixes</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Operate</text><text x="907" y="140" text-anchor="middle" class="sv-sub">drift + incidents</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">review failures, pass eval gate, ship the next bundle</text></svg></div><div class="spine-stack"><ol><li><b>1 · Ship</b><span>shadow + canary</span></li><li><b>2 · Route</b><span>small / large / cache</span></li><li><b>3 · Observe</b><span>traces + slices</span></li><li><b>4 · Listen</b><span>feedback funnel</span></li><li><b>5 · Learn</b><span>eval-gated fixes</span></li><li><b>6 · Operate</b><span>drift + incidents</span></li></ol><p class="spine-loop-note">review failures, pass eval gate, ship the next bundle</p></div></section>
+<section class="spine" id="visual-spineship-to-operatefollow-the-numbered-steps1shipsha"><div class="spine-head"><span>Visual spine</span><b>Ship to Operate</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Ship, Route, Observe, Listen, Learn, Operate"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Ship</text><text x="82" y="140" text-anchor="middle" class="sv-sub">shadow + canary</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">Route</text><text x="247" y="140" text-anchor="middle" class="sv-sub">small / large / cache</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Observe</text><text x="412" y="140" text-anchor="middle" class="sv-sub">traces + slices</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Listen</text><text x="577" y="140" text-anchor="middle" class="sv-sub">feedback funnel</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Learn</text><text x="742" y="140" text-anchor="middle" class="sv-sub">eval-gated fixes</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Operate</text><text x="907" y="140" text-anchor="middle" class="sv-sub">drift + incidents</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">review failures, pass eval gate, ship the next bundle</text></svg></div><div class="spine-stack"><ol><li><b>1 · Ship</b><span>shadow + canary</span></li><li><b>2 · Route</b><span>small / large / cache</span></li><li><b>3 · Observe</b><span>traces + slices</span></li><li><b>4 · Listen</b><span>feedback funnel</span></li><li><b>5 · Learn</b><span>eval-gated fixes</span></li><li><b>6 · Operate</b><span>drift + incidents</span></li></ol><p class="spine-loop-note">review failures, pass eval gate, ship the next bundle</p></div></section>
 <div class="minis"><div class="mini"><b>Release funnel</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="120" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="40" height="16" rx="8" fill="#d94f30"/></svg><span>Shadow → canary → A/B → ramp</span></div><div class="mini"><b>Cache and route</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="140" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="60" height="16" rx="8" fill="#d94f30"/></svg><span>Repeats cached, easy work small</span></div><div class="mini"><b>Feedback funnel</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="110" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="25" height="16" rx="8" fill="#d94f30"/></svg><span>Implicit plenty, reviewed precious</span></div><div class="mini"><b>Error budget</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="170" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="30" height="16" rx="8" fill="#d94f30"/></svg><span>99.9% leaves 43.2 min/month</span></div></div>
 <div class="tiles"><div class="tile"><b>$5,180</b><span>lab cost/day: 1M req, 30% cache, 70% small</span></div><div class="tile"><b>79%</b><span>toy SLO met: 30% cache + 70% of rest small</span></div><div class="tile"><b>20k</b><span>feedback/day at 2% of 1M</span></div><div class="tile"><b>67 h</b><span>review 2,000 items at 2 min each</span></div></div>
 <div class="grid">
-<section class="card z-teal"><h2>3 principles</h2><p><b>Version the bundle.</b> Model, prompt, index, tools, policy.</p><p><b>Slice every metric.</b> Averages hide the failing group.</p><p><b>Learn from the world.</b> Not only from your own outputs.</p></section>
-<section class="card z-violet"><h2>Notation</h2><p><b>SLO</b> service objective · <b>p95</b> 95th percentile latency · <b>trace</b> one request record · <b>canary</b> small live slice · <b>drift</b> input or outcome shift</p></section>
-<section class="card wide z-amber"><h2>Numbers and formulas</h2><p class="worked">Cost/day = requests × (1-cache) × [small share × $0.002 + large share × $0.02]. Lab default = $5,180.</p><p class="worked">Error budget = (1-SLO) × minutes. 99.9% over 30 days = 43.2 minutes. Cost per success = cost ÷ successful tasks.</p></section>
-<section class="card z-coral"><h2>Options and failures</h2><p><span class="chip now">Common now</span> shadow, canary, A/B, flags, judge monitoring.</p><p><span class="chip niche">Niche</span> bandits, semantic cache. <span class="chip res">Research</span> self-training loops.</p><p><b>Failures:</b> silent regression, retry storm, feedback echo, stale cache, privacy in logs.</p></section>
-<section class="card full checkpoint"><h2>Takeaways / 30-second checkpoint</h2><p>Can you name bundle version, canary guardrails, cost per success, p95 by slice, feedback sampling, rollback owner and retraining trigger? If not, it is a demo with traffic.</p></section></div>
-<footer><div class="note">Chapter: <a href="../production/">15 Production</a> · Lab: <a href="../production/#lab">routing and cache calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#slo">Glossary</a></div></footer></main></body></html>
+<section class="card z-teal"><h2 id="3-principles">3 principles</h2><p><b>Version the bundle.</b> Model, prompt, index, tools, policy.</p><p><b>Slice every metric.</b> Averages hide the failing group.</p><p><b>Learn from the world.</b> Not only from your own outputs.</p></section>
+<section class="card z-violet"><h2 id="notation">Notation</h2><p><b>SLO</b> service objective · <b>p95</b> 95th percentile latency · <b>trace</b> one request record · <b>canary</b> small live slice · <b>drift</b> input or outcome shift</p></section>
+<section class="card wide z-amber"><h2 id="numbers-and-formulas">Numbers and formulas</h2><p class="worked">Cost/day = requests × (1-cache) × [small share × $0.002 + large share × $0.02]. Lab default = $5,180.</p><p class="worked">Error budget = (1-SLO) × minutes. 99.9% over 30 days = 43.2 minutes. Cost per success = cost ÷ successful tasks.</p></section>
+<section class="card z-coral"><h2 id="options-and-failures">Options and failures</h2><p><span class="chip now">Common now</span> shadow, canary, A/B, flags, judge monitoring.</p><p><span class="chip niche">Niche</span> bandits, semantic cache. <span class="chip res">Research</span> self-training loops.</p><p><b>Failures:</b> silent regression, retry storm, feedback echo, stale cache, privacy in logs.</p></section>
+<section class="card full checkpoint"><h2 id="takeaways-30-second-checkpoint">Takeaways / 30-second checkpoint</h2><p>Can you name bundle version, canary guardrails, cost per success, p95 by slice, feedback sampling, rollback owner and retraining trigger? If not, it is a demo with traffic.</p></section></div>
+<footer><div class="note">Chapter: <a href="../production/">15 Production</a> · Lab: <a href="../production/#lab">routing and cache calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#slo">Glossary</a></div></footer></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

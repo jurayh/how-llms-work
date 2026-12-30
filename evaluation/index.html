@@ -927,16 +927,16 @@ body .deep-explain{gap:14px}
 
 <header><div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 13 of 17</b> · Evaluation</span></div>
 <p class="kicker">Evaluation · validity, judges, statistics, decisions</p>
-<h1>A score is not a fact. <em>It is an argument.</em></h1>
+<h1 id="a-score-is-not-a-fact-it-is-an-argument">A score is not a fact. <em>It is an argument.</em></h1>
 <p class="sub">Every benchmark number quietly claims: these tasks represent the job, this grader recognizes success, this <a href="../glossary/#eval-harness">harness</a> gave both models a fair chance, and this sample is large enough to support the decision. Evaluation is how we audit that argument.</p>
 <div class="mantra"><div class="m1"><small>01</small><b>Measure</b></div><div class="m2"><small>02</small><b>Compare</b></div><div class="m3"><small>03</small><b>Decide</b></div></div>
 <p><a class="deeplink" href="../one-pagers/13-evaluation.html">Open the Chapter 13 one-pager →</a> <a href="../quiz/?ch=13" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> · <a class="deeplink" href="../notebooks/lab/#step-24">Build an eval harness in the lab →</a></p></header>
 
-<section class="card" id="eli5"><p class="kicker">ELI5</p><h2>Do not trust one exam grade</h2><p class="lead">A test only tells you about the questions asked, the answer key used, and the day it was taken. A good evaluation uses many fair questions, checks the grader, repeats noisy parts, reports uncertainty, and asks whether the grade predicts the real job.</p><p class="small"><b>Analogy limit:</b> models are not students with stable knowledge. Prompts, tools, effort, sampling and product wrappers change the system being measured, so the unit of evaluation is model plus harness plus budget.</p></section>
+<section class="card" id="eli5"><p class="kicker">ELI5</p><h2 id="do-not-trust-one-exam-grade">Do not trust one exam grade</h2><p class="lead">A test only tells you about the questions asked, the answer key used, and the day it was taken. A good evaluation uses many fair questions, checks the grader, repeats noisy parts, reports uncertainty, and asks whether the grade predicts the real job.</p><p class="small"><b>Analogy limit:</b> models are not students with stable knowledge. Prompts, tools, effort, sampling and product wrappers change the system being measured, so the unit of evaluation is model plus harness plus budget.</p></section>
 
-<section class="card"><p class="kicker">Where we are · why now</p><h2>Grading every earlier claim</h2><p>Chapter 11 compared models, Chapter 12 priced the machine. Evaluation decides whether any comparison deserves belief: capability, safety, cost, latency and reliability all need evidence matched to a decision.</p><p><b>You need:</b> <a href="../core-ml/">Core ML splits and metrics</a>, <a href="../math/#formulas">probability and surprise</a>, <a href="../reasoning/#effort">reasoning effort</a>, <a href="../agents/">agent traces</a>. Symbols are defined at first use.</p></section>
+<section class="card"><p class="kicker">Where we are · why now</p><h2 id="grading-every-earlier-claim">Grading every earlier claim</h2><p>Chapter 11 compared models, Chapter 12 priced the machine. Evaluation decides whether any comparison deserves belief: capability, safety, cost, latency and reliability all need evidence matched to a decision.</p><p><b>You need:</b> <a href="../core-ml/">Core ML splits and metrics</a>, <a href="../math/#formulas">probability and surprise</a>, <a href="../reasoning/#effort">reasoning effort</a>, <a href="../agents/">agent traces</a>. Symbols are defined at first use.</p></section>
 
-<section id="canonical"><p class="kicker">The canonical picture</p><h2>From claim to decision, with leaks marked</h2>
+<section id="canonical"><p class="kicker">The canonical picture</p><h2 id="from-claim-to-decision-with-leaks-marked">From claim to decision, with leaks marked</h2>
 <div class="phaseflow" role="img" aria-label="Evaluation flow: claim, tasks, harness, grader, statistics, decision, monitoring">
 <span class="phase">Claim<small>what job?</small></span><span>→</span><span class="phase">Tasks<small>representative?</small></span><span>→</span><span class="phase">Harness<small>fair budget?</small></span><span>→</span><span class="phase">Grader<small>valid?</small></span><span>→</span><span class="phase">Statistics<small>certain enough?</small></span><span>→</span><span class="phase">Decision<small>cost of error?</small></span><span>→</span><span class="phase">Monitor<small>drift?</small></span></div>
 <p>Most eval failures are leaks between boxes: training data leaks into tasks, the <a href="../glossary/#llm-judge">judge</a> leaks style preference into quality, extra attempts leak into a capability claim, or a leaderboard leaks into a purchasing decision it was never designed to support.</p></section>
@@ -945,16 +945,16 @@ body .deep-explain{gap:14px}
 <button data-step="0" class="on"><span class="no">01</span>Construct</button><button data-step="1"><span class="no">02</span>Data</button><button data-step="2"><span class="no">03</span>Metrics</button><button data-step="3"><span class="no">04</span>Judges</button><button data-step="4"><span class="no">05</span>Harness</button><button data-step="5"><span class="no">06</span>Agents</button>
 </nav><div class="progress"><div id="progress" style="width:16.7%"></div></div>
 
-<section class="panel on" data-panel="0" id="construct"><p class="kicker">01 · <a href="../glossary/#construct-validity">Construct validity</a></p><h2>Name the thing before you count it</h2>
+<section class="panel on" data-panel="0" id="construct"><p class="kicker">01 · <a href="../glossary/#construct-validity">Construct validity</a></p><h2 id="name-the-thing-before-you-count-it">Name the thing before you count it</h2>
 <p class="lead"><b>Construct validity</b> asks whether the score measures the capability named in the claim. A coding benchmark may measure memorized snippets, prompt compliance, test-harness luck, or real software engineering. The number cannot tell you which.</p>
 <div class="sysgrid"><div class="sysbox"><b>Claim</b><span>“Better at support tickets” needs resolution quality, policy compliance, latency and escalation judgment.</span></div><div class="sysbox"><b>Proxy</b><span>Multiple-choice accuracy is cheap and repeatable, but may miss tool use and ambiguity.</span></div><div class="sysbox"><b>Threats</b><span>Contamination, format sensitivity, grader bias, narrow slices, saturated tasks, hidden effort.</span></div><div class="sysbox"><b>Evidence</b><span>Task audit, slice results, error taxonomy, human review, downstream outcome correlation.</span></div></div>
-<div class="card"><h3>Validity ladder</h3><div class="phaseflow"><span class="phase">Face<small>looks relevant</small></span><span>→</span><span class="phase">Content<small>covers the job</small></span><span>→</span><span class="phase">Criterion<small>predicts outcome</small></span><span>→</span><span class="phase">Consequence<small>decision improves</small></span></div><p class="small">Climb as high as the stakes require. A model card can stop lower than a medical deployment gate.</p></div>
+<div class="card"><h3 id="validity-ladder">Validity ladder</h3><div class="phaseflow"><span class="phase">Face<small>looks relevant</small></span><span>→</span><span class="phase">Content<small>covers the job</small></span><span>→</span><span class="phase">Criterion<small>predicts outcome</small></span><span>→</span><span class="phase">Consequence<small>decision improves</small></span></div><p class="small">Climb as high as the stakes require. A model card can stop lower than a medical deployment gate.</p></div>
 <p><b>Diversity is a validity tool.</b> Vary domain, difficulty, language, format, length, adversarial pressure and user intent. Report slices, not only averages: a model can win overall while failing the one slice that carries legal or safety risk.</p></section>
 
-<section class="panel" data-panel="1" id="datasets"><p class="kicker">02 · Datasets</p><h2>The test set is a sample from a future</h2>
+<section class="panel" data-panel="1" id="datasets"><p class="kicker">02 · Datasets</p><h2 id="the-test-set-is-a-sample-from-a-future">The test set is a sample from a future</h2>
 <p class="lead">A dataset is useful when its distribution matches the decision distribution, its labels are trustworthy, and neither model has studied the answers.</p>
 <div class="sysgrid"><div class="sysbox"><b>Contamination</b><span>Test items, near-duplicates or solutions appeared in training. Scores rise without general capability.</span></div><div class="sysbox"><b>Leakage</b><span>Hints in prompts, filenames, tests or metadata reveal the answer path.</span></div><div class="sysbox"><b>Label noise</b><span>Wrong keys cap measured accuracy and punish careful models. Audit disagreements.</span></div><div class="sysbox"><b>Saturation</b><span>When top models cluster near ceiling, remaining items may be ambiguous rather than discriminating.</span></div></div>
-<div class="card"><h3>Dataset health bars, illustrative audit</h3>
+<div class="card"><h3 id="dataset-health-bars-illustrative-audit">Dataset health bars, illustrative audit</h3>
 <div class="bar2"><span>Coverage of job slices</span><span class="track"><span class="fill" style="display:block;width:82%"></span></span><output>82%</output></div>
 <div class="bar2"><span>Fresh or private items</span><span class="track"><span class="fill violet" style="display:block;width:64%"></span></span><output>64%</output></div>
 <div class="bar2"><span>Label agreement</span><span class="track"><span class="fill amber" style="display:block;width:91%"></span></span><output>91%</output></div>
@@ -962,38 +962,38 @@ body .deep-explain{gap:14px}
 <p class="small">Hand-set audit example. The point is the checklist: coverage, freshness, agreement and duplication belong beside every score.</p></div>
 <p><b>Defenses:</b> private held-out sets, rotating items, canaries, n-gram and embedding decontamination, paraphrase and perturbation tests, time-split data after training cutoffs, and publishing contamination checks rather than asserting purity.</p></section>
 
-<section class="panel" data-panel="2" id="metrics"><p class="kicker">03 · Metrics</p><h2>Choose the metric that matches the cost of being wrong</h2>
+<section class="panel" data-panel="2" id="metrics"><p class="kicker">03 · Metrics</p><h2 id="choose-the-metric-that-matches-the-cost-of-being-wrong">Choose the metric that matches the cost of being wrong</h2>
 <p class="lead">Accuracy treats every error alike. Real decisions rarely do. Metrics encode values, so state them.</p>
 <div class="sysgrid"><div class="sysbox"><b>pass@1</b><span>One attempt succeeds. Right for single-shot product behavior.</span></div><div class="sysbox"><b>pass@k</b><span>At least one of k attempts succeeds: 1 - (1-p)^k if independent. Right when a verifier can select.</span></div><div class="sysbox"><b>Calibration</b><span>When the model says 80 percent, it should be right about 80 percent of the time.</span></div><div class="sysbox"><b>Cost per success</b><span>Total spend divided by successful jobs. Attempts, thinking tokens, tools and retries all count.</span></div></div>
-<div class="card"><h3>Same model, different metric, different story</h3>
+<div class="card"><h3 id="same-model-different-metric-different-story">Same model, different metric, different story</h3>
 <div class="bar2"><span>pass@1, p = 30%</span><span class="track"><span class="fill coral" style="display:block;width:30%"></span></span><output>30%</output></div>
 <div class="bar2"><span>pass@8</span><span class="track"><span class="fill" style="display:block;width:94%"></span></span><output>94%</output></div>
 <div class="bar2"><span>Majority vote, 9 samples</span><span class="track"><span class="fill violet" style="display:block;width:10%"></span></span><output>about 10%</output></div>
 <p class="small">Computed from p = 0.3 under independence. pass@k is a ceiling with a perfect selector, not a product score unless selection exists and is priced.</p></div>
 <p>Also report <b>precision and recall</b> for classifiers, <b>exact match versus partial credit</b> for structured tasks, <b>latency percentiles</b> rather than means, and <b>worst-slice</b> performance where harm concentrates. Quantization quality belongs here too: perplexity can move little while a narrow task, language or long-context slice degrades. Compare Q8, Q5 and Q4 on the actual job, not only perplexity. See <a href="../systems/#local-models">local model fit and quality</a>.</p></section>
 
-<section class="panel" data-panel="3" id="judges"><p class="kicker">04 · Judges</p><h2>An LLM judge is a measurement instrument, not an oracle</h2>
+<section class="panel" data-panel="3" id="judges"><p class="kicker">04 · Judges</p><h2 id="an-llm-judge-is-a-measurement-instrument-not-an-oracle">An LLM judge is a measurement instrument, not an oracle</h2>
 <p class="lead">Judges scale subjective grading, but they import preferences: longer, more confident, better formatted, first-position, self-similar or rubric-pleasing answers can win without being better.</p>
 <div class="sysgrid"><div class="sysbox"><b>Rubric</b><span>Define dimensions, anchors and failure examples. Separate correctness, completeness, style and safety.</span></div><div class="sysbox"><b>Pairwise</b><span>Comparisons are easier than absolute scores, but order and ties must be handled.</span></div><div class="sysbox"><b>Human agreement</b><span>Report agreement with adjudicated human labels, by slice. Cohen kappa adjusts for chance agreement.</span></div><div class="sysbox"><b>Flip tests</b><span>Swap order, paraphrase, pad length, change formatting. A stable judge should mostly keep its verdict.</span></div></div>
-<div class="card"><h3>Judge flip arithmetic</h3><p class="readout">Observed win rate = true win rate x (1 - flip) + (1 - true win rate) x flip</p><p class="small">If A truly wins 60 percent and the judge flips 15 percent of verdicts, observed wins fall to 57 percent. Noise compresses gaps toward 50 percent. Bias can do worse: it can move the gap in a preferred direction. The lab computes this live.</p></div>
+<div class="card"><h3 id="judge-flip-arithmetic">Judge flip arithmetic</h3><p class="readout">Observed win rate = true win rate x (1 - flip) + (1 - true win rate) x flip</p><p class="small">If A truly wins 60 percent and the judge flips 15 percent of verdicts, observed wins fall to 57 percent. Noise compresses gaps toward 50 percent. Bias can do worse: it can move the gap in a preferred direction. The lab computes this live.</p></div>
 <p><b>Calibration protocol:</b> build a human-labelled gold set, blind model identity, randomize order, use multiple judges or seeds for high stakes, audit rationales against evidence, and revalidate whenever judge model, rubric or answer style changes.</p></section>
 
-<section class="panel" data-panel="4" id="harness"><p class="kicker">05 · Harness and statistics</p><h2>Fair comparison is an experimental design</h2>
+<section class="panel" data-panel="4" id="harness"><p class="kicker">05 · Harness and statistics</p><h2 id="fair-comparison-is-an-experimental-design">Fair comparison is an experimental design</h2>
 <p class="lead">The <b>harness</b> is everything around the model: prompt, tools, retrieval, effort, temperature, attempts, timeout, retries, sandbox and grader. Change the harness and you changed the system.</p>
 <div class="phaseflow"><span class="phase">Same tasks</span><span>+</span><span class="phase">Same budget</span><span>+</span><span class="phase">Same tools</span><span>+</span><span class="phase">Same grader</span><span>=</span><span class="phase">Comparable score</span></div>
 <p><b>Report the budget:</b> reasoning effort, thinking tokens, samples, tool calls, wall time, dollars and human help. A win bought with ten times the attempts may still be worth it, but it is a cost claim, not a pure capability claim.</p>
 <div class="sysgrid"><div class="sysbox"><b>Confidence interval</b><span>Range compatible with sampling noise. A 4 point gap on 500 tasks can still be fragile.</span></div><div class="sysbox"><b>Power</b><span>Chance of detecting a real gap of a stated size. Underpowered evals manufacture ties.</span></div><div class="sysbox"><b>Paired design</b><span>Same tasks for both models removes task-difficulty variance. Bootstrap task resamples.</span></div><div class="sysbox"><b>Multiple comparisons</b><span>Many slices and models create false winners. Pre-register primary metrics, adjust or replicate.</span></div></div>
 <p><b>Decision rule:</b> choose the smallest effect that would change action, power the eval for it, then report estimate, interval, cost and failure slices together.</p></section>
 
-<section class="panel" data-panel="5" id="agents-safety"><p class="kicker">06 · Agents, safety, online</p><h2>Grade trajectories, horizons and consequences</h2>
+<section class="panel" data-panel="5" id="agents-safety"><p class="kicker">06 · Agents, safety, online</p><h2 id="grade-trajectories-horizons-and-consequences">Grade trajectories, horizons and consequences</h2>
 <p class="lead">Agent evals must score the path and the end state: tool choices, observations used, permissions respected, recovery, cost and whether the world actually changed correctly.</p>
 <div class="sysgrid"><div class="sysbox"><b>Trace grading</b><span>End-state tests first, trajectory checks for unsafe or wasteful paths, human review for judgment.</span></div><div class="sysbox"><b>Time horizon</b><span>Task length at which success falls to a stated rate, such as 50 percent. Report the rate and task family.</span></div><div class="sysbox"><b>Red team</b><span>Adversarial search for harmful, leaking or policy-breaking behavior. Coverage and severity beat raw counts.</span></div><div class="sysbox"><b>Online A/B</b><span>Randomized product exposure measures outcomes, with guardrails for latency, complaints and rare harm.</span></div></div>
-<div class="card"><h3>Benchmark lifecycle</h3><div class="phaseflow"><span class="phase">Create<small>from real failures</small></span><span>→</span><span class="phase">Validate<small>labels, slices</small></span><span>→</span><span class="phase">Freeze<small>version, harness</small></span><span>→</span><span class="phase">Monitor<small>contamination, drift</small></span><span>→</span><span class="phase">Retire<small>saturated or gamed</small></span></div><p class="small">A benchmark is a living instrument. Version it like software, changelog it like an API, retire it before it becomes a target that stops measuring the job.</p></div>
+<div class="card"><h3 id="benchmark-lifecycle">Benchmark lifecycle</h3><div class="phaseflow"><span class="phase">Create<small>from real failures</small></span><span>→</span><span class="phase">Validate<small>labels, slices</small></span><span>→</span><span class="phase">Freeze<small>version, harness</small></span><span>→</span><span class="phase">Monitor<small>contamination, drift</small></span><span>→</span><span class="phase">Retire<small>saturated or gamed</small></span></div><p class="small">A benchmark is a living instrument. Version it like software, changelog it like an API, retire it before it becomes a target that stops measuring the job.</p></div>
 <p><b>Feedback loops:</b> production failures become new eval cases, but privacy, consent and selection bias decide what can be reused. Implicit signals such as retries, edits and abandonment are clues, not labels.</p></section>
 
 <section id="lab"><p class="kicker">Evaluation lab · one shared model</p><h2 id="uncertainty-lab">Uncertainty, attempts, judge flips and cost from the same dials</h2>
 <p class="small">Stated assumptions: two independent groups with n tasks each for the simple interval, independent attempts for pass@k, symmetric judge flips, constant attempt cost. Paired task designs usually do better. Hand-set dials, real arithmetic.</p>
-<div class="labgrid"><div class="card"><h3>Dials</h3>
+<div class="labgrid"><div class="card"><h3 id="dials">Dials</h3>
 <label class="slider">Tasks per model n <span><output id="nOut"></output><span>tasks</span></span><input id="evn" type="range" min="20" max="5000" step="10" value="500"></label>
 <label class="slider">Model A success <span><output id="paOut"></output><span>percent</span></span><input id="evpa" type="range" min="5" max="95" step="1" value="62"></label>
 <label class="slider">Model B success <span><output id="pbOut"></output><span>percent</span></span><input id="evpb" type="range" min="5" max="95" step="1" value="58"></label>
@@ -1001,7 +1001,7 @@ body .deep-explain{gap:14px}
 <label class="slider">Cost per attempt <span><output id="costOut"></output><span>dollars</span></span><input id="evcost" type="range" min="1" max="500" step="1" value="40"></label>
 <label class="slider">Judge flip rate <span><output id="flipOut"></output><span>percent</span></span><input id="evflip" type="range" min="0" max="40" step="1" value="15"></label>
 <label class="slider">True pairwise win rate <span><output id="winOut"></output><span>percent</span></span><input id="evwin" type="range" min="50" max="90" step="1" value="60"></label>
-</div><div class="card"><h3>Readouts</h3><p class="readout" id="evOut"></p><p class="small" id="evWhy"></p>
+</div><div class="card"><h3 id="readouts">Readouts</h3><p class="readout" id="evOut"></p><p class="small" id="evWhy"></p>
 <div class="bar2"><span>A pass@k</span><span class="track"><span class="fill" id="barA" style="display:block"></span></span><output id="barAOut"></output></div>
 <div class="bar2"><span>B pass@k</span><span class="track"><span class="fill violet" id="barB" style="display:block"></span></span><output id="barBOut"></output></div>
 <div class="bar2"><span>Judge observed win</span><span class="track"><span class="fill amber" id="barJ" style="display:block"></span></span><output id="barJOut"></output></div>
@@ -1009,8 +1009,8 @@ body .deep-explain{gap:14px}
 <div class="btnrow"><button data-predict="yes">Excludes zero</button><button data-predict="no">Includes zero</button></div>
 <p class="small" id="predictOut" aria-live="polite">Answer hidden until you predict.</p></div></div></section>
 
-<section id="options"><p class="kicker">Options tables</p><h2>Evaluation methods and judges, dated honestly</h2><p class="scrollcue">Tables scroll sideways on phones. First column stays put.</p>
-<h3>Evaluation methods</h3><div class="optwrap"><table><tr><th>Method</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<section id="options"><p class="kicker">Options tables</p><h2 id="evaluation-methods-and-judges-dated-honestly">Evaluation methods and judges, dated honestly</h2><p class="scrollcue">Tables scroll sideways on phones. First column stays put.</p>
+<h3 id="evaluation-methods">Evaluation methods</h3><div class="optwrap"><table><tr><th>Method</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
 <tr><td>Private task suite</td><td><span class="chip now">Common now</span></td><td>Real job cases, held out, versioned</td><td class="pros">Best construct validity, contamination control</td><td class="cons">Build and label cost, narrow coverage</td></tr>
 <tr><td>Public benchmark</td><td><span class="chip now">Common now</span></td><td>Shared tasks and leaderboard</td><td class="pros">Comparable, cheap, historical</td><td class="cons">Contamination, saturation, proxy drift</td></tr>
 <tr><td>Human preference</td><td><span class="chip now">Common now</span></td><td>Blinded pairwise or rubric ratings</td><td class="pros">Captures subjective quality</td><td class="cons">Cost, rater bias, slow iteration</td></tr>
@@ -1018,7 +1018,7 @@ body .deep-explain{gap:14px}
 <tr><td>Executable verifier</td><td><span class="chip now">Common now</span></td><td>Tests, exact answers, state checks</td><td class="pros">Objective, repeatable</td><td class="cons">Only checkable slice, gaming tests</td></tr>
 <tr><td>Online A/B test</td><td><span class="chip now">Common now</span></td><td>Randomized product exposure</td><td class="pros">Real outcomes and guardrails</td><td class="cons">Risk, confounding, rare-harm blindness</td></tr>
 <tr><td>Static multiple choice only</td><td><span class="chip hist">Historical</span></td><td>Fixed questions, exact key</td><td class="pros">Simple historical comparisons</td><td class="cons">Weak proxy for agents and open work</td></tr></table></div>
-<h3>Judge designs</h3><div class="optwrap"><table><tr><th>Judge</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<h3 id="judge-designs">Judge designs</h3><div class="optwrap"><table><tr><th>Judge</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
 <tr><td>Rubric LLM judge</td><td><span class="chip now">Common now</span></td><td>Dimension scores with anchors</td><td class="pros">Diagnoses failure modes</td><td class="cons">Score compression, rubric gaming</td></tr>
 <tr><td>Pairwise LLM judge</td><td><span class="chip now">Common now</span></td><td>Choose better answer, swap order</td><td class="pros">Sensitive comparisons</td><td class="cons">Position bias, intransitivity</td></tr>
 <tr><td>Human adjudication</td><td><span class="chip now">Common now</span></td><td>Experts label gold set</td><td class="pros">Calibration anchor</td><td class="cons">Expensive, disagreement is real</td></tr>
@@ -1027,7 +1027,7 @@ body .deep-explain{gap:14px}
 <tr><td>Single uncalibrated judge</td><td><span class="chip hist">Historical</span></td><td>One prompt, one score</td><td class="pros">Fast prototype</td><td class="cons">Unknown bias and agreement</td></tr></table></div>
 <p class="small">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></p></section>
 
-<section id="numbers"><p class="kicker">Numbers to keep</p><h2>Back-of-envelope checks</h2><div class="evidence">
+<section id="numbers"><p class="kicker">Numbers to keep</p><h2 id="back-of-envelope-checks">Back-of-envelope checks</h2><div class="evidence">
 <div><b>SE about sqrt(p(1-p)/n)</b><span>At p = 0.6 and n = 500, one-model standard error is about 2.2 points.</span></div>
 <div><b>Gap needs more</b><span>Two independent groups: difference SE near 3.1 points, 95 percent interval about plus or minus 6 points.</span></div>
 <div><b>pass@8 at p = 0.3</b><span>About 94 percent with independent attempts and a perfect selector.</span></div>
@@ -1035,25 +1035,25 @@ body .deep-explain{gap:14px}
 <div class="formula">cost per success = attempts x cost per attempt / pass@k</div>
 <p>Worked: 8 attempts at 0.40 dollars, pass@8 = 0.94. Spend per task is 3.20 dollars, cost per successful task about 3.40 dollars, before judge, tool and human review costs. The lab computes the same identities live.</p></section>
 
-<section id="history"><p class="kicker">History</p><h2>From exam suites to living instruments</h2><div class="timeline">
+<section id="history"><p class="kicker">History</p><h2 id="from-exam-suites-to-living-instruments">From exam suites to living instruments</h2><div class="timeline">
 <div><b>2018 to 2020</b><span>GLUE, SuperGLUE and MMLU make shared NLP and knowledge scores normal, then saturate or leak.</span></div>
 <div><b>2021</b><span>HumanEval shifts coding eval toward executable tests and pass@k sampling.</span></div>
 <div><b>2023</b><span>MT-Bench and Chatbot Arena scale LLM judges and human preference, exposing judge bias as a research problem.</span></div>
 <div><b>2024</b><span>SWE-bench style agent tasks grade repository end states. Harness and attempts become part of the claim.</span></div>
 <div><b>2025 to 2026</b><span>Time-horizon, computer-use, safety and cost-per-success reporting push evals from answers toward trajectories and consequences.</span></div></div></section>
 
-<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2>Three ways to see measurement</h2><div class="grid2">
-<div class="card"><h3>Exam and job</h3><p>The exam is a proxy, the job is the construct. Limit: production feedback can be biased and unsafe to collect.</p></div>
-<div class="card"><h3>Scale calibration</h3><p>Judges and rubrics are instruments needing known weights. Limit: quality is multidimensional, not one mass.</p></div>
-<div class="card"><h3>Clinical trial</h3><p>Randomization, power, endpoints and guardrails discipline comparisons. Limit: models and prompts change faster than drugs.</p></div></div></section>
+<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2 id="three-ways-to-see-measurement">Three ways to see measurement</h2><div class="grid2">
+<div class="card"><h3 id="exam-and-job">Exam and job</h3><p>The exam is a proxy, the job is the construct. Limit: production feedback can be biased and unsafe to collect.</p></div>
+<div class="card"><h3 id="scale-calibration">Scale calibration</h3><p>Judges and rubrics are instruments needing known weights. Limit: quality is multidimensional, not one mass.</p></div>
+<div class="card"><h3 id="clinical-trial">Clinical trial</h3><p>Randomization, power, endpoints and guardrails discipline comparisons. Limit: models and prompts change faster than drugs.</p></div></div></section>
 
-<section id="deep"><p class="kicker">Appendix · deep dives</p><h2>Failure modes worth naming</h2><div class="deep-explain">
-<div class="panel"><h3>Goodhart pressure</h3><p>Once a metric becomes the target, optimization finds its blind spots. Rotate tasks and keep outcome checks.</p></div>
-<div class="panel"><h3>Slice hiding</h3><p>Averages conceal language, domain and severity slices. Predefine slices that can veto a launch.</p></div>
-<div class="panel"><h3>Effort laundering</h3><p>More thinking, samples or tools presented as raw capability. Price the budget in the headline.</p></div>
-<div class="panel"><h3>Judge capture</h3><p>Answers learn judge-pleasing style. Blind, swap, pad, paraphrase and human-audit.</p></div>
-<div class="panel"><h3>False precision</h3><p>Decimals without intervals imply certainty the sample cannot support. Round to the evidence.</p></div>
-<div class="panel"><h3>Stale benchmark</h3><p>Contaminated or saturated suites keep ranking noise. Version, refresh or retire.</p></div></div></section>
+<section id="deep"><p class="kicker">Appendix · deep dives</p><h2 id="failure-modes-worth-naming">Failure modes worth naming</h2><div class="deep-explain">
+<div class="panel"><h3 id="goodhart-pressure">Goodhart pressure</h3><p>Once a metric becomes the target, optimization finds its blind spots. Rotate tasks and keep outcome checks.</p></div>
+<div class="panel"><h3 id="slice-hiding">Slice hiding</h3><p>Averages conceal language, domain and severity slices. Predefine slices that can veto a launch.</p></div>
+<div class="panel"><h3 id="effort-laundering">Effort laundering</h3><p>More thinking, samples or tools presented as raw capability. Price the budget in the headline.</p></div>
+<div class="panel"><h3 id="judge-capture">Judge capture</h3><p>Answers learn judge-pleasing style. Blind, swap, pad, paraphrase and human-audit.</p></div>
+<div class="panel"><h3 id="false-precision">False precision</h3><p>Decimals without intervals imply certainty the sample cannot support. Round to the evidence.</p></div>
+<div class="panel"><h3 id="stale-benchmark">Stale benchmark</h3><p>Contaminated or saturated suites keep ranking noise. Version, refresh or retire.</p></div></div></section>
 
 
 <section class="deep" id="hallucinations">
@@ -1067,13 +1067,13 @@ body .deep-explain{gap:14px}
 @media(max-width:700px){.hall-ladder div{grid-template-columns:1fr}.hall-ladder div em{text-align:left}}
 </style>
 <p class="kicker">Hallucinations, dedicated</p>
-<h2>Fluent, confident, wrong</h2>
+<h2 id="fluent-confident-wrong">Fluent, confident, wrong</h2>
 <p class="lead">A hallucination is output that reads as fact but is not supported: invented, stale, misattributed or quietly impossible. It is not a separate lying module. It is the next-token objective doing its job in a place where plausibility and truth part ways.</p>
 <div class="deep-explain">
-<div class="panel"><h4>Why the objective invites it</h4><p>Training rewards probable continuations, not verified ones. A model that always answered “I do not know” would score badly on text prediction, so guessing in the shape of an answer is the trained default. Post-training can sharpen this: helpful, confident answers are preferred over hedged ones, so confidence becomes style, not evidence.</p></div>
-<div class="panel"><h4>Where the gap opens</h4><p>Knowledge is missing, stale past the training cutoff, or stored as a blurry pattern rather than a retrievable fact. Prompts smuggle false premises the model politely continues. Long contexts bury the contradicting passage. Sampling at high temperature deliberately picks less likely tokens, some of them wrong in new ways.</p></div>
+<div class="panel"><h4 id="why-the-objective-invites-it">Why the objective invites it</h4><p>Training rewards probable continuations, not verified ones. A model that always answered “I do not know” would score badly on text prediction, so guessing in the shape of an answer is the trained default. Post-training can sharpen this: helpful, confident answers are preferred over hedged ones, so confidence becomes style, not evidence.</p></div>
+<div class="panel"><h4 id="where-the-gap-opens">Where the gap opens</h4><p>Knowledge is missing, stale past the training cutoff, or stored as a blurry pattern rather than a retrievable fact. Prompts smuggle false premises the model politely continues. Long contexts bury the contradicting passage. Sampling at high temperature deliberately picks less likely tokens, some of them wrong in new ways.</p></div>
 </div>
-<h3>Taxonomy: name the failure before fixing it</h3>
+<h3 id="taxonomy-name-the-failure-before-fixing-it">Taxonomy: name the failure before fixing it</h3>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Type</th><th>Looks like</th><th>Typical cause</th><th>First defense</th></tr></thead><tbody>
 <tr><td><b>Factual</b></td><td>Wrong date, person, number, API</td><td>Missing or stale parametric knowledge</td><td class="pros">Retrieval or tools, then verify</td></tr>
 <tr><td><b>Citation</b></td><td>Real-looking paper, DOI or quote that does not exist</td><td>Citation shape learned, source not retrieved</td><td class="pros">Cite only retrieved chunks, check links resolve</td></tr>
@@ -1082,7 +1082,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>Visual</b></td><td>Counts objects wrong, invents chart values, misreads text</td><td>Patch tokens compress detail; language prior fills gaps</td><td class="pros">Crop and zoom, OCR tools, structured extraction checks</td></tr>
 <tr><td><b>Premise</b></td><td>Accepts the false assumption inside the question</td><td>Instruction tuning rewards cooperation</td><td class="pros">Premise-check prompt, abstention training, eval slices</td></tr>
 </tbody></table></div>
-<h3>Mitigation ladder: cheapest truth first</h3>
+<h3 id="mitigation-ladder-cheapest-truth-first">Mitigation ladder: cheapest truth first</h3>
 <div class="hall-ladder">
 <div><b>1 · Ground it</b><span>Retrieve evidence and answer from it with citations. Facts that move belong outside the weights.</span><em>RAG chapter</em></div>
 <div><b>2 · Tool it</b><span>Calculators, code, search and databases replace memory where exactness matters.</span><em>Agents chapter</em></div>
@@ -1093,7 +1093,7 @@ body .deep-explain{gap:14px}
 </div>
 <p class="small">Measure it like any other failure: build eval slices per type above, track unsupported-claim rate and citation precision separately from overall quality, and re-run them on every model, prompt or retriever change. Crosslinks: <a href="../rag/">Chapter 14 RAG</a> for grounding, <a href="../reasoning/">Chapter 9 Reasoning</a> for verifiers, <a href="../production/#practical-safety">Chapter 15 safety playbook</a> for review gates, <a href="../transformer/#repeat-instruction">Chapter 3</a> for why mechanism alone produces fluent error.</p>
 </section>
-<section id="further-reading"><p class="kicker">Further reading</p><h2>Primary sources and field guides</h2><ul class="source-list">
+<section id="further-reading"><p class="kicker">Further reading</p><h2 id="primary-sources-and-field-guides">Primary sources and field guides</h2><ul class="source-list">
 <li><a href="https://arxiv.org/abs/2009.03300">MMLU, Hendrycks et al. 2020</a>: knowledge benchmark and saturation lesson.</li>
 <li><a href="https://arxiv.org/abs/2103.00020">Measuring Mathematical Problem Solving, Cobbe et al. 2021</a>: GSM8K and verifier direction.</li>
 <li><a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge, Zheng et al. 2023</a>: MT-Bench, bias and agreement.</li>
@@ -1107,7 +1107,7 @@ body .deep-explain{gap:14px}
 <li><a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">METR time horizons</a>: task length, success rate and uncertainty.</li>
 </ul><p class="small">Read for method, not leaderboard. Ask what construct, dataset, harness, grader, budget and interval support each claim.</p></section>
 
-<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Believe numbers with receipts</h2><p>You can now audit a score from claim to decision: construct, data, metric, judge, harness, statistics, cost and monitoring. Measure honestly, compare fairly, decide with error costs visible.</p><p><b>Next question:</b> which eval would change your next model, prompt, fine-tune or routing decision? Build that one first.</p></section>
+<section class="card"><p class="kicker">Recap · what unlocked</p><h2 id="believe-numbers-with-receipts">Believe numbers with receipts</h2><p>You can now audit a score from claim to decision: construct, data, metric, judge, harness, statistics, cost and monitoring. Measure honestly, compare fairly, decide with error costs visible.</p><p><b>Next question:</b> which eval would change your next model, prompt, fine-tune or routing decision? Build that one first.</p></section>
 
 <nav class="chapter-pager" aria-label="Chapter pager"><a href="../systems/"><small>← Previous</small><b>Chapter 12: Systems</b><span class="bridge">Move, multiply, synchronize.</span></a><a class="pager-next" href="../interpretability/"><small>Next →</small><b>Chapter 14: RAG</b><span class="bridge">Find, ground, cite.</span></a></nav>
 
@@ -1149,4 +1149,108 @@ body .deep-explain{gap:14px}
  document.querySelectorAll('[data-predict]').forEach(function(b){b.addEventListener('click',function(){predicted=b.dataset.predict;render();});});
  render();
 
-})();</script></div></body></html>
+})();</script></div><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

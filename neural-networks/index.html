@@ -663,7 +663,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/01-neural-networks.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=1" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 01 · Neural Networks</span></div>
-    <h1>Before the Transformer, <em>the network.</em></h1>
+    <h1 id="before-the-transformer-the-network">Before the Transformer, <em>the network.</em></h1>
     <p class="sub">Every part of a language model is built from one humble machine: numbers in, weighted sums, a bend, numbers out, and a way to learn from being wrong. Learn this chapter and the Transformer becomes an arrangement of familiar parts.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Weigh</b></div>
@@ -678,7 +678,7 @@ body .deep-explain{gap:14px}
 
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 1 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 1 of 17</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then see the whole network, train one yourself, place it in history, and use the appendix for machinery and numbers.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: neuron, layers, bend, loss, backprop, embeddings</span></span><span class="route-arrow">↓</span></a>
@@ -695,7 +695,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · One neuron</p>
-    <h2>A neuron is a weighted vote</h2>
+    <h2 id="a-neuron-is-a-weighted-vote">A neuron is a weighted vote</h2>
     <p class="lead">Each input gets a weight: how much it counts, and in which direction. Add them up, add a bias, pass through a bend. That is the whole unit. Turn the knobs:</p>
     <div class="card">
       <div id="neurondiagram"></div>
@@ -713,7 +713,7 @@ body .deep-explain{gap:14px}
     </div>
 
     <div class="card" id="interpretation">
-      <h3>Same numbers, three jobs</h3>
+      <h3 id="same-numbers-three-jobs">Same numbers, three jobs</h3>
       <p class="small">A network only moves numbers. Meaning is assigned by us: by the data we train on and the label we put on the output. Within this card the inputs and weights never change. Only the story does. Hand-set illustration, with its own bias and sigmoid output, so it is a cousin of the neuron above rather than the same unit:</p>
       <div class="seg teal" id="interpseg">
         <button data-action="interp" data-val="rain">Rain?</button>
@@ -728,7 +728,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · Feed forward</p>
-    <h2>Layers of votes, feeding forward</h2>
+    <h2 id="layers-of-votes-feeding-forward">Layers of votes, feeding forward</h2>
     <p class="lead">Stack neurons into a layer, feed its outputs into the next layer, repeat. Information flows one way, input to output. That is a feed-forward network, and it is also the MLP inside every Transformer block. Change depth and width and watch it fit a curve:</p>
     <div class="card">
       <div class="sliderlab"><span>Hidden layers (depth)</span><span id="fitlayerslabel"></span></div>
@@ -745,10 +745,10 @@ body .deep-explain{gap:14px}
       <div class="actplot" id="fitplot"></div>
       <p class="small" id="fitnote"></p>
       <div class="deep-explain">
-        <div class="panel"><h4>Width: more features side by side</h4><p>A wider layer can notice more patterns at once. In curve fitting, each unit can cover another stretch. In language, width is room for more features in the residual stream and MLP.</p><p>The cost is steep: connections between two wide layers grow roughly as <b>width squared</b>.</p></div>
-        <div class="panel"><h4>Depth: features built from features</h4><p>A deeper network reuses earlier bends to make later ones. That composition can represent structured functions with far fewer units than one giant layer.</p><p>The price is optimization: gradients must travel farther, so residuals, normalization and initialization become crucial.</p></div>
-        <div class="panel"><h4>Same parameters, different shape</h4><p>Try the presets. Wide and shallow spends parameters on parallel coverage. Narrow and deep spends them on reuse and hierarchy. Balanced often trains easiest.</p><p>There is no universal winner. The right shape depends on the structure of the problem and the data.</p></div>
-        <div class="panel"><h4>Transformer translation</h4><p>A Transformer is deep because blocks repeat, and wide because each token vector and MLP are broad. Depth gives stages of computation. Width gives each stage room to represent many features.</p><p>Attention adds communication between tokens; the MLP is the feed-forward part from this demo.</p></div>
+        <div class="panel"><h4 id="width-more-features-side-by-side">Width: more features side by side</h4><p>A wider layer can notice more patterns at once. In curve fitting, each unit can cover another stretch. In language, width is room for more features in the residual stream and MLP.</p><p>The cost is steep: connections between two wide layers grow roughly as <b>width squared</b>.</p></div>
+        <div class="panel"><h4 id="depth-features-built-from-features">Depth: features built from features</h4><p>A deeper network reuses earlier bends to make later ones. That composition can represent structured functions with far fewer units than one giant layer.</p><p>The price is optimization: gradients must travel farther, so residuals, normalization and initialization become crucial.</p></div>
+        <div class="panel"><h4 id="same-parameters-different-shape">Same parameters, different shape</h4><p>Try the presets. Wide and shallow spends parameters on parallel coverage. Narrow and deep spends them on reuse and hierarchy. Balanced often trains easiest.</p><p>There is no universal winner. The right shape depends on the structure of the problem and the data.</p></div>
+        <div class="panel"><h4 id="transformer-translation">Transformer translation</h4><p>A Transformer is deep because blocks repeat, and wide because each token vector and MLP are broad. Depth gives stages of computation. Width gives each stage room to represent many features.</p><p>Attention adds communication between tokens; the MLP is the feed-forward part from this demo.</p></div>
       </div>
     </div>
     <div class="takeaway">Each hidden unit adds one bend to the function. Enough bends, arranged in layers, can approximate almost anything. <b>Width is bends per layer; depth is bends on bends.</b></div>
@@ -756,7 +756,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2" id="activation-bend">
     <p class="kicker">Step 03 · The bend</p>
-    <h2>Without a bend, depth is fake</h2>
+    <h2 id="without-a-bend-depth-is-fake">Without a bend, depth is fake</h2>
     <p class="lead">Weighted sums of weighted sums are still just a weighted sum. The activation function, the bend, is what makes layers worth stacking. Compare the classics:</p>
     <div class="card">
       <div class="seg" id="actseg">
@@ -775,7 +775,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Loss &amp; descent</p>
-    <h2>Learning is rolling downhill</h2>
+    <h2 id="learning-is-rolling-downhill">Learning is rolling downhill</h2>
     <p class="lead">The loss is one number: how wrong the model is. Training nudges every weight a little in the direction that reduces it. The learning rate is the step size. Too small crawls, too big bounces out:</p>
     <div class="card">
       <div class="sliderlab"><span>Learning rate</span><span id="lrlabel"></span></div>
@@ -788,17 +788,17 @@ body .deep-explain{gap:14px}
       </div>
     </div>
     <div class="deep-explain">
-      <div class="panel"><h4>The gradient is a compass, not a destination</h4><p>For each weight, the gradient says: nudge this weight up a little and loss changes by about this much. Stack those sensitivities for every weight and you get one arrow in <a class="gloss" href="../glossary/#parameter" title="Glossary: parameter">parameter</a> space pointing uphill fastest. Descent steps the opposite way: <b>w ← w − η∇L</b>.</p><p>It is a local promise only. It assumes the landscape is nearly flat over one step, which is why step size matters.</p></div>
-      <div class="panel"><h4>Curvature decides the safe step</h4><p>A narrow valley is steep across and gentle along. One learning rate must respect the steep direction, so progress along the valley crawls and zigzags. Momentum, Adam, normalization and better conditioning all attack this geometry.</p></div>
-      <div class="panel"><h4>Why noisy steps can help</h4><p>Mini-batch gradients are estimates, not the full-data truth. Noise makes training cheaper per step and can shake the model out of sharp, brittle spots, but too much noise sets a floor under the loss. Batch size trades noise against parallelism.</p></div>
-      <div class="panel"><h4>Minima are not the main villain</h4><p>In high dimensions, saddle points and flat plateaus are usually more relevant than bad local minima. Many different weight settings can implement similar functions, so training needs a good basin, not the one global bottom.</p></div>
+      <div class="panel"><h4 id="the-gradient-is-a-compass-not-a-destination">The gradient is a compass, not a destination</h4><p>For each weight, the gradient says: nudge this weight up a little and loss changes by about this much. Stack those sensitivities for every weight and you get one arrow in <a class="gloss" href="../glossary/#parameter" title="Glossary: parameter">parameter</a> space pointing uphill fastest. Descent steps the opposite way: <b>w ← w − η∇L</b>.</p><p>It is a local promise only. It assumes the landscape is nearly flat over one step, which is why step size matters.</p></div>
+      <div class="panel"><h4 id="curvature-decides-the-safe-step">Curvature decides the safe step</h4><p>A narrow valley is steep across and gentle along. One learning rate must respect the steep direction, so progress along the valley crawls and zigzags. Momentum, Adam, normalization and better conditioning all attack this geometry.</p></div>
+      <div class="panel"><h4 id="why-noisy-steps-can-help">Why noisy steps can help</h4><p>Mini-batch gradients are estimates, not the full-data truth. Noise makes training cheaper per step and can shake the model out of sharp, brittle spots, but too much noise sets a floor under the loss. Batch size trades noise against parallelism.</p></div>
+      <div class="panel"><h4 id="minima-are-not-the-main-villain">Minima are not the main villain</h4><p>In high dimensions, saddle points and flat plateaus are usually more relevant than bad local minima. Many different weight settings can implement similar functions, so training needs a good basin, not the one global bottom.</p></div>
     </div>
     <div class="takeaway">Gradient descent is the engine under all of it. <b>Every weight, every step, slightly less wrong.</b></div>
   </section>
 
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · <a class="gloss" href="../glossary/#backpropagation" title="Glossary: backpropagation">Backpropagation</a></p>
-    <h2>Blame, assigned fairly</h2>
+    <h2 id="blame-assigned-fairly">Blame, assigned fairly</h2>
     <p class="lead">To nudge millions of weights, you need to know how much each one contributed to the error. Backpropagation computes exactly that, reusing work layer by layer from the output back to the input. Walk it:</p>
     <div class="card">
       <div id="bpview"></div>
@@ -809,17 +809,17 @@ body .deep-explain{gap:14px}
       </div>
     </div>
     <div class="deep-explain">
-      <div class="panel"><h4>Local rule, global blame</h4><p>Every operation knows two things: how its output responded to each input, and how much blame arrived from downstream. Multiply them and blame flows one step backward. No layer needs to know the whole network.</p></div>
-      <div class="panel"><h4>Why reverse mode is the trick</h4><p>Perturbing each weight separately would need one forward pass per parameter. Backprop gets every gradient in roughly one extra backward pass, because the loss is one number and blame can be shared and reused.</p></div>
-      <div class="panel"><h4>Credit assignment is the real problem</h4><p>Hidden units have no target of their own. Backprop invents one: change this unit in proportion to how much it influenced the final error. That is how features nobody labelled can emerge.</p></div>
-      <div class="panel"><h4>Depth multiplies sensitivities</h4><p>Blame reaching early layers is a product of many local factors. Repeated factors below 1 vanish, above 1 explode. Residuals add an identity path whose factor is 1, giving gradients a highway through depth.</p></div>
+      <div class="panel"><h4 id="local-rule-global-blame">Local rule, global blame</h4><p>Every operation knows two things: how its output responded to each input, and how much blame arrived from downstream. Multiply them and blame flows one step backward. No layer needs to know the whole network.</p></div>
+      <div class="panel"><h4 id="why-reverse-mode-is-the-trick">Why reverse mode is the trick</h4><p>Perturbing each weight separately would need one forward pass per parameter. Backprop gets every gradient in roughly one extra backward pass, because the loss is one number and blame can be shared and reused.</p></div>
+      <div class="panel"><h4 id="credit-assignment-is-the-real-problem">Credit assignment is the real problem</h4><p>Hidden units have no target of their own. Backprop invents one: change this unit in proportion to how much it influenced the final error. That is how features nobody labelled can emerge.</p></div>
+      <div class="panel"><h4 id="depth-multiplies-sensitivities">Depth multiplies sensitivities</h4><p>Blame reaching early layers is a product of many local factors. Repeated factors below 1 vanish, above 1 explode. Residuals add an identity path whose factor is 1, giving gradients a highway through depth.</p></div>
     </div>
     <div class="takeaway">Backprop is just the chain rule, organised. <b>Forward computes the guess; backward computes the blame; descent applies the fix.</b></div>
   </section>
 
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · Embeddings</p>
-    <h2>Words become places</h2>
+    <h2 id="words-become-places">Words become places</h2>
     <p class="lead">An embedding is a lookup table: each token id picks a row of numbers, and those rows are weights too, trained like everything else. Similar words end up in similar places. Tap a word:</p>
     <div class="card">
       <div class="chips" id="embchips"></div>
@@ -839,7 +839,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="network">
     <p class="kicker">The picture</p>
-    <h2>Layers of neurons, drawn honestly</h2>
+    <h2 id="layers-of-neurons-drawn-honestly">Layers of neurons, drawn honestly</h2>
     <p class="intro">This is the classic picture, made live. Every circle is a neuron, every line is a weight: teal pushes up, coral pushes down, thicker counts more. Brightness is activation, how strongly the neuron fires for the current inputs. Change the shape of the network and watch what sizing does:</p>
     <div class="card">
       <div id="netviz"></div>
@@ -864,7 +864,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="playground">
     <p class="kicker">Playground</p>
-    <h2>Train it yourself, for real</h2>
+    <h2 id="train-it-yourself-for-real">Train it yourself, for real</h2>
     <p class="intro">Everything above used hand-set numbers. This does not. A real little network, two inputs, one hidden layer, one output, trains in your browser on the points below. The diagram beside the boundary is that exact network, with its actual weights changing as it learns. Predict first: can 2 hidden units learn the ring? Then press train and check.</p>
     <div class="card">
       <div class="seg teal" id="pgdata">
@@ -876,7 +876,7 @@ body .deep-explain{gap:14px}
       <div class="pg-layout">
         <canvas id="pgcanvas" width="440" height="440" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border);touch-action:manipulation;cursor:crosshair" aria-label="Training playground. Tap to add a point."></canvas>
         <div class="pg-network" aria-label="The actual neural network being trained">
-          <h3>The actual network</h3>
+          <h3 id="the-actual-network">The actual network</h3>
           <p class="pgnet-sub">Same weights, live. Line thickness is weight size, colour is sign, node brightness is average activation across the points.</p>
           <div id="pgnetwork"></div>
           <div class="pg-legend"><span><i style="background:var(--teal)"></i>positive weight</span><span><i style="background:var(--coral)"></i>negative weight</span><span>bias shown under each neuron</span></div>
@@ -904,7 +904,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>Seventy years in eight moments</h2>
+    <h2 id="seventy-years-in-eight-moments">Seventy years in eight moments</h2>
     <p class="intro">For the whole arc on one axis, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
     <p class="intro">Neural networks were invented, celebrated, buried, and reinvented twice. Each era added one piece you have already met in this chapter. Tap through:</p>
     <div class="card">
@@ -918,12 +918,12 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
-    <h2>The deep dive: training machinery</h2>
+    <h2 id="the-deep-dive-training-machinery">The deep dive: training machinery</h2>
     <p class="intro">Normalization, initialization, optimizers, overfitting, and how each piece shows up inside a Transformer.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Normalization</p>
-      <h3>Keep the numbers tame</h3>
+      <h3 id="keep-the-numbers-tame">Keep the numbers tame</h3>
       <p class="lead">Deep stacks drift: activations grow or shrink layer by layer until training stalls. Normalization rescales them back to a sane range. Drag the drift:</p>
       <div class="card">
         <h3 id="rmsnorm-plain">RMSNorm in plain English</h3>
@@ -943,7 +943,7 @@ body .deep-explain{gap:14px}
       </div>
 
       <div class="card">
-        <h3>One token vector, normalized two ways</h3>
+        <h3 id="one-token-vector-normalized-two-ways">One token vector, normalized two ways</h3>
         <p class="small">Normalization acts across the features of one token vector. Try shifting every value, scaling every value, or adding one outlier. Watch what each method removes and what it preserves.</p>
         <div class="seg teal" id="normvecseg">
           <button data-action="normvec" data-val="balanced">Balanced</button>
@@ -959,7 +959,7 @@ body .deep-explain{gap:14px}
         <p class="small"><b>Read the experiment:</b> LayerNorm is invariant to adding a constant and to positive rescaling. RMSNorm is invariant to positive rescaling, but a constant shift changes the result because the mean is part of the signal it keeps. Neither method makes every coordinate small: an outlier can remain large while the rest are compressed.</p>
       </div>
       <div class="card">
-        <h3>Placement matters as much as formula</h3>
+        <h3 id="placement-matters-as-much-as-formula">Placement matters as much as formula</h3>
         <div class="seg" id="normplaceseg">
           <button data-action="normplace" data-val="pre">Pre-norm, modern</button>
           <button data-action="normplace" data-val="post">Post-norm, 2017</button>
@@ -967,12 +967,12 @@ body .deep-explain{gap:14px}
         <div id="normplaceview"></div>
       </div>
       <div class="takeaway">Normalization is plumbing, and plumbing decides whether depth trains at all.</div>
-    <div class="card"><h3 style="font-family:Georgia,serif">Normalization options, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>RMSNorm</b><br><span class="chip common">Common now</span></td><td>Rescale by root-mean-square across features, learned gain, no mean subtraction. Pre-norm in modern decoders.</td><td class="pros">Cheap, stable, works as well as LayerNorm in LLMs. No batch dependence.</td><td class="cons">Outlier dimensions can dominate the RMS. Stream magnitude can still grow.</td><td class="cons">Attention logit blowup without QK-Norm or final norm.</td></tr><tr><td><b>LayerNorm</b><br><span class="chip common">Common now</span></td><td>Subtract mean, divide by std across features, learned gain and shift. Original Transformer, BERT, GPT-2.</td><td class="pros">Well understood, strong stabilization, batch independent.</td><td class="cons">Slightly more compute. Post-norm placement trains deep stacks poorly.</td><td class="cons">Warmup sensitivity in deep post-norm stacks.</td></tr><tr><td><b>QK-Norm</b><br><span class="chip common">Common now</span></td><td>Normalize queries and keys inside attention before scores. Qwen3, Gemma style.</td><td class="pros">Caps attention logits, tames entropy collapse and spikes at scale.</td><td class="cons">Extra norms in the hot path. Interacts with RoPE and temperature scaling.</td><td class="cons">Over-normalizing can flatten useful score contrast.</td></tr><tr><td><b>GroupNorm</b><br><span class="chip niche">Niche</span></td><td>Normalize within channel groups per example. Vision models, diffusion.</td><td class="pros">Batch independent, good for small-batch vision.</td><td class="cons">Rarely the right shape for token vectors in LLMs.</td><td class="cons">Group count becomes a fiddly hyperparameter.</td></tr><tr><td><b>BatchNorm</b><br><span class="chip hist">Historical</span></td><td>Normalize each feature across the batch, running stats at eval. CNN era.</td><td class="pros">Transformed deep CNN training. Fast convergence with large batches.</td><td class="cons">Couples examples, train/eval mismatch, awkward for variable length and single-token decode.</td><td class="cons">Padding and batch composition change representations.</td></tr><tr><td><b>No norm / sandwich variants</b><br><span class="chip research">Research</span></td><td>Skip norms or add extra norms around sublayers, with careful init and scaling.</td><td class="pros">Fewer ops, research insight into what norms really do.</td><td class="cons">Fragile at depth and scale without the full recipe.</td><td class="cons">Activation explosion in deep stacks.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="deep-explain"><div class="panel wide"><h4>What is being normalized, exactly?</h4><p>For one token, take its d-dimensional residual-stream vector. LayerNorm and RMSNorm compute statistics <b>across those d features</b>, then rescale the same vector. They do not normalize across tokens, across the batch, or across time. That independence is crucial for language models: one sequence, one token at generation time, and padding should not change another token’s representation.</p><p>BatchNorm makes the opposite choice. It normalizes each feature across examples in a batch. That can work beautifully for images, but it couples examples together, behaves differently in training and evaluation, and is awkward for variable-length sequences and single-token decoding.</p></div><div class="panel"><h4>γ and β are parameters</h4><p>After standardization, learned per-feature scale <b>γ</b> (gamma) and shift <b>β</b> (beta) let the model undo or reshape the normalization where useful. RMSNorm usually keeps γ and drops β. Read γ as a per-feature volume slider that training sets: γ near 1 leaves the reset alone, larger γ lets that feature speak louder, γ near 0 mutes it.</p><p>These are tiny compared with matrices: about d parameters per norm, versus d² in a projection. Small does not mean unimportant. They control the gain of every feature entering the next block.</p></div><div class="panel"><h4>Why training gets easier</h4><p>The original BatchNorm story was internal covariate shift. Later work showed the deeper benefit is a smoother optimization landscape: gradients become more predictable, larger learning rates are safer, and layers do not have to chase a moving scale.</p><p>Normalization also creates scale invariance. Multiply the incoming vector by a positive constant and the normalized output barely changes, so the optimizer can focus on direction rather than raw magnitude. The gradient tells the same story: because rescaling the input changes nothing, the gradient has no component pushing to merely grow or shrink the vector. Learning effort goes into rotating it, which is where meaning lives. <a href="../math/#calculus">Chapter 0, Deep dive 4</a> separates mean, variance and RMS as three different questions.</p></div><div class="panel"><h4>Pre-norm versus post-norm</h4><p><b>Post-norm:</b> x ← Norm(x + Sublayer(x)). Every residual addition is renormalized, so the stream is repeatedly compressed. Deep stacks can suffer weak gradients near initialization and often need careful warmup.</p><p><b>Pre-norm:</b> x ← x + Sublayer(Norm(x)). The residual path stays an identity highway, while each sublayer reads a stabilized copy. Gradients have a clean route through depth. This is a major reason modern decoders train deeper with less drama.</p></div><div class="panel"><h4>What normalization does not fix</h4><p>It controls overall scale, not semantic quality. A few outlier dimensions can dominate RMS, attention logits can still explode, and residual-stream magnitude can grow across layers in pre-norm models.</p><p>That is why newer architectures add ideas such as <b>QK-Norm</b>, final norm before the output head, careful residual scaling, and sometimes sandwich norms around sublayers.</p></div><div class="panel"><h4>Numerical details that matter</h4><p>ε prevents division by zero. Statistics are often computed in fp32 even when activations are bf16, because mean and variance reductions are sensitive. The operation is cheap beside matrix multiplies, but it touches every activation and can become memory-bandwidth visible in fused kernels.</p><p>Rule of thumb: norms are not where the knowledge lives. They are the gain control that lets the knowledge-bearing matrices train.</p></div></div>
+    <div class="card"><h3 style="font-family:Georgia,serif" id="normalization-options-side-by-side">Normalization options, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>RMSNorm</b><br><span class="chip common">Common now</span></td><td>Rescale by root-mean-square across features, learned gain, no mean subtraction. Pre-norm in modern decoders.</td><td class="pros">Cheap, stable, works as well as LayerNorm in LLMs. No batch dependence.</td><td class="cons">Outlier dimensions can dominate the RMS. Stream magnitude can still grow.</td><td class="cons">Attention logit blowup without QK-Norm or final norm.</td></tr><tr><td><b>LayerNorm</b><br><span class="chip common">Common now</span></td><td>Subtract mean, divide by std across features, learned gain and shift. Original Transformer, BERT, GPT-2.</td><td class="pros">Well understood, strong stabilization, batch independent.</td><td class="cons">Slightly more compute. Post-norm placement trains deep stacks poorly.</td><td class="cons">Warmup sensitivity in deep post-norm stacks.</td></tr><tr><td><b>QK-Norm</b><br><span class="chip common">Common now</span></td><td>Normalize queries and keys inside attention before scores. Qwen3, Gemma style.</td><td class="pros">Caps attention logits, tames entropy collapse and spikes at scale.</td><td class="cons">Extra norms in the hot path. Interacts with RoPE and temperature scaling.</td><td class="cons">Over-normalizing can flatten useful score contrast.</td></tr><tr><td><b>GroupNorm</b><br><span class="chip niche">Niche</span></td><td>Normalize within channel groups per example. Vision models, diffusion.</td><td class="pros">Batch independent, good for small-batch vision.</td><td class="cons">Rarely the right shape for token vectors in LLMs.</td><td class="cons">Group count becomes a fiddly hyperparameter.</td></tr><tr><td><b>BatchNorm</b><br><span class="chip hist">Historical</span></td><td>Normalize each feature across the batch, running stats at eval. CNN era.</td><td class="pros">Transformed deep CNN training. Fast convergence with large batches.</td><td class="cons">Couples examples, train/eval mismatch, awkward for variable length and single-token decode.</td><td class="cons">Padding and batch composition change representations.</td></tr><tr><td><b>No norm / sandwich variants</b><br><span class="chip research">Research</span></td><td>Skip norms or add extra norms around sublayers, with careful init and scaling.</td><td class="pros">Fewer ops, research insight into what norms really do.</td><td class="cons">Fragile at depth and scale without the full recipe.</td><td class="cons">Activation explosion in deep stacks.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="deep-explain"><div class="panel wide"><h4 id="what-is-being-normalized-exactly">What is being normalized, exactly?</h4><p>For one token, take its d-dimensional residual-stream vector. LayerNorm and RMSNorm compute statistics <b>across those d features</b>, then rescale the same vector. They do not normalize across tokens, across the batch, or across time. That independence is crucial for language models: one sequence, one token at generation time, and padding should not change another token’s representation.</p><p>BatchNorm makes the opposite choice. It normalizes each feature across examples in a batch. That can work beautifully for images, but it couples examples together, behaves differently in training and evaluation, and is awkward for variable-length sequences and single-token decoding.</p></div><div class="panel"><h4 id="and-are-parameters">γ and β are parameters</h4><p>After standardization, learned per-feature scale <b>γ</b> (gamma) and shift <b>β</b> (beta) let the model undo or reshape the normalization where useful. RMSNorm usually keeps γ and drops β. Read γ as a per-feature volume slider that training sets: γ near 1 leaves the reset alone, larger γ lets that feature speak louder, γ near 0 mutes it.</p><p>These are tiny compared with matrices: about d parameters per norm, versus d² in a projection. Small does not mean unimportant. They control the gain of every feature entering the next block.</p></div><div class="panel"><h4 id="why-training-gets-easier">Why training gets easier</h4><p>The original BatchNorm story was internal covariate shift. Later work showed the deeper benefit is a smoother optimization landscape: gradients become more predictable, larger learning rates are safer, and layers do not have to chase a moving scale.</p><p>Normalization also creates scale invariance. Multiply the incoming vector by a positive constant and the normalized output barely changes, so the optimizer can focus on direction rather than raw magnitude. The gradient tells the same story: because rescaling the input changes nothing, the gradient has no component pushing to merely grow or shrink the vector. Learning effort goes into rotating it, which is where meaning lives. <a href="../math/#calculus">Chapter 0, Deep dive 4</a> separates mean, variance and RMS as three different questions.</p></div><div class="panel"><h4 id="pre-norm-versus-post-norm">Pre-norm versus post-norm</h4><p><b>Post-norm:</b> x ← Norm(x + Sublayer(x)). Every residual addition is renormalized, so the stream is repeatedly compressed. Deep stacks can suffer weak gradients near initialization and often need careful warmup.</p><p><b>Pre-norm:</b> x ← x + Sublayer(Norm(x)). The residual path stays an identity highway, while each sublayer reads a stabilized copy. Gradients have a clean route through depth. This is a major reason modern decoders train deeper with less drama.</p></div><div class="panel"><h4 id="what-normalization-does-not-fix">What normalization does not fix</h4><p>It controls overall scale, not semantic quality. A few outlier dimensions can dominate RMS, attention logits can still explode, and residual-stream magnitude can grow across layers in pre-norm models.</p><p>That is why newer architectures add ideas such as <b>QK-Norm</b>, final norm before the output head, careful residual scaling, and sometimes sandwich norms around sublayers.</p></div><div class="panel"><h4 id="numerical-details-that-matter">Numerical details that matter</h4><p>ε prevents division by zero. Statistics are often computed in fp32 even when activations are bf16, because mean and variance reductions are sensitive. The operation is cheap beside matrix multiplies, but it touches every activation and can become memory-bandwidth visible in fused kernels.</p><p>Rule of thumb: norms are not where the knowledge lives. They are the gain control that lets the knowledge-bearing matrices train.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 2 · Initialization &amp; optimizers</p>
-      <h3>Start sane, step smart</h3>
+      <h3 id="start-sane-step-smart">Start sane, step smart</h3>
       <div class="card">
         <div class="shapes">
           <div class="row"><b>Init</b><div><code>small random weights</code><span>All zeros would make every neuron identical forever. Random breaks symmetry; scale is chosen so signals neither explode nor vanish (Xavier, He init).</span></div></div>
@@ -981,12 +981,12 @@ body .deep-explain{gap:14px}
           <div class="row"><b>Weight decay</b><div><code>shrink weights slightly</code><span>A gentle pull toward zero each step. Keeps weights from growing without purpose; a regularizer in disguise.</span></div></div>
         </div>
       </div>
-    <div class="deep-explain"><div class="panel"><h4>Initialization is signal budgeting</h4><p>Think of each layer as passing a baton. Too small and the signal fades before the output. Too large and it saturates or explodes. Xavier and He initialization choose weight variance from fan-in and fan-out so activation variance stays roughly constant.</p><p>Randomness matters for a second reason: identical neurons receive identical gradients and remain clones forever. Symmetry must be broken before learning can specialize units.</p></div><div class="panel"><h4>Why Adam feels easier</h4><p>SGD uses one step size for every weight. Adam estimates each weight’s recent gradient scale and normalizes by it, so rare but important features can move while noisy frequent features are damped.</p><p>The price is memory and tuning: two optimizer states per parameter, plus warmup, decay, betas and weight decay. Adam is not magic. It is adaptive bookkeeping.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="initialization-is-signal-budgeting">Initialization is signal budgeting</h4><p>Think of each layer as passing a baton. Too small and the signal fades before the output. Too large and it saturates or explodes. Xavier and He initialization choose weight variance from fan-in and fan-out so activation variance stays roughly constant.</p><p>Randomness matters for a second reason: identical neurons receive identical gradients and remain clones forever. Symmetry must be broken before learning can specialize units.</p></div><div class="panel"><h4 id="why-adam-feels-easier">Why Adam feels easier</h4><p>SGD uses one step size for every weight. Adam estimates each weight’s recent gradient scale and normalizes by it, so rare but important features can move while noisy frequent features are damped.</p><p>The price is memory and tuning: two optimizer states per parameter, plus warmup, decay, betas and weight decay. Adam is not magic. It is adaptive bookkeeping.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · Overfitting</p>
-      <h3>Memorising is not learning</h3>
+      <h3 id="memorising-is-not-learning">Memorising is not learning</h3>
       <p class="lead">Train long enough on too little data and the network memorises the examples instead of the pattern. Drag the epochs:</p>
       <div class="card">
         <div class="sliderlab"><span>Training epochs</span><span id="epochlabel"></span></div>
@@ -995,12 +995,12 @@ body .deep-explain{gap:14px}
         <p class="small" id="epochnote"></p>
         <p class="small">Defences: more data, dropout (randomly silencing units during training), weight decay, early stopping. Language models mostly use the first: so much text that one epoch already takes weeks, and memorisation is rarely the binding problem.</p>
       </div>
-    <div class="deep-explain"><div class="panel wide"><h4>The core distinction</h4><p><b>Training loss asks:</b> can the model fit examples it has already seen? <b>Validation loss asks:</b> did it learn a rule that transfers to examples it has not seen? Overfitting is the gap between those answers growing.</p><p>A model can memorize by using capacity to carve tiny exceptions around individual points. The boundary looks perfect on the training set and arbitrary everywhere else. Generalization is the opposite: the simplest pattern that still explains the data.</p></div><div class="panel"><h4>Three knobs, one tension</h4><ul><li><b>Capacity:</b> more units and depth can represent sharper boundaries.</li><li><b>Data:</b> more examples leave fewer places for exceptions to hide.</li><li><b>Training time:</b> early epochs usually learn broad structure; late epochs can polish noise.</li></ul><p>Underfitting is too little capacity or training. Overfitting is capacity spent on accidents of the sample.</p></div><div class="panel"><h4>Why each defence works</h4><ul><li><b>More data</b> makes memorization harder and the true pattern cheaper.</li><li><b>Dropout</b> prevents co-adaptation by forcing redundant pathways.</li><li><b>Weight decay</b> prefers smaller, smoother solutions unless data really demands large weights.</li><li><b>Early stopping</b> keeps the broad pattern before noise fitting dominates.</li></ul></div><div class="panel wide"><h4>The LLM version</h4><p>Frontier pretraining is usually data-limited in a different way: models may see most tokens once, so classic epoch overfitting is less central. The related risks are <b>memorization, contamination and distribution mismatch</b>. A benchmark score can rise because the model saw the test, memorized near-duplicates, or learned the benchmark style rather than the underlying skill.</p><p>That is why held-out data only counts if it is genuinely held out, and why fresh, private, behavior-level evals matter.</p></div></div>
+    <div class="deep-explain"><div class="panel wide"><h4 id="the-core-distinction">The core distinction</h4><p><b>Training loss asks:</b> can the model fit examples it has already seen? <b>Validation loss asks:</b> did it learn a rule that transfers to examples it has not seen? Overfitting is the gap between those answers growing.</p><p>A model can memorize by using capacity to carve tiny exceptions around individual points. The boundary looks perfect on the training set and arbitrary everywhere else. Generalization is the opposite: the simplest pattern that still explains the data.</p></div><div class="panel"><h4 id="three-knobs-one-tension">Three knobs, one tension</h4><ul><li><b>Capacity:</b> more units and depth can represent sharper boundaries.</li><li><b>Data:</b> more examples leave fewer places for exceptions to hide.</li><li><b>Training time:</b> early epochs usually learn broad structure; late epochs can polish noise.</li></ul><p>Underfitting is too little capacity or training. Overfitting is capacity spent on accidents of the sample.</p></div><div class="panel"><h4 id="why-each-defence-works">Why each defence works</h4><ul><li><b>More data</b> makes memorization harder and the true pattern cheaper.</li><li><b>Dropout</b> prevents co-adaptation by forcing redundant pathways.</li><li><b>Weight decay</b> prefers smaller, smoother solutions unless data really demands large weights.</li><li><b>Early stopping</b> keeps the broad pattern before noise fitting dominates.</li></ul></div><div class="panel wide"><h4 id="the-llm-version">The LLM version</h4><p>Frontier pretraining is usually data-limited in a different way: models may see most tokens once, so classic epoch overfitting is less central. The related risks are <b>memorization, contamination and distribution mismatch</b>. A benchmark score can rise because the model saw the test, memorized near-duplicates, or learned the benchmark style rather than the underlying skill.</p><p>That is why held-out data only counts if it is genuinely held out, and why fresh, private, behavior-level evals matter.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · The bridge</p>
-      <h3>Where each piece lives in a Transformer</h3>
+      <h3 id="where-each-piece-lives-in-a-transformer">Where each piece lives in a Transformer</h3>
       <div class="card">
         <div class="shapes">
           <div class="row"><b>Embeddings</b><div><code>input + output tables</code><span>Chapter 2 gives symbols their starting vectors. Chapter 3 adds position and context.</span></div></div>
@@ -1011,24 +1011,24 @@ body .deep-explain{gap:14px}
         </div>
       </div>
       <div class="takeaway">A Transformer is not a different species. <b>It is this chapter, arranged cleverly and scaled hard.</b></div>
-    <div class="deep-explain"><div class="panel"><h4>Read the Transformer as composition</h4><p>Attention is the only genuinely new mixing operation. Embeddings turn symbols into vectors, MLPs transform each vector, norms stabilize scale, residuals preserve information, and backprop trains the whole assembly.</p><p>If a Transformer component feels mysterious, ask which Chapter 1 job it is doing: <b>represent, mix, bend, stabilize, or learn</b>.</p></div><div class="panel"><h4>Where parameters and compute go</h4><p>Attention moves information between tokens, but MLP matrices usually hold most parameters. That is why feed-forward width is a major capacity dial, while attention variants often target memory and sequence cost.</p><p>The split matters for intuition: <b>attention decides what to look at; the MLP decides what to make of it</b>.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="read-the-transformer-as-composition">Read the Transformer as composition</h4><p>Attention is the only genuinely new mixing operation. Embeddings turn symbols into vectors, MLPs transform each vector, norms stabilize scale, residuals preserve information, and backprop trains the whole assembly.</p><p>If a Transformer component feels mysterious, ask which Chapter 1 job it is doing: <b>represent, mix, bend, stabilize, or learn</b>.</p></div><div class="panel"><h4 id="where-parameters-and-compute-go">Where parameters and compute go</h4><p>Attention moves information between tokens, but MLP matrices usually hold most parameters. That is why feed-forward width is a major capacity dial, while attention variants often target memory and sequence cost.</p><p>The split matters for intuition: <b>attention decides what to look at; the MLP decides what to make of it</b>.</p></div></div>
     </section>
   </div>
 
 
     <section class="deepsec">
       <p class="kicker">Deep dive 5 · Numbers to carry</p>
-      <h3>Back of the envelope: networks</h3>
+      <h3 id="back-of-the-envelope-networks">Back of the envelope: networks</h3>
       <p class="lead">Four estimates cover most arguments about neural networks. Each fits on a napkin:</p>
 <div class="card"><div class="shapes"><div class="row"><b>Params</b><div><code>layer: in × out</code><span>A parameter is any learned number. Most are weights in matrices, but biases, embedding entries and normalization gains also count. A 784→256 layer has about 200k weights plus 256 biases. A 4096→11008 Transformer MLP matrix is 45M. Count matrices first and you are within a few percent.</span></div></div><div class="row"><b>Memory</b><div><code>params × bytes</code><span>fp16 is 2 bytes per weight, so 7B parameters is about 14 GB just to hold. Training needs roughly 4x that once gradients and Adam state join in.</span></div></div><div class="row"><b>Training cost</b><div><code>about 6 · N · D FLOPs</code><span>N parameters, D tokens. Forward is about 2N per token, backward about 4N. A 7B model on 2T tokens: 6·7e9·2e12, about 8e22 FLOPs. That one line prices every training run.</span></div></div><div class="row"><b>Data appetite</b><div><code>about 20 tokens per parameter</code><span>The Chinchilla rule of thumb for compute-optimal training. 7B parameters wants roughly 140B tokens minimum; modern models train far past it because inference cost matters more.</span></div></div></div></div><div class="takeaway">If you can estimate <b>params, bytes, FLOPs and tokens</b>, you can sanity-check almost any claim about a model.</div>
-    <div class="deep-explain"><div class="panel"><h4>Why napkin math works</h4><p>Most architecture arguments reduce to counting matrix entries and matrix multiplies. Biases, norms and embeddings matter, but dense matrices dominate once width is large.</p><p>Use estimates to reject impossible claims quickly. If the bytes do not fit, the FLOPs do not fit, or the tokens are not there, no clever implementation detail rescues the plan.</p></div><div class="panel"><h4>The three budgets</h4><ul><li><b>Parameters</b> set storage and much of capacity.</li><li><b>Tokens</b> set how much evidence training can extract.</li><li><b>FLOPs</b> set how much of that evidence the hardware can process.</li></ul><p>Good scaling is balancing all three, not maximizing one.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="why-napkin-math-works">Why napkin math works</h4><p>Most architecture arguments reduce to counting matrix entries and matrix multiplies. Biases, norms and embeddings matter, but dense matrices dominate once width is large.</p><p>Use estimates to reject impossible claims quickly. If the bytes do not fit, the FLOPs do not fit, or the tokens are not there, no clever implementation detail rescues the plan.</p></div><div class="panel"><h4 id="the-three-budgets">The three budgets</h4><ul><li><b>Parameters</b> set storage and much of capacity.</li><li><b>Tokens</b> set how much evidence training can extract.</li><li><b>FLOPs</b> set how much of that evidence the hardware can process.</li></ul><p>Good scaling is balancing all three, not maximizing one.</p></div></div>
     </section>
 
 
 
     <section class="deepsec" id="complexity">
       <p class="kicker">Deep dive 6 · Complexity</p>
-      <h3>Memory and time: what actually scales</h3>
+      <h3 id="memory-and-time-what-actually-scales">Memory and time: what actually scales</h3>
       <p class="lead">Big-O hides the constants that decide whether a model fits, trains or answers quickly. Count four things separately: parameters, activations, optimizer state and data movement.</p>
       <div class="card">
         <div class="sliderlab"><span>Model size</span><span id="compparamslabel"></span></div>
@@ -1051,17 +1051,17 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Throughput vs latency</b><div><code>batching helps one, hurts the other</code><span>Larger batches reuse weights and fill GPUs, raising tokens per second. Each individual request may wait longer and need more KV memory.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Width versus depth, in cost</h4><p>Width is parallel room: more units can compute at once, but dense matrices grow as width squared. Depth is serial composition: more stages, more chances to refine representation, and a longer critical path for gradients and latency.</p></div>
-        <div class="panel"><h4>Why inference feels different</h4><p>Training processes many tokens in parallel and is usually compute-hungry. Decoding generates one token at a time per sequence, repeatedly streaming weights and KV cache. That is why quantization and batching can speed serving so much.</p></div>
-        <div class="panel"><h4>Memory is not one number</h4><p>A model that “fits” by weights may not train, serve long context, or batch. Always ask: weights at what precision, optimizer state, activations, KV cache, fragmentation and workspace?</p></div>
-        <div class="panel"><h4>Rule of thumb</h4><p>Estimate <b>parameters for capacity, bytes for fit, FLOPs for training time, bandwidth for decoding, and sequence length for attention pain</b>.</p></div>
+        <div class="panel"><h4 id="width-versus-depth-in-cost">Width versus depth, in cost</h4><p>Width is parallel room: more units can compute at once, but dense matrices grow as width squared. Depth is serial composition: more stages, more chances to refine representation, and a longer critical path for gradients and latency.</p></div>
+        <div class="panel"><h4 id="why-inference-feels-different">Why inference feels different</h4><p>Training processes many tokens in parallel and is usually compute-hungry. Decoding generates one token at a time per sequence, repeatedly streaming weights and KV cache. That is why quantization and batching can speed serving so much.</p></div>
+        <div class="panel"><h4 id="memory-is-not-one-number">Memory is not one number</h4><p>A model that “fits” by weights may not train, serve long context, or batch. Always ask: weights at what precision, optimizer state, activations, KV cache, fragmentation and workspace?</p></div>
+        <div class="panel"><h4 id="rule-of-thumb">Rule of thumb</h4><p>Estimate <b>parameters for capacity, bytes for fit, FLOPs for training time, bandwidth for decoding, and sequence length for attention pain</b>.</p></div>
       </div>
     </section>
 
 
     <section class="deepsec" id="descent-backprop">
       <p class="kicker">Deep dive 7 · Descent and backpropagation</p>
-      <h3>One worked step, then the whole machine</h3>
+      <h3 id="one-worked-step-then-the-whole-machine">One worked step, then the whole machine</h3>
       <p class="lead">Descent answers “which way should weights move?” Backpropagation answers “how do we compute that direction for millions of weights without trying each one?”</p>
       <div class="card"><div class="shapes">
         <div class="row"><b>Toy neuron</b><div><code>y = w·x, x = 2, w = 0.5, target = 3</code><span>Prediction y = 1. Error is 2 too low. With loss L = ½(y − target)², loss is 2.</span></div></div>
@@ -1086,17 +1086,17 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Autograd</b><div><code>record forward, replay backward</code><span>Frameworks tape operations and saved activations. That memory bill is why checkpointing recomputes some forward work during backward.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Gradient descent versus the optimizer</h4><p>Plain descent uses the current gradient as-is. Momentum remembers direction. Adam rescales each weight by its recent gradient magnitude. Schedules shrink steps near the end. These change the path, not the definition of blame.</p></div>
-        <div class="panel"><h4>What backprop does not do</h4><p>It does not assign semantic credit, guarantee generalization, or find the global minimum. It efficiently computes local sensitivities of one chosen loss. Data, objective and architecture decide whether following those sensitivities is wise.</p></div>
-        <div class="panel"><h4>Failure reading guide</h4><p>Loss explodes: step too large or gradients exploding. Loss flat: step too small, saturation, dead units or vanishing blame. Loss falls but validation rises: optimization is succeeding at the wrong thing, see overfitting.</p></div>
-        <div class="panel"><h4>Rule of thumb</h4><p><b>Forward builds the guess, backward routes blame, descent spends it.</b> If training misbehaves, ask which of the three broke.</p></div>
+        <div class="panel"><h4 id="gradient-descent-versus-the-optimizer">Gradient descent versus the optimizer</h4><p>Plain descent uses the current gradient as-is. Momentum remembers direction. Adam rescales each weight by its recent gradient magnitude. Schedules shrink steps near the end. These change the path, not the definition of blame.</p></div>
+        <div class="panel"><h4 id="what-backprop-does-not-do">What backprop does not do</h4><p>It does not assign semantic credit, guarantee generalization, or find the global minimum. It efficiently computes local sensitivities of one chosen loss. Data, objective and architecture decide whether following those sensitivities is wise.</p></div>
+        <div class="panel"><h4 id="failure-reading-guide">Failure reading guide</h4><p>Loss explodes: step too large or gradients exploding. Loss flat: step too small, saturation, dead units or vanishing blame. Loss falls but validation rises: optimization is succeeding at the wrong thing, see overfitting.</p></div>
+        <div class="panel"><h4 id="descent-backprop-rule-of-thumb">Rule of thumb</h4><p><b>Forward builds the guess, backward routes blame, descent spends it.</b> If training misbehaves, ask which of the three broke.</p></div>
       </div>
     </section>
 
 
     <section class="deepsec" id="residuals">
       <p class="kicker">Deep dive 8 · Residual connections</p>
-      <h3>Do not replace the note. Add a correction.</h3>
+      <h3 id="do-not-replace-the-note-add-a-correction">Do not replace the note. Add a correction.</h3>
       <p class="lead">A residual connection lets a block output its input plus a learned correction. The correction is the residual: what still needs to be added to the current representation.</p>
       <div class="card">
         <div class="formula">plain block: &nbsp; y = F(x)<br>residual block: &nbsp; y = x + F(x)</div>
@@ -1111,18 +1111,18 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Shape constraint</b><div><code>update must match x</code><span>You can only add vectors of the same width. That is why Transformer blocks preserve model width d even when their internal MLP expands much wider.</span></div></div>
       </div></div>
       <div class="deep-explain">
-        <div class="panel"><h4>Editing, not rewriting</h4><p>Imagine revising a draft. A plain block must produce the whole next draft from scratch. A residual block writes margin notes: keep the draft, add these corrections. Small useful edits are easier to learn than full rewrites at every layer.</p></div>
-        <div class="panel"><h4>Why the stream can grow</h4><p>Dozens of updates accumulate in the same vector, so magnitude can drift upward with depth. Pre-norm RMSNorm lets each block read a stabilized copy while preserving the identity path, and final norm prepares the stream for the output head.</p></div>
-        <div class="panel"><h4>What residuals do not fix</h4><p>They do not guarantee good features, prevent overfitting, or make arbitrary depth free. Updates can interfere, dominate the stream, or write in directions later blocks cannot use. They make depth trainable, not automatically wise.</p></div>
-        <div class="panel"><h4>Rule of thumb</h4><p><b>Residuals turn depth from replacement into accumulation.</b> Each block proposes a correction; the stream remembers everything not yet overwritten, because nothing is overwritten at all.</p></div>
+        <div class="panel"><h4 id="editing-not-rewriting">Editing, not rewriting</h4><p>Imagine revising a draft. A plain block must produce the whole next draft from scratch. A residual block writes margin notes: keep the draft, add these corrections. Small useful edits are easier to learn than full rewrites at every layer.</p></div>
+        <div class="panel"><h4 id="why-the-stream-can-grow">Why the stream can grow</h4><p>Dozens of updates accumulate in the same vector, so magnitude can drift upward with depth. Pre-norm RMSNorm lets each block read a stabilized copy while preserving the identity path, and final norm prepares the stream for the output head.</p></div>
+        <div class="panel"><h4 id="what-residuals-do-not-fix">What residuals do not fix</h4><p>They do not guarantee good features, prevent overfitting, or make arbitrary depth free. Updates can interfere, dominate the stream, or write in directions later blocks cannot use. They make depth trainable, not automatically wise.</p></div>
+        <div class="panel"><h4 id="residuals-rule-of-thumb">Rule of thumb</h4><p><b>Residuals turn depth from replacement into accumulation.</b> Each block proposes a correction; the stream remembers everything not yet overwritten, because nothing is overwritten at all.</p></div>
       </div>
     </section>
 
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://playground.tensorflow.org/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">TensorFlow Playground ↗</span><span class="resource-source">Google</span><span class="resource-why">Train tiny networks in the browser and watch features, depth and learning rate change the decision boundary.</span></span></a>
       <a href="https://www.3blue1brown.com/lessons/neural-networks/" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Neural Networks ↗</span><span class="resource-source">3Blue1Brown</span><span class="resource-why">The clearest geometric account of neurons, gradient descent and backpropagation.</span></span></a>
@@ -1135,7 +1135,7 @@ body .deep-explain{gap:14px}
       <a href="https://www.thelmbook.com/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">The Hundred-Page Language Models Book ↗</span><span class="resource-source">Andriy Burkov</span><span class="resource-why">A compressed end-to-end route from ML basics to Transformers and tuning. Read it as a map, then verify claims in primary sources: it has no bibliography and no exercises.</span></span></a>
       <a href="https://v2.towardsdatascience.com/understanding-llms-from-scratch-using-middle-school-math-e602d27ec876" target="_blank" rel="noopener"><span class="resource-type">Article</span><span><span class="resource-title">Understanding LLMs from Scratch Using Middle School Math ↗</span><span class="resource-source">Towards Data Science</span><span class="resource-why">Excellent motivation and sequencing: every component is earned by a visible failure. Caveat: its LayerNorm and multi-head treatments contain errors, so trust this guide and primary sources there.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
     <div class="paper-list">
       <a href="https://www.aemea.org/math/McCulloch_Pitts_1943.pdf" target="_blank" rel="noopener"><span class="paper-year">1943</span><span><span class="paper-title">A Logical Calculus of the Ideas Immanent in Nervous Activity ↗</span><span class="paper-authors">McCulloch and Pitts</span><span class="paper-why">Turned the neuron into a mathematical threshold unit and showed networks of them can implement logic and memory.</span><span class="paper-read"><b>How to read it:</b> Read the assumptions and first theorems. The notation is dated; the idea is foundational.</span></span></a>
@@ -1844,5 +1844,109 @@ body .deep-explain{gap:14px}
 })();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

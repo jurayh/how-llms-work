@@ -665,7 +665,7 @@ body .deep-explain{gap:14px}
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Interlude</span><span class="sep">/</span><span class="here">Principles Atlas</span></nav>
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/principles.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=principles" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Interlude ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header><div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Interlude · Principles Atlas</span></div>
-<h1>Seven principles, <em>one machine.</em></h1>
+<h1 id="seven-principles-one-machine">Seven principles, <em>one machine.</em></h1>
 <p class="sub">Chapters explain mechanisms. This atlas explains what keeps recurring underneath them: <a href="../glossary/#embedding">representation</a>, composition, bias, optimization, <a href="../glossary/#overfitting">generalization</a>, scale and <a href="../glossary/#surprise">uncertainty</a>. Pick a principle and see it in four costumes.</p>
 <div class="mantra"><div class="m1"><small>I</small><b>Represent</b></div><div class="m2"><small>II</small><b>Compose</b></div><div class="m3"><small>III</small><b>Generalize</b></div></div></header>
 <section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">Every chapter is the same few moves: represent things as numbers, compose simple parts into complex behavior, learn from mistakes, and stay honest about uncertainty.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> One machine, many costumes. <span style="color:var(--coral)">Limit: principles guide judgment; mechanisms decide what actually happens.</span></p></section>
@@ -674,7 +674,7 @@ body .deep-explain{gap:14px}
 <section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Same machine, costumes</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Representation, composition and optimization recur in every chapter.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Principles guide judgment; they do not replace mechanism.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Notebook everywhere</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Residual streams are the shared notebook across architectures.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Other architectures keep state differently; the notebook is Transformer-specific.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Tradeoff ledger</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Every design choice pays somewhere: compute, memory, data, latency.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Ledgers hide interactions; costs are rarely independent.</span></div></div></section>
 
 
-<section class="chapter-map"><div class="chapter-map-head"><h2>How this atlas is ordered</h2><span class="chapter-position">Interlude</span></div>
+<section class="chapter-map"><div class="chapter-map-head"><h2 id="how-this-atlas-is-ordered">How this atlas is ordered</h2><span class="chapter-position">Interlude</span></div>
 <p class="chapter-map-intro">Start with the seven principles. Then follow the causal chain, compare architectural biases, visit failures, and climb the scale ladder.</p>
 <nav class="route">
 <a href="#principles" data-section="principles"><span class="route-num">01</span><span><b>Seven principles</b><span>One idea across networks, embeddings, Transformers and training</span></span><span class="route-arrow">↓</span></a>
@@ -685,18 +685,18 @@ body .deep-explain{gap:14px}
 <a href="#further-reading" data-section="further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Books, essays and landmark papers</span></span><span class="route-arrow">↓</span></a>
 </nav></section>
 
-<div class="deep" id="principles"><p class="kicker">The atlas</p><h2>Same idea, four costumes</h2>
+<div class="deep" id="principles"><p class="kicker">The atlas</p><h2 id="same-idea-four-costumes">Same idea, four costumes</h2>
 <p class="intro">A principle is useful only if it survives changing the example. Each card below shows the same force in a neural network, an embedding space, a Transformer and training.</p>
 <div class="principle-grid" id="principlegrid"></div>
 <div class="card" id="principledetail"></div></div>
 
-<div class="deep" id="chain"><p class="kicker">Causal chain</p><h2>Data becomes behavior</h2>
+<div class="deep" id="chain"><p class="kicker">Causal chain</p><h2 id="data-becomes-behavior">Data becomes behavior</h2>
 <p class="intro">There is no step where understanding is inserted. Each stage transforms constraints into structure.</p>
 <div class="card"><div class="chain">
 <div>Data<span>what examples exist</span></div><div>Objective<span>what counts as error</span></div><div>Architecture<span>what functions are easy</span></div><div>Optimization<span>which function is found</span></div><div>Representation<span>what geometry forms</span></div><div>Decoding<span>how probability becomes text</span></div><div>Behavior<span>what users observe</span></div>
 </div><p class="small">Change any link and behavior changes. Better data with a bad objective still teaches the wrong thing. A strong architecture with weak optimization underperforms. A good distribution with greedy decoding can sound dull; with high temperature it can sound reckless.</p></div></div>
 
-<div class="deep" id="bias"><p class="kicker">Architectural bias</p><h2>Every architecture is a prior</h2>
+<div class="deep" id="bias"><p class="kicker">Architectural bias</p><h2 id="every-architecture-is-a-prior">Every architecture is a prior</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>MLP</b><div><code>everything can interact</code><span>Flexible, but must learn locality and order from data.</span></div></div>
 <div class="row"><b>CNN</b><div><code>nearby things matter</code><span>Local filters and translation sharing suit images and signals.</span></div></div>
@@ -705,9 +705,9 @@ body .deep-explain{gap:14px}
 <div class="row"><b>MoE</b><div><code>not every parameter for every token</code><span>Capacity grows faster than per-token compute, at routing and systems cost.</span></div></div>
 <div class="row"><b>SSM</b><div><code>state evolves efficiently</code><span>Long sequences with linear-time recurrence-like computation and selective state.</span></div></div>
 </div></div>
-<div class="deep-explain"><div class="panel"><h4>Bias is not a flaw</h4><p>Without bias, learning must search too large a space. Good bias makes the right functions easy to find with finite data and compute.</p></div><div class="panel"><h4>Bias becomes a ceiling</h4><p>The same assumption that helps in distribution can hurt outside it. Architecture choice is a bet about which regularities will recur.</p></div></div></div>
+<div class="deep-explain"><div class="panel"><h4 id="bias-is-not-a-flaw">Bias is not a flaw</h4><p>Without bias, learning must search too large a space. Good bias makes the right functions easy to find with finite data and compute.</p></div><div class="panel"><h4 id="bias-becomes-a-ceiling">Bias becomes a ceiling</h4><p>The same assumption that helps in distribution can hurt outside it. Architecture choice is a bet about which regularities will recur.</p></div></div></div>
 
-<div class="deep" id="failures"><p class="kicker">Failure museum</p><h2>Breakage is a teacher</h2>
+<div class="deep" id="failures"><p class="kicker">Failure museum</p><h2 id="breakage-is-a-teacher">Breakage is a teacher</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>XOR</b><div><code>one layer cannot bend enough</code><span>Hidden layers and nonlinearities turn impossible boundaries into composition.</span></div></div>
 <div class="row"><b>Vanishing gradients</b><div><code>deep credit fades</code><span>Residuals, normalization, better initialization and gating protect signal.</span></div></div>
@@ -717,7 +717,7 @@ body .deep-explain{gap:14px}
 <div class="row"><b>Hallucination</b><div><code>plausible continuation, weak grounding</code><span>Next-token probability is not a truth oracle. Retrieval, tools, evals and calibration matter.</span></div></div>
 </div></div></div>
 
-<div class="deep" id="scale"><p class="kicker">Scale ladder</p><h2>What changes as systems grow</h2>
+<div class="deep" id="scale"><p class="kicker">Scale ladder</p><h2 id="what-changes-as-systems-grow">What changes as systems grow</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>1 neuron</b><div><code>a weighted vote</code><span>One boundary, one bend, complete interpretability.</span></div></div>
 <div class="row"><b>MLP</b><div><code>features compose</code><span>Hidden units carve space into regions.</span></div></div>
@@ -728,13 +728,13 @@ body .deep-explain{gap:14px}
 </div></div>
 <div class="takeaway">Scale does not repeal principles. <b>It makes their tradeoffs impossible to ignore.</b></div></div>
 
-<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2>Where to go next</h2>
-<p class="reading-intro">Two shelves: intuition first, then primary sources.</p><h3>Keep exploring</h3>
+<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2 id="where-to-go-next">Where to go next</h2>
+<p class="reading-intro">Two shelves: intuition first, then primary sources.</p><h3 id="keep-exploring">Keep exploring</h3>
 <div class="resource-list">
 <a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Deep Learning ↗</span><span class="resource-source">Goodfellow, Bengio and Courville</span><span class="resource-why">Representation, optimization, regularization and architecture in one frame.</span></span></a>
 <a href="https://d2l.ai/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Dive into Deep Learning ↗</span><span class="resource-source">Zhang et al.</span><span class="resource-why">Runnable chapters from linear models to Transformers.</span></span></a>
 <a href="https://distill.pub/" target="_blank" rel="noopener"><span class="resource-type">Journal</span><span><span class="resource-title">Distill ↗</span><span class="resource-source">Distill</span><span class="resource-why">Visual essays on features, circuits, optimization and interpretability.</span></span></a>
-</div><h3>Landmark papers</h3><div class="paper-list">
+</div><h3 id="landmark-papers">Landmark papers</h3><div class="paper-list">
 <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Scaling Laws for Neural Language Models ↗</span><span class="paper-authors">Kaplan et al.</span><span class="paper-why">Loss follows smooth power laws in model, data and compute.</span><span class="paper-read"><b>How to read it:</b> Read the scaling plots and allocation implications.</span></span></a>
 <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Training Compute-Optimal Large Language Models ↗</span><span class="paper-authors">Hoffmann et al.</span><span class="paper-why">Chinchilla reframed scale as balance between parameters and tokens.</span><span class="paper-read"><b>How to read it:</b> Read the compute-optimal frontier.</span></span></a>
 <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Deep Residual Learning for Image Recognition ↗</span><span class="paper-authors">He et al.</span><span class="paper-why">Residual identity paths made very deep optimization practical.</span><span class="paper-read"><b>How to read it:</b> Read why identity is easier to learn than a full mapping.</span></span></a>
@@ -769,4 +769,108 @@ render();
 (function(){var bar=document.createElement("div");bar.className="reading-progress";document.body.appendChild(bar);function u(){var m=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(m>0?Math.min(100,window.scrollY/m*100):0)+"%";}window.addEventListener("scroll",u,{passive:true});u();})();
 </script>
 <style>
-</style></body></html>
+</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

@@ -627,7 +627,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/05-training.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=5" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Learning ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 05 · Training</span></div>
-    <h1>Guess, get graded, <em>adjust.</em></h1>
+    <h1 id="guess-get-graded-adjust">Guess, get graded, <em>adjust.</em></h1>
     <p class="sub">Training is one loop repeated billions of times: predict the next token, measure how wrong you were, nudge every weight a little against the error. This chapter takes the loop apart: loss, gradients, batches, epochs, learning rates, and why scale works.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Guess</b></div>
@@ -642,7 +642,7 @@ body .deep-explain{gap:14px}
 
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 5 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 5 of 17</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then place training in history, learn the estimates, and use the appendix for scale and tradeoffs.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: task, loss, gradient, batches, learning rate, scale</span></span><span class="route-arrow">↓</span></a>
@@ -658,7 +658,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · The task</p>
-    <h2>One task, everywhere</h2>
+    <h2 id="one-task-everywhere">One task, everywhere</h2>
     <p class="lead">No labels, no annotators. Hide the next token, guess it, reveal it, grade the guess. Every position in every document is a training example, and the causal mask lets one pass grade all of them at once. Step through a sentence:</p>
     <div class="card">
       <div class="sentence" id="tasksentence"></div>
@@ -674,7 +674,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1" id="next-token-loss">
     <p class="kicker">Step 02 · Loss</p>
-    <h2>Loss: surprise, measured</h2>
+    <h2 id="loss-surprise-measured">Loss: surprise, measured</h2>
     <p class="lead">The grade is <a class="gloss" href="../glossary/#cross-entropy" title="Glossary: cross-entropy">cross-entropy</a>: minus the log of the probability given to the true token. Confident and right costs almost nothing. Confident and wrong costs a fortune. Drag the probability:</p>
     <div class="card">
       <div class="sliderlab"><span>Probability given to the true token</span><span id="plabel"></span></div>
@@ -688,7 +688,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2">
     <p class="kicker">Step 03 · Gradient &amp; backprop</p>
-    <h2>The gradient points uphill</h2>
+    <h2 id="the-gradient-points-uphill">The gradient points uphill</h2>
     <p class="lead">The gradient is a list with one entry per weight: how much the loss would rise if that weight grew a touch. Backpropagation computes the whole list in one backward sweep, reusing work layer by layer. Then descent steps the other way:</p>
     <div class="card">
       <div class="formula">weight ← weight − learning rate × gradient</div>
@@ -704,7 +704,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Batches &amp; epochs</p>
-    <h2>Batches: grade in bulk</h2>
+    <h2 id="batches-grade-in-bulk">Batches: grade in bulk</h2>
     <p class="lead">One example gives a noisy gradient. Average over a batch and the direction steadies, and GPUs love the parallelism. An epoch is one full pass over the dataset. LLM training usually does about one epoch, because fresh text beats repetition:</p>
     <div class="card">
       <div class="sliderlab"><span>Batch size (sequences of 4k tokens)</span><span id="batchlabel"></span></div>
@@ -717,7 +717,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · Learning rate</p>
-    <h2>The dial that decides everything</h2>
+    <h2 id="the-dial-that-decides-everything">The dial that decides everything</h2>
     <p class="lead">The learning rate sizes each nudge. Schedules warm it up gently, hold it high while progress is fast, then cool it so the model settles. Pick a schedule and watch the loss:</p>
     <div class="card">
       <div class="seg" id="schedseg">
@@ -733,7 +733,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · Scale</p>
-    <h2>Why bigger keeps working</h2>
+    <h2 id="why-bigger-keeps-working">Why bigger keeps working</h2>
     <p class="lead">Loss falls as a smooth power law in parameters, data and compute. No cliff, no plateau in sight, just diminishing returns you can price in advance. Drag the compute:</p>
     <div class="card">
       <div class="sliderlab"><span>Training compute</span><span id="flopslabel"></span></div>
@@ -752,7 +752,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>How training grew up</h2>
+    <h2 id="how-training-grew-up">How training grew up</h2>
     <p class="intro">The loop never changed. Everything around it did:</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>1986</b><div><code>Backprop popularised</code><span>Rumelhart, Hinton and Williams show hidden layers can be trained by blame assignment. The loop is born.</span></div></div>
@@ -767,7 +767,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="numbers"><span id="scaling-numbers"></span>
     <p class="kicker">Numbers</p>
-    <h2>Back of the envelope: training</h2>
+    <h2 id="back-of-the-envelope-training">Back of the envelope: training</h2>
     <p class="intro">The estimates worth carrying:</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>Cost</b><div><code>about 6 · N · D FLOPs</code><span>N is total parameter count, the same P used elsewhere, embeddings, biases and norm gains included; D is training tokens. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work, while FLOPS with a capital S is the rate per second. So 7B params, P = 7e9, on 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilisation, roughly two to three weeks.</span></div></div>
@@ -781,49 +781,49 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
-    <h2>The deep dive: running the loop at scale</h2>
+    <h2 id="the-deep-dive-running-the-loop-at-scale">The deep dive: running the loop at scale</h2>
     <p class="intro">Mixed precision, parallelism, and the ways runs go wrong.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Precision</p>
-      <h3>Fewer bits, same learning</h3>
+      <h3 id="fewer-bits-same-learning">Fewer bits, same learning</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>bf16</b><div><code>16-bit floats for compute</code><span>Same exponent range as fp32, fewer mantissa bits. Matrix multiplies run twice as fast at half the memory, and training barely notices.</span></div></div>
         <div class="row"><b>fp8</b><div><code>8-bit, carefully</code><span>Newer GPUs multiply in fp8. Scaling factors per tensor keep values in range. Frontier runs use it; the loss curve is the referee.</span></div></div>
         <div class="row"><b>Master weights</b><div><code>fp32 copy for updates</code><span>Tiny nudges would vanish in 16-bit rounding, so the optimizer updates an fp32 copy and casts down for compute.</span></div></div>
       </div></div>
-    <div class="deep-explain"><div class="panel"><h4>Precision is an error budget</h4><p>bf16 keeps fp32-like range with fewer mantissa bits. Training tolerates that noise because gradients are already stochastic and weights update in small steps.</p><p>fp8 needs scaling because its range is narrow. The art is keeping values representable without losing the small updates that matter.</p></div><div class="panel"><h4>Master weights still matter</h4><p>Many mixed-precision setups keep fp32 master weights or optimizer state while computing in bf16. The visible matrix multiply is low precision; the bookkeeping often is not.</p><p>Memory estimates that count only bf16 weights understate training by a lot.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="precision-is-an-error-budget">Precision is an error budget</h4><p>bf16 keeps fp32-like range with fewer mantissa bits. Training tolerates that noise because gradients are already stochastic and weights update in small steps.</p><p>fp8 needs scaling because its range is narrow. The art is keeping values representable without losing the small updates that matter.</p></div><div class="panel"><h4 id="master-weights-still-matter">Master weights still matter</h4><p>Many mixed-precision setups keep fp32 master weights or optimizer state while computing in bf16. The visible matrix multiply is low precision; the bookkeeping often is not.</p><p>Memory estimates that count only bf16 weights understate training by a lot.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 2 · Parallelism</p>
-      <h3>Splitting one model across thousands of GPUs</h3>
+      <h3 id="splitting-one-model-across-thousands-of-gpus">Splitting one model across thousands of GPUs</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Data</b><div><code>same model, different batches</code><span>Each GPU grades its slice, gradients are averaged. Simple, and the first axis everyone uses.</span></div></div>
         <div class="row"><b>Tensor</b><div><code>split each matrix</code><span>One layer’s multiply is shared across GPUs in a node. Fast links required, so it stays inside the box.</span></div></div>
         <div class="row"><b>Pipeline</b><div><code>split the layers</code><span>GPU 1 runs layers 1 to 8, GPU 2 the next chunk. Micro-batches keep everyone busy, bubbles permitting.</span></div></div>
         <div class="row"><b>Checkpointing</b><div><code>save everything, often</code><span>Weights plus optimizer state, terabytes at frontier scale. Hardware fails weekly; checkpoints turn disasters into delays.</span></div></div>
       </div></div>
-    <div class="deep-explain"><div class="panel"><h4>Each parallel axis cuts a different thing</h4><ul><li><b>Data parallel</b> cuts examples.</li><li><b>Tensor parallel</b> cuts matrices.</li><li><b>Pipeline parallel</b> cuts layers.</li><li><b>Sequence/context parallel</b> cuts positions.</li></ul><p>Real runs combine axes and pay communication at every boundary.</p></div><div class="panel"><h4>Communication is the tax</h4><p>Gradient averaging, activation transfers and attention exchanges can dominate if the cut is wrong. The best layout keeps fast links inside the node and slower links between nodes carrying less traffic.</p><p>Scaling is a networking problem wearing a math costume.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="each-parallel-axis-cuts-a-different-thing">Each parallel axis cuts a different thing</h4><ul><li><b>Data parallel</b> cuts examples.</li><li><b>Tensor parallel</b> cuts matrices.</li><li><b>Pipeline parallel</b> cuts layers.</li><li><b>Sequence/context parallel</b> cuts positions.</li></ul><p>Real runs combine axes and pay communication at every boundary.</p></div><div class="panel"><h4 id="communication-is-the-tax">Communication is the tax</h4><p>Gradient averaging, activation transfers and attention exchanges can dominate if the cut is wrong. The best layout keeps fast links inside the node and slower links between nodes carrying less traffic.</p><p>Scaling is a networking problem wearing a math costume.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · Failure modes</p>
-      <h3>How runs die</h3>
+      <h3 id="how-runs-die">How runs die</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Loss spike</b><div><code>sudden jump, slow recovery</code><span>A bad batch or an unlucky gradient. Standard cure: roll back to a checkpoint, skip the data, lower the rate briefly.</span></div></div>
         <div class="row"><b>Divergence</b><div><code>loss to NaN</code><span>Learning rate too high for the precision. The playground in Chapter 1 does this on demand.</span></div></div>
         <div class="row"><b>Silent data bugs</b><div><code>loss looks fine, model is wrong</code><span>Duplicated documents, leaked test data, broken shuffling. The curve will not warn you; evals and data audits might.</span></div></div>
       </div></div>
       <div class="takeaway">Training at scale is mostly <b>keeping one loop healthy for months</b> while hardware, data and numerics try to kill it.</div>
-    <div class="deep-explain"><div class="panel"><h4>Spikes are information</h4><p>A loss spike can come from a bad batch, unstable precision, a learning rate that is too high for the current curvature, or data corruption. The shape of recovery tells you which.</p><p>Checkpoint rollback is not failure. It is part of operating a system too large to restart casually.</p></div><div class="panel"><h4>Silent failures are worse</h4><p>NaNs announce themselves. Wrong data order, duplicated shards, leaking eval data and broken masks can produce a healthy-looking loss curve and a worse model.</p><p>Training quality depends on data and eval hygiene as much as optimizer choice.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="spikes-are-information">Spikes are information</h4><p>A loss spike can come from a bad batch, unstable precision, a learning rate that is too high for the current curvature, or data corruption. The shape of recovery tells you which.</p><p>Checkpoint rollback is not failure. It is part of operating a system too large to restart casually.</p></div><div class="panel"><h4 id="silent-failures-are-worse">Silent failures are worse</h4><p>NaNs announce themselves. Wrong data order, duplicated shards, leaking eval data and broken masks can produce a healthy-looking loss curve and a worse model.</p><p>Training quality depends on data and eval hygiene as much as optimizer choice.</p></div></div>
     </section>
   </div>
 
 
     <section class="deepsec" id="batch-lr-tradeoffs">
       <p class="kicker">Deep dive 4 · Tradeoffs</p>
-      <h3>The tradeoffs, in one place</h3>
+      <h3 id="the-tradeoffs-in-one-place">The tradeoffs, in one place</h3>
       <p class="lead">Epochs, batch size and learning rate are not independent dials. They trade against each other and against data and compute:</p>
       <div class="card"><div class="shapes">
         <div class="row"><b>Batch ↑</b><div><code>smoother gradient, fewer updates</code><span>Each step costs more compute but points truer. Past the critical batch size, extra batch buys almost nothing per token. It does buy GPU utilisation and parallelism.</span></div></div>
@@ -834,14 +834,14 @@ body .deep-explain{gap:14px}
         <div class="row"><b>Steps vs tokens</b><div><code>tokens = steps × batch</code><span>The identity tying it together. Halve the batch and you double the updates for the same data, at noisier gradients. Every recipe is a point in this triangle: batch, rate, steps.</span></div></div>
       </div></div>
       <div class="takeaway">Tune them as a system: <b>batch sets the noise, learning rate sets the step, epochs set the repetition, compute sets the budget.</b></div>
-    <div class="deep-explain"><div class="panel"><h4>One identity governs the dials</h4><p><b>Tokens = steps × batch tokens.</b> If compute is fixed, larger batches mean fewer optimizer updates. Smaller batches mean more updates with noisier gradients.</p><p>Learning rate decides how far each update moves. Epochs decide how often the same evidence is reused.</p></div><div class="panel"><h4>How to reason in practice</h4><ul><li>Loss noisy and unstable: batch up or learning rate down.</li><li>Loss smooth but slow: learning rate up, with warmup.</li><li>Validation worsening while training improves: repetition or memorization.</li><li>Both losses plateau high: capacity, data quality or objective mismatch.</li></ul></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="one-identity-governs-the-dials">One identity governs the dials</h4><p><b>Tokens = steps × batch tokens.</b> If compute is fixed, larger batches mean fewer optimizer updates. Smaller batches mean more updates with noisier gradients.</p><p>Learning rate decides how far each update moves. Epochs decide how often the same evidence is reused.</p></div><div class="panel"><h4 id="how-to-reason-in-practice">How to reason in practice</h4><ul><li>Loss noisy and unstable: batch up or learning rate down.</li><li>Loss smooth but slow: learning rate up, with warmup.</li><li>Validation worsening while training improves: repetition or memorization.</li><li>Both losses plateau high: capacity, data quality or objective mismatch.</li></ul></div></div>
     </section>
 
 
 
     <section class="deepsec" id="sampling">
       <p class="kicker">Deep dive 5 · Sampling filters</p>
-      <h3>Decoding is a stack of filters</h3>
+      <h3 id="decoding-is-a-stack-of-filters">Decoding is a stack of filters</h3>
       <p class="lead">Training produces logits, one score per vocabulary token. Generation turns scores into a choice. Each filter reshapes the odds before the dice roll. This is the seed of the coming Inference chapter. Hand-set logits for “The cat sat on the ___”:</p>
       <div class="card">
         <div class="sliderlab"><span>Temperature</span><span id="samptemplabel"></span></div>
@@ -857,26 +857,26 @@ body .deep-explain{gap:14px}
         <p class="small" id="sampnote"></p>
       </div>
       <div class="deep-explain">
-        <div class="panel"><h4>Order matters</h4><p>Penalty edits logits, temperature rescales gaps, top-k and top-p cut the tail, then probabilities renormalize over survivors. Same knobs, different order, different distribution.</p></div>
-        <div class="panel"><h4>What to notice</h4><p>Temperature changes confidence without changing ranking. Top-k cuts by count, top-p cuts by accumulated probability, so top-p adapts when the model is sure versus torn. Entropy and effective choices summarize how many real options remain.</p></div>
+        <div class="panel"><h4 id="order-matters">Order matters</h4><p>Penalty edits logits, temperature rescales gaps, top-k and top-p cut the tail, then probabilities renormalize over survivors. Same knobs, different order, different distribution.</p></div>
+        <div class="panel"><h4 id="what-to-notice">What to notice</h4><p>Temperature changes confidence without changing ranking. Top-k cuts by count, top-p cuts by accumulated probability, so top-p adapts when the model is sure versus torn. Entropy and effective choices summarize how many real options remain.</p></div>
       </div>
     </section>
 
     <section class="deepsec" id="scoreboard">
       <p class="kicker">Deep dive 6 · Generational scoreboard</p>
-      <h3>Perplexity is the common currency</h3>
+      <h3 id="perplexity-is-the-common-currency">Perplexity is the common currency</h3>
       <p class="lead">Count models, RNNs and Transformers disagree about almost everything except the job: predict the next token. Perplexity grades that job on held-out text. Lower is better; it reads as “effectively choosing among this many equally likely tokens”.</p>
       <div class="card">
         <div class="bars" id="scorebars"></div>
         <p class="small" id="scorenote"></p>
       </div>
       <div class="deep-explain">
-        <div class="panel"><h4>What is real here</h4><p>The unigram and bigram bars are computed in your browser on a tiny original toy corpus, train and test sentences shown in the note. The RNN and Transformer bars are hand-set illustrations at matched-ish parameter scale, not measurements. Do not quote them.</p></div>
-        <div class="panel"><h4>Why generations won</h4><p>Counts memorize local frequencies and starve on rare contexts. RNNs carry a compressed state but train serially and forget. Transformers keep every token addressable and train in parallel, so the same perplexity game scales much further. Evaluation is how we know: same held-out text, same currency, honest comparison.</p></div>
+        <div class="panel"><h4 id="what-is-real-here">What is real here</h4><p>The unigram and bigram bars are computed in your browser on a tiny original toy corpus, train and test sentences shown in the note. The RNN and Transformer bars are hand-set illustrations at matched-ish parameter scale, not measurements. Do not quote them.</p></div>
+        <div class="panel"><h4 id="why-generations-won">Why generations won</h4><p>Counts memorize local frequencies and starve on rare contexts. RNNs carry a compressed state but train serially and forget. Transformers keep every token addressable and train in parallel, so the same perplexity game scales much further. Evaluation is how we know: same held-out text, same currency, honest comparison.</p></div>
       </div>
     </section>
 
-  <section class="deepsec"><h3>Sampling options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>Temperature</b><br><span class="chip common">Common now</span></td><td class="pros">One knob for sharpness, composable with filters</td><td class="cons">Cannot fix a wrong mode, high values ramble</td></tr><tr><td><b>Top-p nucleus</b><br><span class="chip common">Common now</span></td><td class="pros">Adaptive candidate set by cumulative mass</td><td class="cons">Mass threshold interacts with temperature</td></tr><tr><td><b>Top-k</b><br><span class="chip niche">Niche</span></td><td class="pros">Simple, bounded candidate count</td><td class="cons">Fixed k ignores distribution shape</td></tr><tr><td><b>Greedy argmax</b><br><span class="chip niche">Niche</span></td><td class="pros">Deterministic, best for extraction and code checks</td><td class="cons">Loops, bland, no diversity for voting</td></tr><tr><td><b>Beam search</b><br><span class="chip hist">Historical</span></td><td class="pros">Strong for translation era sequence scoring</td><td class="cons">Degenerate repetition in open-ended generation</td></tr><tr><td><b>Min-p / typical</b><br><span class="chip research">Research</span></td><td class="pros">Relative threshold adapts to confidence</td><td class="cons">Less standard tooling, tuning folklore</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section><section class="deepsec"><h3>Optimizer options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>AdamW</b><br><span class="chip common">Common now</span></td><td class="pros">Adaptive per-parameter steps, decoupled weight decay, robust default</td><td class="cons">Optimizer state memory, hyperparameters still matter</td></tr><tr><td><b>SGD with momentum</b><br><span class="chip niche">Niche</span></td><td class="pros">Simple, strong generalization in vision recipes</td><td class="cons">Learning rate schedule sensitive, slow for transformers</td></tr><tr><td><b>Adafactor</b><br><span class="chip niche">Niche</span></td><td class="pros">Factored second moments save memory</td><td class="cons">Quality and stability tradeoffs at scale</td></tr><tr><td><b>Lion / Sophia style</b><br><span class="chip research">Research</span></td><td class="pros">Memory or curvature ideas with promising reports</td><td class="cons">Less battle-tested across recipes</td></tr><tr><td><b>Plain SGD</b><br><span class="chip hist">Historical</span></td><td class="pros">The original downhill step</td><td class="cons">Ill-conditioning makes progress crawl</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section>
+  <section class="deepsec"><h3 id="sampling-options-side-by-side">Sampling options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>Temperature</b><br><span class="chip common">Common now</span></td><td class="pros">One knob for sharpness, composable with filters</td><td class="cons">Cannot fix a wrong mode, high values ramble</td></tr><tr><td><b>Top-p nucleus</b><br><span class="chip common">Common now</span></td><td class="pros">Adaptive candidate set by cumulative mass</td><td class="cons">Mass threshold interacts with temperature</td></tr><tr><td><b>Top-k</b><br><span class="chip niche">Niche</span></td><td class="pros">Simple, bounded candidate count</td><td class="cons">Fixed k ignores distribution shape</td></tr><tr><td><b>Greedy argmax</b><br><span class="chip niche">Niche</span></td><td class="pros">Deterministic, best for extraction and code checks</td><td class="cons">Loops, bland, no diversity for voting</td></tr><tr><td><b>Beam search</b><br><span class="chip hist">Historical</span></td><td class="pros">Strong for translation era sequence scoring</td><td class="cons">Degenerate repetition in open-ended generation</td></tr><tr><td><b>Min-p / typical</b><br><span class="chip research">Research</span></td><td class="pros">Relative threshold adapts to confidence</td><td class="cons">Less standard tooling, tuning folklore</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section><section class="deepsec"><h3 id="optimizer-options-side-by-side">Optimizer options, side by side</h3><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Pros</th><th>Cons / failure mode</th></tr></thead><tbody><tr><td><b>AdamW</b><br><span class="chip common">Common now</span></td><td class="pros">Adaptive per-parameter steps, decoupled weight decay, robust default</td><td class="cons">Optimizer state memory, hyperparameters still matter</td></tr><tr><td><b>SGD with momentum</b><br><span class="chip niche">Niche</span></td><td class="pros">Simple, strong generalization in vision recipes</td><td class="cons">Learning rate schedule sensitive, slow for transformers</td></tr><tr><td><b>Adafactor</b><br><span class="chip niche">Niche</span></td><td class="pros">Factored second moments save memory</td><td class="cons">Quality and stability tradeoffs at scale</td></tr><tr><td><b>Lion / Sophia style</b><br><span class="chip research">Research</span></td><td class="pros">Memory or curvature ideas with promising reports</td><td class="cons">Less battle-tested across recipes</td></tr><tr><td><b>Plain SGD</b><br><span class="chip hist">Historical</span></td><td class="pros">The original downhill step</td><td class="cons">Ill-conditioning makes progress crawl</td></tr></tbody></table></div><p class="small">Legend: common now is the default, niche fits specific settings, research is unsettled, historical is mostly superseded.</p></section>
 <section class="scrolly" id="training-scrolly">
 <style>
 .scrolly{margin:64px 0}
@@ -922,7 +922,7 @@ body .deep-explain{gap:14px}
 @media(prefers-reduced-motion:reduce){.scrolly-prose article,.scrolly-stages span,.sv-bars i{transition:none}.scrolly-viz>*{animation:none}}
 </style>
 <p class="kicker">Scrollytelling · one training step</p>
-<h2>Guess, grade, nudge, repeat</h2>
+<h2 id="guess-grade-nudge-repeat">Guess, grade, nudge, repeat</h2>
 <p class="lead">Scroll through one optimizer step. The diagram on the right evolves; the numbers are illustrative, the loop is exact.</p>
 <div class="scrolly-grid">
 <div class="scrolly-prose" id="training-scrolly-prose"></div>
@@ -962,12 +962,12 @@ body .deep-explain{gap:14px}
 })();
 </script>
 </section>
-<section class="deep" id="practical-debugging"><p class="kicker">Practical playbook</p><h2>When training breaks: freeze, bisect, restart</h2><p class="intro">A loss spike is evidence, not a verdict. Preserve the exact state before changing knobs, or the bug becomes folklore.</p><div class="card"><div class="flow"><div class="box"><b>Detect</b><span>loss, grad norm, tokens/sec alerts</span></div><span class="arrow">→</span><div class="box"><b>Freeze</b><span>checkpoint, batch ids, config, code</span></div><span class="arrow">→</span><div class="box"><b>Inspect</b><span>worst examples, masks, lengths</span></div><span class="arrow">→</span><div class="box"><b>Bisect</b><span>data, precision, LR, hardware</span></div><span class="arrow">→</span><div class="box"><b>Restart</b><span>last good checkpoint, changed one thing</span></div></div></div><div class="card"><h3>Symptom to first check</h3><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Symptom</th><th>Check first</th><th>Common causes</th></tr><tr><td>Loss spike</td><td>Batch ids and per-example loss</td><td>Bad shard, duplicated junk, LR too high, corrupted labels</td></tr><tr><td>NaN or Inf</td><td>First tensor that went non-finite</td><td>Overflow in fp16, division by zero, extreme logits, bad input</td></tr><tr><td>Grad norm explodes</td><td>Clip rate and longest sequences</td><td>Mask bug, packing leak, unstable layer, sudden data shift</td></tr><tr><td>Loss flat</td><td>Labels shifted, mask, LR actually applied</td><td>Wrong target alignment, frozen weights, optimizer not stepping</td></tr><tr><td>Throughput drops</td><td>Sequence lengths, stragglers, data loader</td><td>Padding, slow rank, checkpoint storm, network contention</td></tr></table></div></div><div class="deep-explain"><div class="panel"><h4>Checkpoint restart rule</h4><p>Save weights, optimizer state, scaler, RNG, data cursor and step together. Restarting weights alone changes the trajectory and can recreate the spike.</p></div><div class="panel"><h4>Reproducibility bundle</h4><p>Code commit, config, data version, tokenizer, seeds, library and driver versions, hardware shape, checkpoint lineage. If one item is missing, say so in the run card.</p></div></div><div class="takeaway">Change one variable per restart. Otherwise you fixed it, maybe, and learned nothing.</div></section>
+<section class="deep" id="practical-debugging"><p class="kicker">Practical playbook</p><h2 id="when-training-breaks-freeze-bisect-restart">When training breaks: freeze, bisect, restart</h2><p class="intro">A loss spike is evidence, not a verdict. Preserve the exact state before changing knobs, or the bug becomes folklore.</p><div class="card"><div class="flow"><div class="box"><b>Detect</b><span>loss, grad norm, tokens/sec alerts</span></div><span class="arrow">→</span><div class="box"><b>Freeze</b><span>checkpoint, batch ids, config, code</span></div><span class="arrow">→</span><div class="box"><b>Inspect</b><span>worst examples, masks, lengths</span></div><span class="arrow">→</span><div class="box"><b>Bisect</b><span>data, precision, LR, hardware</span></div><span class="arrow">→</span><div class="box"><b>Restart</b><span>last good checkpoint, changed one thing</span></div></div></div><div class="card"><h3 id="symptom-to-first-check">Symptom to first check</h3><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Symptom</th><th>Check first</th><th>Common causes</th></tr><tr><td>Loss spike</td><td>Batch ids and per-example loss</td><td>Bad shard, duplicated junk, LR too high, corrupted labels</td></tr><tr><td>NaN or Inf</td><td>First tensor that went non-finite</td><td>Overflow in fp16, division by zero, extreme logits, bad input</td></tr><tr><td>Grad norm explodes</td><td>Clip rate and longest sequences</td><td>Mask bug, packing leak, unstable layer, sudden data shift</td></tr><tr><td>Loss flat</td><td>Labels shifted, mask, LR actually applied</td><td>Wrong target alignment, frozen weights, optimizer not stepping</td></tr><tr><td>Throughput drops</td><td>Sequence lengths, stragglers, data loader</td><td>Padding, slow rank, checkpoint storm, network contention</td></tr></table></div></div><div class="deep-explain"><div class="panel"><h4 id="checkpoint-restart-rule">Checkpoint restart rule</h4><p>Save weights, optimizer state, scaler, RNG, data cursor and step together. Restarting weights alone changes the trajectory and can recreate the spike.</p></div><div class="panel"><h4 id="reproducibility-bundle">Reproducibility bundle</h4><p>Code commit, config, data version, tokenizer, seeds, library and driver versions, hardware shape, checkpoint lineage. If one item is missing, say so in the run card.</p></div></div><div class="takeaway">Change one variable per restart. Otherwise you fixed it, maybe, and learned nothing.</div></section>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Let's Reproduce GPT-2 (124M) ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">A full training run in public: model, batches, mixed precision, hyperparameters, evaluation and results.</span></span></a>
       <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">nanoGPT ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">The minimal training loop worth reading line by line.</span></span></a>
@@ -980,7 +980,7 @@ body .deep-explain{gap:14px}
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Companion to Data, Post-training, RAG and Evaluation: adaptation, LoRA, alignment, RAG evaluation and production tradeoffs. A 2024 lifecycle map, so update agents and reasoning training from newer sources.</span></span></a>
       <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Companion to Evaluation and Inference: evaluation methodology, judge bias, RAG, dataset engineering, latency and cost. Print ISBN 9781098166304. Frontier details date from late 2024.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
     <div class="paper-list">
       <a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener"><span class="paper-year">2014</span><span><span class="paper-title">Adam: A Method for Stochastic Optimization ↗</span><span class="paper-authors">Kingma and Ba</span><span class="paper-why">Adaptive per-parameter steps made large-network training much less sensitive to a single global learning rate.</span><span class="paper-read"><b>How to read it:</b> Read the algorithm, bias correction and convergence discussion.</span></span></a>
@@ -1252,5 +1252,109 @@ body .deep-explain{gap:14px}
 })();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

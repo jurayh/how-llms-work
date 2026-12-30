@@ -74,3 +74,17 @@ phones. One-pager sheets keep one contextual sheetnav instead, hidden in
 print. There is no second lifecycle strip. Scroll margins match the
 sticky menu height at each breakpoint; table wrappers scroll without
 widening the page, and bar labels, formulas and timeline text wrap.
+
+## Deep links
+
+Every heading (h1-h4) and every section/article/details block is directly
+linkable. `python3 tools/deep-links.py` (idempotent; run after adding a
+page or heading) adds missing stable slug ids without touching existing
+ids, and injects one copy-link affordance plus hash-activation script per
+page: hovering or focusing a heading reveals a `#` that copies the full
+section URL, arriving on a hash opens ancestor `details`, activates the
+containing tour panel and syncs its step buttons, and scrolls clear of
+the sticky menu via the design layer's scroll margins.
+`python3 tools/test-links.py` is the inventory gate: unique ids, an id on
+every heading, every block linkable, and every internal anchor link
+(markup, home search, timescale and quiz pointers) resolving to a real id.

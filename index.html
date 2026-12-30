@@ -530,7 +530,7 @@ body .deep-explain{gap:14px}
   <nav class="site-nav" aria-label="How LLMs Work menu"><input class="menu-toggle" type="checkbox" id="menu-toggle" aria-label="Toggle menu"><label class="menu-button" for="menu-toggle"><span>Menu</span><span class="menu-here">Home</span><span class="menu-caret" aria-hidden="true">▾</span></label><div class="nav-grid"><a href="./" class="home" aria-current="page" title="Home" aria-label="Home"><span class="nav-label">Home</span></a><a href="math/" title="Chapter 0: Math Foundations" aria-label="Chapter 0: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a><a href="neural-networks/" title="Chapter 1: Neural Networks" aria-label="Chapter 1: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a><a href="core-ml/" class="interlude" title="Core ML interlude" aria-label="Core ML interlude"><span class="nav-label">Core</span></a><a href="embeddings/" title="Chapter 2: Embeddings" aria-label="Chapter 2: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a><a href="transformer/" title="Chapter 3: The Transformer" aria-label="Chapter 3: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a><a href="tokenization/" title="Chapter 4: Tokenization" aria-label="Chapter 4: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a><a href="data/" class="interlude" title="Data interlude" aria-label="Data interlude"><span class="nav-label">Data</span></a><a href="pretraining/" class="interlude" title="Pretraining interlude" aria-label="Pretraining interlude"><span class="nav-label">Pretrain</span></a><a href="training/" title="Chapter 5: Training" aria-label="Chapter 5: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a><a href="multimodal/" title="Chapter 6: Multimodal" aria-label="Chapter 6: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a><a href="principles/" class="interlude" title="Principles Atlas interlude" aria-label="Principles Atlas interlude"><span class="nav-label">Atlas</span></a><a href="post-training/" title="Chapter 7: Post-training" aria-label="Chapter 7: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a><a href="inference/" title="Chapter 8: Inference" aria-label="Chapter 8: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a><a href="reasoning/" title="Chapter 9: Reasoning" aria-label="Chapter 9: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a><a href="agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a><a href="state-of-llms/" title="Chapter 11: State of LLMs" aria-label="Chapter 11: State of LLMs"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="systems/" title="Chapter 12: Systems" aria-label="Chapter 12: Systems"><span class="nav-num">12</span><span class="nav-label">Systems</span></a><a href="evaluation/" title="Chapter 13: Evaluation" aria-label="Chapter 13: Evaluation"><span class="nav-num">13</span><span class="nav-label">Eval</span></a><a href="interpretability/" class="interlude" title="Interpretability interlude" aria-label="Interpretability interlude"><span class="nav-label">Interp.</span></a><a href="rag/" title="Chapter 14: RAG" aria-label="Chapter 14: RAG"><span class="nav-num">14</span><span class="nav-label">RAG</span></a><a href="production/" title="Chapter 15: Production" aria-label="Chapter 15: Production"><span class="nav-num">15</span><span class="nav-label">Prod</span></a><a href="futures/" title="Chapter 16: Futures" aria-label="Chapter 16: Futures"><span class="nav-num">16</span><span class="nav-label">Futures</span></a><a href="glossary/" class="companion" title="Glossary" aria-label="Glossary"><span class="nav-label">Glossary</span></a><a href="notebooks/" class="companion" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a><a href="quiz/" class="companion" title="Quiz" aria-label="Quiz"><span class="nav-label">Quiz</span></a><a href="one-pagers/" class="companion" title="One-pagers" aria-label="One-pagers"><span class="nav-label">Sheets</span></a></div></nav>
   <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Vol. I · Foundations</span></div>
   <header>
-    <h1>How large language models <em>work.</em></h1>
+    <h1 id="how-large-language-models-work">How large language models <em>work.</em></h1>
     <p class="sub">A visual, hands-on tour of how large language models work, <b>one chapter at a time</b>. Each chapter starts simple, then goes deeper in an appendix. Every knob on every page is yours to turn.</p>
     <div class="mantra">
       <div class="m1"><small>Tour</small><b>See it</b></div>
@@ -548,7 +548,7 @@ body .deep-explain{gap:14px}
     <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
     <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
   </nav>
-  <section class="guide-search" aria-label="Search the guide">
+  <section class="guide-search" aria-label="Search the guide" id="search-the-guide">
     <label for="guidesearch">Find a concept</label>
     <p>Search the field guide by idea, mechanism or chapter. Try “KV cache”, “word2vec”, “CLIP” or “patch”.</p>
     <input id="guidesearch" type="search" placeholder="Search concepts…" autocomplete="off">
@@ -569,9 +569,9 @@ body .deep-explain{gap:14px}
 .laycompanions{margin-top:14px;border-top:1px dashed var(--border);padding-top:13px}
 @media(max-width:820px){.laygroups{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.laygroups{grid-template-columns:1fr}.layland{padding:16px}}
-</style><div class="layland"><p class="kicker">Lay of the land</p><h2>How everything fits</h2>
+</style><div class="layland"><p class="kicker">Lay of the land</p><h2 id="how-everything-fits">How everything fits</h2>
 <p class="how">Read left to right, top to bottom. Foundations price surprise and build the machine. Representation turns symbols into vectors and tokens. Architecture routes information. Data and training turn sequences into behavior. Serving, reasoning and agents use the model. Measure, operate and future keeps it honest. Interludes sit inside their group; companions wrap the whole map.</p>
-<div class="laygroups"><div class="laygroup"><h3>Foundations</h3><p>Price surprise, build the machine, grade honestly</p><div class="laychips"><a href="math/">0 Math<small>surprise</small></a><a href="neural-networks/">1 Neural<small>weigh, bend</small></a><a href="core-ml/">Core ML<small>honest grading</small></a></div></div><div class="laygroup"><h3>Representation</h3><p>Symbols become vectors, then tokens</p><div class="laychips"><a href="embeddings/">2 Embeddings<small>places</small></a><a href="tokenization/">4 Tokens<small>chop, pay</small></a></div></div><div class="laygroup"><h3>Architecture</h3><p>Route information, compute per token</p><div class="laychips"><a href="transformer/">3 Transformer<small>communicate, compute</small></a><a href="multimodal/">6 Multimodal<small>senses to tokens</small></a></div></div><div class="laygroup"><h3>Data and training</h3><p>Choose the diet, predict, anneal, shape behavior</p><div class="laychips"><a href="data/">Data<small>source, clean, mix</small></a><a href="pretraining/">Pretraining<small>next token everywhere</small></a><a href="training/">5 Training<small>guess, grade, nudge</small></a><a href="post-training/">7 Post-training<small>imitate, prefer, verify</small></a></div></div><div class="laygroup"><h3>Serving, reasoning, agents</h3><p>Write serially, think longer, act in loops</p><div class="laychips"><a href="inference/">8 Inference<small>prefill, decode</small></a><a href="reasoning/">9 Reasoning<small>think, check</small></a><a href="agents/">10 Agents<small>act, observe</small></a><a href="rag/">14 RAG<small>find, ground, cite</small></a></div></div><div class="laygroup"><h3>Measure, operate, future</h3><p>Compare models, move bytes, prove, ship, prepare</p><div class="laychips"><a href="state-of-llms/">11 State<small>compare, choose</small></a><a href="systems/">12 Systems<small>move, multiply</small></a><a href="evaluation/">13 Evaluation<small>measure, decide</small></a><a href="production/">15 Production<small>ship, observe</small></a><a href="futures/">16 Futures<small>imagine, prepare</small></a></div></div></div><p class="layarrow">Foundations → representation → architecture → data and training → serving, reasoning, agents → measure and operate</p>
+<div class="laygroups"><div class="laygroup"><h3 id="foundations">Foundations</h3><p>Price surprise, build the machine, grade honestly</p><div class="laychips"><a href="math/">0 Math<small>surprise</small></a><a href="neural-networks/">1 Neural<small>weigh, bend</small></a><a href="core-ml/">Core ML<small>honest grading</small></a></div></div><div class="laygroup"><h3 id="representation">Representation</h3><p>Symbols become vectors, then tokens</p><div class="laychips"><a href="embeddings/">2 Embeddings<small>places</small></a><a href="tokenization/">4 Tokens<small>chop, pay</small></a></div></div><div class="laygroup"><h3 id="architecture">Architecture</h3><p>Route information, compute per token</p><div class="laychips"><a href="transformer/">3 Transformer<small>communicate, compute</small></a><a href="multimodal/">6 Multimodal<small>senses to tokens</small></a></div></div><div class="laygroup"><h3 id="data-and-training">Data and training</h3><p>Choose the diet, predict, anneal, shape behavior</p><div class="laychips"><a href="data/">Data<small>source, clean, mix</small></a><a href="pretraining/">Pretraining<small>next token everywhere</small></a><a href="training/">5 Training<small>guess, grade, nudge</small></a><a href="post-training/">7 Post-training<small>imitate, prefer, verify</small></a></div></div><div class="laygroup"><h3 id="serving-reasoning-agents">Serving, reasoning, agents</h3><p>Write serially, think longer, act in loops</p><div class="laychips"><a href="inference/">8 Inference<small>prefill, decode</small></a><a href="reasoning/">9 Reasoning<small>think, check</small></a><a href="agents/">10 Agents<small>act, observe</small></a><a href="rag/">14 RAG<small>find, ground, cite</small></a></div></div><div class="laygroup"><h3 id="measure-operate-future">Measure, operate, future</h3><p>Compare models, move bytes, prove, ship, prepare</p><div class="laychips"><a href="state-of-llms/">11 State<small>compare, choose</small></a><a href="systems/">12 Systems<small>move, multiply</small></a><a href="evaluation/">13 Evaluation<small>measure, decide</small></a><a href="production/">15 Production<small>ship, observe</small></a><a href="futures/">16 Futures<small>imagine, prepare</small></a></div></div></div><p class="layarrow">Foundations → representation → architecture → data and training → serving, reasoning, agents → measure and operate</p>
 <div class="laycompanions"><p class="kicker">Companions, across every group</p><div class="laychips">
 <a href="principles/">Principles Atlas<small>seven recurring moves</small></a>
 <a href="one-pagers/">One-pagers<small>visual summaries</small></a>
@@ -579,151 +579,151 @@ body .deep-explain{gap:14px}
 <a href="quiz/">Quiz<small>hints, explanations, weak spots</small></a>
 <a href="glossary/">Glossary<small>every term, defined once</small></a>
 <a href="notebooks/">Notebook and lab<small>build it in PyTorch</small></a>
-</div></div></div></section><section id="eli5-index" style="margin:34px 0 10px;border:2px solid var(--teal);border-radius:24px;background:var(--surface);padding:20px"><h2 style="margin-top:0">ELI5 index</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6">Plain words first, analogy second, limit stated. Each card sits at the top of its chapter, before the technical material.</p><a href="math/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Math</b> <span style="color:var(--muted)">· The model does not know the next word. It keeps a priced list of possible next words, picks one, then repeats. Training makes the true word cheaper to predict.</span></a><a href="neural-networks/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Neural Networks</b> <span style="color:var(--muted)">· A neural network is many simple dials in layers. Each unit adds up signals, bends the total, and passes it on. Learning means turning dials so mistakes shrink.</span></a><a href="core-ml/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Core ML</b> <span style="color:var(--muted)">· Show the model examples, grade it on examples it has not studied, and only trust the grade if the test was kept honest.</span></a><a href="embeddings/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Embeddings</b> <span style="color:var(--muted)">· Each token starts as a point on a learned map. Tokens used in similar ways start near each other, then context moves the point.</span></a><a href="transformer/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Transformer</b> <span style="color:var(--muted)">· Every token keeps a notebook. Attention lets tokens copy useful notes from earlier tokens. The MLP then thinks alone. Repeat many layers, then guess the next token.</span></a><a href="tokenization/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Tokenization</b> <span style="color:var(--muted)">· The model reads chunks, not letters. Common chunks are one token, rare text breaks into smaller pieces, and you pay for every piece.</span></a><a href="data/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Data</b> <span style="color:var(--muted)">· The library is the curriculum: sources, cleaning, mixture and format decide what training can teach.</span></a><a href="pretraining/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Pretraining</b> <span style="color:var(--muted)">· Hide the next word trillions of times. Guessing well forces grammar, facts, code and reasoning patterns into the weights.</span></a><a href="training/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Training</b> <span style="color:var(--muted)">· Hide the next token, ask the model to guess, measure how surprised it was, and nudge every dial a tiny bit toward guessing better. Repeat trillions of times.</span></a><a href="multimodal/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Multimodal</b> <span style="color:var(--muted)">· Pictures, sound and video are chopped into token-like pieces and translated into the same notebook language as text, so one model can reason over all of them.</span></a><a href="post-training/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Post-training</b> <span style="color:var(--muted)">· Pretraining teaches the model language. Post-training teaches it manners: copy good answers, prefer better answers, and practice where answers can be checked.</span></a><a href="inference/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Inference</b> <span style="color:var(--muted)">· Reading your prompt happens all at once and is saved in a cache. Writing the reply happens one token at a time, rereading the whole model each step.</span></a><a href="reasoning/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Reasoning</b> <span style="color:var(--muted)">· Thinking tokens give the model more steps before answering. Trying several paths and checking them can beat one quick guess, if checking is reliable.</span></a><a href="agents/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Agents</b> <span style="color:var(--muted)">· A model in a loop with tools: try a step, look at what happened, fix mistakes, stop when the job checks out.</span></a><a href="state-of-llms/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>State of LLMs</b> <span style="color:var(--muted)">· Rent the flagship workshop, own some tools, or mix both. Route by privacy, difficulty and verification.</span></a><a href="systems/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Systems</b> <span style="color:var(--muted)">· A huge kitchen that hates walking. Keep ingredients on the counter, batch the work, agree rarely.</span></a><a href="evaluation/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Evaluation</b> <span style="color:var(--muted)">· One exam grade is not the job. Fair questions, checked grader, uncertainty.</span></a><a href="rag/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>RAG</b> <span style="color:var(--muted)">· Open-book exam with a librarian who fetches pages and checks citations.</span></a><a href="production/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Production</b> <span style="color:var(--muted)">· Restaurant, not recipe. Serve every table, watch complaints, change the menu a few tables at a time.</span></a><a href="futures/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Futures</b> <span style="color:var(--muted)">· Weather forecast, not crystal ball. Scenarios, evidence labels and signposts.</span></a><a href="interpretability/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Interpretability</b> <span style="color:var(--muted)">· Separate overlapping ink, boost or erase one idea, watch behavior.</span></a><a href="principles/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Principles</b> <span style="color:var(--muted)">· Every chapter is the same few moves: represent things as numbers, compose simple parts into complex behavior, learn from mistakes, and stay honest about uncertainty.</span></a></section><section id="analogy-index" style="margin:34px 0 10px;border:1px solid var(--border);border-radius:24px;background:var(--surface);padding:20px"><h2 style="margin-top:0">Analogy index</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6">Sharp analogies, each with its limit stated. The notebook is the residual stream everywhere it appears; routing is QK, writing is OV; surprise is always relative to a model. Pick a lens, then check where it breaks.</p><a href="math/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Math</b> <span style="color:var(--muted)">· Priced futures · Surprise meter · Slope map</span></a><a href="neural-networks/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Neural Networks</b> <span style="color:var(--muted)">· Weighted vote, then bend · Notebook edits · Blame assignment</span></a><a href="core-ml/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Core ML</b> <span style="color:var(--muted)">· Exam discipline · Ruler, not model · Noise versus step</span></a><a href="embeddings/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Embeddings</b> <span style="color:var(--muted)">· Map of meanings · Dictionary lookup · Notebook start</span></a><a href="transformer/#lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Transformer</b> <span style="color:var(--muted)">· Notebook · Routing/writing · Soft lookup · Communicate/compute · Tensor shapes · Circuit</span></a><a href="tokenization/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Tokenization</b> <span style="color:var(--muted)">· Chopping board · Currency · Barcode</span></a><a href="data/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Data</b> <span style="color:var(--muted)">· Pantry · Editor desk · Recipe proportions</span></a><a href="pretraining/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Pretraining</b> <span style="color:var(--muted)">· Cloze test · Rectangles for GPUs · Cooling metal</span></a><a href="training/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Training</b> <span style="color:var(--muted)">· Guess, grade, nudge · Downhill in fog · Data diet</span></a><a href="multimodal/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Multimodal</b> <span style="color:var(--muted)">· Senses become tokens · Shared map · Notebook, more authors</span></a><a href="principles/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Principles</b> <span style="color:var(--muted)">· Same machine, costumes · Notebook everywhere · Tradeoff ledger</span></a><a href="post-training/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Post-training</b> <span style="color:var(--muted)">· Imitate, prefer, verify · KL leash · Exam with answer key</span></a><a href="inference/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Inference</b> <span style="color:var(--muted)">· Read fast, write serial · Cache as notebook margin · Restaurant seats</span></a><a href="reasoning/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Reasoning</b> <span style="color:var(--muted)">· Scratchpad · Fan out and vote · Search tree</span></a><a href="agents/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Agents</b> <span style="color:var(--muted)">· Intern with tools · Control loop · Relay race</span></a><a href="state-of-llms/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>State of LLMs</b> <span style="color:var(--muted)">· Workshop · Hospital triage · Power grid · Library versus lab</span></a><a href="systems/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Systems</b> <span style="color:var(--muted)">· Kitchen counters · Highway tolls · Library ledger</span></a><a href="evaluation/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Evaluation</b> <span style="color:var(--muted)">· Exam and job · Scale calibration · Clinical trial</span></a><a href="rag/#canonical" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>RAG</b> <span style="color:var(--muted)">· Librarian · Index cards · Evidence funnel</span></a><a href="production/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Production</b> <span style="color:var(--muted)">· Restaurant · Control room · Immune system</span></a><a href="futures/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Futures</b> <span style="color:var(--muted)">· Weather · Bottleneck chain · Option portfolio</span></a></section>
+</div></div></div></section><section id="eli5-index" style="margin:34px 0 10px;border:2px solid var(--teal);border-radius:24px;background:var(--surface);padding:20px"><h2 style="margin-top:0" id="eli5-index-eli5-index">ELI5 index</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6">Plain words first, analogy second, limit stated. Each card sits at the top of its chapter, before the technical material.</p><a href="math/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Math</b> <span style="color:var(--muted)">· The model does not know the next word. It keeps a priced list of possible next words, picks one, then repeats. Training makes the true word cheaper to predict.</span></a><a href="neural-networks/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Neural Networks</b> <span style="color:var(--muted)">· A neural network is many simple dials in layers. Each unit adds up signals, bends the total, and passes it on. Learning means turning dials so mistakes shrink.</span></a><a href="core-ml/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Core ML</b> <span style="color:var(--muted)">· Show the model examples, grade it on examples it has not studied, and only trust the grade if the test was kept honest.</span></a><a href="embeddings/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Embeddings</b> <span style="color:var(--muted)">· Each token starts as a point on a learned map. Tokens used in similar ways start near each other, then context moves the point.</span></a><a href="transformer/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Transformer</b> <span style="color:var(--muted)">· Every token keeps a notebook. Attention lets tokens copy useful notes from earlier tokens. The MLP then thinks alone. Repeat many layers, then guess the next token.</span></a><a href="tokenization/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Tokenization</b> <span style="color:var(--muted)">· The model reads chunks, not letters. Common chunks are one token, rare text breaks into smaller pieces, and you pay for every piece.</span></a><a href="data/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Data</b> <span style="color:var(--muted)">· The library is the curriculum: sources, cleaning, mixture and format decide what training can teach.</span></a><a href="pretraining/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Pretraining</b> <span style="color:var(--muted)">· Hide the next word trillions of times. Guessing well forces grammar, facts, code and reasoning patterns into the weights.</span></a><a href="training/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Training</b> <span style="color:var(--muted)">· Hide the next token, ask the model to guess, measure how surprised it was, and nudge every dial a tiny bit toward guessing better. Repeat trillions of times.</span></a><a href="multimodal/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Multimodal</b> <span style="color:var(--muted)">· Pictures, sound and video are chopped into token-like pieces and translated into the same notebook language as text, so one model can reason over all of them.</span></a><a href="post-training/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Post-training</b> <span style="color:var(--muted)">· Pretraining teaches the model language. Post-training teaches it manners: copy good answers, prefer better answers, and practice where answers can be checked.</span></a><a href="inference/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Inference</b> <span style="color:var(--muted)">· Reading your prompt happens all at once and is saved in a cache. Writing the reply happens one token at a time, rereading the whole model each step.</span></a><a href="reasoning/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Reasoning</b> <span style="color:var(--muted)">· Thinking tokens give the model more steps before answering. Trying several paths and checking them can beat one quick guess, if checking is reliable.</span></a><a href="agents/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Agents</b> <span style="color:var(--muted)">· A model in a loop with tools: try a step, look at what happened, fix mistakes, stop when the job checks out.</span></a><a href="state-of-llms/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>State of LLMs</b> <span style="color:var(--muted)">· Rent the flagship workshop, own some tools, or mix both. Route by privacy, difficulty and verification.</span></a><a href="systems/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Systems</b> <span style="color:var(--muted)">· A huge kitchen that hates walking. Keep ingredients on the counter, batch the work, agree rarely.</span></a><a href="evaluation/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Evaluation</b> <span style="color:var(--muted)">· One exam grade is not the job. Fair questions, checked grader, uncertainty.</span></a><a href="rag/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>RAG</b> <span style="color:var(--muted)">· Open-book exam with a librarian who fetches pages and checks citations.</span></a><a href="production/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Production</b> <span style="color:var(--muted)">· Restaurant, not recipe. Serve every table, watch complaints, change the menu a few tables at a time.</span></a><a href="futures/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Futures</b> <span style="color:var(--muted)">· Weather forecast, not crystal ball. Scenarios, evidence labels and signposts.</span></a><a href="interpretability/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Interpretability</b> <span style="color:var(--muted)">· Separate overlapping ink, boost or erase one idea, watch behavior.</span></a><a href="principles/#eli5" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Principles</b> <span style="color:var(--muted)">· Every chapter is the same few moves: represent things as numbers, compose simple parts into complex behavior, learn from mistakes, and stay honest about uncertainty.</span></a></section><section id="analogy-index" style="margin:34px 0 10px;border:1px solid var(--border);border-radius:24px;background:var(--surface);padding:20px"><h2 style="margin-top:0" id="analogy-index-analogy-index">Analogy index</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6">Sharp analogies, each with its limit stated. The notebook is the residual stream everywhere it appears; routing is QK, writing is OV; surprise is always relative to a model. Pick a lens, then check where it breaks.</p><a href="math/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Math</b> <span style="color:var(--muted)">· Priced futures · Surprise meter · Slope map</span></a><a href="neural-networks/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Neural Networks</b> <span style="color:var(--muted)">· Weighted vote, then bend · Notebook edits · Blame assignment</span></a><a href="core-ml/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Core ML</b> <span style="color:var(--muted)">· Exam discipline · Ruler, not model · Noise versus step</span></a><a href="embeddings/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Embeddings</b> <span style="color:var(--muted)">· Map of meanings · Dictionary lookup · Notebook start</span></a><a href="transformer/#lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Transformer</b> <span style="color:var(--muted)">· Notebook · Routing/writing · Soft lookup · Communicate/compute · Tensor shapes · Circuit</span></a><a href="tokenization/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Tokenization</b> <span style="color:var(--muted)">· Chopping board · Currency · Barcode</span></a><a href="data/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Data</b> <span style="color:var(--muted)">· Pantry · Editor desk · Recipe proportions</span></a><a href="pretraining/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Pretraining</b> <span style="color:var(--muted)">· Cloze test · Rectangles for GPUs · Cooling metal</span></a><a href="training/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Training</b> <span style="color:var(--muted)">· Guess, grade, nudge · Downhill in fog · Data diet</span></a><a href="multimodal/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Multimodal</b> <span style="color:var(--muted)">· Senses become tokens · Shared map · Notebook, more authors</span></a><a href="principles/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Principles</b> <span style="color:var(--muted)">· Same machine, costumes · Notebook everywhere · Tradeoff ledger</span></a><a href="post-training/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Post-training</b> <span style="color:var(--muted)">· Imitate, prefer, verify · KL leash · Exam with answer key</span></a><a href="inference/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Inference</b> <span style="color:var(--muted)">· Read fast, write serial · Cache as notebook margin · Restaurant seats</span></a><a href="reasoning/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Reasoning</b> <span style="color:var(--muted)">· Scratchpad · Fan out and vote · Search tree</span></a><a href="agents/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Agents</b> <span style="color:var(--muted)">· Intern with tools · Control loop · Relay race</span></a><a href="state-of-llms/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>State of LLMs</b> <span style="color:var(--muted)">· Workshop · Hospital triage · Power grid · Library versus lab</span></a><a href="systems/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Systems</b> <span style="color:var(--muted)">· Kitchen counters · Highway tolls · Library ledger</span></a><a href="evaluation/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Evaluation</b> <span style="color:var(--muted)">· Exam and job · Scale calibration · Clinical trial</span></a><a href="rag/#canonical" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>RAG</b> <span style="color:var(--muted)">· Librarian · Index cards · Evidence funnel</span></a><a href="production/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Production</b> <span style="color:var(--muted)">· Restaurant · Control room · Immune system</span></a><a href="futures/#analogy-lenses" style="display:block;padding:10px 4px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none"><b>Futures</b> <span style="color:var(--muted)">· Weather · Bottleneck chain · Option portfolio</span></a></section>
 
-  <section class="card" style="margin:26px 0;border:2px solid var(--coral);border-radius:20px;background:var(--surface);padding:20px"><p class="kicker">Flagship interactive</p><h2 style="margin-top:0">Token Journey</h2><p style="color:var(--muted);line-height:1.6">Tap a token in five preset sentences, ambiguous pronoun, translation cross-attention, code, long-distance dependency, and follow it vertically through embedding, attention heads, MLP, residual ledger, stack, logits, and the probability studio. Story, Mechanism, and Numbers modes, linked selection, compare A and B.</p><p><a href="transformer/?v=build-ladder#token-journey" style="color:var(--coral);font-weight:800">Start the journey →</a></p></section>
-<h2>Contents</h2>
+  <section class="card" style="margin:26px 0;border:2px solid var(--coral);border-radius:20px;background:var(--surface);padding:20px"><p class="kicker">Flagship interactive</p><h2 style="margin-top:0" id="token-journey">Token Journey</h2><p style="color:var(--muted);line-height:1.6">Tap a token in five preset sentences, ambiguous pronoun, translation cross-attention, code, long-distance dependency, and follow it vertically through embedding, attention heads, MLP, residual ledger, stack, logits, and the probability studio. Story, Mechanism, and Numbers modes, linked selection, compare A and B.</p><p><a href="transformer/?v=build-ladder#token-journey" style="color:var(--coral);font-weight:800">Start the journey →</a></p></section>
+<h2 id="contents">Contents</h2>
   <p style="color:var(--muted);font-size:14px;line-height:1.6;margin:-6px 0 18px"><b style="color:var(--text)">How to read the colors, everywhere in the guide:</b> <span style="color:var(--coral);font-weight:700">coral</span> is the thing being looked at, <span style="color:var(--teal);font-weight:700">teal</span> is communication and the common-now choice, <span style="color:var(--violet);font-weight:700">violet</span> is secondary structure and research frontier. In options tables, a teal edge marks pros, a coral edge marks cons, and chips say whether a method is common now, niche, research, or historical. Notation is shared across chapters: B sequences, T tokens, d numbers per token, L layers, h heads, V vocabulary, P parameters, D training tokens, each defined again at first use.</p>
   <div class="index">
     <a class="chapter live" href="math/">
       <span class="num">00</span>
-      <span><h3>Math Foundations</h3>
+      <span><h3 id="math-foundations">Math Foundations</h3>
       <p>Chance, counted honestly: probability distributions and sampling, log probability, softmax and temperature, cross-entropy, perplexity, entropy, KL, vectors, gradients and estimation noise. Count → weigh → surprise.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="neural-networks/">
       <span class="num">01</span>
-      <span><h3>Neural Networks</h3>
+      <span><h3 id="neural-networks">Neural Networks</h3>
       <p>The machine under everything: neurons, weights, feed-forward layers, activations, loss, backpropagation, normalization and embeddings. Weigh → bend → learn.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="core-ml/">
       <span class="num">✦</span>
-      <span><h3>Core ML Interlude</h3>
+      <span><h3 id="core-ml-interlude">Core ML Interlude</h3>
       <p>Between Chapters 1 and 2: supervised and self-supervised learning, features and labels, train/validation/test, leakage, epochs, batch size, bias-variance, regularization and metrics. Data → objective → generalize.</p></span>
       <span class="status">Open →</span>
     </a>
     <a class="chapter live" href="embeddings/">
       <span class="num">02</span>
-      <span><h3>Embeddings</h3>
+      <span><h3 id="embeddings">Embeddings</h3>
       <p>How symbols become places: lookup tables, word2vec, geometry, static versus contextual meaning, and the input and output tables inside an LLM. Lookup → locate → contextualize.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="transformer/">
       <span class="num">03</span>
-      <span><h3>The Transformer</h3>
+      <span><h3 id="the-transformer">The Transformer</h3>
       <p>How a sentence becomes a prediction of the next token: attention, MLPs, and the loop that stacks them dozens of times. Communicate → compute → repeat. Intuition lab: watch the guess sharpen, break the machine, induction heads. Appendix: blueprint, tensors, activations, encoder vs. decoder, KV cache.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="tokenization/">
       <span class="num">04</span>
-      <span><h3>Tokenization</h3>
+      <span><h3 id="tokenization">Tokenization</h3>
       <p>Why the model sees “unbelievable” as three pieces, miscounts the letters in “strawberry”, and charges by the token. Chop → count → pay. Appendix: BPE precisely, vocabulary economics, special tokens, glitch tokens.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="data/">
       <span class="num">✦</span>
-      <span><h3>Data Interlude</h3>
+      <span><h3 id="data-interlude">Data Interlude</h3>
       <p>Between Chapters 4 and 5: sources, cleaning, deduplication, mixture design, record formats across pretraining, mid-training, SFT, preference and RLVR, synthetic data and provenance. Source → clean → mix.</p></span>
       <span class="status">Open →</span>
     </a>
     <a class="chapter live" href="pretraining/">
       <span class="num">✦</span>
-      <span><h3>Pretraining Interlude</h3>
+      <span><h3 id="pretraining-interlude">Pretraining Interlude</h3>
       <p>Between Chapters 4 and 5: next-token task, shifted labels, packing and boundaries, scale arithmetic, mid-training and annealing, and what a base model is. Predict → pack → anneal.</p></span>
       <span class="status">Open →</span>
     </a>
     <a class="chapter live" href="training/">
       <span class="num">05</span>
-      <span><h3>Training</h3>
+      <span><h3 id="training">Training</h3>
       <p>Guess, grade, nudge: loss as surprise, gradients and backprop, batches and epochs, learning-rate schedules, and why scale keeps working.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="multimodal/">
       <span class="num">06</span>
-      <span><h3>Multimodal</h3>
+      <span><h3 id="multimodal">Multimodal</h3>
       <p>How images, audio and video become tokens: patches and ViTs, spectrograms and codec tokens, CLIP alignment, the encoder-projector-LLM skeleton, diffusion versus autoregressive generation, and grounding. Sense → tokenize → align.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="principles/">
       <span class="num">✦</span>
-      <span><h3>Principles Atlas</h3>
+      <span><h3 id="principles-atlas">Principles Atlas</h3>
       <p>An interlude: representation, composition, inductive bias, optimization, generalization, scale and uncertainty across the whole guide.</p></span>
       <span class="status">Open →</span>
     </a>
     <a class="chapter live" href="post-training/">
       <span class="num">07</span>
-      <span><h3>Post-training</h3>
+      <span><h3 id="post-training">Post-training</h3>
       <p>Pretraining teaches language, post-training teaches behavior: SFT masking, preference pairs, RLHF with a KL leash, DPO margins, RLVR and GRPO group advantages, LoRA arithmetic. Imitate → prefer → verify.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="inference/">
       <span class="num">08</span>
-      <span><h3>Inference</h3>
+      <span><h3 id="inference">Inference</h3>
       <p>Reading is fast, writing is serial: prefill and TTFT, decode bandwidth, KV and prefix caching, continuous batching, speculative decoding, quantization and cost per million tokens. Prefill → cache → decode.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="reasoning/">
       <span class="num">09</span>
-      <span><h3>Reasoning</h3>
+      <span><h3 id="reasoning">Reasoning</h3>
       <p>The answer is cheap, thinking is the budget: scratchpad serial compute, reasoning intuition direct CoT vote search tools verifiability self-correction latent looped verifier distillation chain-of-thought, self-consistency voting, search with verifiers, training reasoning traces, and test-time compute scaling. Think → check → choose.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="agents/">
       <span class="num">10</span>
-      <span><h3>Agents</h3>
+      <span><h3 id="agents">Agents</h3>
       <p>The model proposes, the world disposes: tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails, traces, evals and reliability compounding. Act → observe → verify.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="state-of-llms/">
       <span class="num">11</span>
-      <span><h3>State of LLMs</h3>
+      <span><h3 id="state-of-llms">State of LLMs</h3>
       <p>A date-stamped December 2026 snapshot: frontier and open-weight families, inclusion criteria, benchmark caveats, reasoning and agent trends, deployment tradeoffs and uncertain scenarios. Compare → contextualize → choose.</p></span>
       <span class="status">Read →</span>
     </a>
   <a class="chapter live" href="systems/">
       <span class="num">12</span>
-      <span><h3>Systems</h3>
+      <span><h3 id="systems">Systems</h3>
       <p>The machine under the model: tensor layout, GPU memory hierarchy, roofline, training-step anatomy, 16 bytes per parameter, precision, parallelism, kernels and MFU. Move → multiply → synchronize.</p></span>
       <span class="status">Read →</span>
     </a>
-  <a class="chapter live" href="evaluation/"><span class="num">13</span><span><h3>Evaluation</h3><p>Validity, datasets, judges, harness fairness, statistics, agent traces and cost per success. Measure → compare → decide.</p></span><span class="status">Read →</span></a>
-  <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3>Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
-  <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3>Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
-  <a class="chapter live" href="rag/"><span class="num">14</span><span><h3>RAG</h3><p>Chunking, hybrid retrieval, reranking, grounded citations, GraphRAG, freshness, permissions and cost. Find → ground → cite.</p></span><span class="status">Read →</span></a>
-   <a class="chapter live" href="production/"><span class="num">15</span><span><h3>Production</h3><p>Routing, caching, guardrails, observability, feedback, A/B tests, drift, incidents, privacy and cost SLOs. Ship → observe → improve.</p></span><span class="status">Read →</span></a>
-   <a class="chapter live" href="futures/"><span class="num">16</span><span><h3>Futures</h3><p>RSI scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance and signposts. Imagine → test → prepare.</p></span><span class="status">Read →</span></a>
+  <a class="chapter live" href="evaluation/"><span class="num">13</span><span><h3 id="evaluation">Evaluation</h3><p>Validity, datasets, judges, harness fairness, statistics, agent traces and cost per success. Measure → compare → decide.</p></span><span class="status">Read →</span></a>
+  <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3 id="interpretability-interlude">Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
+  <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3 id="interpretability-interlude-2">Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
+  <a class="chapter live" href="rag/"><span class="num">14</span><span><h3 id="rag">RAG</h3><p>Chunking, hybrid retrieval, reranking, grounded citations, GraphRAG, freshness, permissions and cost. Find → ground → cite.</p></span><span class="status">Read →</span></a>
+   <a class="chapter live" href="production/"><span class="num">15</span><span><h3 id="production">Production</h3><p>Routing, caching, guardrails, observability, feedback, A/B tests, drift, incidents, privacy and cost SLOs. Ship → observe → improve.</p></span><span class="status">Read →</span></a>
+   <a class="chapter live" href="futures/"><span class="num">16</span><span><h3 id="futures">Futures</h3><p>RSI scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance and signposts. Imagine → test → prepare.</p></span><span class="status">Read →</span></a>
   </div>
 
-  <h2>Companion</h2>
+  <h2 id="companion">Companion</h2>
   <div class="index">
     <a class="chapter live onepager-card" href="one-pagers/">
       <span class="num">▤</span>
-      <span><h3>One-pagers</h3>
+      <span><h3 id="one-pagers">One-pagers</h3>
       <p><strong>Start here for a glance:</strong> printable one-page summaries for Chapters 0 to 16, Core ML, Data, Pretraining, Principles and Interpretability, plus a master sheet for the whole guide. Principles, notation, numbers and formulas on one page each.</p></span>
       <span class="status">Open one-pagers →</span>
     </a>
     <a class="chapter live" href="one-pagers/master.html">
       <span class="num">★</span>
-      <span><h3>Master one-pager</h3>
+      <span><h3 id="master-one-pager">Master one-pager</h3>
       <p>The whole machine on one page: lifecycle, universal notation, core formulas, magnitudes and failure modes.</p></span>
       <span class="status">Open master →</span>
     </a>
-    <a class="chapter live" href="glossary/"><span class="num">§</span><span><h3>Glossary</h3><p>Every load-bearing term defined once, linked from first uses, with the running animal-and-street example threaded through the guide.</p></span><span class="status">Open →</span></a>
-    <a class="chapter live" href="quiz/"><span class="num">?</span><span><h3>Quiz</h3><p>Concept questions with hints and explanations that point back to the exact guide section. Cover all chapters, the first chapters, a range, or only your weak spots.</p></span><span class="status">Take the quiz →</span></a>
+    <a class="chapter live" href="glossary/"><span class="num">§</span><span><h3 id="glossary">Glossary</h3><p>Every load-bearing term defined once, linked from first uses, with the running animal-and-street example threaded through the guide.</p></span><span class="status">Open →</span></a>
+    <a class="chapter live" href="quiz/"><span class="num">?</span><span><h3 id="quiz">Quiz</h3><p>Concept questions with hints and explanations that point back to the exact guide section. Cover all chapters, the first chapters, a range, or only your weak spots.</p></span><span class="status">Take the quiz →</span></a>
     <a class="chapter live" href="notebooks/">
       <span class="num">⌘</span>
-      <span><h3>PyTorch intuition lab</h3>
+      <span><h3 id="pytorch-intuition-lab">PyTorch intuition lab</h3>
       <p>A runnable notebook built as a ladder from scalars to a tiny GPT: a PyTorch primer first, then autograd by hand, one neuron, training the ring, embeddings, attention, a tiny language model, RMSNorm, residuals, KV cache, sampling, BPE, patches and CLIP. Guided lab page included.</p></span>
       <span class="status">Open →</span>
     </a>
   </div>
 
 
-  <section id="practical-map"><h2>Practical map</h2><p class="intro">Six playbooks for the parts that bite after the demo works. Each lives in its home chapter and links back here.</p><div class="index"><a class="chapter live" href="training/#practical-debugging"><span class="num">!</span><span><h3>Training debugging</h3><p>Loss spikes, NaNs, bad batches, checkpoint restart and reproducibility bundles.</p></span><span class="status">Open →</span></a><a class="chapter live" href="data/#practical-data-ops"><span class="num">§</span><span><h3>Data operations</h3><p>Licensing, PII, dedup, contamination and dataset versioning.</p></span><span class="status">Open →</span></a><a class="chapter live" href="inference/#practical-serving"><span class="num">$</span><span><h3>Serving economics</h3><p>TTFT, TPOT, batching, quantization, cache hits and cost calculator.</p></span><span class="status">Open →</span></a><a class="chapter live" href="production/#practical-reliability"><span class="num">✓</span><span><h3>Reliability</h3><p>Eval gates, shadow traffic, canaries, drift, incidents and rollback.</p></span><span class="status">Open →</span></a><a class="chapter live" href="production/#practical-safety"><span class="num">⛨</span><span><h3>Safety and privacy</h3><p>Prompt injection, tool permissions, retention and tenant isolation.</p></span><span class="status">Open →</span></a><a class="chapter live" href="state-of-llms/#practical-choice"><span class="num">?</span><span><h3>Model choice</h3><p>Open versus closed, context, latency, prompt versus RAG versus fine-tune.</p></span><span class="status">Open →</span></a></div></section>
+  <section id="practical-map"><h2 id="practical-map-practical-map">Practical map</h2><p class="intro">Six playbooks for the parts that bite after the demo works. Each lives in its home chapter and links back here.</p><div class="index"><a class="chapter live" href="training/#practical-debugging"><span class="num">!</span><span><h3 id="training-debugging">Training debugging</h3><p>Loss spikes, NaNs, bad batches, checkpoint restart and reproducibility bundles.</p></span><span class="status">Open →</span></a><a class="chapter live" href="data/#practical-data-ops"><span class="num">§</span><span><h3 id="data-operations">Data operations</h3><p>Licensing, PII, dedup, contamination and dataset versioning.</p></span><span class="status">Open →</span></a><a class="chapter live" href="inference/#practical-serving"><span class="num">$</span><span><h3 id="serving-economics">Serving economics</h3><p>TTFT, TPOT, batching, quantization, cache hits and cost calculator.</p></span><span class="status">Open →</span></a><a class="chapter live" href="production/#practical-reliability"><span class="num">✓</span><span><h3 id="reliability">Reliability</h3><p>Eval gates, shadow traffic, canaries, drift, incidents and rollback.</p></span><span class="status">Open →</span></a><a class="chapter live" href="production/#practical-safety"><span class="num">⛨</span><span><h3 id="safety-and-privacy">Safety and privacy</h3><p>Prompt injection, tool permissions, retention and tenant isolation.</p></span><span class="status">Open →</span></a><a class="chapter live" href="state-of-llms/#practical-choice"><span class="num">?</span><span><h3 id="model-choice">Model choice</h3><p>Open versus closed, context, latency, prompt versus RAG versus fine-tune.</p></span><span class="status">Open →</span></a></div></section>
 <section class="timescale" id="timescale">
-    <h2>Timescale</h2>
-    <h3>From threshold neurons to reasoning models</h3>
+    <h2 id="timescale-timescale">Timescale</h2>
+    <h3 id="from-threshold-neurons-to-reasoning-models">From threshold neurons to reasoning models</h3>
     <p class="intro">Eighty years on one line. The long quiet stretches matter as much as the breakthroughs: ideas often waited decades for data, compute, or one missing mechanism. Tap a point, filter by thread, or switch from story spacing to real time.</p>
     <div class="time-card">
       <div class="time-controls">
@@ -756,7 +756,7 @@ body .deep-explain{gap:14px}
   </section>
 
 <section class="reading" id="further-reading">
-    <h2>Further reading</h2>
+    <h2 id="further-reading-further-reading">Further reading</h2>
     <p class="reading-intro">Each chapter ends with two shelves: <b>Keep exploring</b> for blogs, interactives, videos, slides and code, and <b>Landmark papers</b> for the primary sources, in historical order, with reading guidance.</p>
     <div class="resource-list">
       <a href="math/#further-reading"><span class="resource-type">Chapter 0</span><span><span class="resource-title">Math Foundations shelf →</span><span class="resource-why">Seeing Theory, 3Blue1Brown Bayes, MacKay, torch.distributions; papers from Shannon and KL to Jaynes and reparameterization.</span></span></a>
@@ -783,7 +783,7 @@ body .deep-explain{gap:14px}
       <a href="https://sebastianraschka.com/start-here/" target="_blank" rel="noopener"><span class="resource-type">Learning path</span><span><span class="resource-title">A Learning Path for AI and LLMs ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">An ordered route from PyTorch fundamentals to building a GPT, modern architectures, post-training and reasoning models, with optional branches.</span></span></a>
       <a href="https://sebastianraschka.com/glossary/" target="_blank" rel="noopener"><span class="resource-type">Reference</span><span><span class="resource-title">LLM Glossary ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">Short definitions grouped by architecture, attention efficiency, tokenization, training, reasoning, inference and systems.</span></span></a>
     </div>
-    <h3>If you read five papers</h3>
+    <h3 id="if-you-read-five-papers">If you read five papers</h3>
     <div class="paper-list">
       <a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener"><span class="paper-year">1986</span><span><span class="paper-title">Learning Representations by Back-propagating Errors ↗</span><span class="paper-authors">Rumelhart, Hinton and Williams</span><span class="paper-why">Showed hidden units can discover useful internal representations when error gradients flow backward through the network.</span><span class="paper-read"><b>How to read it:</b> Read all four pages. This is the shortest monumental paper on the shelf.</span></span></a>
       <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener"><span class="paper-year">2017</span><span><span class="paper-title">Attention Is All You Need ↗</span><span class="paper-authors">Vaswani et al.</span><span class="paper-why">Removed recurrence and convolution, made attention the whole sequence mixer, and unlocked parallel training at scale.</span><span class="paper-read"><b>How to read it:</b> Read Figure 1, Section 3 and the training setup. Keep the appendix diagram from this chapter beside it.</span></span></a>
@@ -794,7 +794,7 @@ body .deep-explain{gap:14px}
   </section>
 
   <div class="how">
-    <h3>How to read this guide</h3>
+    <h3 id="how-to-read-this-guide">How to read this guide</h3>
     <p>Every chapter is a short sequence of tappable steps, followed by a deep-dive appendix. <b>Turn every knob</b> (tokens, heads, sliders, cache sizes) and watch what happens. When there is a formula, it sits right next to the picture it describes.</p>
     <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
@@ -900,13 +900,13 @@ body .deep-explain{gap:14px}
   var INDEX=[
     ["Math Foundations","Chapter 0","math/","probability distributions sampling log probability softmax temperature cross-entropy perplexity entropy KL Bayes vectors gradients matrix matmul rank broadcasting transpose SVD LoRA shapes"],
     ["Probability distributions","Chapter 0 lab","math/#lab","categorical Bernoulli binomial uniform normal Gaussian exponential Poisson Beta Dirichlet PMF PDF CDF histogram"],
-    ["Perplexity and log prob","Chapter 0","math/#tour","log probability sequence score underflow loss bits nats effective branching"],
-    ["Entropy and KL divergence","Chapter 0 lab","math/#lab","cross-entropy mutual information Shannon surprise divergence"],
-    ["Sampling methods","Chapter 0 appendix","math/#sampling","inverse CDF rejection reparameterization score function REINFORCE ancestral Monte Carlo"],
-    ["Estimation noise","Chapter 0 lab","math/#lab","standard error confidence interval eval wobble central limit theorem law of large numbers"],
+    ["Perplexity and log prob","Chapter 0","math/#loss-and-perplexity-same-information-different-units","log probability sequence score underflow loss bits nats effective branching"],
+    ["Entropy and KL divergence","Chapter 0 lab","math/#2-entropy-cross-entropy-and-kl","cross-entropy mutual information Shannon surprise divergence"],
+    ["Sampling methods","Chapter 0 appendix","math/#deep-dive-2-sampling-methods","inverse CDF rejection reparameterization score function REINFORCE ancestral Monte Carlo"],
+    ["Estimation noise","Chapter 0 lab","math/#deep-dive-5-estimation-noise-honestly","standard error confidence interval eval wobble central limit theorem law of large numbers"],
     ["Neural Networks","Chapter 1","neural-networks/","neurons weights activations backprop loss gradient descent"],
     ["Train it yourself","Chapter 1 lab","neural-networks/#playground","playground decision boundary live network weights biases"],
-    ["Normalization","Chapter 1 appendix","neural-networks/#deep","LayerNorm RMSNorm BatchNorm pre-norm post-norm gamma beta"],
+    ["Normalization","Chapter 1 appendix","neural-networks/#one-token-vector-normalized-two-ways","LayerNorm RMSNorm BatchNorm pre-norm post-norm gamma beta"],
     ["Overfitting","Chapter 1 appendix","neural-networks/#deep","memorization validation generalization dropout weight decay"],
     ["Embeddings","Chapter 2","embeddings/","lookup table vectors geometry meaning"],
     ["word2vec","Chapter 2","embeddings/#deep","skip-gram CBOW negative sampling GloVe FastText"],
@@ -915,16 +915,16 @@ body .deep-explain{gap:14px}
     ["Architecture field marks","Chapter 3","transformer/#field-marks","GPT-2 Llama Qwen DeepSeek GQA MLA MoE KV cache per token"],
     ["Analogy index","Home","#analogy-index","analogy metaphor lens notebook routing writing lookup limits"],
     ["Overall Transformer diagram","Chapter 3","transformer/#overall-diagram","architecture diagram block attention MLP residual norm LM head"],
-    ["KV cache","Chapter 3 appendix","transformer/#deep","cache context batch GQA MLA serving memory"],
-    ["Tensors","Chapter 3 appendix","transformer/#deep","shapes matrix multiply parallel GPU"],
-    ["Positional encoding","Chapter 3 appendix","transformer/#deep","RoPE sinusoid learned position order"],
+    ["KV cache","Chapter 3 appendix","transformer/#kv-cache-plain","cache context batch GQA MLA serving memory"],
+    ["Tensors","Chapter 3 appendix","transformer/#everything-is-a-tensor-and-shapes-are-the-contract","shapes matrix multiply parallel GPU"],
+    ["Positional encoding","Chapter 3 appendix","transformer/#position-is-information-not-decoration","RoPE sinusoid learned position order"],
     ["Tokenization","Chapter 4","tokenization/","BPE pieces vocabulary strawberry token bill"],
     ["Residual connections","Chapter 1","neural-networks/#residuals","residual stream identity skip connection ResNet correction"],
     ["Training","Chapter 5","training/","loss batches epochs learning rate scaling laws Chinchilla"],
     ["Multimodal","Chapter 6","multimodal/","vision audio video senses tokens VLM grounding"],
-    ["CLIP","Chapter 6","multimodal/#lab","contrastive alignment zero-shot cosine image text"],
+    ["CLIP","Chapter 6","multimodal/#2-the-clip-matching-lab","contrastive alignment zero-shot cosine image text"],
     ["Vision Transformer","Chapter 6","multimodal/#tour","ViT patches image tokens CNN locality"],
-    ["Diffusion","Chapter 6 appendix","multimodal/#deep","flow matching generation denoise latent guidance"],
+    ["Diffusion","Chapter 6 appendix","multimodal/#diffusion-flow-and-token-prediction","flow matching generation denoise latent guidance"],
     ["Whisper and codecs","Chapter 6","multimodal/#deep","audio spectrogram speech tokens RVQ"],
     ["Timescale","Home","#timescale","history 1943 perceptron backprop AlexNet Transformer ChatGPT"],
     ["Core ML","Interlude","core-ml/","supervised self-supervised unsupervised reinforcement features labels epoch batch size step learning rate train validation test leakage overfitting bias variance regularization precision recall F1 metrics hyperparameters"],
@@ -939,11 +939,11 @@ body .deep-explain{gap:14px}
     ["Sampling filters","Chapter 5 appendix","training/#sampling","temperature top-k top-p repetition penalty entropy decoding"],
     ["Generational scoreboard","Chapter 5 appendix","training/#scoreboard","perplexity n-gram RNN Transformer evaluation"],
     ["Post-training","Chapter 7","post-training/","SFT RLHF DPO RLVR GRPO alignment behavior"],
-    ["SFT masking","Chapter 7","post-training/#tour","supervised fine-tuning completion loss chat format"],
-    ["RLHF and KL","Chapter 7","post-training/#lab","reward model PPO beta reward hacking sycophancy"],
-    ["DPO","Chapter 7","post-training/#lab","direct preference optimization margin log ratio chosen rejected"],
-    ["RLVR and GRPO","Chapter 7","post-training/#lab","verifiable rewards group advantage pass@k reasoning"],
-    ["LoRA and QLoRA","Chapter 7","post-training/#lab","adapter rank low-rank 4-bit fine-tuning"],
+    ["SFT masking","Chapter 7","post-training/#5-sft-mask-calculator-prompt-masked-completion-trained","supervised fine-tuning completion loss chat format"],
+    ["RLHF and KL","Chapter 7","post-training/#1-kl-beta-and-reward-hacking","reward model PPO beta reward hacking sycophancy"],
+    ["DPO","Chapter 7","post-training/#skip-the-reward-model-keep-the-pairs","direct preference optimization margin log ratio chosen rejected"],
+    ["RLVR and GRPO","Chapter 7","post-training/#3-rlvr-group-advantage-and-pass-k","verifiable rewards group advantage pass@k reasoning"],
+    ["LoRA and QLoRA","Chapter 7","post-training/#4-lora-and-qlora-arithmetic","adapter rank low-rank 4-bit fine-tuning"],
     ["Data interlude","Interlude","data/","data pretraining mid-training post-training sources cleaning dedup deduplication decontamination mixture mix synthetic formats SFT preference RLVR provenance FineWeb Dolma"],
     ["Pretraining interlude","Interlude","pretraining/","pretraining base model next token shifted labels packing padding causal masked annealing mid-training chinchilla overtraining"],
     ["Lay of the land","Home","#lifecycle-spine","map lay of the land how everything fits lifecycle order roadmap"],
@@ -952,10 +952,10 @@ body .deep-explain{gap:14px}
     ["One-pagers","Companion","one-pagers/","printable summary cheat sheet master one page visual spine diagram illustrations"],
     ["Master one-pager","Companion","one-pagers/master.html","whole guide one page summary print visual diagram lifecycle"],
     ["Inference","Chapter 8","inference/","prefill decode TTFT TPOT serving latency throughput parameter scaling 0.8B 8B 10x slower memory"],
-    ["Prefix caching","Chapter 8","inference/#deep","prompt cache radix tree shared prefix SGLang invalidation privacy"],
-    ["Continuous batching","Chapter 8","inference/#lab","batch scheduling Orca throughput latency admission preemption"],
-    ["Speculative decoding","Chapter 8","inference/#lab","draft verify acceptance Medusa EAGLE speedup"],
-    ["PagedAttention","Chapter 8 appendix","inference/#deep","vLLM KV cache paging blocks eviction fragmentation"],
+    ["Prefix caching","Chapter 8","inference/#prefix-cache","prompt cache radix tree shared prefix SGLang invalidation privacy"],
+    ["Continuous batching","Chapter 8","inference/#3-batching-throughput-versus-latency","batch scheduling Orca throughput latency admission preemption"],
+    ["Speculative decoding","Chapter 8","inference/#4-speculative-decoding-knob","draft verify acceptance Medusa EAGLE speedup"],
+    ["PagedAttention","Chapter 8 appendix","inference/#why-paging-unlocked-batching","vLLM KV cache paging blocks eviction fragmentation"],
     ["Reasoning","Chapter 9","reasoning/","chain-of-thought CoT scratchpad self-consistency voting search verifier PRM test-time compute thinking tokens"],
     ["Reasoning effort and thinking tokens","Chapter 9","reasoning/#effort","low medium high xhigh adaptive effort thinking tokens hidden summary budget forcing overthinking routing provider"],
     ["Token Journey","Chapter 3 flagship","transformer/#token-journey","tap token embedding attention heads MLP residual ledger logits probability studio presets compare"],
@@ -976,9 +976,9 @@ body .deep-explain{gap:14px}
     ["Fine-tuning and classifiers","Chapter 7","post-training/#fine-tuning","full fine-tuning LoRA QLoRA adapters data needs completion tokens compute memory expected win rules of thumb learning rate epochs catastrophic forgetting prompt RAG classifier encoder head embeddings reranker calibration threshold structured decision"],
     ["Modern agents and memory","Chapter 10","agents/#modern-agents","ReAct interleaved thinking computer browser use coding agents subagents spawn brief merge supervision cancellation agent-to-agent A2A agent card task artifact MCP vs A2A context engineering harness sandbox checkpoints agent memory episodic semantic procedural compaction privacy staleness"],
     ["Improving agents: skills architecture model","Chapter 10","agents/#improvement-playbook","improve agent systems trace failure taxonomy oracle tests ablation ladder skills vs architecture vs model harness tools context evals cost latency reliability pass^k"],
-    ["pass@k and voting","Chapter 9 lab","reasoning/#lab","majority vote binomial samples verifier ceiling"],
-    ["Thinking budget","Chapter 9 lab","reasoning/#lab","test-time compute token budget latency cost per correct overthinking"],
-    ["Faithfulness","Chapter 9 appendix","reasoning/#deep","trace honesty rationalization monitorability hidden reasoning"],
+    ["pass@k and voting","Chapter 9 lab","reasoning/#passk-vote","majority vote binomial samples verifier ceiling"],
+    ["Thinking budget","Chapter 9 lab","reasoning/#2-thinking-token-budget","test-time compute token budget latency cost per correct overthinking"],
+    ["Faithfulness","Chapter 9 appendix","reasoning/#deep-dive-1-faithfulness-traces-are-not-testimony","trace honesty rationalization monitorability hidden reasoning"],
     ["PyTorch lab follow-through","Companion","notebooks/lab/","hands-on PyTorch primer tutorial predict run checkpoint tensors training loop RMSNorm residuals KV cache sampling BPE CLIP"]
   ];
   var input=document.getElementById("guidesearch"),out=document.getElementById("searchresults");
@@ -1005,5 +1005,109 @@ body .deep-explain{gap:14px}
   });
 })();
 </script>
-</body>
+<!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

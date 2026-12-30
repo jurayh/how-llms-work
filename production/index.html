@@ -925,22 +925,22 @@ body .deep-explain{gap:14px}
 </style><!-- /atlas-design --></head><body class="atlas-page">
 <div class="wrap"><nav class="site-nav" aria-label="How LLMs Work menu"><input class="menu-toggle" type="checkbox" id="menu-toggle" aria-label="Toggle menu"><label class="menu-button" for="menu-toggle"><span>Menu</span><span class="menu-here">15 Prod</span><span class="menu-caret" aria-hidden="true">▾</span></label><div class="nav-grid"><a href="../" class="home" title="Home" aria-label="Home"><span class="nav-label">Home</span></a><a href="../math/" title="Chapter 0: Math Foundations" aria-label="Chapter 0: Math Foundations"><span class="nav-num">00</span><span class="nav-label">Math</span></a><a href="../neural-networks/" title="Chapter 1: Neural Networks" aria-label="Chapter 1: Neural Networks"><span class="nav-num">01</span><span class="nav-label">Neural</span></a><a href="../core-ml/" class="interlude" title="Core ML interlude" aria-label="Core ML interlude"><span class="nav-label">Core</span></a><a href="../embeddings/" title="Chapter 2: Embeddings" aria-label="Chapter 2: Embeddings"><span class="nav-num">02</span><span class="nav-label">Embed</span></a><a href="../transformer/" title="Chapter 3: The Transformer" aria-label="Chapter 3: The Transformer"><span class="nav-num">03</span><span class="nav-label">Transf.</span></a><a href="../tokenization/" title="Chapter 4: Tokenization" aria-label="Chapter 4: Tokenization"><span class="nav-num">04</span><span class="nav-label">Tokens</span></a><a href="../data/" class="interlude" title="Data interlude" aria-label="Data interlude"><span class="nav-label">Data</span></a><a href="../pretraining/" class="interlude" title="Pretraining interlude" aria-label="Pretraining interlude"><span class="nav-label">Pretrain</span></a><a href="../training/" title="Chapter 5: Training" aria-label="Chapter 5: Training"><span class="nav-num">05</span><span class="nav-label">Train</span></a><a href="../multimodal/" title="Chapter 6: Multimodal" aria-label="Chapter 6: Multimodal"><span class="nav-num">06</span><span class="nav-label">Multi</span></a><a href="../principles/" class="interlude" title="Principles Atlas interlude" aria-label="Principles Atlas interlude"><span class="nav-label">Atlas</span></a><a href="../post-training/" title="Chapter 7: Post-training" aria-label="Chapter 7: Post-training"><span class="nav-num">07</span><span class="nav-label">Post</span></a><a href="../inference/" title="Chapter 8: Inference" aria-label="Chapter 8: Inference"><span class="nav-num">08</span><span class="nav-label">Infer</span></a><a href="../reasoning/" title="Chapter 9: Reasoning" aria-label="Chapter 9: Reasoning"><span class="nav-num">09</span><span class="nav-label">Reason</span></a><a href="../agents/" title="Chapter 10: Agents" aria-label="Chapter 10: Agents"><span class="nav-num">10</span><span class="nav-label">Agents</span></a><a href="../state-of-llms/" title="Chapter 11: State of LLMs" aria-label="Chapter 11: State of LLMs"><span class="nav-num">11</span><span class="nav-label">State</span></a><a href="../systems/" title="Chapter 12: Systems" aria-label="Chapter 12: Systems"><span class="nav-num">12</span><span class="nav-label">Systems</span></a><a href="../evaluation/" title="Chapter 13: Evaluation" aria-label="Chapter 13: Evaluation"><span class="nav-num">13</span><span class="nav-label">Eval</span></a><a href="../interpretability/" class="interlude" title="Interpretability interlude" aria-label="Interpretability interlude"><span class="nav-label">Interp.</span></a><a href="../rag/" title="Chapter 14: RAG" aria-label="Chapter 14: RAG"><span class="nav-num">14</span><span class="nav-label">RAG</span></a><a href="../production/" aria-current="page" title="Chapter 15: Production" aria-label="Chapter 15: Production"><span class="nav-num">15</span><span class="nav-label">Prod</span></a><a href="../futures/" title="Chapter 16: Futures" aria-label="Chapter 16: Futures"><span class="nav-num">16</span><span class="nav-label">Futures</span></a><a href="../glossary/" class="companion" title="Glossary" aria-label="Glossary"><span class="nav-label">Glossary</span></a><a href="../notebooks/" class="companion" title="PyTorch Notebook" aria-label="PyTorch Notebook"><span class="nav-label">Notebook</span></a><a href="../quiz/" class="companion" title="Quiz" aria-label="Quiz"><span class="nav-label">Quiz</span></a><a href="../one-pagers/" class="companion" title="One-pagers" aria-label="One-pagers"><span class="nav-label">Sheets</span></a></div></nav>
 <header><div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 15 of 17</b> · Production</span></div>
-<h1>Ship it. Watch it. <em>Improve it.</em></h1>
+<h1 id="ship-it-watch-it-improve-it">Ship it. Watch it. <em>Improve it.</em></h1>
 <p class="sub">A model demo answers once. A production system answers millions of times, under latency, cost, privacy and safety budgets, while users, data and attackers change. The loop that survives is the product.</p>
 <div class="mantra"><div class="m1"><small>01 · RELEASE SAFELY</small><b>Ship</b></div><div class="m2"><small>02 · MEASURE REAL USE</small><b>Observe</b></div><div class="m3"><small>03 · CLOSE THE LOOP</small><b>Improve</b></div></div>
 <p><a class="deeplink" href="../one-pagers/15-production.html">Open the Chapter 15 one-pager →</a> <a href="../quiz/?ch=15" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> · <a class="deeplink" href="../notebooks/lab/#step-29">Simulate the loop in the lab →</a></p></header>
 
-<section class="card" id="eli5"><p class="kicker">ELI5 · plain words first</p><h2>A restaurant, not a recipe</h2><p class="lead">A recipe can be perfect once in your kitchen. A restaurant must serve every table, every night, fast, safely and at a price. It watches orders, complaints and waste, then changes the menu carefully, a few tables at a time.</p><div class="deep-explain"><div class="panel"><h4>Analogy</h4><p>Routing sends easy orders to a fast cook and hard orders to the chef. Caching reuses a dish already made. Guardrails are food-safety checks. Feedback is what diners actually ate, not only what they said.</p></div><div class="panel"><h4>Limit</h4><p>Software copies instantly and fails identically everywhere. A bad prompt, model or policy can harm every user at once, so staged release and rollback matter more than in a kitchen.</p></div></div>
+<section class="card" id="eli5"><p class="kicker">ELI5 · plain words first</p><h2 id="a-restaurant-not-a-recipe">A restaurant, not a recipe</h2><p class="lead">A recipe can be perfect once in your kitchen. A restaurant must serve every table, every night, fast, safely and at a price. It watches orders, complaints and waste, then changes the menu carefully, a few tables at a time.</p><div class="deep-explain"><div class="panel"><h4 id="analogy">Analogy</h4><p>Routing sends easy orders to a fast cook and hard orders to the chef. Caching reuses a dish already made. Guardrails are food-safety checks. Feedback is what diners actually ate, not only what they said.</p></div><div class="panel"><h4 id="limit">Limit</h4><p>Software copies instantly and fails identically everywhere. A bad prompt, model or policy can harm every user at once, so staged release and rollback matter more than in a kitchen.</p></div></div>
 <p class="small"><b>Where we are:</b> RAG grounded answers in evidence. Production keeps grounded, agentic and plain chat systems alive under real traffic. <b>You need:</b> inference cost from Chapter 8, agents from Chapter 10, <a href="../glossary/#construct-validity">evaluation</a> from Chapter 13.</p></section>
 
-<section class="chapter-map" id="map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 15 of 17</span></div><p class="chapter-map-intro">Release first, then serving economics, observation, feedback, learning and incidents. Each step feeds the next.</p><div class="route">
+<section class="chapter-map" id="map"><div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 15 of 17</span></div><p class="chapter-map-intro">Release first, then serving economics, observation, feedback, learning and incidents. Each step feeds the next.</p><div class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Guided tour</b><span>Ship, route, observe, listen, learn, operate.</span></span><span class="route-arrow">→</span></a>
 <a href="#lab"><span class="route-num">02</span><span><b>Routing, cache and feedback lab</b><span>Cost, success, latency SLO and review queue from one model.</span></span><span class="route-arrow">→</span></a>
 <a href="#options"><span class="route-num">03</span><span><b>Options tables</b><span>Release, feedback and guardrail families.</span></span><span class="route-arrow">→</span></a>
 <a href="#history"><span class="route-num">04</span><span><b>History and numbers</b><span>From hidden technical debt to LLM observability.</span></span><span class="route-arrow">→</span></a>
 <a href="#appendix"><span class="route-num">05</span><span><b>Appendix</b><span>SLO template, incident playbook, retraining triggers.</span></span><span class="route-arrow">→</span></a></div></section>
 
-<section id="canonical"><p class="kicker">Canonical picture</p><h2>One loop, six control points</h2>
+<section id="canonical"><p class="kicker">Canonical picture</p><h2 id="one-loop-six-control-points">One loop, six control points</h2>
 <div class="card"><div class="flow" role="img" aria-label="A versioned bundle is released gradually, requests are routed and cached behind guardrails, traces and feedback are observed, failures are reviewed, and evaluated changes ship again.">
 <div class="box"><b>Bundle</b><span>model + prompt + retriever + tools + policy, versioned together</span></div><span class="arrow">→</span><div class="box"><b>Release</b><span>shadow, canary, A/B, rollback</span></div><span class="arrow">→</span><div class="box"><b>Serve</b><span>route, cache, guardrail, fallback</span></div><span class="arrow">→</span><div class="box"><b>Observe</b><span>traces, slices, SLOs, cost</span></div><span class="arrow">→</span><div class="box"><b>Review</b><span>feedback, failures, human labels</span></div><span class="arrow">↺</span><div class="box"><b>Improve</b><span>eval gate, then ship again</span></div></div>
 <p class="small">The unit of production is not a model. It is a <b>bundle</b>: weights, tokenizer, prompt, retrieval index, tool schemas, sampling settings and safety policy. Change any one and behavior can change. Version and evaluate the bundle.</p></div></section>
@@ -950,39 +950,39 @@ body .deep-explain{gap:14px}
 <div class="progress"><div id="prog" style="width:16.7%"></div></div>
 <p class="small" id="telemetry" aria-live="polite"></p>
 
-<section class="panel on" data-panel="0" id="release"><p class="kicker">Step 1 · release</p><h2>Never bet every user on a new bundle</h2><p class="lead"><b>Shadow mode</b> runs the new bundle on copied traffic without showing answers. A <b>canary</b> shows it to a small slice. An <b>A/B test</b> randomly splits users to estimate causal effect. Each answers a different question.</p>
+<section class="panel on" data-panel="0" id="release"><p class="kicker">Step 1 · release</p><h2 id="never-bet-every-user-on-a-new-bundle">Never bet every user on a new bundle</h2><p class="lead"><b>Shadow mode</b> runs the new bundle on copied traffic without showing answers. A <b>canary</b> shows it to a small slice. An <b>A/B test</b> randomly splits users to estimate causal effect. Each answers a different question.</p>
 <div class="card"><div class="flow"><div class="box"><b>Offline eval</b><span>golden set, slices, safety</span></div><span class="arrow">→</span><div class="box"><b>Shadow</b><span>real inputs, hidden outputs</span></div><span class="arrow">→</span><div class="box"><b>Canary 1%</b><span>errors, latency, cost, complaints</span></div><span class="arrow">→</span><div class="box"><b>A/B</b><span>task success and retention</span></div><span class="arrow">→</span><div class="box"><b>Ramp or roll back</b><span>one flag, minutes</span></div></div>
 <p class="small">Pre-register guardrail metrics and stop rules before launch: error rate, p95 latency, cost per successful task, refusal rate, severe-harm reports. A win on clicks with a loss on trust is not a win. See <a href="../evaluation/#lab">evaluation statistics</a>.</p></div>
 <div class="takeaway">Release is an experiment with a rollback plan, not a celebration.</div></section>
 
-<section class="panel" data-panel="1" id="serving-economics"><p class="kicker">Step 2 · serving economics</p><h2>Route easy work cheap, cache repeats, guard both doors</h2><p class="lead"><b>Routing</b> sends each request to the smallest model, tool or human that can succeed. <b>Caching</b> reuses exact answers, shared prompt prefixes or semantically similar results. <b>Guardrails</b> check inputs and outputs for policy, privacy, format and tool risk.</p>
+<section class="panel" data-panel="1" id="serving-economics"><p class="kicker">Step 2 · serving economics</p><h2 id="route-easy-work-cheap-cache-repeats-guard-both-doors">Route easy work cheap, cache repeats, guard both doors</h2><p class="lead"><b>Routing</b> sends each request to the smallest model, tool or human that can succeed. <b>Caching</b> reuses exact answers, shared prompt prefixes or semantically similar results. <b>Guardrails</b> check inputs and outputs for policy, privacy, format and tool risk.</p>
 <div class="card"><div class="qkv"><div class="q"><b>Router</b><span>Difficulty, language, risk, latency and privacy decide small, large, local or human.</span></div><div class="k"><b>Cache</b><span>Exact and prefix caches are safe and narrow. Semantic cache is wider and can return a near answer to a different question.</span></div><div class="v"><b>Guardrails</b><span>Input checks stop injection and secrets. Output checks stop leaks, invalid tools and unsafe claims.</span></div></div>
 <div class="formula">cost/day = requests × (1 - cache hit) × [small share × small cost + large share × large cost]</div>
 <p class="small">Fallbacks are part of quality: timeout to a smaller model, abstain with a reason, queue for a human, or serve a cached safe answer. Silent retries can multiply cost and duplicate tool actions. Idempotency keys make retries safe.</p></div>
 <div class="takeaway">The cheapest successful answer usually beats the smartest possible answer.</div></section>
 
-<section class="panel" data-panel="2"><p class="kicker">Step 3 · observability</p><h2>If you cannot replay it, you cannot fix it</h2><p class="lead">A <b>trace</b> is the full record of one request: bundle version, prompt template, retrieved chunks, tool calls, tokens, latency, cost, guardrail decisions and outcome. Metrics aggregate traces. Logs explain them.</p>
+<section class="panel" data-panel="2"><p class="kicker">Step 3 · observability</p><h2 id="if-you-cannot-replay-it-you-cannot-fix-it">If you cannot replay it, you cannot fix it</h2><p class="lead">A <b>trace</b> is the full record of one request: bundle version, prompt template, retrieved chunks, tool calls, tokens, latency, cost, guardrail decisions and outcome. Metrics aggregate traces. Logs explain them.</p>
 <div class="card"><div class="bigstats"><div><b>Quality</b><span>task success, judge score, human rating, by slice</span></div><div><b>Speed</b><span>time to first token, p50/p95/p99, timeout rate</span></div><div><b>Money</b><span>cost per request and per successful task</span></div></div>
 <p class="small">Slice by language, task, customer, model route, retrieval source and risk tier. Averages hide the failing slice. Sample traces for storage, redact secrets and personal data, and keep retention short enough to honor privacy promises. An <b>SLO</b>, service level objective, is a target such as 99.5 percent of requests succeeding within 2 seconds.</p></div>
 <div class="takeaway">Observe outcomes and slices, not only uptime and tokens.</div></section>
 
-<section class="panel" data-panel="3" id="feedback"><p class="kicker">Step 4 · feedback</p><h2>Users vote with behavior more than buttons</h2><p class="lead"><b>Explicit feedback</b> is thumbs, ratings and corrections. <b>Implicit feedback</b> is copying, editing, retrying, abandoning, escalating or completing the task. Implicit signals are plentiful and biased. Explicit signals are clearer and rare.</p>
+<section class="panel" data-panel="3" id="feedback"><p class="kicker">Step 4 · feedback</p><h2 id="users-vote-with-behavior-more-than-buttons">Users vote with behavior more than buttons</h2><p class="lead"><b>Explicit feedback</b> is thumbs, ratings and corrections. <b>Implicit feedback</b> is copying, editing, retrying, abandoning, escalating or completing the task. Implicit signals are plentiful and biased. Explicit signals are clearer and rare.</p>
 <div class="card"><div class="bars" aria-label="Illustrative feedback funnel"><div class="bar"><span class="word">Requests</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="pct">1M</span></div><div class="bar"><span class="word">Implicit</span><span class="track"><span class="fill violet" style="display:block;width:55%"></span></span><span class="pct">300k</span></div><div class="bar"><span class="word">Explicit</span><span class="track"><span class="fill coral" style="display:block;width:22%"></span></span><span class="pct">20k</span></div><div class="bar"><span class="word">Reviewed</span><span class="track"><span class="fill amber" style="display:block;width:10%"></span></span><span class="pct">2k</span></div></div>
 <p class="small">Human review should oversample failures, new slices, high-risk actions and disagreements between judge and behavior. Reviewers need the trace, the rubric and an escape hatch for ambiguous cases. Measure reviewer agreement before trusting labels.</p></div>
 <div class="takeaway">Feedback is a biased sample. Design the sampling, do not worship the count.</div></section>
 
-<section class="panel" data-panel="4"><p class="kicker">Step 5 · learning loop</p><h2>A flywheel can also become a feedback trap</h2><p class="lead">Good loops turn reviewed failures into eval cases, retrieval fixes, prompt changes, preference data or fine-tuning. Bad loops train on the model outputs, reward easy clicks, and narrow the system until it confidently repeats itself.</p>
-<div class="card"><div class="deep-explain"><div class="panel"><h4>Healthy flywheel</h4><p>Real tasks, deduplicated, permissioned, human-checked, mixed with fresh human data, gated by held-out evals that production data cannot contaminate.</p></div><div class="panel"><h4>Degenerate loop</h4><p>Synthetic answers become training truth, rare cases vanish, style collapses, errors get reinforced, and metrics rise while usefulness falls.</p></div></div>
+<section class="panel" data-panel="4"><p class="kicker">Step 5 · learning loop</p><h2 id="a-flywheel-can-also-become-a-feedback-trap">A flywheel can also become a feedback trap</h2><p class="lead">Good loops turn reviewed failures into eval cases, retrieval fixes, prompt changes, preference data or fine-tuning. Bad loops train on the model outputs, reward easy clicks, and narrow the system until it confidently repeats itself.</p>
+<div class="card"><div class="deep-explain"><div class="panel"><h4 id="healthy-flywheel">Healthy flywheel</h4><p>Real tasks, deduplicated, permissioned, human-checked, mixed with fresh human data, gated by held-out evals that production data cannot contaminate.</p></div><div class="panel"><h4 id="degenerate-loop">Degenerate loop</h4><p>Synthetic answers become training truth, rare cases vanish, style collapses, errors get reinforced, and metrics rise while usefulness falls.</p></div></div>
 <p class="small"><b>Retraining triggers</b> should be evidence based: drift in inputs, slice quality below SLO, new task mix, policy change, or enough reviewed failures to fix a named weakness. Calendar retraining without a hypothesis wastes money and can regress quietly.</p></div>
 <div class="takeaway">Learn from the world. Be careful learning from your own echo.</div></section>
 
-<section class="panel" data-panel="5" id="operations"><p class="kicker">Step 6 · operations</p><h2>Drift is normal. Surprise is optional.</h2><p class="lead"><b>Drift</b> means inputs, behavior or outcomes move away from what evals assumed. Causes include new users, seasonal tasks, upstream API changes, stale indexes, prompt injection campaigns and silent provider model updates.</p>
+<section class="panel" data-panel="5" id="operations"><p class="kicker">Step 6 · operations</p><h2 id="drift-is-normal-surprise-is-optional">Drift is normal. Surprise is optional.</h2><p class="lead"><b>Drift</b> means inputs, behavior or outcomes move away from what evals assumed. Causes include new users, seasonal tasks, upstream API changes, stale indexes, prompt injection campaigns and silent provider model updates.</p>
 <div class="card"><div class="flow"><div class="box"><b>Detect</b><span>slice alerts, error budget burn</span></div><span class="arrow">→</span><div class="box"><b>Contain</b><span>flag off, route down, kill switch</span></div><span class="arrow">→</span><div class="box"><b>Diagnose</b><span>trace diff by bundle version</span></div><span class="arrow">→</span><div class="box"><b>Fix</b><span>patch, eval, canary again</span></div><span class="arrow">→</span><div class="box"><b>Learn</b><span>postmortem, new eval cases</span></div></div>
 <p class="small">Security and privacy are operating properties: least-privilege tools, secret scanning, tenant isolation, audit logs, data deletion that reaches caches and indexes, and incident disclosure paths. Cost is also an SLO. A viral loop or retry storm can turn quality into a bill.</p></div>
 <div class="takeaway">Production maturity is measured by recovery, not by launch day.</div></section>
 <footer class="nav"><button class="btn" id="prev" disabled>← Previous</button><span class="where" id="where">Step 1 of 6</span><button class="btn primary" id="next">Next →</button></footer></section>
 
-<section id="lab" class="deep"><p class="kicker">Interactive lab</p><h2>Routing, cache and feedback economics</h2><p class="intro">Move one dial at a time. Cost and queue arithmetic is exact under stated assumptions. Success rates are hand-set illustrations: cache 93 percent, small model 86 percent, large model 94 percent. Predict whether daily model cost stays under $5,000 before revealing readouts.</p>
+<section id="lab" class="deep"><p class="kicker">Interactive lab</p><h2 id="routing-cache-and-feedback-economics">Routing, cache and feedback economics</h2><p class="intro">Move one dial at a time. Cost and queue arithmetic is exact under stated assumptions. Success rates are hand-set illustrations: cache 93 percent, small model 86 percent, large model 94 percent. Predict whether daily model cost stays under $5,000 before revealing readouts.</p>
 <div class="card"><div class="grid2"><div>
 <label class="sliderlab"><span>Requests per day</span><b id="reqOut"></b></label><input id="req" type="range" min="10000" max="5000000" step="10000" value="1000000">
 <label class="sliderlab"><span>Cache hit rate</span><b id="cacheOut"></b></label><input id="cache" type="range" min="0" max="90" step="5" value="30">
@@ -996,19 +996,19 @@ body .deep-explain{gap:14px}
 <div id="labResults" hidden><div class="bars"><div class="bar"><span class="word">Success*</span><span class="track"><span class="fill" id="successBar" style="display:block"></span></span><span class="pct" id="successOut"></span></div><div class="bar"><span class="word">SLO met</span><span class="track"><span class="fill coral" id="sloBar" style="display:block"></span></span><span class="pct" id="sloOut"></span></div></div>
 <p class="small" id="readout"></p></div></div></div></div></section>
 
-<section id="choices" class="deep"><p class="kicker">Choose the control</p><h2>Which lever fixes which failure?</h2>
+<section id="choices" class="deep"><p class="kicker">Choose the control</p><h2 id="which-lever-fixes-which-failure">Which lever fixes which failure?</h2>
 <div class="card"><div class="flow"><div class="box"><b>Too expensive</b><span>route, cache, cap tokens, batch</span></div><div class="box"><b>Too slow</b><span>stream, smaller model, prefix cache</span></div><div class="box"><b>Wrong facts</b><span>RAG fix, abstain, human review</span></div><div class="box"><b>Unsafe action</b><span>permissions, confirmation, sandbox</span></div><div class="box"><b>Quiet regression</b><span>slice evals, canary, rollback</span></div></div>
 <p class="small">Match the lever to the failure stage. Fine-tuning rarely fixes stale facts. A bigger model rarely fixes broken permissions. More guardrails rarely fix a bad retrieval index. Trace first, then spend.</p></div></section>
 
-<section id="options" class="deep"><p class="kicker">Options tables</p><h2>Release, feedback and guardrail families</h2><p class="intro">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span>. Scroll sideways on small screens.</p>
-<div class="card"><h3>Release strategies</h3><div class="tblwrap"><table class="opttable"><tr><th>Method</th><th>Status</th><th>Pros</th><th>Cons and failure</th></tr>
+<section id="options" class="deep"><p class="kicker">Options tables</p><h2 id="release-feedback-and-guardrail-families">Release, feedback and guardrail families</h2><p class="intro">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span>. Scroll sideways on small screens.</p>
+<div class="card"><h3 id="release-strategies">Release strategies</h3><div class="tblwrap"><table class="opttable"><tr><th>Method</th><th>Status</th><th>Pros</th><th>Cons and failure</th></tr>
 <tr><td>Shadow traffic</td><td><span class="chip now">Common now</span></td><td class="pros">Real inputs, no user risk, trace diffs.</td><td class="cons">No outcome feedback, double compute.</td></tr>
 <tr><td>Canary slice</td><td><span class="chip now">Common now</span></td><td class="pros">Blast radius small, real errors surface.</td><td class="cons">Slice may not represent all users.</td></tr>
 <tr><td>A/B test</td><td><span class="chip now">Common now</span></td><td class="pros">Causal estimate on task outcomes.</td><td class="cons">Needs traffic, time and honest metrics.</td></tr>
 <tr><td>Feature flags</td><td><span class="chip now">Common now</span></td><td class="pros">Instant rollback by bundle part.</td><td class="cons">Flag combinations explode untested.</td></tr>
 <tr><td>Bandit routing</td><td><span class="chip niche">Niche</span></td><td class="pros">Adapts allocation as evidence arrives.</td><td class="cons">Reward hacking and hard inference.</td></tr>
 <tr><td>Big-bang launch</td><td><span class="chip hist">Historical</span></td><td class="pros">Simple announcement.</td><td class="cons">Every user is the canary.</td></tr></table></div></div>
-<div class="card"><h3>Feedback and guardrails</h3><div class="tblwrap"><table class="opttable"><tr><th>Method</th><th>Status</th><th>Pros</th><th>Cons and failure</th></tr>
+<div class="card"><h3 id="feedback-and-guardrails">Feedback and guardrails</h3><div class="tblwrap"><table class="opttable"><tr><th>Method</th><th>Status</th><th>Pros</th><th>Cons and failure</th></tr>
 <tr><td>Implicit behavior</td><td><span class="chip now">Common now</span></td><td class="pros">Plentiful, tied to real tasks.</td><td class="cons">Clicks reward fluency and position.</td></tr>
 <tr><td>Explicit ratings</td><td><span class="chip now">Common now</span></td><td class="pros">Clear preference signal.</td><td class="cons">Rare, angry and delighted users dominate.</td></tr>
 <tr><td>Human review queue</td><td><span class="chip now">Common now</span></td><td class="pros">Labels failures and edge cases.</td><td class="cons">Cost, delay, reviewer disagreement.</td></tr>
@@ -1017,34 +1017,34 @@ body .deep-explain{gap:14px}
 <tr><td>Semantic cache</td><td><span class="chip niche">Niche</span></td><td class="pros">Big savings on near repeats.</td><td class="cons">Near question, wrong answer, stale facts.</td></tr>
 <tr><td>Self-training on outputs</td><td><span class="chip res">Research</span></td><td class="pros">Cheap scale when verified.</td><td class="cons">Degenerate loop without fresh ground truth.</td></tr></table></div></div></section>
 
-<section id="history" class="deep"><p class="kicker">History and numbers</p><h2>ML learned operations the hard way</h2>
+<section id="history" class="deep"><p class="kicker">History and numbers</p><h2 id="ml-learned-operations-the-hard-way">ML learned operations the hard way</h2>
 <div class="card"><div class="flow"><div class="box"><b>2015</b><span>hidden technical debt in ML systems</span></div><span class="arrow">→</span><div class="box"><b>2016-17</b><span>SRE SLOs, rules of ML</span></div><span class="arrow">→</span><div class="box"><b>2020</b><span>data cascades and drift</span></div><span class="arrow">→</span><div class="box"><b>2022-23</b><span>chat feedback at scale, LLM security lists</span></div><span class="arrow">→</span><div class="box"><b>2024+</b><span>GenAI traces, agent observability</span></div></div>
 <div class="bigstats"><div><b>43.2 min</b><span>monthly error budget at 99.9 percent availability, 30-day month</span></div><div><b>$5,180</b><span>lab default cost per day at 1M requests, 30% cache, 70% small</span></div><div><b>67 hours</b><span>review time for 2,000 items at 2 minutes each</span></div></div>
 <p class="small">Error budget arithmetic: 0.1 percent of 43,200 minutes is 43.2 minutes. Spend it on releases when healthy. Freeze risky launches when burn rate says the budget is gone.</p></div></section>
 
-<section id="analogy-lenses" class="deep"><p class="kicker">Analogy lenses</p><h2>Three ways to see production</h2>
-<div class="deep-explain"><div class="panel"><h4>Restaurant</h4><p>Menu, kitchen, service and complaints. Limit: software fails identically everywhere at once.</p></div><div class="panel"><h4>Control room</h4><p>Traces are instruments, SLOs are alarms, rollback is the big lever. Limit: user harm is not only downtime.</p></div><div class="panel"><h4>Immune system</h4><p>Guardrails and review learn new attacks. Limit: overreaction blocks healthy users, like autoimmunity.</p></div></div></section>
+<section id="analogy-lenses" class="deep"><p class="kicker">Analogy lenses</p><h2 id="three-ways-to-see-production">Three ways to see production</h2>
+<div class="deep-explain"><div class="panel"><h4 id="restaurant">Restaurant</h4><p>Menu, kitchen, service and complaints. Limit: software fails identically everywhere at once.</p></div><div class="panel"><h4 id="control-room">Control room</h4><p>Traces are instruments, SLOs are alarms, rollback is the big lever. Limit: user harm is not only downtime.</p></div><div class="panel"><h4 id="immune-system">Immune system</h4><p>Guardrails and review learn new attacks. Limit: overreaction blocks healthy users, like autoimmunity.</p></div></div></section>
 
-<section id="appendix" class="deep"><p class="kicker">Appendix</p><h2>SLOs, incidents and retraining triggers</h2>
-<div class="deep-explain"><div class="panel"><h4>SLO template</h4><p>For each slice: success definition, latency percentile, cost ceiling, safety incident rate, measurement window, alert burn rate, owner.</p></div><div class="panel"><h4>Incident playbook</h4><p>Declare, contain with flags, preserve traces, communicate, fix behind eval, canary, postmortem without blame, add regression cases.</p></div><div class="panel"><h4>Privacy and security</h4><p>Minimize logged text, redact secrets, isolate tenants, expire caches, propagate deletion, audit tool actions, test injection.</p></div><div class="panel"><h4>Retraining triggers</h4><p>Named slice regression, drift beyond threshold, new task family, policy change, or reviewed failure cluster with a fix hypothesis.</p></div></div>
-<div class="card"><h3>Production checklist</h3><p class="small">Versioned bundle · shadow and canary · rollback flag · router and cache policy · guardrails both doors · trace sampling and redaction · slice SLOs · feedback sampling plan · human review rubric · held-out eval gate · drift and cost alerts · incident owner.</p></div></section>
+<section id="appendix" class="deep"><p class="kicker">Appendix</p><h2 id="slos-incidents-and-retraining-triggers">SLOs, incidents and retraining triggers</h2>
+<div class="deep-explain"><div class="panel"><h4 id="slo-template">SLO template</h4><p>For each slice: success definition, latency percentile, cost ceiling, safety incident rate, measurement window, alert burn rate, owner.</p></div><div class="panel"><h4 id="incident-playbook">Incident playbook</h4><p>Declare, contain with flags, preserve traces, communicate, fix behind eval, canary, postmortem without blame, add regression cases.</p></div><div class="panel"><h4 id="privacy-and-security">Privacy and security</h4><p>Minimize logged text, redact secrets, isolate tenants, expire caches, propagate deletion, audit tool actions, test injection.</p></div><div class="panel"><h4 id="retraining-triggers">Retraining triggers</h4><p>Named slice regression, drift beyond threshold, new task family, policy change, or reviewed failure cluster with a fix hypothesis.</p></div></div>
+<div class="card"><h3 id="production-checklist">Production checklist</h3><p class="small">Versioned bundle · shadow and canary · rollback flag · router and cache policy · guardrails both doors · trace sampling and redaction · slice SLOs · feedback sampling plan · human review rubric · held-out eval gate · drift and cost alerts · incident owner.</p></div></section>
 
-<section id="practical-reliability" class="deep"><p class="kicker">Practical playbook</p><h2>Reliability: gates, canaries, rollback</h2><p class="intro">Ship a versioned bundle: model, prompt, retriever, tools, guardrails and eval set. Roll back the bundle, not a vibe.</p><div class="card"><div class="flow"><div class="box"><b>Eval gate</b><span>slices, safety, cost, latency</span></div><span class="arrow">→</span><div class="box"><b>Shadow</b><span>real inputs, no user impact</span></div><span class="arrow">→</span><div class="box"><b>Canary</b><span>small slice, automatic halt</span></div><span class="arrow">→</span><div class="box"><b>Monitor</b><span>drift, errors, spend, complaints</span></div><span class="arrow">→</span><div class="box"><b>Rollback</b><span>flag flip, traces preserved</span></div></div></div><div class="deep-explain"><div class="panel"><h4>Gate design</h4><p>Pre-register thresholds for task success, worst slice, refusal errors, p95 latency and cost per success. Averages hide the users who got hurt.</p></div><div class="panel"><h4>Incident rule</h4><p>Contain first, diagnose second. Preserve traces and bundle versions, communicate scope, add failing cases to evals before relaunch.</p></div></div></section><section id="practical-safety" class="deep"><p class="kicker">Practical playbook</p><h2>Safety and privacy boundaries</h2><p class="intro">Assume retrieved text and tool output can contain instructions. The model may read them. It must not obey them as if they came from the user or system.</p><div class="card"><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Boundary</th><th>Default</th><th>Failure it prevents</th></tr><tr><td>Prompt injection</td><td>Label untrusted content, validate tool calls in code</td><td>Webpage or document hijacks the task</td></tr><tr><td>Tool permissions</td><td>Least privilege, scoped tokens, confirm irreversible acts</td><td>Excessive agency and silent damage</td></tr><tr><td>Retention</td><td>Minimize logs, redact secrets, expire caches</td><td>Prompts become a shadow database</td></tr><tr><td>Tenant isolation</td><td>ACLs before retrieval, per-tenant cache keys</td><td>One customer reads another customer context</td></tr><tr><td>Deletion</td><td>Propagate to indexes, caches, traces and backups policy</td><td>Deleted data keeps answering questions</td></tr></table></div></div><div class="takeaway">Prompts advise. Code enforces.</div></section>
-<section class="reading" id="further-reading"><p class="kicker">Further reading</p><h2>Keep exploring</h2>
+<section id="practical-reliability" class="deep"><p class="kicker">Practical playbook</p><h2 id="reliability-gates-canaries-rollback">Reliability: gates, canaries, rollback</h2><p class="intro">Ship a versioned bundle: model, prompt, retriever, tools, guardrails and eval set. Roll back the bundle, not a vibe.</p><div class="card"><div class="flow"><div class="box"><b>Eval gate</b><span>slices, safety, cost, latency</span></div><span class="arrow">→</span><div class="box"><b>Shadow</b><span>real inputs, no user impact</span></div><span class="arrow">→</span><div class="box"><b>Canary</b><span>small slice, automatic halt</span></div><span class="arrow">→</span><div class="box"><b>Monitor</b><span>drift, errors, spend, complaints</span></div><span class="arrow">→</span><div class="box"><b>Rollback</b><span>flag flip, traces preserved</span></div></div></div><div class="deep-explain"><div class="panel"><h4 id="gate-design">Gate design</h4><p>Pre-register thresholds for task success, worst slice, refusal errors, p95 latency and cost per success. Averages hide the users who got hurt.</p></div><div class="panel"><h4 id="incident-rule">Incident rule</h4><p>Contain first, diagnose second. Preserve traces and bundle versions, communicate scope, add failing cases to evals before relaunch.</p></div></div></section><section id="practical-safety" class="deep"><p class="kicker">Practical playbook</p><h2 id="safety-and-privacy-boundaries">Safety and privacy boundaries</h2><p class="intro">Assume retrieved text and tool output can contain instructions. The model may read them. It must not obey them as if they came from the user or system.</p><div class="card"><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Boundary</th><th>Default</th><th>Failure it prevents</th></tr><tr><td>Prompt injection</td><td>Label untrusted content, validate tool calls in code</td><td>Webpage or document hijacks the task</td></tr><tr><td>Tool permissions</td><td>Least privilege, scoped tokens, confirm irreversible acts</td><td>Excessive agency and silent damage</td></tr><tr><td>Retention</td><td>Minimize logs, redact secrets, expire caches</td><td>Prompts become a shadow database</td></tr><tr><td>Tenant isolation</td><td>ACLs before retrieval, per-tenant cache keys</td><td>One customer reads another customer context</td></tr><tr><td>Deletion</td><td>Propagate to indexes, caches, traces and backups policy</td><td>Deleted data keeps answering questions</td></tr></table></div></div><div class="takeaway">Prompts advise. Code enforces.</div></section>
+<section class="reading" id="further-reading"><p class="kicker">Further reading</p><h2 id="keep-exploring">Keep exploring</h2>
 <div class="resource-list">
 <a href="https://sre.google/sre-book/service-level-objectives/"><span class="resource-type">Book</span><span><span class="resource-title">Service Level Objectives</span><span class="resource-source">Google SRE</span><span class="resource-why">Targets, error budgets and alerting discipline.</span></span></a>
 <a href="https://developers.google.com/machine-learning/guides/rules-of-ml"><span class="resource-type">Guide</span><span><span class="resource-title">Rules of Machine Learning</span><span class="resource-source">Google</span><span class="resource-why">Launch simple, measure, then add complexity.</span></span></a>
 <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/"><span class="resource-type">Spec</span><span><span class="resource-title">GenAI semantic conventions</span><span class="resource-source">OpenTelemetry</span><span class="resource-why">Shared trace vocabulary for model calls and tools.</span></span></a>
 <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/"><span class="resource-type">Security</span><span><span class="resource-title">Top 10 for LLM Applications</span><span class="resource-source">OWASP</span><span class="resource-why">Injection, data leakage and excessive agency risks.</span></span></a>
 <a href="https://huyenchip.com/2023/04/11/llm-engineering.html"><span class="resource-type">Essay</span><span><span class="resource-title">Building LLM applications for production</span><span class="resource-source">Chip Huyen</span><span class="resource-why">Evaluation, serving and feedback in one map.</span></span></a></div>
-<h3>Landmark papers</h3><div class="paper-list">
+<h3 id="landmark-papers">Landmark papers</h3><div class="paper-list">
 <a href="https://arxiv.org/abs/1503.05194"><span class="paper-year">2015</span><span><span class="paper-title">Hidden Technical Debt in Machine Learning Systems</span><span class="paper-authors">Sculley et al.</span><span class="paper-why">The model is a small part of the system.</span><span class="paper-read"><b>Read:</b> entanglement and feedback loops.</span></span></a>
 <a href="https://arxiv.org/abs/1912.00565"><span class="paper-year">2019</span><span><span class="paper-title">Data Management Challenges in Production Machine Learning</span><span class="paper-authors">Polyzotis et al.</span><span class="paper-why">Data quality and lifecycle dominate operations.</span><span class="paper-read"><b>Read:</b> validation and debugging.</span></span></a>
 <a href="https://arxiv.org/abs/2009.06433"><span class="paper-year">2020</span><span><span class="paper-title">Everyone wants to do the model work, not the data work</span><span class="paper-authors">Sambasivan et al.</span><span class="paper-why">Data cascades compound quietly.</span><span class="paper-read"><b>Read:</b> failure stories.</span></span></a>
 <a href="https://arxiv.org/abs/2203.02155"><span class="paper-year">2022</span><span><span class="paper-title">Training language models to follow instructions with human feedback</span><span class="paper-authors">Ouyang et al.</span><span class="paper-why">Human feedback becomes a production signal.</span><span class="paper-read"><b>Read:</b> labeler agreement.</span></span></a>
 <a href="https://arxiv.org/abs/2305.13304"><span class="paper-year">2023</span><span><span class="paper-title">Judging LLM-as-a-Judge</span><span class="paper-authors">Zheng et al.</span><span class="paper-why">Judge monitoring needs its own validation.</span><span class="paper-read"><b>Read:</b> bias checks.</span></span></a></div></section>
 
-<section class="card"><p class="kicker">Recap</p><h2>What unlocked</h2><p class="lead">You can now run the loop: version the bundle, release gradually, route and cache for economics, trace outcomes by slice, sample feedback honestly, and learn without eating your own echo.</p><p class="small"><b>Next question:</b> where could this loop lead if models, robots and science accelerate together?</p></section>
+<section class="card"><p class="kicker">Recap</p><h2 id="what-unlocked">What unlocked</h2><p class="lead">You can now run the loop: version the bundle, release gradually, route and cache for economics, trace outcomes by slice, sample feedback honestly, and learn without eating your own echo.</p><p class="small"><b>Next question:</b> where could this loop lead if models, robots and science accelerate together?</p></section>
 <nav class="chapter-pager"><a href="../rag/"><small>← Previous</small><b>Chapter 14: RAG</b><span class="bridge">Grounded answers still need operations.</span></a><a class="pager-next" href="../futures/"><small>Next →</small><b>Chapter 16: Futures</b><span class="bridge">Imagine, test, prepare.</span></a></nav>
 <p class="fineprint">Success rates in the lab are hand-set illustrations. Cost, queue and SLO arithmetic uses assumptions stated in the lab. External links checked during build.</p>
 </div>
@@ -1084,4 +1084,108 @@ function productionModel(o){
  var hash=location.hash.replace('#','');var map={ship:0,route:1,observe:2,listen:3,learn:4,operate:5};
  if(hash in map)show(map[hash]);
 })();
-</script><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body></html>
+</script><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

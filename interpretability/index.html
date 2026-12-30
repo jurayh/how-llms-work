@@ -665,12 +665,12 @@ body .deep-explain{gap:14px}
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Interlude</span><span class="sep">/</span><span class="here">Interpretability</span></nav>
 <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/interpretability.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=interpretability" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this interlude</a> <span style="color:var(--muted)">· Stage: Inspect ·</span> <a href="../one-pagers/master.html" style="color:var(--teal);font-weight:700">Master sheet</a></p>
 <header><div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Interlude · Interpretability</span></div>
-<h1>Open the notebook, <em>test the story.</em></h1>
+<h1 id="open-the-notebook-test-the-story">Open the notebook, <em>test the story.</em></h1>
 <p class="sub">Interpretability asks what internal directions, features and circuits cause behavior. Reading a signal is not enough: intervene, predict the change, and check side effects.</p>
 <div class="mantra"><div class="m1"><small>I</small><b>Observe</b></div><div class="m2"><small>II</small><b>Intervene</b></div><div class="m3"><small>III</small><b>Verify</b></div></div></header>
 <section id="eli5" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">The model writes many ideas into one notebook using overlapping ink. Interpretability separates the ink, then erases or boosts one idea to see whether behavior really changes.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> Overlapping ink in a shared notebook. <span style="color:var(--coral)">Limit: features are directions in activation space, not literal words or separate pages.</span></p></section>
 <section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Overlapping ink</b><p class="small">Superposition packs sparse features into shared dimensions.</p><p class="small" style="color:var(--coral)"><b>Limit:</b> interference is geometric, not visual blur.</p></div><div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Dictionary</b><p class="small">An SAE decomposes an activation into sparse feature entries.</p><p class="small" style="color:var(--coral)"><b>Limit:</b> dictionary entries are learned and can split, merge or miss concepts.</p></div><div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Circuit</b><p class="small">Heads and MLPs compose into mechanisms such as induction.</p><p class="small" style="color:var(--coral)"><b>Limit:</b> circuits overlap and backup paths can hide damage.</p></div></div></section>
-<section class="chapter-map"><div class="chapter-map-head"><h2>How this interlude is ordered</h2><span class="chapter-position">After Evaluation</span></div><p class="chapter-map-intro">Why neurons mislead, how SAEs recover features, how interventions earn causal claims, and where safety conclusions stop.</p><nav class="route">
+<section class="chapter-map"><div class="chapter-map-head"><h2 id="how-this-interlude-is-ordered">How this interlude is ordered</h2><span class="chapter-position">After Evaluation</span></div><p class="chapter-map-intro">Why neurons mislead, how SAEs recover features, how interventions earn causal claims, and where safety conclusions stop.</p><nav class="route">
 <a href="#superposition"><span class="route-num">01</span><span><b>Superposition</b><span>Features, neurons and polysemanticity</span></span><span class="route-arrow">↓</span></a>
 <a href="#sae"><span class="route-num">02</span><span><b>Sparse autoencoders</b><span>Dictionary learning and Golden Gate clamping</span></span><span class="route-arrow">↓</span></a>
 <a href="#circuits"><span class="route-num">03</span><span><b>Circuits</b><span>Induction, logit lens and composition</span></span><span class="route-arrow">↓</span></a>
@@ -678,18 +678,18 @@ body .deep-explain{gap:14px}
 <a href="#limits"><span class="route-num">05</span><span><b>Limits and safety</b><span>What interpretability cannot yet promise</span></span><span class="route-arrow">↓</span></a>
 <a href="#further-reading"><span class="route-num">06</span><span><b>Further reading</b><span>Primary sources</span></span><span class="route-arrow">↓</span></a></nav></section>
 
-<section class="deep" id="superposition"><p class="kicker">1 · Why neurons mislead</p><h2>Features are directions, neurons are coordinates</h2>
+<section class="deep" id="superposition"><p class="kicker">1 · Why neurons mislead</p><h2 id="features-are-directions-neurons-are-coordinates">Features are directions, neurons are coordinates</h2>
 <p class="intro">A <b>neuron</b> is one coordinate of an activation vector. A <b>feature</b> is a direction in that vector space that tends to represent a concept or property. One feature spreads across many neurons; one neuron participates in many features. A neuron responding to unrelated concepts is <b>polysemantic</b>.</p>
 <div class="phaseflow"><span class="phase">Many sparse concepts<small>rarely active together</small></span><span>→</span><span class="phase">Fewer dimensions<small>near-orthogonal directions</small></span><span>→</span><span class="phase">Superposition<small>small interference</small></span><span>→</span><span class="phase">Polysemantic neurons<small>mixed coordinates</small></span></div>
-<div class="card"><h3>Packing intuition</h3><p class="small">Move the sparsity slider. Hand-set teaching model: sparser features tolerate more packing because collisions are rare. It is not a measurement of a real model.</p>
+<div class="card"><h3 id="packing-intuition">Packing intuition</h3><p class="small">Move the sparsity slider. Hand-set teaching model: sparser features tolerate more packing because collisions are rare. It is not a measurement of a real model.</p>
 <label class="sliderlab"><span>Feature sparsity <b id="spOut"></b></span></label><input id="spSparsity" type="range" min="50" max="99" step="1" value="90" aria-label="Feature sparsity percent">
 <div class="stats" id="spStats"></div><p class="small" id="spNote"></p></div>
-<div class="deep-explain"><div class="panel"><h4>History and numbers</h4><p>Toy Models of Superposition (2022) showed sparse features can pack beyond dimension count, with geometry such as pentagons. Towards Monosemanticity (2023) decomposed a one-layer Transformer MLP with 512 neurons into SAE dictionaries up to 131,072 features.</p></div><div class="panel"><h4>Careful claim</h4><p>Superposition is strongly supported in toy models and plausible in real models. It does not prove every concept is a clean linear direction, or every neuron is meaningless.</p></div></div></section>
+<div class="deep-explain"><div class="panel"><h4 id="history-and-numbers">History and numbers</h4><p>Toy Models of Superposition (2022) showed sparse features can pack beyond dimension count, with geometry such as pentagons. Towards Monosemanticity (2023) decomposed a one-layer Transformer MLP with 512 neurons into SAE dictionaries up to 131,072 features.</p></div><div class="panel"><h4 id="careful-claim">Careful claim</h4><p>Superposition is strongly supported in toy models and plausible in real models. It does not prove every concept is a clean linear direction, or every neuron is meaningless.</p></div></div></section>
 
-<section class="deep" id="sae"><p class="kicker">2 · Sparse autoencoders</p><h2>Learn a dictionary, then clamp one entry</h2>
+<section class="deep" id="sae"><p class="kicker">2 · Sparse autoencoders</p><h2 id="learn-a-dictionary-then-clamp-one-entry">Learn a dictionary, then clamp one entry</h2>
 <p class="intro">A <b>sparse autoencoder (SAE)</b> encodes an activation into a much wider set of mostly-zero feature activations, then decodes a reconstruction. Training balances reconstruction error against sparsity. Each decoder direction is a candidate feature.</p>
 <div class="phaseflow"><span class="phase">Activation x<small>residual or MLP</small></span><span>→</span><span class="phase">SAE encoder<small>wide, sparse</small></span><span>→</span><span class="phase">Few features on<small>candidate concepts</small></span><span>→</span><span class="phase">Decoder<small>reconstruct x</small></span></div>
-<div class="card" id="golden-gate"><h3>Golden Gate feature clamping</h3><p class="small">Anthropic trained SAEs with about 1M, 4M and 34M features on Claude 3 Sonnet middle-layer residual activations. A Golden Gate Bridge feature fired across languages and images. Clamping it to 10× its maximum activation made the model fixate on, and even self-identify as, the bridge. That is causal evidence the direction can steer behavior, not proof it is the whole internal concept.</p>
+<div class="card" id="golden-gate"><h3 id="golden-gate-feature-clamping">Golden Gate feature clamping</h3><p class="small">Anthropic trained SAEs with about 1M, 4M and 34M features on Claude 3 Sonnet middle-layer residual activations. A Golden Gate Bridge feature fired across languages and images. Clamping it to 10× its maximum activation made the model fixate on, and even self-identify as, the bridge. That is causal evidence the direction can steer behavior, not proof it is the whole internal concept.</p>
 <label class="sliderlab"><span>Clamp strength <b id="clampOut"></b></span></label><input id="clamp" type="range" min="0" max="10" step="1" value="0" aria-label="Feature clamp multiple">
 <div class="stats" id="clampStats"></div><p class="small" id="clampNote"></p></div>
 <span class="scrollcue">Scroll sideways for SAE tradeoffs →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Choice</th><th>Effect</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr></thead><tbody>
@@ -698,12 +698,12 @@ body .deep-explain{gap:14px}
 <tr><td><b>Top-k SAE</b> <span class="chip now">Common now</span></td><td>Exactly k active</td><td class="pros">Direct sparsity control</td><td class="cons">k may not fit every token</td></tr>
 <tr><td><b>Neuron baseline</b> <span class="chip hist">Historical</span></td><td>Inspect coordinates</td><td class="pros">No extra model</td><td class="cons">Polysemantic mixing</td></tr></tbody></table></div></section>
 
-<section class="deep" id="circuits"><p class="kicker">3 · Circuits</p><h2>Mechanisms compose</h2>
+<section class="deep" id="circuits"><p class="kicker">3 · Circuits</p><h2 id="mechanisms-compose">Mechanisms compose</h2>
 <p class="intro">A <b>circuit</b> is a connected set of heads, MLPs and residual directions implementing a behavior. The canonical example is induction: a previous-token head writes what came before, then an induction head matches the current token to an earlier occurrence and copies what followed it.</p>
 <div class="phaseflow"><span class="phase">[A] [B] ... [A]<small>pattern repeats</small></span><span>→</span><span class="phase">Previous-token head<small>marks B after A</small></span><span>→</span><span class="phase">Induction head<small>matches A, reads B</small></span><span>→</span><span class="phase">Predict B<small>in-context copying</small></span></div>
-<div class="deep-explain"><div class="panel"><h4>Logit lens</h4><p>Apply final norm and LM head to an intermediate residual vector to see an early guess. It reveals sharpening across layers, but early vectors were not trained to be read that way, so treat it as a lens, not a transcript.</p></div><div class="panel"><h4>QK and OV</h4><p>QK decides where a head looks. OV decides what it writes. Separating routing from writing turns a head from a blob into a testable mechanism.</p></div></div></section>
+<div class="deep-explain"><div class="panel"><h4 id="logit-lens">Logit lens</h4><p>Apply final norm and LM head to an intermediate residual vector to see an early guess. It reveals sharpening across layers, but early vectors were not trained to be read that way, so treat it as a lens, not a transcript.</p></div><div class="panel"><h4 id="qk-and-ov">QK and OV</h4><p>QK decides where a head looks. OV decides what it writes. Separating routing from writing turns a head from a blob into a testable mechanism.</p></div></div></section>
 
-<section class="deep" id="evidence"><p class="kicker">4 · Evidence ladder</p><h2>Correlation is the first rung, not the claim</h2>
+<section class="deep" id="evidence"><p class="kicker">4 · Evidence ladder</p><h2 id="correlation-is-the-first-rung-not-the-claim">Correlation is the first rung, not the claim</h2>
 <span class="scrollcue">Scroll sideways for methods and failure modes →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Method</th><th>Question</th><th class="pros">Evidence</th><th class="cons">Failure mode</th></tr></thead><tbody>
 <tr><td><b>Linear probe</b></td><td>Is concept readable?</td><td class="pros">Fast, predictive</td><td class="cons">Readable does not mean used; probe can learn task itself</td></tr>
 <tr><td><b>Logit lens</b></td><td>What guess is forming?</td><td class="pros">Layer-by-layer view</td><td class="cons">Off-distribution readout</td></tr>
@@ -713,12 +713,12 @@ body .deep-explain{gap:14px}
 <tr><td><b>Feature clamp</b></td><td>Does one SAE feature steer?</td><td class="pros">Specific causal handle</td><td class="cons">Extreme clamp is out of distribution</td></tr></tbody></table></div>
 <div class="takeaway">Strong claim pattern: <b>predict</b> from a feature, <b>intervene</b> both ways, <b>measure</b> target and side effects, <b>replicate</b> across prompts and models.</div></section>
 
-<section class="deep" id="limits"><p class="kicker">5 · Limits and safety</p><h2>A handle is not a guarantee</h2>
-<div class="deep-explain"><div class="panel"><h4>What can go wrong</h4><p>Features split or merge with dictionary size. Labels come from top examples and can mislead. Reconstruction error may carry the important part. Steering can improve one behavior while damaging calibration, refusal or reasoning. A safety feature found today may not cover paraphrases, tools, languages or future checkpoints.</p></div><div class="panel"><h4>Safe use</h4><p>Use interpretability for hypotheses, debugging, monitoring and targeted evals. Keep behavioral evals, red teams, access controls and rollback as independent layers. Never let a clean feature label replace outcome testing.</p></div></div>
+<section class="deep" id="limits"><p class="kicker">5 · Limits and safety</p><h2 id="a-handle-is-not-a-guarantee">A handle is not a guarantee</h2>
+<div class="deep-explain"><div class="panel"><h4 id="what-can-go-wrong">What can go wrong</h4><p>Features split or merge with dictionary size. Labels come from top examples and can mislead. Reconstruction error may carry the important part. Steering can improve one behavior while damaging calibration, refusal or reasoning. A safety feature found today may not cover paraphrases, tools, languages or future checkpoints.</p></div><div class="panel"><h4 id="safe-use">Safe use</h4><p>Use interpretability for hypotheses, debugging, monitoring and targeted evals. Keep behavioral evals, red teams, access controls and rollback as independent layers. Never let a clean feature label replace outcome testing.</p></div></div>
 <p class="small"><b>Numbers to hold:</b> 512 MLP neurons to 131,072 SAE features in the 2023 one-layer study; up to about 34M features in Claude 3 Sonnet in 2024; Golden Gate clamp at 10× maximum. Scale improves handles, not certainty.</p></section>
 
-<section class="deep" id="ioi-circuit"><p class="kicker">Circuit case study</p><h2>IOI: duplicate, inhibit, move the name</h2><p class="intro">Indirect object identification: “When Ana and Ben went to the market, Ben handed a note to ___.” Correct completion is Ana. In GPT-2 small, researchers found a circuit of 26 heads in functional classes, not one magic neuron.</p><div class="flowboxes"><div class="fb"><b>Duplicate-token heads</b><span>Second Ben attends to first Ben: this name repeats.</span></div><span class="arr">→</span><div class="fb"><b>Subject-inhibition heads</b><span>Final position writes a signal suppressing Ben in later name-mover queries.</span></div><span class="arr">→</span><div class="fb teal"><b>Name-mover heads</b><span>Attend to remaining name Ana and copy it toward logits.</span></div></div><p class="small">Evidence came from activation and path patching: replace a component activation with a counterfactual run and measure whether Ana-versus-Ben logit gap moves. Backup name movers can activate after ablation, a warning that removing one part and seeing no damage does not prove it was unused. Circuit labels are causal summaries for this task and model, not universal modules in every LLM.</p></section>
-<section class="deep reading" id="further-reading"><p class="kicker">Further reading · primary sources</p><h2>Where to go next</h2>
+<section class="deep" id="ioi-circuit"><p class="kicker">Circuit case study</p><h2 id="ioi-duplicate-inhibit-move-the-name">IOI: duplicate, inhibit, move the name</h2><p class="intro">Indirect object identification: “When Ana and Ben went to the market, Ben handed a note to ___.” Correct completion is Ana. In GPT-2 small, researchers found a circuit of 26 heads in functional classes, not one magic neuron.</p><div class="flowboxes"><div class="fb"><b>Duplicate-token heads</b><span>Second Ben attends to first Ben: this name repeats.</span></div><span class="arr">→</span><div class="fb"><b>Subject-inhibition heads</b><span>Final position writes a signal suppressing Ben in later name-mover queries.</span></div><span class="arr">→</span><div class="fb teal"><b>Name-mover heads</b><span>Attend to remaining name Ana and copy it toward logits.</span></div></div><p class="small">Evidence came from activation and path patching: replace a component activation with a counterfactual run and measure whether Ana-versus-Ben logit gap moves. Backup name movers can activate after ablation, a warning that removing one part and seeing no damage does not prove it was unused. Circuit labels are causal summaries for this task and model, not universal modules in every LLM.</p></section>
+<section class="deep reading" id="further-reading"><p class="kicker">Further reading · primary sources</p><h2 id="where-to-go-next">Where to go next</h2>
 <div class="resource-list">
 <a href="https://arxiv.org/abs/2211.00593" target="_blank" rel="noopener"><span class="resource-type">2022</span><span><span class="resource-title">Interpretability in the Wild: IOI Circuit ↗</span><span class="resource-source">Wang et al.</span><span class="resource-why">Duplicate-token, subject-inhibition and name-mover heads in GPT-2 small.</span></span></a>
 <a href="https://www.understandingai.org/p/large-language-models-explained-with" target="_blank" rel="noopener"><span class="resource-type">Explainer</span><span><span class="resource-title">Large Language Models, Explained ↗</span><span class="resource-source">Understanding AI</span><span class="resource-why">Accessible ambiguity and layer-note framing; copy here is original.</span></span></a>
@@ -755,4 +755,108 @@ function renderInterp(){
 }
 ['spSparsity','clamp'].forEach(function(id){document.getElementById(id).addEventListener('input',renderInterp);});
 renderInterp();
-</script></body></html>
+</script><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

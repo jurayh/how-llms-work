@@ -330,19 +330,123 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../interpretability/">← Interpretability interlude</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/?ch=interpretability">Quiz</a><button class="printbtn" onclick="window.print()">Print / PDF</button></nav>
-<header class="top"><p class="kick">Interlude · Interpretability</p><h1>Observe. Intervene. Verify.</h1><p class="sub">Features are directions. Neurons are coordinates. Causal claims need interventions.</p></header>
+<header class="top"><p class="kick">Interlude · Interpretability</p><h1 id="observe-intervene-verify">Observe. Intervene. Verify.</h1><p class="sub">Features are directions. Neurons are coordinates. Causal claims need interventions.</p></header>
 <div class="mantra"><span>Observe</span><b>→</b><span>Intervene</span><b>→</b><span>Verify</span></div>
 <div class="scan"><div><b>ELI5 · 10 seconds</b><span>Separate overlapping ink, boost or erase one idea, watch behavior.</span></div><div><b>1 minute</b><span>Spine, Golden Gate clamp, evidence ladder.</span></div><div><b>5 minutes</b><span>Methods, limits, safety use.</span></div></div>
-<section class="spine"><div class="spine-head"><span>Visual spine</span><b>Activation → SAE features → clamp → behavior</b><small>hand-set labels, primary-source numbers</small></div><div class="phaseflow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill">Residual x</span><b>→</b><span class="pill">Wide sparse SAE</span><b>→</b><span class="pill">Golden Gate feature</span><b>→</b><span class="pill">Clamp 10× max</span><b>→</b><span class="pill">Bridge fixation</span></div><p class="note">34M SAE features on Claude 3 Sonnet middle layer. Clamp is causal handle, not whole concept proof.</p></section>
+<section class="spine" id="visual-spineactivation-sae-features-clamp-behaviorhand"><div class="spine-head"><span>Visual spine</span><b>Activation → SAE features → clamp → behavior</b><small>hand-set labels, primary-source numbers</small></div><div class="phaseflow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill">Residual x</span><b>→</b><span class="pill">Wide sparse SAE</span><b>→</b><span class="pill">Golden Gate feature</span><b>→</b><span class="pill">Clamp 10× max</span><b>→</b><span class="pill">Bridge fixation</span></div><p class="note">34M SAE features on Claude 3 Sonnet middle layer. Clamp is causal handle, not whole concept proof.</p></section>
 <div class="tiles"><div class="tile"><b>512 → 131k</b><small>2023 MLP neurons to SAE features</small></div><div class="tile"><b>34M</b><small>2024 Claude SAE features</small></div><div class="tile"><b>10×</b><small>Golden Gate clamp</small></div><div class="tile"><b>2 heads</b><small>induction circuit core</small></div></div>
 <div class="minis">
-<div class="mini"><h3>Superposition</h3><p>Sparse concepts pack as near-orthogonal directions. Neurons mix features.</p></div>
-<div class="mini"><h3>SAE</h3><p>Wide sparse dictionary reconstructs activation. Decoder direction equals candidate feature.</p></div>
-<div class="mini"><h3>Circuit</h3><p>Previous-token head plus induction head copies pattern continuation.</p></div>
-<div class="mini"><h3>Evidence</h3><p>Probe reads. Patch moves. Ablate tests necessity. Steer tests sufficiency.</p></div></div>
+<div class="mini"><h3 id="superposition">Superposition</h3><p>Sparse concepts pack as near-orthogonal directions. Neurons mix features.</p></div>
+<div class="mini"><h3 id="sae">SAE</h3><p>Wide sparse dictionary reconstructs activation. Decoder direction equals candidate feature.</p></div>
+<div class="mini"><h3 id="circuit">Circuit</h3><p>Previous-token head plus induction head copies pattern continuation.</p></div>
+<div class="mini"><h3 id="evidence">Evidence</h3><p>Probe reads. Patch moves. Ablate tests necessity. Steer tests sufficiency.</p></div></div>
 <div class="grid">
-<section class="card z-teal"><h2>Methods</h2><div class="tblwrap"><table><tr><th>Method</th><th>Claim</th></tr><tr><td>Probe</td><td>Readable</td></tr><tr><td>Logit lens</td><td>Guess forming</td></tr><tr><td>Patching</td><td>Causal location</td></tr><tr><td>Ablation</td><td>Necessary, maybe backup</td></tr><tr><td>Steering/clamp</td><td>Sufficient handle, side effects</td></tr></table></div></section>
-<section class="card z-coral conf"><h2>Confusions</h2><p><b>Feature ≠ neuron.</b> Direction vs coordinate.</p><p><b>Readable ≠ used.</b> Probe is correlation.</p><p><b>Label ≠ guarantee.</b> Top examples can mislead.</p></section>
-<section class="card wide z-amber"><h2>Safety rule</h2><p>Interpretability generates hypotheses and monitors. Behavioral evals, red teams, permissions and rollback remain independent. Measure target and side effects across prompts, languages, tools and checkpoints.</p></section>
-<section class="card full checkpoint"><h2>Checkpoint</h2><p>What would convince you a feature causes refusal? Predict, clamp both ways, patch, ablate, measure side effects, replicate.</p><p><a href="../interpretability/">Read interlude →</a> · <a href="../quiz/?ch=interpretability">Quiz →</a></p></section>
-</div></main></body></html>
+<section class="card z-teal"><h2 id="methods">Methods</h2><div class="tblwrap"><table><tr><th>Method</th><th>Claim</th></tr><tr><td>Probe</td><td>Readable</td></tr><tr><td>Logit lens</td><td>Guess forming</td></tr><tr><td>Patching</td><td>Causal location</td></tr><tr><td>Ablation</td><td>Necessary, maybe backup</td></tr><tr><td>Steering/clamp</td><td>Sufficient handle, side effects</td></tr></table></div></section>
+<section class="card z-coral conf"><h2 id="confusions">Confusions</h2><p><b>Feature ≠ neuron.</b> Direction vs coordinate.</p><p><b>Readable ≠ used.</b> Probe is correlation.</p><p><b>Label ≠ guarantee.</b> Top examples can mislead.</p></section>
+<section class="card wide z-amber"><h2 id="safety-rule">Safety rule</h2><p>Interpretability generates hypotheses and monitors. Behavioral evals, red teams, permissions and rollback remain independent. Measure target and side effects across prompts, languages, tools and checkpoints.</p></section>
+<section class="card full checkpoint"><h2 id="checkpoint">Checkpoint</h2><p>What would convince you a feature causes refusal? Predict, clamp both ways, patch, ablate, measure side effects, replicate.</p><p><a href="../interpretability/">Read interlude →</a> · <a href="../quiz/?ch=interpretability">Quiz →</a></p></section>
+</div></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

@@ -909,7 +909,7 @@ body .deep-explain{gap:14px}
 <header>
 <div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 11 of 17</b> · Snapshot</span></div>
 <p class="kicker">State of LLMs · December 26, 2026</p>
-<h1>The frontier is now <em>a system.</em></h1>
+<h1 id="the-frontier-is-now-a-system">The frontier is now <em>a system.</em></h1>
 <p class="sub">Models are sold as families and routed systems: a flagship for hard work, an efficient model for volume, thinking effort as a dial, tools around the loop, and sometimes downloadable weights. The right question is rarely “which model is best?” It is “best for which task, risk, latency, privacy boundary and bill?”</p>
 <div class="mantra"><div class="m1"><small>01</small><b>Compare</b></div><div class="m2"><small>02</small><b>Contextualize</b></div><div class="m3"><small>03</small><b>Choose</b></div></div>
 <p><a class="deeplink" href="../one-pagers/11-state-of-llms.html">Open the Chapter 11 one-pager →</a> <a href="../quiz/?ch=11" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a></p>
@@ -917,11 +917,11 @@ body .deep-explain{gap:14px}
 
 <section class="snapshot" id="snapshot"><b>Date stamp: December 26, 2026.</b> Prices, availability, model names and benchmark tables can change without the chapter changing. “Undisclosed” means the primary source checked for this snapshot did not publish the value. It does not mean zero, small or unimportant. Vendor results are labelled as vendor results. Secondary reports are labelled as secondary. Scenarios are speculation, not forecasts.</section>
 
-<section class="card" id="eli5"><p class="kicker">ELI5</p><h2>Rent the flagship workshop, own some tools, or mix both</h2><p class="lead">A closed frontier API is like renting a superb workshop with staff, power and maintenance included. You get capability and convenience, but your materials enter someone else’s building and the owner can change prices or rules. <a href="../glossary/#open-weights">Open weights</a> are tools you can install in your own workshop. You control the room and can modify the tools, but you pay for space, power, repairs and safety checks. Most serious systems now mix both: small or open models for routine and private work, frontier models for hard steps, and verifiers before anything important happens.</p><p class="small"><b>Analogy limit:</b> weights can be copied at almost no marginal cost, unlike physical tools. Also, downloadable weights do not include the training data, the full training recipe, or the provider’s serving and safety system unless those are separately released.</p></section>
+<section class="card" id="eli5"><p class="kicker">ELI5</p><h2 id="rent-the-flagship-workshop-own-some-tools-or-mix-both">Rent the flagship workshop, own some tools, or mix both</h2><p class="lead">A closed frontier API is like renting a superb workshop with staff, power and maintenance included. You get capability and convenience, but your materials enter someone else’s building and the owner can change prices or rules. <a href="../glossary/#open-weights">Open weights</a> are tools you can install in your own workshop. You control the room and can modify the tools, but you pay for space, power, repairs and safety checks. Most serious systems now mix both: small or open models for routine and private work, frontier models for hard steps, and verifiers before anything important happens.</p><p class="small"><b>Analogy limit:</b> weights can be copied at almost no marginal cost, unlike physical tools. Also, downloadable weights do not include the training data, the full training recipe, or the provider’s serving and safety system unless those are separately released.</p></section>
 
-<section class="card"><p class="kicker">Where we are · why now</p><h2>From mechanism to market</h2><p>Chapters 0 to 10 built the machine: probability, networks, embeddings, Transformers, tokens, training, senses, post-training, serving, reasoning and agents. This chapter asks what those mechanisms look like as products and ecosystems in December 2026. It uses the earlier chapters as a checklist. Context length means little without KV cost. A benchmark means little without effort, harness and verification. Open weights mean little without license, hardware and operations.</p><p><b>You need:</b> <a href="../inference/">inference costs</a>, <a href="../reasoning/#effort">reasoning effort</a>, and <a href="../agents/">agent reliability</a>. No new mechanism is introduced here.</p></section>
+<section class="card"><p class="kicker">Where we are · why now</p><h2 id="from-mechanism-to-market">From mechanism to market</h2><p>Chapters 0 to 10 built the machine: probability, networks, embeddings, Transformers, tokens, training, senses, post-training, serving, reasoning and agents. This chapter asks what those mechanisms look like as products and ecosystems in December 2026. It uses the earlier chapters as a checklist. Context length means little without KV cost. A benchmark means little without effort, harness and verification. Open weights mean little without license, hardware and operations.</p><p><b>You need:</b> <a href="../inference/">inference costs</a>, <a href="../reasoning/#effort">reasoning effort</a>, and <a href="../agents/">agent reliability</a>. No new mechanism is introduced here.</p></section>
 
-<section id="criteria"><p class="kicker">Scope · read this before the tables</p><h2>Inclusion criteria, so the comparison is not a beauty contest</h2>
+<section id="criteria"><p class="kicker">Scope · read this before the tables</p><h2 id="inclusion-criteria-so-the-comparison-is-not-a-beauty-contest">Inclusion criteria, so the comparison is not a beauty contest</h2>
 <div class="evidence">
 <div><b>Included</b><span>Publicly available or publicly documented by Dec 26, 2026; major frontier, efficient, multimodal, agent or open-weight family; representative model or tier rather than every variant.</span></div>
 <div><b>Evidence order</b><span>Primary provider docs and model cards first. Independent measurement next. Vendor benchmark tables labelled. Secondary reporting only where flagged.</span></div>
@@ -939,7 +939,7 @@ body .deep-explain{gap:14px}
 <button data-step="5"><span class="no">06</span>Scenarios</button>
 </nav><div class="progress"><div id="progress" style="width:16.7%"></div></div>
 
-<section class="panel on" data-panel="0" id="families"><p class="kicker">01 · Families</p><h2>Every major provider now sells a ladder, not one model</h2><p class="lead">The pattern is consistent: flagship, balanced, efficient; <a href="../glossary/#reasoning-effort">reasoning effort</a> inside each tier; multimodal input becoming normal; long context advertised widely; agents and computer use moving from demo to product surface.</p>
+<section class="panel on" data-panel="0" id="families"><p class="kicker">01 · Families</p><h2 id="every-major-provider-now-sells-a-ladder-not-one-model">Every major provider now sells a ladder, not one model</h2><p class="lead">The pattern is consistent: flagship, balanced, efficient; <a href="../glossary/#reasoning-effort">reasoning effort</a> inside each tier; multimodal input becoming normal; long context advertised widely; agents and computer use moving from demo to product surface.</p>
 <div class="tablewrap"><table><thead><tr><th>Family, Dec 26 2026</th><th>Access</th><th>Public specs and prices checked</th><th>Strength signal</th><th>Weakness or uncertainty</th></tr></thead><tbody>
 <tr><td><b>OpenAI GPT-6</b><br>Astra, GPT-6.1 Sol, Luna. Name conflict: Anthropic's comparison table labels a competitor GPT-6.3 Astra. Resolution used here: OpenAI's own page wins for OpenAI naming; the Anthropic label is treated as a version or alias mismatch, not evidence of a separate verified OpenAI tier.</td><td><span class="tag closed">Closed API</span></td><td>OpenAI page: Astra $10 input / $50 output / $1 cached per 1M tokens. Sol $2 / $10 / $0.10. Luna $0.10 / $0.50 / $0.01. Parameters, architecture and context undisclosed on page checked.</td><td>Vendor claims Sol nears Astra for agentic coding, computer use and professional work at one fifth standard token price. Broad product and tool ecosystem.</td><td>Opaque internals. Tier names and availability can shift. Cost advantage depends on thinking tokens, retries and cache hit rate, not list price alone.</td></tr>
 <tr><td><b>Anthropic Claude 5.6</b><br>Opus 5.6, Sonnet 5.6</td><td><span class="tag closed">Closed API</span></td><td>Same per-token price as 5.5, per Anthropic. Sonnet half Opus API price. Exact prices, parameters, architecture and context not in source portion checked.</td><td>Vendor table leads several coding and terminal tasks at xhigh. Strong safeguards and agent positioning. Sonnet low-effort cost signal.</td><td>Mostly vendor-reported, highest-effort results. Safeguards can redirect some biology, cyber, AI-research and cryptography requests. Exact economics need current price sheet.</td></tr>
@@ -949,7 +949,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>Alibaba Qwen4</b><br>Qwen4-35B-A3B open; larger hosted tiers</td><td><span class="tag mixed">Mixed</span></td><td>Official Qwen Cloud overview is linked below. Architecture numbers are model-card-mirror reporting, not primary-verified here: 35B core, about 3B active, plus 20B n-gram table and 2B multi-token prediction module, 1,048,576 native context, vision encoder. License and hosted flagship specs must be rechecked on the official card before deployment.</td><td>Very sparse activation, hybrid linear and sparse attention, long context, strong open ecosystem.</td><td>Stored size is much larger than active size. N-gram table, vision and prediction modules complicate memory accounting. Flagship openness differs by tier.</td></tr>
 <tr><td><b>DeepSeek V4.1 Flash-1214</b></td><td><span class="tag open">Open weights + API</span></td><td>DeepSeek primary news and changelog: Dec 14, 2026 update, Web, App and API, pricing unchanged, open-source weights available. MIT license, 1M context and output limits are model-card reporting, downgraded here; exact parameter and price values not used without primary card check.</td><td>Open weights with hosted convenience. Vendor says long-horizon computer operation improved and trails leading proprietary models overall.</td><td>Downloadable does not mean laptop-sized or cheap to serve. Benchmark table is vendor-selected and harness-specific.</td></tr>
 </tbody></table></div>
-<h3>Watchlist: major families with weaker primary verification in this pass</h3>
+<h3 id="watchlist-major-families-with-weaker-primary-verification-in-this-pass">Watchlist: major families with weaker primary verification in this pass</h3>
 <div class="tablewrap"><table><thead><tr><th>Family</th><th>Status on Dec 26, 2026</th><th>What can be said safely</th><th>What not to claim yet</th></tr></thead><tbody>
 <tr><td><b>xAI / SpaceXSI Grok</b></td><td><span class="tag closed">Closed</span></td><td>Official release notes name Grok 4.7, released Sep 21, 2026, as frontier model for coding, agentic tasks and knowledge work on the API.</td><td>Do not treat announced Grok 4.8 or 4.9 targets as released products or use rumored parameter counts as specs.</td></tr>
 <tr><td><b>Moonshot Kimi K3.1 Pro</b></td><td><span class="tag open">Open weights, custom license</span></td><td>Secondary reports consistently describe a very large sparse multimodal model, 1M context, hosted API and downloadable weights under a custom license with large-service conditions.</td><td>Exact total/active parameters, prices and benchmark rank need Moonshot primary card and pricing page in the citation set.</td></tr>
@@ -959,7 +959,7 @@ body .deep-explain{gap:14px}
 <div class="takeaway"><b>Reading rule:</b> compare tiers inside a job. Flagship versus efficient model is a routing decision. Open versus closed is a deployment and governance decision. Neither is a synonym for smart versus dumb.</div>
 </section>
 
-<section class="panel" data-panel="1" id="open-closed"><p class="kicker">02 · Open versus closed</p><h2>“Open” is a stack of permissions, not a vibe</h2>
+<section class="panel" data-panel="1" id="open-closed"><p class="kicker">02 · Open versus closed</p><h2 id="open-is-a-stack-of-permissions-not-a-vibe">“Open” is a stack of permissions, not a vibe</h2>
 <div class="flowboxes" role="img" aria-label="Five access levels from closed API to open source: closed API, hosted open weights, downloadable weights, permissive license, data and training code"><div class="fb coral"><b>Closed API</b><span>Provider runs weights</span></div><span class="arr">→</span><div class="fb"><b>Hosted open weights</b><span>Third party runs them</span></div><span class="arr">→</span><div class="fb teal"><b>Downloadable</b><span>You run weights</span></div><span class="arr">→</span><div class="fb teal"><b>Permissive license</b><span>Commercial use clear</span></div><span class="arr">→</span><div class="fb violet"><b>Open source</b><span>Data, code, evals too</span></div></div>
 <div class="tablewrap"><table><thead><tr><th>Dimension</th><th>Closed frontier API</th><th>Hosted open weights</th><th>Self-hosted open weights</th><th>Local small model</th></tr></thead><tbody>
 <tr><td><b>Capability</b></td><td>Often strongest hard reasoning, tools, multimodal and support.</td><td>Can be near frontier; provider quality varies.</td><td>Same weights, your harness and quantization decide quality.</td><td>Best for narrow, private, offline or high-volume tasks.</td></tr>
@@ -973,12 +973,12 @@ body .deep-explain{gap:14px}
 <div class="takeaway"><b>Hybrid is the grown-up default:</b> route by privacy, difficulty and verification. Keep sensitive or routine work local or open. Escalate hard, checkable steps. Log the route so failures can be priced.</div>
 </section>
 
-<section class="panel" data-panel="2" id="evidence"><p class="kicker">03 · Evidence</p><h2>Benchmarks are measurements with a harness attached</h2><p class="lead">A score without model version, effort, tools, time limit, sampling, prompt, grader and cost is a headline, not evidence.</p>
+<section class="panel" data-panel="2" id="evidence"><p class="kicker">03 · Evidence</p><h2 id="benchmarks-are-measurements-with-a-harness-attached">Benchmarks are measurements with a harness attached</h2><p class="lead">A score without model version, effort, tools, time limit, sampling, prompt, grader and cost is a headline, not evidence.</p>
 <div class="grid2">
-<div class="card"><h3>What good evidence states</h3><p>Exact model and date. Effort or thinking budget. Tool and browser access. Number of attempts. Human or model grader. Contamination controls. Confidence interval. Cost and latency per success, not only accuracy.</p></div>
-<div class="card"><h3>Common traps</h3><p>Vendor-selected tasks. Highest effort for one model, default for another. Benchmark saturation. Public test leakage. Agent harness differences. 50 percent success reported as if it were reliable completion.</p></div>
+<div class="card"><h3 id="what-good-evidence-states">What good evidence states</h3><p>Exact model and date. Effort or thinking budget. Tool and browser access. Number of attempts. Human or model grader. Contamination controls. Confidence interval. Cost and latency per success, not only accuracy.</p></div>
+<div class="card"><h3 id="common-traps">Common traps</h3><p>Vendor-selected tasks. Highest effort for one model, default for another. Benchmark saturation. Public test leakage. Agent harness differences. 50 percent success reported as if it were reliable completion.</p></div>
 </div>
-<h3>Two independent signals, with uncertainty</h3>
+<h3 id="two-independent-signals-with-uncertainty">Two independent signals, with uncertainty</h3>
 <div class="bars2" role="img" aria-label="Epoch small open model lag bars: overall average 11.2 months, agentic coding and STEM about 5 to 7 months, factual recall about 28 months">
 <div class="bar2"><span>Small open overall lag</span><span class="track"><span class="fill" style="display:block;width:40%"></span></span><output>11.2 mo</output></div>
 <div class="bar2"><span>Coding and STEM lag</span><span class="track"><span class="fill violet" style="display:block;width:21%"></span></span><output>5 to 7 mo</output></div>
@@ -989,7 +989,7 @@ body .deep-explain{gap:14px}
 <div class="takeaway"><b>Use benchmarks to shortlist, then run your own eval.</b> Your data, tools, failure cost and review process are part of the system being measured.</div>
 </section>
 
-<section class="panel" data-panel="3" id="trends"><p class="kicker">04 · Trends</p><h2>Six trends that follow from the mechanisms</h2>
+<section class="panel" data-panel="3" id="trends"><p class="kicker">04 · Trends</p><h2 id="six-trends-that-follow-from-the-mechanisms">Six trends that follow from the mechanisms</h2>
 <div class="evidence">
 <div><b>Reasoning effort</b><span>Low, medium, high and xhigh turn test-time compute into a product dial. Adaptive routing decides when thinking is worth the bill.</span></div>
 <div><b>Agents and computer use</b><span>Tool loops, browsers, terminals and office work move value from answer quality to state changes verified over time.</span></div>
@@ -998,7 +998,7 @@ body .deep-explain{gap:14px}
 <div><b>Long context, priced honestly</b><span>1M-token windows are common in December 2026 examples. KV memory, prefill, cache hits and retrieval quality decide whether length helps.</span></div>
 <div><b>Efficiency architecture</b><span>Sparse MoE, linear or sparse attention, multi-token prediction, n-gram tables, layer looping and quantization reduce active compute or memory traffic.</span></div>
 </div>
-<h3>December 2026 timeline</h3>
+<h3 id="december-2026-timeline">December 2026 timeline</h3>
 <div class="timeline">
 <div><b>Dec 3</b><span>MiniMax M4 API launch reported; weights promised, not yet downloadable in reports checked.</span></div>
 <div><b>Dec 4</b><span>Qwen4-35B-A3B open-weight release reported by model-card mirrors and ecosystem reports; architecture specs downgraded pending official card citation.</span></div>
@@ -1012,9 +1012,9 @@ body .deep-explain{gap:14px}
 <p>Safeguards are also a trend. Frontier providers increasingly gate biology, cyber, cryptography and some AI-research requests, redirect to earlier models, or release weights after staged evaluation. That can improve safety and reduce reproducibility at the same time. Both effects should be stated plainly.</p>
 </section>
 
-<section class="panel" data-panel="4" id="tradeoffs"><p class="kicker">05 · Tradeoffs</p><h2>Choose the deployment before worshipping the score</h2>
+<section class="panel" data-panel="4" id="tradeoffs"><p class="kicker">05 · Tradeoffs</p><h2 id="choose-the-deployment-before-worshipping-the-score">Choose the deployment before worshipping the score</h2>
 <div class="labgrid">
-<div class="card"><h3>Routing lab</h3><p class="small">Illustrative decision aid, not a benchmark. Move the constraints and see which deployment family the logic favors.</p>
+<div class="card"><h3 id="routing-lab">Routing lab</h3><p class="small">Illustrative decision aid, not a benchmark. Move the constraints and see which deployment family the logic favors.</p>
 <label class="slider">Privacy need <span><output id="privacyOut">50</output><span>0 public · 100 must stay local</span></span><input id="privacy" type="range" min="0" max="100" value="50"></label>
 <label class="slider">Task difficulty <span><output id="difficultyOut">60</output><span>0 routine · 100 frontier</span></span><input id="difficulty" type="range" min="0" max="100" value="60"></label>
 <label class="slider">Volume <span><output id="volumeOut">50</output><span>0 occasional · 100 constant</span></span><input id="volume" type="range" min="0" max="100" value="50"></label>
@@ -1032,7 +1032,7 @@ body .deep-explain{gap:14px}
 </tbody></table></div>
 </section>
 
-<section class="panel" data-panel="5" id="scenarios"><p class="kicker">06 · Scenarios</p><h2>2027 scenarios, labelled as speculation</h2><p class="lead">No single forecast is earned by the evidence. These scenarios separate assumptions so future releases can prove them wrong.</p>
+<section class="panel" data-panel="5" id="scenarios"><p class="kicker">06 · Scenarios</p><h2 id="2027-scenarios-labelled-as-speculation">2027 scenarios, labelled as speculation</h2><p class="lead">No single forecast is earned by the evidence. These scenarios separate assumptions so future releases can prove them wrong.</p>
 <div class="scenarios">
 <div class="scenario"><b>Base case: routing wins</b><span>Frontier capability keeps rising, efficient tiers absorb most volume, effort routing and verifiers become standard. Signpost: cost per successful task falls faster than token price.</span></div>
 <div class="scenario"><b>Faster agents</b><span>Checkable long-horizon work improves quickly; computer use and coding agents take larger tasks. Signpost: METR-style horizons rise without reliability collapsing.</span></div>
@@ -1043,7 +1043,7 @@ body .deep-explain{gap:14px}
 <div class="takeaway"><b>What would change the conclusion?</b> Independent evals on your tasks, published weights and licenses, stable prices, measured latency, and failure cost. Press-release adjectives would not.</div>
 </section>
 
-<section id="numbers"><p class="kicker">Numbers to keep</p><h2>Back-of-envelope checks</h2>
+<section id="numbers"><p class="kicker">Numbers to keep</p><h2 id="back-of-envelope-checks">Back-of-envelope checks</h2>
 <div class="evidence">
 <div><b>1M context</b><span>Common advertised window in Dec 2026 examples. Ask usable recall, KV bytes per token, prefill time and cache price.</span></div>
 <div><b>Active versus total</b><span>Mistral Flash: 422B stored, 24.1B active. Memory follows stored weights plus KV. Compute follows active path more closely.</span></div>
@@ -1051,15 +1051,15 @@ body .deep-explain{gap:14px}
 <div><b>Success compounds</b><span>95 percent per step over 20 steps is about 36 percent end to end before recovery. Agent demos need reliability math.</span></div>
 </div></section>
 
-<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2>Four ways to see the market</h2><div class="grid2">
-<div class="card"><h3>Workshop</h3><p>Rent capability or own tools. Limit: weights copy cheaply; operations do not.</p></div>
-<div class="card"><h3>Hospital triage</h3><p>Route routine cases to efficient care, hard cases to specialists, verify before discharge. Limit: models do not carry professional duty; your system must.</p></div>
-<div class="card"><h3>Power grid</h3><p>Frontier APIs are utility power; local models are rooftop solar. Limit: intelligence quality varies by task in ways electricity does not.</p></div>
-<div class="card"><h3>Library versus lab</h3><p>Long context is a bigger desk, retrieval is a librarian, reasoning is time in the lab. Limit: a bigger desk does not make the notes true.</p></div>
+<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2 id="four-ways-to-see-the-market">Four ways to see the market</h2><div class="grid2">
+<div class="card"><h3 id="workshop">Workshop</h3><p>Rent capability or own tools. Limit: weights copy cheaply; operations do not.</p></div>
+<div class="card"><h3 id="hospital-triage">Hospital triage</h3><p>Route routine cases to efficient care, hard cases to specialists, verify before discharge. Limit: models do not carry professional duty; your system must.</p></div>
+<div class="card"><h3 id="power-grid">Power grid</h3><p>Frontier APIs are utility power; local models are rooftop solar. Limit: intelligence quality varies by task in ways electricity does not.</p></div>
+<div class="card"><h3 id="library-versus-lab">Library versus lab</h3><p>Long context is a bigger desk, retrieval is a librarian, reasoning is time in the lab. Limit: a bigger desk does not make the notes true.</p></div>
 </div></section>
 
-<section id="local-models"><p class="kicker">Local models</p><h2>Open weights become local only when memory and bandwidth agree</h2><p>An 8B Q4 model is a 16 GB machine story, a 32B Q4 model is a 24 to 32 GB story, and a 70B Q4 model is a 64 GB capacity story with speed set by bandwidth. Q8 buys quality insurance at twice Q4 traffic. GGUF, MLX, AWQ and GPTQ are packaging and kernel choices, not capability claims. Compare local options by task success, context, latency, privacy and cost per successful job, using the <a href="../systems/#local-models" style="color:var(--teal);font-weight:700">fit calculator</a> and <a href="../evaluation/" style="color:var(--teal);font-weight:700">Chapter 13 evaluation</a>.</p></section>
-<section class="deep" id="model-sizing"><p class="kicker">Model sizing intuition</p><h2>What each size class is for</h2>
+<section id="local-models"><p class="kicker">Local models</p><h2 id="open-weights-become-local-only-when-memory-and-bandwidth-agree">Open weights become local only when memory and bandwidth agree</h2><p>An 8B Q4 model is a 16 GB machine story, a 32B Q4 model is a 24 to 32 GB story, and a 70B Q4 model is a 64 GB capacity story with speed set by bandwidth. Q8 buys quality insurance at twice Q4 traffic. GGUF, MLX, AWQ and GPTQ are packaging and kernel choices, not capability claims. Compare local options by task success, context, latency, privacy and cost per successful job, using the <a href="../systems/#local-models" style="color:var(--teal);font-weight:700">fit calculator</a> and <a href="../evaluation/" style="color:var(--teal);font-weight:700">Chapter 13 evaluation</a>.</p></section>
+<section class="deep" id="model-sizing"><p class="kicker">Model sizing intuition</p><h2 id="what-each-size-class-is-for">What each size class is for</h2>
 <p class="intro"><b>Orientation only.</b> Parameter count is not capability. Data quality, post-training, context, tools, reasoning budget and serving stack can move a model up or down a class. Memory below is weights only: Q4-class about 0.55 bytes/parameter, bf16 2 bytes/parameter, before KV cache and reserve.</p>
 <span class="scrollcue">Scroll sideways for size classes →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Size</th><th>Weights Q4 / bf16</th><th class="pros">Expected tasks</th><th class="cons">Failure modes</th><th>Routing</th></tr></thead><tbody>
 <tr><td><b>0.1B</b></td><td>0.06 / 0.2 GB</td><td class="pros">Classification, extraction, autocomplete, edge routing</td><td class="cons">Weak reasoning, brittle instructions, hallucination</td><td>Default for narrow, verified jobs</td></tr>
@@ -1071,9 +1071,9 @@ body .deep-explain{gap:14px}
 <tr><td><b>Frontier</b></td><td>Undisclosed / MoE active differs</td><td class="pros">Hardest reasoning, coding, multimodal, tool use</td><td class="cons">Opaque, price, latency, correlated failures</td><td>Reserve for difficulty, ambiguity, stakes</td></tr>
 </tbody></table></div>
 <p class="small"><b>Speed rule:</b> decode at batch 1 roughly streams weight bytes per token, so 8B is about 10× slower than 0.8B at same precision and bandwidth, not 100×. Batching shares weight reads. MoE memory follows total parameters, speed follows active parameters plus routing. Training data and post-training often matter more than a small size step: a well-trained 8B can beat a poorly trained larger model on narrow tasks, while frontier wins grow on open-ended reasoning.</p></section>
-<section id="practical-choice"><p class="kicker">Practical playbook</p><h2>Choose the smallest system that can work</h2><p class="intro">Start from constraints: data sensitivity, latency, context, update rate, budget and failure cost. Model quality is one row, not the table.</p><div class="card"><div class="flow"><div class="box"><b>Prompt</b><span>fastest test</span></div><span class="arrow">→</span><div class="box"><b>RAG</b><span>facts change or need citations</span></div><span class="arrow">→</span><div class="box"><b>Fine-tune</b><span>stable behavior or format</span></div><span class="arrow">→</span><div class="box"><b>Route</b><span>small first, escalate hard cases</span></div></div><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Choice</th><th>Pick it when</th><th>Watch out</th></tr><tr><td>Closed API</td><td>Frontier quality, speed of launch, managed scale</td><td>Price, retention terms, silent version change, lock-in</td></tr><tr><td>Open weights</td><td>Privacy, local control, fine-tuning, predictable unit cost</td><td>You own serving, safety, updates and evals</td></tr><tr><td>Long context</td><td>Whole document reasoning beats retrieval misses</td><td>TTFT, KV memory, lost-in-the-middle, cost per request</td></tr><tr><td>RAG</td><td>Facts move, permissions matter, citations required</td><td>Retrieval quality becomes answer quality</td></tr><tr><td>Fine-tune</td><td>Stable style, schema, domain behavior, latency saving</td><td>Stale facts, forgetting, eval burden</td></tr><tr><td>Prompt only</td><td>One-off task, fast iteration, low risk</td><td>Fragile format, context rent every call</td></tr></table></div><p class="small"><b>Decision test:</b> build a 100-case eval from real tasks, price cost per successful task, measure p95 latency, then choose. Leaderboards nominate candidates. Your eval hires.</p></div></section>
-<section class="deep" id="scale-caveats"><p class="kicker">Scale caveats</p><h2>Emergence, theory of mind, and metric mirages</h2><div class="grid2"><div class="card"><h3>Emergence can be real or measured into existence</h3><p class="small">Some abilities improve sharply with scale, especially when a task needs several subskills all correct at once. But threshold metrics can manufacture cliffs: exact-match accuracy jumps while underlying log probability improves smoothly. Ask for continuous metrics, per-token scores, calibration and multiple prompts before calling a capability emergent.</p></div><div class="card"><h3>Theory-of-mind tests need controls</h3><p class="small">False-belief stories can be solved by surface heuristics, memorized templates or pragmatic cues. Strong claims need counterfactual variants, renamed entities, changed word order, non-social control tasks and human baselines. Passing a vignette shows behavior under that prompt, not proof of human-like belief representation.</p></div></div><p class="small">Scale buys smoother probabilities, broader circuits and better error recovery. It does not by itself settle understanding, consciousness or reliability. Date-stamp capability claims and separate benchmark score, mechanism evidence and deployment success.</p></section>
-<section id="further-reading"><p class="kicker">Further reading · sources for this snapshot</p><h2>Primary first, independent second, secondary labelled</h2>
+<section id="practical-choice"><p class="kicker">Practical playbook</p><h2 id="choose-the-smallest-system-that-can-work">Choose the smallest system that can work</h2><p class="intro">Start from constraints: data sensitivity, latency, context, update rate, budget and failure cost. Model quality is one row, not the table.</p><div class="card"><div class="flow"><div class="box"><b>Prompt</b><span>fastest test</span></div><span class="arrow">→</span><div class="box"><b>RAG</b><span>facts change or need citations</span></div><span class="arrow">→</span><div class="box"><b>Fine-tune</b><span>stable behavior or format</span></div><span class="arrow">→</span><div class="box"><b>Route</b><span>small first, escalate hard cases</span></div></div><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Choice</th><th>Pick it when</th><th>Watch out</th></tr><tr><td>Closed API</td><td>Frontier quality, speed of launch, managed scale</td><td>Price, retention terms, silent version change, lock-in</td></tr><tr><td>Open weights</td><td>Privacy, local control, fine-tuning, predictable unit cost</td><td>You own serving, safety, updates and evals</td></tr><tr><td>Long context</td><td>Whole document reasoning beats retrieval misses</td><td>TTFT, KV memory, lost-in-the-middle, cost per request</td></tr><tr><td>RAG</td><td>Facts move, permissions matter, citations required</td><td>Retrieval quality becomes answer quality</td></tr><tr><td>Fine-tune</td><td>Stable style, schema, domain behavior, latency saving</td><td>Stale facts, forgetting, eval burden</td></tr><tr><td>Prompt only</td><td>One-off task, fast iteration, low risk</td><td>Fragile format, context rent every call</td></tr></table></div><p class="small"><b>Decision test:</b> build a 100-case eval from real tasks, price cost per successful task, measure p95 latency, then choose. Leaderboards nominate candidates. Your eval hires.</p></div></section>
+<section class="deep" id="scale-caveats"><p class="kicker">Scale caveats</p><h2 id="emergence-theory-of-mind-and-metric-mirages">Emergence, theory of mind, and metric mirages</h2><div class="grid2"><div class="card"><h3 id="emergence-can-be-real-or-measured-into-existence">Emergence can be real or measured into existence</h3><p class="small">Some abilities improve sharply with scale, especially when a task needs several subskills all correct at once. But threshold metrics can manufacture cliffs: exact-match accuracy jumps while underlying log probability improves smoothly. Ask for continuous metrics, per-token scores, calibration and multiple prompts before calling a capability emergent.</p></div><div class="card"><h3 id="theory-of-mind-tests-need-controls">Theory-of-mind tests need controls</h3><p class="small">False-belief stories can be solved by surface heuristics, memorized templates or pragmatic cues. Strong claims need counterfactual variants, renamed entities, changed word order, non-social control tasks and human baselines. Passing a vignette shows behavior under that prompt, not proof of human-like belief representation.</p></div></div><p class="small">Scale buys smoother probabilities, broader circuits and better error recovery. It does not by itself settle understanding, consciousness or reliability. Date-stamp capability claims and separate benchmark score, mechanism evidence and deployment success.</p></section>
+<section id="further-reading"><p class="kicker">Further reading · sources for this snapshot</p><h2 id="primary-first-independent-second-secondary-labelled">Primary first, independent second, secondary labelled</h2>
 <ul class="source-list">
 <li><a href="https://openai.com/index/introducing-gpt-6-1-sol/">OpenAI, Introducing GPT-6.1 Sol</a>: tier prices and vendor capability claims checked Dec 26, 2026.</li>
 <li><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">Anthropic, Claude Opus 5.6 and Sonnet 5.6</a>: vendor benchmark table, safeguards and relative pricing.</li>
@@ -1090,8 +1090,8 @@ body .deep-explain{gap:14px}
 <li>Secondary watchlist reports checked Dec 26, 2026 for Kimi, MiniMax and Thinking Machines are used only for existence, access status and uncertainty flags, not exact ranking.</li>
 </ul></section>
 
-<section id="moe-economics" class="deep"><p class="kicker">Architecture economics</p><h2>MoE versus dense: read total and active separately</h2><div class="card"><div class="optwrap"><table class="opttable"><tr><th>Axis</th><th>Dense</th><th>MoE</th></tr><tr><td>Memory</td><td class="pros">Total equals active, simple fit.</td><td class="cons">All experts resident or offloaded.</td></tr><tr><td>Compute/token</td><td>Scales with total size.</td><td class="pros">Scales mostly with active experts.</td></tr><tr><td>Serving</td><td>Predictable batching.</td><td>Router, capacity and all-to-all matter.</td></tr><tr><td>Local fit</td><td>Smaller dense often feels faster.</td><td>Large total can spill despite small active.</td></tr><tr><td>Quality</td><td>Strong baseline per parameter stored.</td><td class="pros">More capacity per FLOP when balanced.</td></tr></table></div><p class="small">Never compare a 671B total MoE with a 70B dense model as if both numbers mean the same thing. Ask total, active, top-k, shared experts, KV per token, precision and measured cost per successful task. Details in <a href="../systems/#moe">Systems</a> and <a href="../transformer/#moe">Transformer</a>.</p></div></section>
-<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Compare systems, not slogans</h2><p>You can now read a model launch as a set of claims about mechanism, access, evidence and economics. Ask what is public, what is vendor-reported, what is independently measured, what the license allows, what the whole job costs, and what happens when the model is wrong.</p><p><b>Next question:</b> which model should run your next real task, under your privacy boundary, with your verifier, at your failure cost? Next, Systems prices the machine underneath every choice.</p></section>
+<section id="moe-economics" class="deep"><p class="kicker">Architecture economics</p><h2 id="moe-versus-dense-read-total-and-active-separately">MoE versus dense: read total and active separately</h2><div class="card"><div class="optwrap"><table class="opttable"><tr><th>Axis</th><th>Dense</th><th>MoE</th></tr><tr><td>Memory</td><td class="pros">Total equals active, simple fit.</td><td class="cons">All experts resident or offloaded.</td></tr><tr><td>Compute/token</td><td>Scales with total size.</td><td class="pros">Scales mostly with active experts.</td></tr><tr><td>Serving</td><td>Predictable batching.</td><td>Router, capacity and all-to-all matter.</td></tr><tr><td>Local fit</td><td>Smaller dense often feels faster.</td><td>Large total can spill despite small active.</td></tr><tr><td>Quality</td><td>Strong baseline per parameter stored.</td><td class="pros">More capacity per FLOP when balanced.</td></tr></table></div><p class="small">Never compare a 671B total MoE with a 70B dense model as if both numbers mean the same thing. Ask total, active, top-k, shared experts, KV per token, precision and measured cost per successful task. Details in <a href="../systems/#moe">Systems</a> and <a href="../transformer/#moe">Transformer</a>.</p></div></section>
+<section class="card"><p class="kicker">Recap · what unlocked</p><h2 id="compare-systems-not-slogans">Compare systems, not slogans</h2><p>You can now read a model launch as a set of claims about mechanism, access, evidence and economics. Ask what is public, what is vendor-reported, what is independently measured, what the license allows, what the whole job costs, and what happens when the model is wrong.</p><p><b>Next question:</b> which model should run your next real task, under your privacy boundary, with your verifier, at your failure cost? Next, Systems prices the machine underneath every choice.</p></section>
 
 <nav class="chapter-pager" aria-label="Chapter pager">
 <a href="../agents/"><small>← Previous</small><b>Chapter 10: Agents</b><span class="bridge">Act, observe, verify.</span></a>
@@ -1123,4 +1123,108 @@ body .deep-explain{gap:14px}
  route();
 
 })();
-</script></div></body></html>
+</script></div><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

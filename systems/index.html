@@ -928,17 +928,17 @@ body .deep-explain{gap:14px}
 <header>
 <div class="folio"><span>How LLMs Work · Field Guide</span><span><b>Chapter 12 of 17</b> · Systems</span></div>
 <p class="kicker">Systems · tensors, GPUs, parallelism</p>
-<h1>The math is easy. <em>Moving it is hard.</em></h1>
+<h1 id="the-math-is-easy-moving-it-is-hard">The math is easy. <em>Moving it is hard.</em></h1>
 <p class="sub">A Transformer is mostly matrix multiplies. Whether those multiplies run fast depends on where numbers live, how often they travel, how many workers share them, and how often workers must stop and agree. This chapter is the machine under the model.</p>
 <div class="mantra"><div class="m1"><small>01</small><b>Move</b></div><div class="m2"><small>02</small><b>Multiply</b></div><div class="m3"><small>03</small><b>Synchronize</b></div></div>
 <p><a class="deeplink" href="../one-pagers/12-systems.html">Open the Chapter 12 one-pager →</a> <a href="../quiz/?ch=12" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> · <a class="deeplink" href="../notebooks/lab/#step-23">Profile it in the lab →</a></p>
 </header>
 
-<section class="card" id="eli5"><p class="kicker">ELI5</p><h2>A huge kitchen that hates walking</h2><p class="lead">Imagine thousands of cooks who can chop insanely fast, but ingredients sit in a warehouse across the building. If every cook keeps walking back for one onion, the kitchen looks busy and dinner is late. Fast LLM systems keep ingredients on the counter, give every cook a big batch, reuse what is already chopped, and only call everyone together when the recipe truly needs agreement.</p><p class="small"><b>Analogy limit:</b> GPU workers do not get tired or improvise. They execute fixed instructions in lockstep groups, and the real costs are bytes moved, memory capacity, synchronization and idle time, all measurable.</p></section>
+<section class="card" id="eli5"><p class="kicker">ELI5</p><h2 id="a-huge-kitchen-that-hates-walking">A huge kitchen that hates walking</h2><p class="lead">Imagine thousands of cooks who can chop insanely fast, but ingredients sit in a warehouse across the building. If every cook keeps walking back for one onion, the kitchen looks busy and dinner is late. Fast LLM systems keep ingredients on the counter, give every cook a big batch, reuse what is already chopped, and only call everyone together when the recipe truly needs agreement.</p><p class="small"><b>Analogy limit:</b> GPU workers do not get tired or improvise. They execute fixed instructions in lockstep groups, and the real costs are bytes moved, memory capacity, synchronization and idle time, all measurable.</p></section>
 
-<section class="card"><p class="kicker">Where we are · why now</p><h2>From model choices to physical limits</h2><p>Chapter 11 compared models as products. Systems explains why those products have their shapes: why width beats depth for parallelism, why <a href="../glossary/#kv-cache">KV cache</a> dominates serving, why batch size changes economics, and why a bigger model can be slower to train than its FLOP count suggests. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work; FLOPS with a capital S is the rate, FLOPs per second. Here P is total parameter count, all learned stored numbers, so inference runs about 2P FLOPs per token and training about 6P per token, 6PD over D training tokens.</p><p><b>You need:</b> <a href="../transformer/#notation">tensor notation</a>, <a href="../training/">training step</a>, <a href="../inference/">prefill and decode</a>. New symbols are defined where they first appear.</p></section>
+<section class="card"><p class="kicker">Where we are · why now</p><h2 id="from-model-choices-to-physical-limits">From model choices to physical limits</h2><p>Chapter 11 compared models as products. Systems explains why those products have their shapes: why width beats depth for parallelism, why <a href="../glossary/#kv-cache">KV cache</a> dominates serving, why batch size changes economics, and why a bigger model can be slower to train than its FLOP count suggests. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work; FLOPS with a capital S is the rate, FLOPs per second. Here P is total parameter count, all learned stored numbers, so inference runs about 2P FLOPs per token and training about 6P per token, 6PD over D training tokens.</p><p><b>You need:</b> <a href="../transformer/#notation">tensor notation</a>, <a href="../training/">training step</a>, <a href="../inference/">prefill and decode</a>. New symbols are defined where they first appear.</p></section>
 
-<section id="canonical"><p class="kicker">The canonical picture</p><h2>One training step, end to end</h2>
+<section id="canonical"><p class="kicker">The canonical picture</p><h2 id="one-training-step-end-to-end">One training step, end to end</h2>
 <div class="phaseflow" role="img" aria-label="Training step flow: load batch, forward, loss, backward, synchronize gradients, optimizer step, checkpoint occasionally">
 <span class="phase">Load batch<small>tokens to GPU</small></span><span>→</span><span class="phase">Forward<small>activations saved</small></span><span>→</span><span class="phase">Loss<small>one number</small></span><span>→</span><span class="phase">Backward<small>gradients</small></span><span>→</span><span class="phase">Synchronize<small>agree gradients</small></span><span>→</span><span class="phase">Optimizer<small>update weights</small></span><span>→</span><span class="phase">Checkpoint<small>occasionally</small></span></div>
 <p>Every systems trick in this chapter attacks one arrow: move fewer bytes, multiply in bigger tiles, overlap communication with compute, or synchronize less often. If a trick does none of those, it is decoration.</p></section>
@@ -952,7 +952,7 @@ body .deep-explain{gap:14px}
 <button data-step="5"><span class="no">06</span>Kernels</button>
 </nav><div class="progress"><div id="progress" style="width:16.7%"></div></div>
 
-<section class="panel on" data-panel="0" id="tensors"><p class="kicker">01 · Tensors</p><h2>A tensor is numbers plus a map for finding them</h2>
+<section class="panel on" data-panel="0" id="tensors"><p class="kicker">01 · Tensors</p><h2 id="a-tensor-is-numbers-plus-a-map-for-finding-them">A tensor is numbers plus a map for finding them</h2>
 <p class="lead">Memory is one long line of bytes. A tensor adds shape, strides and dtype: how many axes, how far to jump for each axis, and how many bytes each number uses.</p>
 <div class="sysgrid">
 <div class="sysbox"><b>Shape</b><span>[B,T,d]: B sequences, T tokens, d numbers per token. Shape is the logical view.</span></div>
@@ -960,7 +960,7 @@ body .deep-explain{gap:14px}
 <div class="sysbox"><b>View</b><span>Transpose and slice often change only shape and strides. No numbers move until a kernel reads them.</span></div>
 <div class="sysbox"><b>Copy</b><span>Contiguous() materializes a new layout. Sometimes required, always paid for in bytes moved.</span></div>
 </div>
-<div class="card"><h3>Tensor layout explorer</h3><p class="small">A 3 by 4 matrix stored row by row. Tap a view. Values stay put; the map changes. Hand-set teaching numbers. New to matmul shapes? <a href="../math/#matrices">Chapter 0, matrix operations</a> builds them from dot products.</p>
+<div class="card"><h3 id="tensor-layout-explorer">Tensor layout explorer</h3><p class="small">A 3 by 4 matrix stored row by row. Tap a view. Values stay put; the map changes. Hand-set teaching numbers. New to matmul shapes? <a href="../math/#matrices">Chapter 0, matrix operations</a> builds them from dot products.</p>
 <div class="btnrow" id="layoutBtns"><button data-layout="base" class="on">Base [3,4]</button><button data-layout="transpose">Transpose [4,3]</button><button data-layout="slice">Slice rows 1:3</button><button data-layout="broadcast">Broadcast row</button></div>
 <div class="tensor" id="tensorGrid" aria-label="Tensor values grid"></div>
 <p class="readout" id="layoutOut"></p><p class="small" id="layoutWhy"></p></div>
@@ -968,7 +968,7 @@ body .deep-explain{gap:14px}
 <p><b>Why layout matters:</b> GPUs read memory in wide transactions. Neighboring threads should read neighboring addresses, called coalescing. A transposed view can turn a tidy read into scattered jumps unless the kernel tiles and stages data through shared memory.</p>
 </section>
 
-<section class="panel" data-panel="1" id="gpu"><p class="kicker">02 · GPU</p><h2>Thousands of lanes, one warehouse</h2>
+<section class="panel" data-panel="1" id="gpu"><p class="kicker">02 · GPU</p><h2 id="thousands-of-lanes-one-warehouse">Thousands of lanes, one warehouse</h2>
 <p class="lead">A GPU is not a faster CPU. It is a throughput machine: many simple lanes execute the same instruction on different data, while a deep memory hierarchy feeds them.</p>
 <div class="sysgrid">
 <div class="sysbox"><b>Thread / lane</b><span>One stream of work. Thousands run at once so memory waits can hide behind other work.</span></div>
@@ -986,7 +986,7 @@ body .deep-explain{gap:14px}
 <p><b>Kernel launch overhead</b> is the fixed cost of starting one GPU program. A thousand tiny kernels can spend more time launching than multiplying. Fusion and CUDA graphs attack exactly that tax.</p>
 </section>
 
-<section class="panel" data-panel="2" id="roofline"><p class="kicker">03 · Roofline</p><h2>Compute-bound or memory-bound? Count both</h2>
+<section class="panel" data-panel="2" id="roofline"><p class="kicker">03 · Roofline</p><h2 id="compute-bound-or-memory-bound-count-both">Compute-bound or memory-bound? Count both</h2>
 <p class="lead"><b>Arithmetic intensity</b> is FLOPs divided by bytes moved, in FLOP per byte. It compares total work with total traffic; divide either by seconds and you get rates, FLOPS and bytes per second, with the same ratio. Below the ridge point, bandwidth caps you. Above it, arithmetic caps you.</p>
 <div class="formula">attainable FLOP/s = min(peak FLOP/s, bandwidth × arithmetic intensity)</div>
 <svg class="roof" viewBox="0 0 640 300" role="img" aria-label="Roofline chart: attainable performance rises with arithmetic intensity then flattens at peak">
@@ -1005,7 +1005,7 @@ body .deep-explain{gap:14px}
 <div class="sysbox"><b>Measure first</b><span>A profiler timeline beats folklore. Find the longest bar, then optimize that.</span></div>
 </div></section>
 
-<section class="panel" data-panel="3" id="step"><p class="kicker">04 · Training step</p><h2>Where the time and memory actually go</h2>
+<section class="panel" data-panel="3" id="step"><p class="kicker">04 · Training step</p><h2 id="where-the-time-and-memory-actually-go">Where the time and memory actually go</h2>
 <p class="lead">Forward plus backward costs about <b>6P FLOPs per token</b>, where P is total parameter count, embeddings, biases and norm gains included: roughly 2P forward, 4P backward, each multiply-add counted as 2 FLOPs. Memory is the stricter master.</p>
 <div class="memstack" role="img" aria-label="Mixed precision Adam memory stack per parameter: master weights 4 bytes, Adam moments 8, bf16 weights 2, gradients 2, total 16 bytes">
 <div style="flex:4;background:#14665c">master fp32 · 4</div><div style="flex:8;background:#5b5f97">Adam m+v · 8</div><div style="flex:2;background:#c94f2e">bf16 w · 2</div><div style="flex:2;background:#b97d10;color:#1d1a16">grad · 2</div></div>
@@ -1022,7 +1022,7 @@ body .deep-explain{gap:14px}
 <p class="small">MFU range is an orientation band from public training reports, not a promise. Small models, short sequences and heavy communication land lower.</p>
 </section>
 
-<section class="panel" data-panel="4" id="parallel"><p class="kicker">05 · Parallelism</p><h2>Split the work, pay the synchronization</h2>
+<section class="panel" data-panel="4" id="parallel"><p class="kicker">05 · Parallelism</p><h2 id="split-the-work-pay-the-synchronization">Split the work, pay the synchronization</h2>
 <p class="lead">Every parallelism strategy chooses what to split and what conversation that split forces. The map below is the whole subject in one picture.</p>
 <div class="btnrow" id="parBtns"><button data-par="data" class="on">Data</button><button data-par="tensor">Tensor</button><button data-par="pipeline">Pipeline</button><button data-par="sequence">Sequence</button><button data-par="expert">Expert</button></div>
 <div class="card"><h3 id="parTitle"></h3><div class="phaseflow" id="parFlow"></div><p id="parWhy"></p><p class="small" id="parCost"></p></div>
@@ -1030,7 +1030,7 @@ body .deep-explain{gap:14px}
 <p><b>Collectives</b> are the group operations: all-reduce sums gradients everywhere, all-gather collects shards, reduce-scatter sums then shards, all-to-all routes expert tokens. Naming the collective is naming the bill.</p>
 </section>
 
-<section class="panel" data-panel="5" id="kernels"><p class="kicker">06 · Kernels</p><h2>Same math, fewer trips</h2>
+<section class="panel" data-panel="5" id="kernels"><p class="kicker">06 · Kernels</p><h2 id="same-math-fewer-trips">Same math, fewer trips</h2>
 <p class="lead">A kernel is one GPU program. Optimization usually means the same arithmetic with fewer memory trips, fewer launches and better tiles.</p>
 <div class="sysgrid">
 <div class="sysbox"><b>Fusion</b><span>Combine elementwise chains so intermediates stay in registers. RMSNorm plus residual plus activation in one pass.</span></div>
@@ -1042,10 +1042,10 @@ body .deep-explain{gap:14px}
 <p><b>Profiling discipline:</b> timeline first, roofline second, kernel micro-optimization third. Optimizing a kernel that owns 2 percent of step time is a hobby, not engineering.</p>
 </section>
 
-<section id="lab"><p class="kicker">Systems lab · one shared model</p><h2>Roofline, memory and step time from the same dials</h2>
+<section id="lab"><p class="kicker">Systems lab · one shared model</p><h2 id="roofline-memory-and-step-time-from-the-same-dials">Roofline, memory and step time from the same dials</h2>
 <p class="small">Stated assumptions: one imaginary GPU type, bf16 weights, mixed-precision Adam at 16 bytes per parameter before sharding, activation estimate labelled rough, no allocator overhead, no network model beyond the all-reduce byte count. Hand-set teaching constants, real arithmetic.</p>
 <div class="labgrid">
-<div class="card"><h3>Dials</h3>
+<div class="card"><h3 id="dials">Dials</h3>
 <label class="slider">Parameters <span><output id="pOut"></output><span>billion</span></span><input id="params" type="range" min="1" max="70" step="1" value="8"></label>
 <label class="slider">Tokens per step <span><output id="tOut"></output><span>global batch tokens</span></span><input id="tokens" type="range" min="16384" max="4194304" step="16384" value="524288"></label>
 <label class="slider">GPUs <span><output id="gOut"></output><span>ranks</span></span><input id="gpus" type="range" min="1" max="512" step="1" value="64"></label>
@@ -1054,7 +1054,7 @@ body .deep-explain{gap:14px}
 <label class="slider">Sharding <span><select id="zero"><option value="0">None</option><option value="1">ZeRO-1 optimizer</option><option value="2">ZeRO-2 + gradients</option><option value="3" selected>ZeRO-3 / FSDP</option></select></span></label>
 <label class="slider">Activation checkpointing <span><select id="ckpt"><option value="0">Off</option><option value="1" selected>On</option></select></span></label>
 </div>
-<div class="card"><h3>Readouts</h3><p class="readout" id="sysOut"></p><p class="small" id="sysWhy"></p>
+<div class="card"><h3 id="readouts">Readouts</h3><p class="readout" id="sysOut"></p><p class="small" id="sysWhy"></p>
 <div class="memstack" id="memBar" role="img" aria-label="Per GPU memory stack"></div>
 <p class="small" id="memWhy"></p>
 <p><b>Predict first:</b> at the current dials, does per-GPU memory fit in 80 GB?</p>
@@ -1064,7 +1064,7 @@ body .deep-explain{gap:14px}
 
 
 
-<section class="deep" id="model-sizing"><p class="kicker">Model sizing intuition</p><h2>What each size class is for</h2>
+<section class="deep" id="model-sizing"><p class="kicker">Model sizing intuition</p><h2 id="what-each-size-class-is-for">What each size class is for</h2>
 <p class="intro"><b>Orientation only.</b> Parameter count is not capability. Data quality, post-training, context, tools, reasoning budget and serving stack can move a model up or down a class. Memory below is weights only: Q4-class about 0.55 bytes/parameter, bf16 2 bytes/parameter, before KV cache and reserve.</p>
 <span class="scrollcue">Scroll sideways for size classes →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Size</th><th>Weights Q4 / bf16</th><th class="pros">Expected tasks</th><th class="cons">Failure modes</th><th>Routing</th></tr></thead><tbody>
 <tr><td><b>0.1B</b></td><td>0.06 / 0.2 GB</td><td class="pros">Classification, extraction, autocomplete, edge routing</td><td class="cons">Weak reasoning, brittle instructions, hallucination</td><td>Default for narrow, verified jobs</td></tr>
@@ -1076,10 +1076,10 @@ body .deep-explain{gap:14px}
 <tr><td><b>Frontier</b></td><td>Undisclosed / MoE active differs</td><td class="pros">Hardest reasoning, coding, multimodal, tool use</td><td class="cons">Opaque, price, latency, correlated failures</td><td>Reserve for difficulty, ambiguity, stakes</td></tr>
 </tbody></table></div>
 <p class="small"><b>Speed rule:</b> decode at batch 1 roughly streams weight bytes per token, so 8B is about 10× slower than 0.8B at same precision and bandwidth, not 100×. Batching shares weight reads. MoE memory follows total parameters, speed follows active parameters plus routing. Training data and post-training often matter more than a small size step: a well-trained 8B can beat a poorly trained larger model on narrow tasks, while frontier wins grow on open-ended reasoning.</p></section>
-<section id="local-models"><p class="kicker">Local models · explicit fit</p><h2>What fits on your machine, and at what quality?</h2>
+<section id="local-models"><p class="kicker">Local models · explicit fit</p><h2 id="what-fits-on-your-machine-and-at-what-quality">What fits on your machine, and at what quality?</h2>
 <p class="lead">Local inference is a memory equation first: weights plus KV cache plus runtime reserve. Decode speed is then mostly memory bandwidth divided by weight bytes read per token. That is why 10x parameters means about 10x weight memory and decode time at equal precision, not 100x: <a href="../inference/#parameter-scaling" style="color:var(--teal);font-weight:700">parameter scaling rule of thumb</a>.</p>
 <div class="formula">weights GB about params in billions x bits per weight / 8 x 1.05 overhead &nbsp;·&nbsp; KV GB = KiB per token x 1,024 x context x batch / 1,000,000,000</div>
-<div class="card"><h3>Fit calculator</h3><p class="small">Defaults: 8B model, Q4-class 4.5 bits per weight, 128 KiB KV per token, 32k context, batch 1, 24 GB memory, 400 GB/s bandwidth. Reserve is 1.5 GB for runtime, activations and fragmentation. Real files vary by embeddings, scales and architecture.</p>
+<div class="card"><h3 id="fit-calculator">Fit calculator</h3><p class="small">Defaults: 8B model, Q4-class 4.5 bits per weight, 128 KiB KV per token, 32k context, batch 1, 24 GB memory, 400 GB/s bandwidth. Reserve is 1.5 GB for runtime, activations and fragmentation. Real files vary by embeddings, scales and architecture.</p>
 <div class="labgrid"><div>
 <label class="slider">Parameters <span><output id="locPOut"></output><span>billion</span></span><input id="locParams" type="range" min="1" max="140" step="1" value="8"></label>
 <label class="slider">Bits per weight <span><output id="locBOut"></output><span>effective</span></span><input id="locBits" type="range" min="3" max="16" step="0.5" value="4.5"></label>
@@ -1089,13 +1089,13 @@ body .deep-explain{gap:14px}
 <label class="slider">Memory bandwidth <span><output id="locBwOut"></output><span>GB/s</span></span><input id="locBw" type="range" min="50" max="3000" step="10" value="400"></label>
 <label class="slider">KV per token <span><select id="locKv"><option value="32">32 KiB, small or MLA-like</option><option value="64">64 KiB</option><option value="128" selected>128 KiB, 8B GQA example</option><option value="256">256 KiB</option><option value="512">512 KiB, large MHA</option></select></span></label>
 </div><div><p class="readout" id="locOut"></p><p class="small" id="locWhy"></p><div class="memstack" id="locBar" role="img" aria-label="Local memory stack: weights, KV cache and reserve"></div><p class="small">Teal weights, coral KV cache, violet reserve. Decode ceiling ignores KV reads, sampling, kernel inefficiency and thermal limits, so real tokens per second are lower.</p></div></div></div>
-<h3>What fits, weights only before KV and reserve</h3><p class="scrollcue">Table scrolls sideways on phones. First column stays put.</p><div class="optwrap"><table><tr><th>Memory</th><th>Q4-class weights</th><th>Q8 weights</th><th>bf16 weights</th><th>Practical reading</th></tr>
+<h3 id="what-fits-weights-only-before-kv-and-reserve">What fits, weights only before KV and reserve</h3><p class="scrollcue">Table scrolls sideways on phones. First column stays put.</p><div class="optwrap"><table><tr><th>Memory</th><th>Q4-class weights</th><th>Q8 weights</th><th>bf16 weights</th><th>Practical reading</th></tr>
 <tr><td>8 GB</td><td>3B to 7B tight</td><td>3B</td><td>1B to 3B tight</td><td>Small chat, classifiers, embeddings. Context budget is precious.</td></tr>
 <tr><td>16 GB</td><td>7B to 14B</td><td>7B to 8B</td><td>7B tight</td><td>Sweet spot for 8B Q4 or Q5 with useful context.</td></tr>
 <tr><td>24 GB</td><td>14B to 32B tight</td><td>14B</td><td>8B</td><td>32B Q4 fits weights, KV and reserve decide comfort.</td></tr>
 <tr><td>32 GB</td><td>32B</td><td>14B to 24B</td><td>14B tight</td><td>Unified-memory laptops run larger models, bandwidth sets speed.</td></tr>
 <tr><td>64 GB</td><td>70B tight</td><td>32B</td><td>24B to 32B tight</td><td>70B Q4 is a capacity fit, not automatically a speed fit.</td></tr></table></div>
-<h3>Quantization formats and quality</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / quality risk</th></tr>
+<h3 id="quantization-formats-and-quality">Quantization formats and quality</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / quality risk</th></tr>
 <tr><td>Q8</td><td><span class="chip now">Common now</span></td><td>About 8 bits per weight with scales</td><td class="pros">Near-lossless for most tasks</td><td class="cons">Twice Q4 memory and decode traffic</td></tr>
 <tr><td>Q5 / Q5_K_M</td><td><span class="chip now">Common now</span></td><td>About 5 to 6 effective bits, mixed tensors</td><td class="pros">Small quality loss, safer than Q4</td><td class="cons">Still task and language dependent</td></tr>
 <tr><td>Q4 / Q4_K_M</td><td><span class="chip now">Common now</span></td><td>About 4.5 effective bits, block scales</td><td class="pros">Local default, big capacity win</td><td class="cons">Perplexity and narrow-task drops can matter</td></tr>
@@ -1107,24 +1107,24 @@ body .deep-explain{gap:14px}
 <p><b>Quality rule:</b> perplexity is a smoke alarm, not the building inspection. Evaluate the quantized checkpoint on your tasks, languages, context lengths and tool formats. Q8 is usually near-lossless, Q5 is often close, Q4 is the practical frontier, Q3 needs evidence. See <a href="../evaluation/#metrics">Chapter 13 metrics</a>.</p>
 <p><b>Unified memory</b> lets CPU and GPU share one pool, so capacity is generous but bandwidth is shared with the whole system. <b>Discrete VRAM</b> is smaller and much faster. <b>Offload</b> trades speed for fit: prefill may tolerate it, decode usually exposes every byte moved.</p>
 </section>
-<section id="looped-accounting"><p class="kicker">Looped depth</p><h2>Looping saves stored layers, not visits</h2><p class="lead">A looped model reuses a shared core for R passes. Weight memory follows unique layers; latency and FLOPs follow visited layers; KV memory follows the cache policy. Separate KV planes per pass can multiply core cache by R, while shared or compressed planes trade memory against changed computation.</p><div class="card"><div class="flow"><div class="box"><b>Unique layers</b><span>prelude + core + coda</span></div><span class="arrow">→</span><div class="box"><b>Visited layers</b><span>prelude + core × R + coda</span></div><span class="arrow">→</span><div class="box"><b>KV planes</b><span>separate, shared, late-only, or compressed</span></div></div><p class="small">Compare at equal stored parameters, equal FLOPs, and equal memory separately. <a href="../transformer/#looped-transformers" style="color:var(--teal);font-weight:700">Read Appendix B2, looped Transformers →</a></p></div></section>
-<section id="options"><p class="kicker">Options tables</p><h2>Precision, parallelism and kernels, dated honestly</h2>
+<section id="looped-accounting"><p class="kicker">Looped depth</p><h2 id="looping-saves-stored-layers-not-visits">Looping saves stored layers, not visits</h2><p class="lead">A looped model reuses a shared core for R passes. Weight memory follows unique layers; latency and FLOPs follow visited layers; KV memory follows the cache policy. Separate KV planes per pass can multiply core cache by R, while shared or compressed planes trade memory against changed computation.</p><div class="card"><div class="flow"><div class="box"><b>Unique layers</b><span>prelude + core + coda</span></div><span class="arrow">→</span><div class="box"><b>Visited layers</b><span>prelude + core × R + coda</span></div><span class="arrow">→</span><div class="box"><b>KV planes</b><span>separate, shared, late-only, or compressed</span></div></div><p class="small">Compare at equal stored parameters, equal FLOPs, and equal memory separately. <a href="../transformer/#looped-transformers" style="color:var(--teal);font-weight:700">Read Appendix B2, looped Transformers →</a></p></div></section>
+<section id="options"><p class="kicker">Options tables</p><h2 id="precision-parallelism-and-kernels-dated-honestly">Precision, parallelism and kernels, dated honestly</h2>
 <p class="scrollcue">Tables scroll sideways on phones. First column stays put.</p>
-<h3>Precision</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<h3 id="precision">Precision</h3><div class="optwrap"><table><tr><th>Format</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
 <tr><td>bf16</td><td><span class="chip now">Common now</span></td><td>16-bit, fp32-like exponent</td><td class="pros">Stable training, tensor-core native</td><td class="cons">Coarse mantissa, master weights still fp32</td></tr>
 <tr><td>fp8</td><td><span class="chip now">Common now</span></td><td>8-bit with scaling, E4M3 or E5M2</td><td class="pros">Half bf16 bytes, faster matmuls</td><td class="cons">Scale management, outlier sensitivity</td></tr>
 <tr><td>int4 / int8 weights</td><td><span class="chip now">Common now</span></td><td>Quantized stored weights, dequantize in kernel</td><td class="pros">Decode bandwidth and capacity win</td><td class="cons">Quality and kernel complexity, group scales</td></tr>
 <tr><td>fp16</td><td><span class="chip niche">Niche</span></td><td>16-bit, narrow exponent, loss scaling</td><td class="pros">Mature kernels</td><td class="cons">Overflow risk, bf16 usually simpler</td></tr>
 <tr><td>fp32 training</td><td><span class="chip hist">Historical</span></td><td>Full precision everywhere</td><td class="pros">Reference numerics</td><td class="cons">4x bf16 bytes, tensor cores idle</td></tr>
 <tr><td>fp4</td><td><span class="chip res">Research</span></td><td>4-bit floats with block scales</td><td class="pros">Extreme bandwidth saving</td><td class="cons">Accuracy and hardware support still settling</td></tr></table></div>
-<h3>Parallelism</h3><div class="optwrap"><table><tr><th>Strategy</th><th>Status</th><th>Splits</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<h3 id="parallelism">Parallelism</h3><div class="optwrap"><table><tr><th>Strategy</th><th>Status</th><th>Splits</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
 <tr><td>Data + FSDP</td><td><span class="chip now">Common now</span></td><td>Batch, sharded state</td><td class="pros">Simple scaling, memory divided</td><td class="cons">All-gather traffic, batch size floor</td></tr>
 <tr><td>Tensor</td><td><span class="chip now">Common now</span></td><td>Matrices within layer</td><td class="pros">Fits huge layers, fine grain</td><td class="cons">All-reduce per layer, wants NVLink</td></tr>
 <tr><td>Pipeline</td><td><span class="chip now">Common now</span></td><td>Layers across stages</td><td class="pros">Crosses nodes, less traffic</td><td class="cons">Bubble idle time, schedule complexity</td></tr>
 <tr><td>Sequence / context</td><td><span class="chip now">Common now</span></td><td>Token axis</td><td class="pros">Long context fits</td><td class="cons">Attention communication care</td></tr>
 <tr><td>Expert</td><td><span class="chip now">Common now</span></td><td>MoE experts</td><td class="pros">Capacity without dense FLOPs</td><td class="cons">All-to-all, load imbalance</td></tr>
 <tr><td>Single GPU full training</td><td><span class="chip hist">Historical</span></td><td>Nothing</td><td class="pros">Zero synchronization</td><td class="cons">16 bytes per parameter wall</td></tr></table></div>
-<h3>Kernels and compilers</h3><div class="optwrap"><table><tr><th>Tool</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
+<h3 id="kernels-and-compilers">Kernels and compilers</h3><div class="optwrap"><table><tr><th>Tool</th><th>Status</th><th>How it works</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr>
 <tr><td>FlashAttention</td><td><span class="chip now">Common now</span></td><td>SRAM tiling, online softmax</td><td class="pros">Exact, far less HBM traffic</td><td class="cons">Head-dim and mask constraints</td></tr>
 <tr><td>torch.compile</td><td><span class="chip now">Common now</span></td><td>Graph capture, generated fusion</td><td class="pros">Broad wins, little code change</td><td class="cons">Compile time, graph breaks</td></tr>
 <tr><td>CUDA graphs</td><td><span class="chip now">Common now</span></td><td>Replay recorded launches</td><td class="pros">Launch overhead near zero</td><td class="cons">Fixed shapes and addresses</td></tr>
@@ -1132,7 +1132,7 @@ body .deep-explain{gap:14px}
 <tr><td>Naive attention materialization</td><td><span class="chip hist">Historical</span></td><td>Write T by T scores to HBM</td><td class="pros">Simple reference</td><td class="cons">Quadratic memory traffic</td></tr></table></div>
 <p class="small">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span> Status reflects the December 2026 landscape in Chapter 11.</p></section>
 
-<section id="numbers"><p class="kicker">Numbers to keep</p><h2>Back-of-envelope checks</h2>
+<section id="numbers"><p class="kicker">Numbers to keep</p><h2 id="back-of-envelope-checks">Back-of-envelope checks</h2>
 <div class="evidence">
 <div><b>6P per token</b><span>Training FLOPs per token, forward plus backward, dense model approximation.</span></div>
 <div><b>16 bytes / param</b><span>Mixed-precision Adam before activations and sharding.</span></div>
@@ -1142,7 +1142,7 @@ body .deep-explain{gap:14px}
 <div class="formula">step seconds ≈ 6 · P · tokens / (GPUs · peak FLOP/s · MFU)</div>
 <p>Worked: P = 8B, tokens = 524,288, GPUs = 64, peak = 989 TFLOP/s, MFU = 45 percent. Numerator about 2.52e16 FLOPs. Denominator about 2.85e16 FLOP/s. Step time near 0.88 s. The lab computes the same identity live.</p></section>
 
-<section id="history"><p class="kicker">History</p><h2>How the machine shaped the model</h2>
+<section id="history"><p class="kicker">History</p><h2 id="how-the-machine-shaped-the-model">How the machine shaped the model</h2>
 <div class="timeline">
 <div><b>2012</b><span>AlexNet shows GPUs change what neural networks can attempt. Throughput becomes a research variable.</span></div>
 <div><b>2017</b><span>Transformer replaces recurrence with matmuls. Parallel training is an architecture feature, not an afterthought.</span></div>
@@ -1153,17 +1153,17 @@ body .deep-explain{gap:14px}
 </div></section>
 
 
-<section id="local-charts"><p class="kicker">Local models · charts</p><h2>Size, quantization, KV and bandwidth on one page</h2>
+<section id="local-charts"><p class="kicker">Local models · charts</p><h2 id="size-quantization-kv-and-bandwidth-on-one-page">Size, quantization, KV and bandwidth on one page</h2>
 <p class="lead">Assumptions stated once: effective bits Q4 4.5, Q5 5.5, Q8 8.5, bf16 16, plus 5 percent file overhead. KV per token below is a representative GQA hand-set ladder, not a promise for a named checkpoint. Architecture sets the real KV bill.</p>
-<div class="card"><h3>Weights only, GB</h3><div class="optwrap"><table><tr><th>Params</th><th>Q4</th><th>Q5</th><th>Q8</th><th>bf16</th></tr><tr><td><b>1B</b></td><td>0.6 GB</td><td>0.7 GB</td><td>1.1 GB</td><td>2.1 GB</td></tr><tr><td><b>3B</b></td><td>1.8 GB</td><td>2.2 GB</td><td>3.3 GB</td><td>6.3 GB</td></tr><tr><td><b>8B</b></td><td>4.7 GB</td><td>5.8 GB</td><td>8.9 GB</td><td>16.8 GB</td></tr><tr><td><b>14B</b></td><td>8.3 GB</td><td>10.1 GB</td><td>15.6 GB</td><td>29.4 GB</td></tr><tr><td><b>32B</b></td><td>18.9 GB</td><td>23.1 GB</td><td>35.7 GB</td><td>67.2 GB</td></tr><tr><td><b>70B</b></td><td>41.3 GB</td><td>50.5 GB</td><td>78.1 GB</td><td>147.0 GB</td></tr></table></div>
+<div class="card"><h3 id="weights-only-gb">Weights only, GB</h3><div class="optwrap"><table><tr><th>Params</th><th>Q4</th><th>Q5</th><th>Q8</th><th>bf16</th></tr><tr><td><b>1B</b></td><td>0.6 GB</td><td>0.7 GB</td><td>1.1 GB</td><td>2.1 GB</td></tr><tr><td><b>3B</b></td><td>1.8 GB</td><td>2.2 GB</td><td>3.3 GB</td><td>6.3 GB</td></tr><tr><td><b>8B</b></td><td>4.7 GB</td><td>5.8 GB</td><td>8.9 GB</td><td>16.8 GB</td></tr><tr><td><b>14B</b></td><td>8.3 GB</td><td>10.1 GB</td><td>15.6 GB</td><td>29.4 GB</td></tr><tr><td><b>32B</b></td><td>18.9 GB</td><td>23.1 GB</td><td>35.7 GB</td><td>67.2 GB</td></tr><tr><td><b>70B</b></td><td>41.3 GB</td><td>50.5 GB</td><td>78.1 GB</td><td>147.0 GB</td></tr></table></div>
 <p class="small">Intuition: Q4 turns 70B into about 41 GB of weights. That is a capacity statement. Speed still depends on bandwidth, and quality still depends on the checkpoint and task.</p></div>
-<div class="card"><h3>KV cache by context, batch 1, GB</h3><div class="optwrap"><table><tr><th>Params</th><th>KV/token</th><th>8k context</th><th>32k context</th><th>128k context</th></tr><tr><td><b>1B</b></td><td>32 KiB</td><td>0.3 GB</td><td>1.1 GB</td><td>4.3 GB</td></tr><tr><td><b>3B</b></td><td>64 KiB</td><td>0.5 GB</td><td>2.1 GB</td><td>8.6 GB</td></tr><tr><td><b>8B</b></td><td>128 KiB</td><td>1.1 GB</td><td>4.3 GB</td><td>17.2 GB</td></tr><tr><td><b>14B</b></td><td>160 KiB</td><td>1.3 GB</td><td>5.4 GB</td><td>21.5 GB</td></tr><tr><td><b>32B</b></td><td>256 KiB</td><td>2.1 GB</td><td>8.6 GB</td><td>34.4 GB</td></tr><tr><td><b>70B</b></td><td>320 KiB</td><td>2.7 GB</td><td>10.7 GB</td><td>42.9 GB</td></tr></table></div>
+<div class="card"><h3 id="kv-cache-by-context-batch-1-gb">KV cache by context, batch 1, GB</h3><div class="optwrap"><table><tr><th>Params</th><th>KV/token</th><th>8k context</th><th>32k context</th><th>128k context</th></tr><tr><td><b>1B</b></td><td>32 KiB</td><td>0.3 GB</td><td>1.1 GB</td><td>4.3 GB</td></tr><tr><td><b>3B</b></td><td>64 KiB</td><td>0.5 GB</td><td>2.1 GB</td><td>8.6 GB</td></tr><tr><td><b>8B</b></td><td>128 KiB</td><td>1.1 GB</td><td>4.3 GB</td><td>17.2 GB</td></tr><tr><td><b>14B</b></td><td>160 KiB</td><td>1.3 GB</td><td>5.4 GB</td><td>21.5 GB</td></tr><tr><td><b>32B</b></td><td>256 KiB</td><td>2.1 GB</td><td>8.6 GB</td><td>34.4 GB</td></tr><tr><td><b>70B</b></td><td>320 KiB</td><td>2.7 GB</td><td>10.7 GB</td><td>42.9 GB</td></tr></table></div>
 <p class="small">Long context can cost more memory than quantization saved. Batch multiplies KV. Prefix sharing, sliding windows, MLA and KV quantization change the slope.</p></div>
-<div class="card"><h3>Fit chart: Q4 weights + 32k KV + 1.5 GB reserve</h3><div class="optwrap"><table><tr><th>Model</th><th>Total</th><th>8 GB</th><th>16 GB</th><th>24 GB</th><th>32 GB</th><th>64 GB</th></tr><tr><td><b>1B Q4</b></td><td>3.2 GB</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>3B Q4</b></td><td>5.4 GB</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>8B Q4</b></td><td>10.5 GB</td><td>no</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>14B Q4</b></td><td>15.1 GB</td><td>no</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>32B Q4</b></td><td>29.0 GB</td><td>no</td><td>no</td><td>no</td><td>fits</td><td>fits</td></tr><tr><td><b>70B Q4</b></td><td>53.6 GB</td><td>no</td><td>no</td><td>no</td><td>no</td><td>fits</td></tr></table></div>
-<h3>Decode ceiling at 400 GB/s, tokens per second</h3><div class="bars"><div class="bar"><span class="word">3B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="pct">226</span></div><div class="bar"><span class="word">8B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:37%"></span></span><span class="pct">85</span></div><div class="bar"><span class="word">14B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:21%"></span></span><span class="pct">48</span></div><div class="bar"><span class="word">32B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:9%"></span></span><span class="pct">21</span></div><div class="bar"><span class="word">70B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:4%"></span></span><span class="pct">10</span></div></div>
+<div class="card"><h3 id="fit-chart-q4-weights-32k-kv-1-5-gb-reserve">Fit chart: Q4 weights + 32k KV + 1.5 GB reserve</h3><div class="optwrap"><table><tr><th>Model</th><th>Total</th><th>8 GB</th><th>16 GB</th><th>24 GB</th><th>32 GB</th><th>64 GB</th></tr><tr><td><b>1B Q4</b></td><td>3.2 GB</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>3B Q4</b></td><td>5.4 GB</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>8B Q4</b></td><td>10.5 GB</td><td>no</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>14B Q4</b></td><td>15.1 GB</td><td>no</td><td>fits</td><td>fits</td><td>fits</td><td>fits</td></tr><tr><td><b>32B Q4</b></td><td>29.0 GB</td><td>no</td><td>no</td><td>no</td><td>fits</td><td>fits</td></tr><tr><td><b>70B Q4</b></td><td>53.6 GB</td><td>no</td><td>no</td><td>no</td><td>no</td><td>fits</td></tr></table></div>
+<h3 id="decode-ceiling-at-400-gb-s-tokens-per-second">Decode ceiling at 400 GB/s, tokens per second</h3><div class="bars"><div class="bar"><span class="word">3B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="pct">226</span></div><div class="bar"><span class="word">8B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:37%"></span></span><span class="pct">85</span></div><div class="bar"><span class="word">14B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:21%"></span></span><span class="pct">48</span></div><div class="bar"><span class="word">32B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:9%"></span></span><span class="pct">21</span></div><div class="bar"><span class="word">70B Q4 @400GB/s</span><span class="track"><span class="fill" style="display:block;width:4%"></span></span><span class="pct">10</span></div></div>
 <p class="small">Ceiling equals bandwidth divided by weight GB read per token at batch 1. Real decode is lower after KV reads, kernels, sampling and thermals. Prefill is different: many prompt tokens share each weight read, so compute and tensor cores matter more.</p></div>
-<div class="card"><h3>Worked examples</h3><div class="grid2"><div><b>16 GB GPU, 8B Q4, 32k</b><p class="small">Weights 4.7 + KV 4.3 + reserve 1.5 = 10.5 GB. Fits with room. At 600 GB/s VRAM bandwidth, decode ceiling is about 127 tok/s before overheads.</p></div><div><b>64 GB RAM, CPU only, 32B Q4</b><p class="small">Weights 18.9 GB fits easily. At 80 GB/s RAM bandwidth, decode ceiling is about 4 tok/s. Capacity yes, conversation speed barely.</p></div><div><b>32 GB Mac unified, 14B Q5, 32k</b><p class="small">Weights 10.1 + KV 5.4 + reserve 1.5 = 17.0 GB, leaving room for the OS and apps. Speed follows unified bandwidth, not the 32 GB headline.</p></div><div><b>64 GB Mac unified, 70B Q4, 32k</b><p class="small">Weights 41.3 + KV 10.7 + reserve 1.5 = 53.6 GB. Fits. At 400 GB/s, decode ceiling is about 10 tok/s.</p></div></div></div></section>
-<section id="memory-hierarchy"><p class="kicker">Memory hierarchy</p><h2>VRAM vs RAM vs Mac unified memory</h2>
+<div class="card"><h3 id="worked-examples">Worked examples</h3><div class="grid2"><div><b>16 GB GPU, 8B Q4, 32k</b><p class="small">Weights 4.7 + KV 4.3 + reserve 1.5 = 10.5 GB. Fits with room. At 600 GB/s VRAM bandwidth, decode ceiling is about 127 tok/s before overheads.</p></div><div><b>64 GB RAM, CPU only, 32B Q4</b><p class="small">Weights 18.9 GB fits easily. At 80 GB/s RAM bandwidth, decode ceiling is about 4 tok/s. Capacity yes, conversation speed barely.</p></div><div><b>32 GB Mac unified, 14B Q5, 32k</b><p class="small">Weights 10.1 + KV 5.4 + reserve 1.5 = 17.0 GB, leaving room for the OS and apps. Speed follows unified bandwidth, not the 32 GB headline.</p></div><div><b>64 GB Mac unified, 70B Q4, 32k</b><p class="small">Weights 41.3 + KV 10.7 + reserve 1.5 = 53.6 GB. Fits. At 400 GB/s, decode ceiling is about 10 tok/s.</p></div></div></div></section>
+<section id="memory-hierarchy"><p class="kicker">Memory hierarchy</p><h2 id="vram-vs-ram-vs-mac-unified-memory">VRAM vs RAM vs Mac unified memory</h2>
 <div class="card"><div class="optwrap"><table><tr><th>Memory</th><th>Capacity</th><th>Bandwidth</th><th>Latency and path</th><th>Best use</th><th>Failure mode</th></tr>
 <tr><td><b>GPU VRAM</b></td><td>8 to 80+ GB</td><td>About 500 to 3,000+ GB/s</td><td>Closest to tensor cores, no PCIe in inner loop</td><td>Fast prefill and decode, batching</td><td>Capacity wall, KV eviction, OOM</td></tr>
 <tr><td><b>System RAM</b></td><td>16 to 512 GB</td><td>About 50 to 150 GB/s</td><td>CPU close, GPU far across PCIe</td><td>Huge models slowly, CPU inference, offload</td><td>Decode starves, PCIe becomes the model bus</td></tr>
@@ -1171,7 +1171,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>PCIe offload</b></td><td>RAM capacity, VRAM speed for resident layers</td><td>Link far below VRAM bandwidth</td><td>Layers or experts stream across the bus</td><td>Fit first, speed second</td><td>Every token pays travel time</td></tr></table></div>
 <p class="small">Ranges are orientation, check the exact device spec. <b>Prefill</b> processes many prompt tokens in parallel and loves FLOPs plus bandwidth. <b>Decode</b> at batch 1 reads most weights for one token and loves bandwidth. That is why a 64 GB RAM machine can hold a model a 16 GB GPU cannot, while the GPU answers far faster with a smaller model.</p>
 <div class="formula">decode tok/s ceiling about memory bandwidth GB/s / weight GB &nbsp;·&nbsp; total fit = weights + KV + reserve + OS/apps</div></div></section>
-<section id="moe"><p class="kicker">Mixture of experts</p><h2>MoE: memory pays for total, compute pays for active</h2>
+<section id="moe"><p class="kicker">Mixture of experts</p><h2 id="moe-memory-pays-for-total-compute-pays-for-active">MoE: memory pays for total, compute pays for active</h2>
 <p class="lead">A <b>dense</b> model uses every parameter for every token. A <b>mixture-of-experts</b> model routes each token to a few expert MLPs. Total parameters set storage and memory. Active parameters set most per-token compute.</p>
 <div class="card"><div class="flow"><div class="box"><b>Token</b><span>hidden state enters MoE layer</span></div><span class="arrow">→</span><div class="box"><b>Router</b><span>scores experts, picks top-k</span></div><span class="arrow">→</span><div class="box"><b>Experts</b><span>only chosen MLPs compute</span></div><span class="arrow">→</span><div class="box"><b>Combine</b><span>weighted sum, plus shared expert</span></div></div>
 <div class="optwrap"><table><tr><th>Example</th><th>Total</th><th>Active/token</th><th>Q4 weights</th><th>Compute intuition</th><th>Local fit</th></tr>
@@ -1180,23 +1180,23 @@ body .deep-explain{gap:14px}
 <tr><td>DeepSeek V3 class</td><td>671B</td><td>About 37B</td><td>About 396 GB</td><td>37B active, huge resident experts</td><td>Server or expert offload</td></tr></table></div>
 <p class="small"><b>Router</b> scores experts. <b>Top-k</b> chooses k experts per token. <b>Shared experts</b> always run and carry common skills. <b>Load balancing</b> losses and capacity limits stop every token choosing the same expert. When an expert exceeds capacity, tokens may wait, reroute or drop depending on design. <b>Expert parallelism</b> places experts on different GPUs and pays all-to-all communication to send tokens to specialists and back.</p>
 <p class="small"><b>Quality and cost:</b> MoE buys capacity and specialization per FLOP, then charges memory, routing complexity and imbalance risk. Locally, an MoE can be slower than a smaller dense model if experts spill from VRAM to RAM, even with similar active parameters. Batching helps experts stay busy. Single-user decode often reads scattered experts and feels memory first.</p></div></section>
-<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2>Three ways to see the machine</h2><div class="grid2">
-<div class="card"><h3>Kitchen counters</h3><p>HBM is the warehouse, shared memory is the counter, registers are the cutting board. Limit: data copies exactly, food does not.</p></div>
-<div class="card"><h3>Highway tolls</h3><p>Bandwidth is lanes, latency is trip time, synchronization is every car waiting at one toll booth. Limit: collectives can overlap compute like traffic cannot.</p></div>
-<div class="card"><h3>Library ledger</h3><p>Strides are the catalogue, views are new indexes, contiguous copy is reshelving. Limit: the catalogue itself costs registers and address math.</p></div>
+<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2 id="three-ways-to-see-the-machine">Three ways to see the machine</h2><div class="grid2">
+<div class="card"><h3 id="kitchen-counters">Kitchen counters</h3><p>HBM is the warehouse, shared memory is the counter, registers are the cutting board. Limit: data copies exactly, food does not.</p></div>
+<div class="card"><h3 id="highway-tolls">Highway tolls</h3><p>Bandwidth is lanes, latency is trip time, synchronization is every car waiting at one toll booth. Limit: collectives can overlap compute like traffic cannot.</p></div>
+<div class="card"><h3 id="library-ledger">Library ledger</h3><p>Strides are the catalogue, views are new indexes, contiguous copy is reshelving. Limit: the catalogue itself costs registers and address math.</p></div>
 </div></section>
 
-<section id="deep"><p class="kicker">Appendix · deep dives</p><h2>Failure modes worth naming</h2>
+<section id="deep"><p class="kicker">Appendix · deep dives</p><h2 id="failure-modes-worth-naming">Failure modes worth naming</h2>
 <div class="deep-explain">
-<div class="panel"><h3>Straggler</h3><p>One slow rank gates every collective. Step time is set by the maximum, not the mean. Hunt thermal throttling, bad links and data-loading stalls.</p></div>
-<div class="panel"><h3>Pipeline bubble</h3><p>Stages idle while the pipeline fills and drains. More microbatches shrink the bubble fraction and grow activation memory.</p></div>
-<div class="panel"><h3>Expert imbalance</h3><p>Popular experts overload their GPUs while others idle. Router auxiliary losses and capacity factors trade quality for balance.</p></div>
-<div class="panel"><h3>Checkpoint storm</h3><p>Every rank writing at once saturates storage. Stagger, shard and write asynchronously, and test restore before you need it.</p></div>
-<div class="panel"><h3>Silent layout copy</h3><p>A transpose plus contiguous call inside a hot loop can cost more than the matmul. Profile bytes, not intentions.</p></div>
-<div class="panel"><h3>MFU mirage</h3><p>Padding, recompute and redundant FLOPs inflate achieved FLOPs. MFU counts useful model math only when defined honestly.</p></div>
+<div class="panel"><h3 id="straggler">Straggler</h3><p>One slow rank gates every collective. Step time is set by the maximum, not the mean. Hunt thermal throttling, bad links and data-loading stalls.</p></div>
+<div class="panel"><h3 id="pipeline-bubble">Pipeline bubble</h3><p>Stages idle while the pipeline fills and drains. More microbatches shrink the bubble fraction and grow activation memory.</p></div>
+<div class="panel"><h3 id="expert-imbalance">Expert imbalance</h3><p>Popular experts overload their GPUs while others idle. Router auxiliary losses and capacity factors trade quality for balance.</p></div>
+<div class="panel"><h3 id="checkpoint-storm">Checkpoint storm</h3><p>Every rank writing at once saturates storage. Stagger, shard and write asynchronously, and test restore before you need it.</p></div>
+<div class="panel"><h3 id="silent-layout-copy">Silent layout copy</h3><p>A transpose plus contiguous call inside a hot loop can cost more than the matmul. Profile bytes, not intentions.</p></div>
+<div class="panel"><h3 id="mfu-mirage">MFU mirage</h3><p>Padding, recompute and redundant FLOPs inflate achieved FLOPs. MFU counts useful model math only when defined honestly.</p></div>
 </div></section>
 
-<section id="further-reading"><p class="kicker">Further reading</p><h2>Primary sources and field guides</h2>
+<section id="further-reading"><p class="kicker">Further reading</p><h2 id="primary-sources-and-field-guides">Primary sources and field guides</h2>
 <ul class="source-list">
 <li><a href="https://arxiv.org/abs/2205.14135">FlashAttention, Dao et al. 2022</a>: IO-aware exact attention, the tiling lesson.</li>
 <li><a href="https://arxiv.org/abs/1910.02054">ZeRO, Rajbhandari et al. 2019</a>: sharding optimizer state, gradients and parameters.</li>
@@ -1210,7 +1210,7 @@ body .deep-explain{gap:14px}
 </ul>
 <p class="small">Landmark pattern: each source removes one bottleneck and reveals the next. Read for the bottleneck, not the benchmark.</p></section>
 
-<section class="card"><p class="kicker">Recap · what unlocked</p><h2>Read any architecture as a traffic plan</h2><p>You can now price a model in bytes moved, FLOPs, synchronization points and resident memory before believing a speed claim. Move less, multiply in tiles, synchronize rarely, measure honestly.</p><p><b>Next question:</b> given a fixed budget, should the next dollar buy parameters, tokens, context, effort or verification? The guide now has every term in that equation.</p></section>
+<section class="card"><p class="kicker">Recap · what unlocked</p><h2 id="read-any-architecture-as-a-traffic-plan">Read any architecture as a traffic plan</h2><p>You can now price a model in bytes moved, FLOPs, synchronization points and resident memory before believing a speed claim. Move less, multiply in tiles, synchronize rarely, measure honestly.</p><p><b>Next question:</b> given a fixed budget, should the next dollar buy parameters, tokens, context, effort or verification? The guide now has every term in that equation.</p></section>
 
 <nav class="chapter-pager" aria-label="Chapter pager">
 <a href="../state-of-llms/"><small>← Previous</small><b>Chapter 11: State of LLMs</b><span class="bridge">Compare, contextualize, choose.</span></a>
@@ -1315,4 +1315,108 @@ body .deep-explain{gap:14px}
  render();
 
 })();
-</script></div></body></html>
+</script></div><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

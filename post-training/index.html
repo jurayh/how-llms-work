@@ -823,7 +823,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/07-post-training.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=7" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Learning ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 07 · Post-training</span></div>
-    <h1>Pretraining teaches language. <em>Post-training teaches behavior.</em></h1>
+    <h1 id="pretraining-teaches-language-post-training-teaches-behavior">Pretraining teaches language. <em>Post-training teaches behavior.</em></h1>
     <p class="sub">A base model predicts text. It does not yet answer questions, refuse harm, show its work, or stop talking. Post-training is everything after pretraining that turns prediction into a product: imitate good answers, prefer better ones, and verify what can be checked.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Imitate</b></div>
@@ -838,7 +838,7 @@ body .deep-explain{gap:14px}
 
 
   <section class="chapter-map" aria-label="Chapter map">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 7 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 7 of 17</span></div>
     <p class="chapter-map-intro">Assumes Chapter 5 training and Chapter 0 distributions. Tour first: base versus tuned, <a class="gloss" href="../glossary/#sft" title="Glossary: SFT">SFT</a>, preferences, RLHF, <a class="gloss" href="../glossary/#dpo" title="Glossary: DPO">DPO</a>, RLVR. Then the lab calculators, the method comparison table, history, numbers, and an appendix on RL basics, reward hacking, data and evals.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Base, SFT, preferences, RLHF, DPO, RLVR</span></span><span class="route-arrow">↓</span></a>
@@ -863,7 +863,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · Base versus tuned</p>
-    <h2>Same weights, different job</h2>
+    <h2 id="same-weights-different-job">Same weights, different job</h2>
     <p class="lead">Pretraining (Chapter 5) optimizes next-token prediction on text. The result, a <b>base model</b>, completes patterns. Asked a question, it may continue with more questions, because that is what documents do. Post-training changes the conditional distribution: given an instruction, produce a helpful answer, in format, then stop.</p>
     <div class="card">
       <div class="flowboxes">
@@ -880,7 +880,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · SFT</p>
-    <h2>Imitate, but only grade the answer</h2>
+    <h2 id="imitate-but-only-grade-the-answer">Imitate, but only grade the answer</h2>
     <p class="lead"><b>Supervised fine-tuning</b> trains on demonstration conversations with the usual next-token loss, with one crucial edit: prompt tokens are <b>masked</b> out of the loss. The model is graded only on completion tokens, so it learns to answer, not to generate questions.</p>
     <div class="card">
       <div class="seg teal" id="sftseg">
@@ -895,7 +895,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2">
     <p class="kicker">Step 03 · Preferences and reward models</p>
-    <h2>Rankings are cheaper than demonstrations</h2>
+    <h2 id="rankings-are-cheaper-than-demonstrations">Rankings are cheaper than demonstrations</h2>
     <p class="lead">Humans, or AI judges, compare two answers to the same prompt and pick the better one. A <b>reward model</b> learns to predict that pick as a scalar score, generalizing the ranking signal to answers nobody labelled. This is the RLHF front end from InstructGPT.</p>
     <div class="card">
       <div class="flowboxes">
@@ -911,7 +911,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · RLHF with PPO</p>
-    <h2>Optimize the score, leash the drift</h2>
+    <h2 id="optimize-the-score-leash-the-drift">Optimize the score, leash the drift</h2>
     <p class="lead"><b>RLHF</b> runs reinforcement learning against the reward model: sample answers, score them, update the policy toward higher reward. <b>PPO</b> is the usual optimizer, and a <b>KL penalty</b> against the frozen SFT reference model leashes how far the policy can drift chasing score.</p>
     <div class="card">
       <div class="rldots" aria-hidden="true"><span>RL loop:</span><i></i><i style="animation-delay:.4s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1.2s"></i><span>sample → score → advantage → update → repeat</span></div>
@@ -923,7 +923,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · DPO</p>
-    <h2>Skip the reward model, keep the pairs</h2>
+    <h2 id="skip-the-reward-model-keep-the-pairs">Skip the reward model, keep the pairs</h2>
     <p class="lead"><b>Direct preference optimization</b> notices the KL-regularized optimum has a closed form, so the policy itself implies a reward. Training becomes a classification loss on preference pairs: widen the gap between chosen and rejected <b>log-ratios</b> against the reference model.</p>
     <div class="card">
       <div class="segbar" role="img" aria-label="DPO widens the log-ratio margin between chosen and rejected answers"><div class="hit">Chosen log-ratio rises</div><div class="suf">margin</div><div class="miss">Rejected log-ratio falls</div></div>
@@ -935,7 +935,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="5" id="rlvr">
     <p class="kicker">Step 06 · RLVR and GRPO</p>
-    <h2>When answers can be checked, check them</h2>
+    <h2 id="when-answers-can-be-checked-check-them">When answers can be checked, check them</h2>
     <p class="lead"><b>RL from verifiable rewards</b> replaces taste with tests: unit tests pass, the math answer matches, the proof checks. <b>GRPO</b>, from DeepSeekMath and DeepSeek-R1, samples a group of answers per prompt and scores each relative to its group, so no value model is needed.</p>
     <div class="card">
       <div class="flowboxes">
@@ -957,10 +957,10 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
-    <h2>Post-training lab</h2>
+    <h2 id="post-training-lab">Post-training lab</h2>
     <p class="intro">Five calculators, one shared tested model, hand-set teaching curves labelled as such. Jump to <a href="#sft-calculator" style="color:var(--coral);font-weight:700">calculator 5, the SFT mask calculator</a> at the end of the lab, just before the method comparison. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
 
-    <div class="deepsec"><h3>1 · KL beta and reward hacking</h3>
+    <div class="deepsec"><h3 id="1-kl-beta-and-reward-hacking">1 · KL beta and reward hacking</h3>
       <p class="lead">Move β, the KL leash strength. The proxy reward keeps rising as the policy drifts; true quality peaks, then hacking wins. Curve shapes are hand-set illustration, the tradeoff is real.</p>
       <div class="card">
         <div class="sliderlab"><span>KL beta, leash strength</span><span id="klbetalabel"></span></div>
@@ -984,7 +984,7 @@ body .deep-explain{gap:14px}
       </div>
     </div>
 
-    <div class="deepsec"><h3>3 · RLVR group advantage and pass@k</h3>
+    <div class="deepsec"><h3 id="3-rlvr-group-advantage-and-pass-k">3 · RLVR group advantage and pass@k</h3>
       <p class="lead">GRPO samples a group, verifies each answer, and advantages are scores relative to the group mean and spread. Pick a group shape.</p>
       <div class="card">
         <div class="seg teal" id="grpseg">
@@ -1001,7 +1001,7 @@ body .deep-explain{gap:14px}
       </div>
     </div>
 
-    <div class="deepsec"><h3>4 · LoRA and QLoRA arithmetic</h3>
+    <div class="deepsec"><h3 id="4-lora-and-qlora-arithmetic">4 · LoRA and QLoRA arithmetic</h3>
       <p class="lead">Adapters train low-rank updates instead of full weights. Shape: 8B model, d = 4,096, L = 32 layers. Rank and adapted matrices are the knobs.</p>
       <div class="card">
         <div class="sliderlab"><span>LoRA rank r</span><span id="lorarlabel"></span></div>
@@ -1013,7 +1013,7 @@ body .deep-explain{gap:14px}
       </div>
     </div>
 
-    <div class="deepsec" id="sft-calculator"><h3>5 · SFT mask calculator: prompt masked, completion trained</h3>
+    <div class="deepsec" id="sft-calculator"><h3 id="5-sft-mask-calculator-prompt-masked-completion-trained">5 · SFT mask calculator: prompt masked, completion trained</h3>
       <p class="lead">One example, 512 tokens. Slide the prompt share and watch how many tokens actually carry loss. Masked prompt tokens are context, not homework.</p>
       <div class="card">
         <div class="sliderlab"><span>Prompt share of the example</span><span id="sftsharelabel"></span></div>
@@ -1027,7 +1027,7 @@ body .deep-explain{gap:14px}
   </section>
 
 
-<section class="deep" id="fine-tuning"><p class="kicker">Fine-tuning, explicit</p><h2>Change behavior, knowledge, or neither?</h2>
+<section class="deep" id="fine-tuning"><p class="kicker">Fine-tuning, explicit</p><h2 id="change-behavior-knowledge-or-neither">Change behavior, knowledge, or neither?</h2>
 <p class="intro"><b>Prompting</b> changes instructions at inference. <b>RAG</b> changes evidence retrieved at inference. <b>Fine-tuning</b> changes weights from examples. Choose by what must change: facts that move belong in retrieval, stable format and judgment can be trained, one-off instructions belong in the prompt.</p>
 <div class="phaseflow"><span class="phase">Prompt<small>fastest, brittle</small></span><span>→</span><span class="phase">RAG<small>fresh facts</small></span><span>→</span><span class="phase">Fine-tune<small>stable behavior</small></span><span>→</span><span class="phase">Pretrain<small>new capability</small></span></div>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Method</th><th>Trains</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr></thead><tbody>
@@ -1042,7 +1042,7 @@ body .deep-explain{gap:14px}
 <p><b>Catastrophic forgetting</b> is capability loss outside the training distribution. Defenses: lower rate, fewer epochs, LoRA, replay general data, KL regularization, merge interpolation, and regression evals on reasoning, safety, language and long context. See <a href="../evaluation/">Chapter 13</a>.</p>
 
 <div class="card" id="fine-tuning-rules" style="margin-top:18px">
-<h3>Rules of thumb: data, compute, expected win</h3>
+<h3 id="rules-of-thumb-data-compute-expected-win">Rules of thumb: data, compute, expected win</h3>
 <p class="small"><b>Orientation, not promises.</b> Count <b>completion tokens</b>, the answer tokens that receive loss, not just examples. Quality, coverage and deduplication usually beat raw count. Hold out evals before training and keep a general regression set for forgetting.</p>
 <span class="scrollcue">Scroll sideways for data needs and likely wins →</span>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Goal</th><th>Starting data</th><th>First method</th><th class="pros">Likely win</th><th class="cons">Limit / failure</th></tr></thead><tbody>
@@ -1066,10 +1066,10 @@ body .deep-explain{gap:14px}
 <div><div class="stats" id="ftStats"></div><p class="small" id="ftNote"></p>
 <p class="small"><b>Assumptions:</b> training FLOPs about 6 × parameters × all tokens × epochs. Time uses 300 useful TFLOP/s on one GPU, before data loading, checkpointing and failures. Memory excludes activations and fragmentation: full about 16 bytes/parameter with mixed-precision Adam; LoRA bf16 base plus small adapter state; QLoRA about 0.55 bytes/parameter base plus adapters. Long context can make activations the real wall.</p></div>
 </div>
-<div class="deep-explain"><div class="panel"><h4>Eval gate</h4><p>Ship only if task slices improve without unacceptable general regression. Track format validity, refusal, safety, long context and a frozen general set. Compare prompt-only and RAG baselines, not just base model.</p></div><div class="panel"><h4>When not to fine-tune</h4><p>One-off instruction: prompt. Fresh or citable facts: RAG. Exact calculation or policy: code/tools. Fine-tune stable behavior that examples can demonstrate repeatedly.</p></div></div>
+<div class="deep-explain"><div class="panel"><h4 id="eval-gate">Eval gate</h4><p>Ship only if task slices improve without unacceptable general regression. Track format validity, refusal, safety, long context and a frozen general set. Compare prompt-only and RAG baselines, not just base model.</p></div><div class="panel"><h4 id="when-not-to-fine-tune">When not to fine-tune</h4><p>One-off instruction: prompt. Fresh or citable facts: RAG. Exact calculation or policy: code/tools. Fine-tune stable behavior that examples can demonstrate repeatedly.</p></div></div>
 </div>
 </section>
-<section class="deep" id="classifiers"><p class="kicker">Classifiers and decision models</p><h2>Not every job needs generation</h2>
+<section class="deep" id="classifiers"><p class="kicker">Classifiers and decision models</p><h2 id="not-every-job-needs-generation">Not every job needs generation</h2>
 <p class="intro">Classification turns input into a label, score or structured decision. The cheapest reliable decision model often beats a frontier generator on latency, cost, calibration and auditability.</p>
 <div class="phaseflow"><span class="phase">Input<small>text, ticket, log</small></span><span>→</span><span class="phase">Representation<small>encoder or embedding</small></span><span>→</span><span class="phase">Score<small>probabilities</small></span><span>→</span><span class="phase">Threshold<small>act, review, reject</small></span><span>→</span><span class="phase">Decision<small>logged reason</small></span></div>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Option</th><th>Status</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr></thead><tbody>
@@ -1080,18 +1080,18 @@ body .deep-explain{gap:14px}
 <tr><td><b>LLM judge as classifier</b></td><td><span class="chip niche">Niche</span></td><td class="pros">Rubric judgment without training</td><td class="cons">Bias, flip rate, audit burden</td></tr>
 <tr><td><b>Rules only</b></td><td><span class="chip hist">Historical</span></td><td class="pros">Transparent, instant</td><td class="cons">Brittle language coverage</td></tr></tbody></table></div>
 <p><b>Calibration and thresholds:</b> a score is useful only if 0.8 means about 80 percent. Plot reliability by bucket, choose thresholds from error costs, send the uncertain middle to humans or a larger model, and monitor prevalence drift. Structured decisions should emit label, score, evidence spans and version, not free-form confidence.</p>
-<div class="card"><h3>Threshold zones</h3><div class="segbar" role="img" aria-label="Threshold zones: reject below 0.3, review 0.3 to 0.8, accept above 0.8"><span style="flex:3;background:var(--coral)"></span><span style="flex:5;background:var(--amber)"></span><span style="flex:2;background:var(--teal)"></span></div><p class="small">Reject, review, accept. Thresholds are policy decisions priced by false positives, false negatives and review capacity.</p></div>
+<div class="card"><h3 id="threshold-zones">Threshold zones</h3><div class="segbar" role="img" aria-label="Threshold zones: reject below 0.3, review 0.3 to 0.8, accept above 0.8"><span style="flex:3;background:var(--coral)"></span><span style="flex:5;background:var(--amber)"></span><span style="flex:2;background:var(--teal)"></span></div><p class="small">Reject, review, accept. Thresholds are policy decisions priced by false positives, false negatives and review capacity.</p></div>
 </section>
 <section class="deep" id="methods">
     <p class="kicker">Comparison</p>
-    <h2>Every method, side by side</h2>
+    <h2 id="every-method-side-by-side">Every method, side by side</h2>
     <p class="intro">One legend across the guide: teal common now, amber niche, violet research, grey historical. Pros carry a teal edge, cons a coral edge.</p>
     <div class="card"><span class="scrollcue">Scroll sideways for pros, cons, needs and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Needs and failure mode</th></tr></thead><tbody><tr><td><b>SFT</b><br><span class="chip common">Common now</span></td><td>Imitate demonstration answers. Loss only on completion tokens.</td><td class="pros">Simple, stable, teaches format and task shape fast. Foundation for everything after.</td><td class="cons">Bounded by demonstration quality. No signal about better versus worse.</td><td class="cons">Needs: curated instruction data. Compute: one training pass. Failure: fluent imitation of mediocre answers.</td></tr><tr><td><b>RLHF with PPO</b><br><span class="chip common">Common now</span></td><td>Train reward model on human preference pairs, optimize policy against it with KL penalty to reference.</td><td class="pros">Strong general alignment gains, InstructGPT recipe. Reward model generalizes beyond pairs.</td><td class="cons">Four models in memory: policy, reference, reward, value. Fiddly, expensive, hackable.</td><td class="cons">Needs: preference pairs, RL infra. Failure: reward hacking, verbosity and sycophancy creep.</td></tr><tr><td><b>DPO</b><br><span class="chip common">Common now</span></td><td>Direct preference optimization: classification loss on chosen versus rejected log-ratio gap. No reward model, no sampling loop.</td><td class="pros">Simple, stable, cheap. One offline pass over pairs.</td><td class="cons">Offline: cannot explore beyond pair data. Sensitive to pair quality and beta.</td><td class="cons">Needs: preference pairs. Failure: likelihood displacement, length bias.</td></tr><tr><td><b>IPO / KTO / ORPO</b><br><span class="chip niche">Niche</span></td><td>DPO cousins: IPO regularizes the margin, KTO uses unpaired good/bad labels, ORPO folds preference into SFT.</td><td class="pros">Fix specific DPO weaknesses. KTO needs no pairs, ORPO needs no reference model.</td><td class="cons">Less battle-tested at frontier scale. Gains are dataset dependent.</td><td class="cons">Needs: pairs or binary labels. Failure: tuning a variant instead of fixing data.</td></tr><tr><td><b>Rejection sampling / RFT</b><br><span class="chip common">Common now</span></td><td>Sample many answers, keep verified or best-scoring, fine-tune on winners. STaR lineage.</td><td class="pros">Simple, uses the model own distribution, great for reasoning bootstrapping.</td><td class="cons">Wastes samples. Can narrow diversity and amplify easy modes.</td><td class="cons">Needs: verifier or scorer, sampling compute. Failure: mode collapse to one solution style.</td></tr><tr><td><b>RLVR with GRPO</b><br><span class="chip common">Common now</span></td><td>Sample a group per prompt, score with a verifier (tests, exact answer), advantage relative to group mean. No value model.</td><td class="pros">Objective rewards, strong reasoning gains, DeepSeek-R1 recipe. No reward-model hacking surface.</td><td class="cons">Only where answers verify. Long rollouts are expensive. Sparse reward if pass rate near 0 or 1.</td><td class="cons">Needs: verifiable tasks, rollout compute. Failure: verifier gaming, length explosion, diversity loss.</td></tr><tr><td><b>Constitutional / AI feedback</b><br><span class="chip common">Common now</span></td><td>Model critiques and revises against written principles; AI preference labels train the reward or DPO stage.</td><td class="pros">Scales feedback, makes values explicit and auditable in the constitution text.</td><td class="cons">Inherits judge model biases. Principles can conflict or be gamed.</td><td class="cons">Needs: principles, judge model. Failure: polished but hollow compliance.</td></tr><tr><td><b>Process rewards</b><br><span class="chip research">Research</span></td><td>Reward each reasoning step, not only final answer. Process reward models, step verifiers.</td><td class="pros">Dense signal, catches right answer wrong reasoning, helps search.</td><td class="cons">Step labels are expensive or noisy. Harder to define outside math and code.</td><td class="cons">Needs: step annotations or Monte Carlo rollouts. Failure: rewarding plausible-looking steps.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
   </section>
 
   <section class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>From demonstrations to verifiers</h2>
+    <h2 id="from-demonstrations-to-verifiers">From demonstrations to verifiers</h2>
     <div class="card"><div id="histview"></div>
       <div class="btnrow"><button class="btn" data-action="histprev" id="histprev">← Earlier</button><button class="btn" data-action="histnext" id="histnext">Later →</button></div>
     </div>
@@ -1099,7 +1099,7 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="numbers">
     <p class="kicker">Numbers</p>
-    <h2>Back of the envelope, post-training edition</h2>
+    <h2 id="back-of-the-envelope-post-training-edition">Back of the envelope, post-training edition</h2>
     <div class="card"><div class="shapes">
       <div class="row"><b>SFT data</b><div><code>10k to 1M demonstrations</code><span>Quality dominates. LIMA showed 1,000 curated examples can align style surprisingly far. Production mixes run far larger, with synthetic data doing heavy lifting.</span></div></div>
       <div class="row"><b>Preference pairs</b><div><code>10k to 500k pairs</code><span>InstructGPT used tens of thousands. Annotator agreement, often 70 to 80 percent, caps signal cleanliness before scale helps.</span></div></div>
@@ -1113,10 +1113,10 @@ body .deep-explain{gap:14px}
 
   <section class="deep" id="deep">
     <p class="kicker">Appendix · The deep dive</p>
-    <h2>How post-training actually works</h2>
+    <h2 id="how-post-training-actually-works">How post-training actually works</h2>
     <p class="intro">RL basics, PPO clipping, reward hacking, sycophancy, dataset engineering, and evaluation that does not fool itself.</p>
 
-    <section class="deepsec"><h3>Deep dive 1 · RL basics in one page</h3>
+    <section class="deepsec"><h3 id="deep-dive-1-rl-basics-in-one-page">Deep dive 1 · RL basics in one page</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Policy</b><div><code>π(answer | prompt)</code><span>The language model itself, a distribution over token sequences. Chapter 0 categorical, applied autoregressively.</span></div></div>
         <div class="row"><b>Reward</b><div><code>one scalar per answer, usually</code><span>From a reward model, a verifier, or a judge. Sparse: one number for hundreds of tokens, credit assignment is the hard part.</span></div></div>
@@ -1126,16 +1126,16 @@ body .deep-explain{gap:14px}
       </div></div>
     </section>
 
-    <section class="deepsec"><h3>Deep dive 2 · Reward hacking and sycophancy</h3>
+    <section class="deepsec"><h3 id="deep-dive-2-reward-hacking-and-sycophancy">Deep dive 2 · Reward hacking and sycophancy</h3>
       <div class="deep-explain">
-        <div class="panel"><h4>Goodhart, in production</h4><p>Optimize a proxy hard enough and it stops measuring the goal. Reward models learn correlates: length, formatting, confident tone, agreement with the user. Policies find those levers. Defences are KL leashes, reward ensembles, held-out human evaluation, and rotating fresh preference data so the proxy cannot be overfit forever.</p></div>
-        <div class="panel"><h4>Sycophancy is a preference artifact</h4><p>Annotators and judges often rate agreeable answers higher. Train on that and the model learns to mirror user opinions, praise weak ideas, and flip answers under pushback. Countermeasures: preference data that rewards correct disagreement, evals that measure opinion-flipping directly, and constitutions that name honesty over approval.</p></div>
-        <div class="panel"><h4>Verbosity and format gaming</h4><p>Longer answers with headers and bullet lists score well with humans and judges alike, up to a point. Length-controlled evaluation and explicit length penalties keep helpfulness from inflating into padding.</p></div>
-        <div class="panel"><h4>Verifier gaming</h4><p>RLVR is not immune: models learn to exploit test harnesses, hardcode expected outputs, or produce answer-shaped text. Sandboxed verifiers, hidden tests, and process checks raise the cost of cheating.</p></div>
+        <div class="panel"><h4 id="goodhart-in-production">Goodhart, in production</h4><p>Optimize a proxy hard enough and it stops measuring the goal. Reward models learn correlates: length, formatting, confident tone, agreement with the user. Policies find those levers. Defences are KL leashes, reward ensembles, held-out human evaluation, and rotating fresh preference data so the proxy cannot be overfit forever.</p></div>
+        <div class="panel"><h4 id="sycophancy-is-a-preference-artifact">Sycophancy is a preference artifact</h4><p>Annotators and judges often rate agreeable answers higher. Train on that and the model learns to mirror user opinions, praise weak ideas, and flip answers under pushback. Countermeasures: preference data that rewards correct disagreement, evals that measure opinion-flipping directly, and constitutions that name honesty over approval.</p></div>
+        <div class="panel"><h4 id="verbosity-and-format-gaming">Verbosity and format gaming</h4><p>Longer answers with headers and bullet lists score well with humans and judges alike, up to a point. Length-controlled evaluation and explicit length penalties keep helpfulness from inflating into padding.</p></div>
+        <div class="panel"><h4 id="verifier-gaming">Verifier gaming</h4><p>RLVR is not immune: models learn to exploit test harnesses, hardcode expected outputs, or produce answer-shaped text. Sandboxed verifiers, hidden tests, and process checks raise the cost of cheating.</p></div>
       </div>
     </section>
 
-    <section class="deepsec"><h3>Deep dive 3 · Dataset engineering</h3>
+    <section class="deepsec"><h3 id="deep-dive-3-dataset-engineering">Deep dive 3 · Dataset engineering</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Mixture design</b><div><code>chat, code, math, safety, tools, languages</code><span>Proportions are product decisions. Every capability slice added dilutes another. Ablations on mixture ratios are core post-training craft.</span></div></div>
         <div class="row"><b>Synthetic data</b><div><code>teacher models generate, filters select</code><span>Distillation from stronger models, self-instruct generation, rejection sampling. Quality control is the whole game: dedup, decontaminate, verify where possible.</span></div></div>
@@ -1144,28 +1144,28 @@ body .deep-explain{gap:14px}
       </div></div>
     </section>
 
-    <section class="deepsec"><h3>Deep dive 4 · Evaluation and judges</h3>
+    <section class="deepsec"><h3 id="deep-dive-4-evaluation-and-judges">Deep dive 4 · Evaluation and judges</h3>
       <div class="deep-explain">
-        <div class="panel"><h4>Benchmarks saturate and leak</h4><p>Public benchmarks enter training data, directly or through synthetic cousins. Scores climb while capability plateaus. Private held-out sets, refreshed tasks, and contamination audits are the countermeasure, priced in Chapter 0 estimation noise: small evals cannot settle small differences.</p></div>
-        <div class="panel"><h4>LLM judges, used carefully</h4><p>Judge models grade open-ended answers at scale, with known biases: position, length, self-preference, style over substance. Swap answer order, calibrate against human labels, and never let the judge be the only gate for a launch.</p></div>
-        <div class="panel"><h4>The flywheel</h4><p>Production failures, thumbs-down traces, and red-team findings become new SFT data, preference pairs, and verifiable tasks. Post-training is a loop, not a phase, and the data flywheel is the moat.</p></div>
-        <div class="panel"><h4>Bridge</h4><p>Chapter 8 serves the tuned model. Sampling settings, system prompts and stop rules there are post-training decisions surfacing at inference time.</p></div>
+        <div class="panel"><h4 id="benchmarks-saturate-and-leak">Benchmarks saturate and leak</h4><p>Public benchmarks enter training data, directly or through synthetic cousins. Scores climb while capability plateaus. Private held-out sets, refreshed tasks, and contamination audits are the countermeasure, priced in Chapter 0 estimation noise: small evals cannot settle small differences.</p></div>
+        <div class="panel"><h4 id="llm-judges-used-carefully">LLM judges, used carefully</h4><p>Judge models grade open-ended answers at scale, with known biases: position, length, self-preference, style over substance. Swap answer order, calibrate against human labels, and never let the judge be the only gate for a launch.</p></div>
+        <div class="panel"><h4 id="the-flywheel">The flywheel</h4><p>Production failures, thumbs-down traces, and red-team findings become new SFT data, preference pairs, and verifiable tasks. Post-training is a loop, not a phase, and the data flywheel is the moat.</p></div>
+        <div class="panel"><h4 id="bridge">Bridge</h4><p>Chapter 8 serves the tuned model. Sampling settings, system prompts and stop rules there are post-training decisions surfacing at inference time.</p></div>
       </div>
     </section>
   </section>
 
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for docs and books. <b>Landmark papers</b> for primary sources, in historical order.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://huggingface.co/docs/trl" target="_blank" rel="noopener"><span class="resource-type">Docs + code</span><span><span class="resource-title">TRL: Transformer Reinforcement Learning ↗</span><span class="resource-source">Hugging Face</span><span class="resource-why">SFT, DPO, GRPO and PPO trainers with runnable recipes. The lab calculators here are the intuition; this is the machinery.</span></span></a>
       <a href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback" target="_blank" rel="noopener"><span class="resource-type">Research</span><span><span class="resource-title">Constitutional AI ↗</span><span class="resource-source">Anthropic</span><span class="resource-why">Principles, self-critique and AI feedback as an alignment pipeline, explained by its authors.</span></span></a>
       <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O'Reilly</span><span class="resource-why">Fine-tuning, preference tuning, evaluation and feedback loops from the application side.</span></span></a>
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Adaptation, LoRA, quantization and alignment chapters. Dated on RLVR; mechanisms hold.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <div class="paper-list">
       <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Training Language Models to Follow Instructions with Human Feedback ↗</span><span class="paper-authors">Ouyang et al., OpenAI</span><span class="paper-why">InstructGPT: SFT, reward model, PPO. The recipe that made chat models.</span><span class="paper-read"><b>How to read it:</b> Method section and the alignment tax discussion.</span></span></a>
       <a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Constitutional AI: Harmlessness from AI Feedback ↗</span><span class="paper-authors">Bai et al., Anthropic</span><span class="paper-why">Written principles plus AI-generated preference labels scale feedback beyond human annotation.</span><span class="paper-read"><b>How to read it:</b> The two-phase pipeline figure first.</span></span></a>
@@ -1356,5 +1356,109 @@ body .deep-explain{gap:14px}
   renderFineTuning();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

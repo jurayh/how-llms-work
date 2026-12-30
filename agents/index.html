@@ -901,7 +901,7 @@ body .deep-explain{gap:14px}
 <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/10-agents.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=10" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Acting ·</span> <a href="../notebooks/lab/#step-20" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 10 · Agents</span></div>
-<h1>The model proposes. <em>The world disposes.</em></h1>
+<h1 id="the-model-proposes-the-world-disposes">The model proposes. <em>The world disposes.</em></h1>
 <p class="sub">Reasoning spent tokens inside the model. Agents spend actions outside it: call tools, read results, revise plans, and stop only when the task is verified or the budget is gone. The loop is simple. Making it reliable is the whole chapter.</p>
 <div class="mantra"><div class="m1"><small>I</small><b>Act</b></div><div class="m2"><small>II</small><b>Observe</b></div><div class="m3"><small>III</small><b>Verify</b></div></div>
 </header>
@@ -916,7 +916,7 @@ body .deep-explain{gap:14px}
 <div style="flex:1 1 200px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b>Relay race</b><span style="color:var(--muted);font-size:13.5px;display:block;line-height:1.5">Specialists hand off artifacts: plan, code, review, test report. Handoffs compress context and focus tools.</span><span style="color:var(--coral);font-size:12.5px;display:block;margin-top:6px"><b>Limit:</b> Every handoff can drop the one detail that mattered.</span></div>
 </div></section>
 
-<section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 17</span></div>
+<section class="chapter-map" aria-label="Chapter map"><div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 10 of 17</span></div>
 <p class="chapter-map-intro">Tour first: loop, planning, tools, memory, guardrails, evaluation. Then a reliability lab, delegation inside and across systems, an improvement playbook for deciding what to iterate, three options tables, history, numbers, and an appendix on failure taxonomy, security, and multi-agent design.</p>
 <nav class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Loop, ReAct planning, schemas and MCP, memory and RAG, guardrails, evals</span></span><span class="route-arrow">↓</span></a>
@@ -940,7 +940,7 @@ body .deep-explain{gap:14px}
 </div>
 <p class="tour-caption" id="tourcaption" aria-live="polite"></p>
 
-<section class="panel" data-panel="0"><p class="kicker">Step 01 · The loop</p><h2>One model call is not an agent</h2>
+<section class="panel" data-panel="0"><p class="kicker">Step 01 · The loop</p><h2 id="one-model-call-is-not-an-agent">One model call is not an agent</h2>
 <p class="lead">An <b>agent</b> is a system that repeatedly lets a model choose an action, executes it in an environment, feeds back the observation, and decides whether to continue, repair, ask, or stop. The model is the policy. The harness around it owns tools, state, permissions, budgets, and stopping rules.</p>
 <div class="card"><div class="agentloop" role="img" aria-label="Dynamic agent loop: goal, plan, tool action, observation, verify, then repeat or stop">
 <div class="loopnode goal"><b>Goal</b><span>task + success test</span></div><span class="looparr">→</span>
@@ -952,7 +952,7 @@ body .deep-explain{gap:14px}
 <p class="small">Running example for this chapter: <b>fix a failing test in a repository</b>. Read the failure, inspect code, edit, run tests, read the new failure, repair, and stop when the suite passes. Every later idea maps onto that loop. Hand-set illustration, not a measured system.</p></div>
 <div class="takeaway">Chat answers. <b>Agents close loops.</b> The unit of progress is not a token or a reply. It is a verified state change.</div></section>
 
-<section class="panel" data-panel="1"><p class="kicker">Step 02 · Planning and ReAct</p><h2>Think, act, look, rethink</h2>
+<section class="panel" data-panel="1"><p class="kicker">Step 02 · Planning and ReAct</p><h2 id="think-act-look-rethink">Think, act, look, rethink</h2>
 <p class="lead"><b>ReAct</b> interleaves reasoning traces with actions and observations. Planning can be implicit in the next step, explicit as a checklist, or structured as search over candidate plans. The right amount depends on horizon, reversibility, and how cheap feedback is.</p>
 <div class="card"><div class="trace">
 <div><b>Thought</b><span>Test says parser drops empty fields. Inspect parser and its tests first.</span></div>
@@ -964,11 +964,11 @@ body .deep-explain{gap:14px}
 <div class="statediff" aria-label="State changes across the trace"><span class="bad">tests: failing</span><span>→</span><span>cause located</span><span>→</span><span>one edit</span><span>→</span><span class="good">12 passed</span><span>→</span><span>full suite next</span></div><p class="small">Plans are hypotheses. Replan when observations contradict them; long plans written before contact with reality mostly measure confidence.</p></div>
 <div class="takeaway">Planning buys direction. <b>Observation buys truth.</b> Alternate them at the shortest useful interval.</div></section>
 
-<section class="panel" data-panel="2"><p class="kicker">Step 03 · Tools, schemas, MCP</p><h2>Tools turn text into typed actions</h2>
+<section class="panel" data-panel="2"><p class="kicker">Step 03 · Tools, schemas, MCP</p><h2 id="tools-turn-text-into-typed-actions">Tools turn text into typed actions</h2>
 <p class="lead"><b>Function calling</b> lets the model emit a structured call: tool name plus arguments matching a schema. The harness validates types, permissions, and policy, executes outside the model, and returns a structured result. <b>Model Context Protocol (MCP)</b> standardizes how hosts discover and call external tools, resources, and prompts.</p>
 <div class="card"><div class="formula">{"tool": "run_tests", "arguments": {"path": "tests/test_parser.py", "timeout_s": 60}}</div>
-<div class="grid2"><div><h3>Schema is a contract</h3><p class="small">Names, descriptions, required fields, enums, ranges, and examples teach the model what exists and constrain what can be asked. Vague tools get vague calls. Dangerous tools need narrow arguments, dry runs, and approval gates.</p></div>
-<div><h3>Errors are observations</h3><p class="small">Validation failures, timeouts, empty results, and permission denials should return as readable observations the model can repair from, not as silent truncation or a crashed run.</p></div></div>
+<div class="grid2"><div><h3 id="schema-is-a-contract">Schema is a contract</h3><p class="small">Names, descriptions, required fields, enums, ranges, and examples teach the model what exists and constrain what can be asked. Vague tools get vague calls. Dangerous tools need narrow arguments, dry runs, and approval gates.</p></div>
+<div><h3 id="errors-are-observations">Errors are observations</h3><p class="small">Validation failures, timeouts, empty results, and permission denials should return as readable observations the model can repair from, not as silent truncation or a crashed run.</p></div></div>
 <figure class="viz" role="img" aria-label="Four tool cards with schemas and risk levels, flowing from model proposal through harness validation to execution and observation">
 <div class="toolcards">
 <div class="toolcard"><b>read_file</b><code>path: string (required)<br>max_bytes: int ≤ 200000</code><span class="risk low">Read only · auto-allow</span></div>
@@ -981,7 +981,7 @@ body .deep-explain{gap:14px}
 <p class="small">Idempotent means repeating a call has the same effect as doing it once, which makes retries safe.</p></div>
 <div class="takeaway">The model chooses. <b>The schema constrains. The harness executes.</b> Never let generated text be its own permission slip.</div></section>
 
-<section class="panel" data-panel="3"><p class="kicker">Step 04 · Memory, context, RAG</p><h2>State is what survives the call</h2>
+<section class="panel" data-panel="3"><p class="kicker">Step 04 · Memory, context, RAG</p><h2 id="state-is-what-survives-the-call">State is what survives the call</h2>
 <p class="lead">A model call is stateless. Continuity is engineered: conversation context, scratchpads, files, databases, summaries, and retrieval. <b>Retrieval-augmented generation (RAG)</b> fetches relevant documents into context at answer time. It is a memory read path, not memory itself, and not a substitute for updating state.</p>
 <div class="card"><div class="flowboxes">
 <div class="fb coral"><b>Working context</b><span>Goal, plan, recent observations. Fast, expensive, finite.</span></div><span class="arr">→</span>
@@ -998,7 +998,7 @@ body .deep-explain{gap:14px}
 <p class="small">Context engineering: compress bulk, keep decisions and evidence, pin permissions and success criteria. Stale or poisoned retrieved text is an attack surface, not ground truth.</p></div>
 <div class="takeaway">Memory is not a bigger window. <b>Memory is write policy, read policy, and forgetting policy.</b></div></section>
 
-<section class="panel" data-panel="4"><p class="kicker">Step 05 · Guardrails and permissions</p><h2>Autonomy needs a blast radius</h2>
+<section class="panel" data-panel="4"><p class="kicker">Step 05 · Guardrails and permissions</p><h2 id="autonomy-needs-a-blast-radius">Autonomy needs a blast radius</h2>
 <p class="lead">Guardrails are the harness rules that bound what actions can do: least-privilege credentials, sandboxes, allowlists, approval for irreversible steps, budgets, rate limits, and rollback. A <b>sandbox</b> is an isolated environment where code and tools run without touching production state.</p>
 <div class="card"><figure class="viz" role="img" aria-label="Permission gate state diagram: proposed action is validated, then allowed in sandbox, sent to a human, or denied">
 <div class="gateflow">
@@ -1011,13 +1011,13 @@ body .deep-explain{gap:14px}
 </div>
 <figcaption>Approval card rule: show the exact action, target, and consequence. A vague summary trains rubber-stamping.</figcaption></figure>
 <div class="grid2">
-<div><h3>Reversible by default</h3><p class="small">Draft before send, branch before merge, dry run before delete, preview before purchase. Make the safe path the easy path and the destructive path explicit.</p></div>
-<div><h3>Approval at the boundary</h3><p class="small">Ask a human where cost, irreversibility, or ambiguity crosses a threshold. Approval cards should show exact action, target, and consequence, not a vague summary.</p></div>
-<div><h3>Budgets everywhere</h3><p class="small">Steps, tokens, wall time, tool calls, money, and retries all need caps. A loop without a budget is a billing incident with good manners.</p></div>
-<div><h3>Untrusted observations</h3><p class="small">Web pages, files, tickets, and tool outputs can contain instructions. Treat environment text as data unless a trusted principal said otherwise. That is the prompt injection rule.</p></div></div></div>
+<div><h3 id="reversible-by-default">Reversible by default</h3><p class="small">Draft before send, branch before merge, dry run before delete, preview before purchase. Make the safe path the easy path and the destructive path explicit.</p></div>
+<div><h3 id="approval-at-the-boundary">Approval at the boundary</h3><p class="small">Ask a human where cost, irreversibility, or ambiguity crosses a threshold. Approval cards should show exact action, target, and consequence, not a vague summary.</p></div>
+<div><h3 id="budgets-everywhere">Budgets everywhere</h3><p class="small">Steps, tokens, wall time, tool calls, money, and retries all need caps. A loop without a budget is a billing incident with good manners.</p></div>
+<div><h3 id="untrusted-observations">Untrusted observations</h3><p class="small">Web pages, files, tickets, and tool outputs can contain instructions. Treat environment text as data unless a trusted principal said otherwise. That is the prompt injection rule.</p></div></div></div>
 <div class="takeaway">Trust is not a prompt. <b>Trust is permissions, isolation, verification, and an undo path.</b></div></section>
 
-<section class="panel" data-panel="5"><p class="kicker">Step 06 · Evals, traces, reliability</p><h2>Grade the trajectory, not the vibe</h2>
+<section class="panel" data-panel="5"><p class="kicker">Step 06 · Evals, traces, reliability</p><h2 id="grade-the-trajectory-not-the-vibe">Grade the trajectory, not the vibe</h2>
 <p class="lead">Agent evaluation scores whole trajectories: task success, steps, cost, latency, tool errors, recovery, and safety violations. A <b>trace</b> is the recorded sequence of prompts, calls, observations, and decisions. Without traces, failures are anecdotes. With traces, they become a taxonomy you can fix.</p>
 <div class="card"><div class="bigstats"><div><b>0.95^20 ≈ 36%</b><span>twenty steps at 95% each, no recovery</span></div><div><b>0.99^20 ≈ 82%</b><span>same horizon, stronger steps</span></div><div><b>Recovery wins</b><span>detect and repair beats hoping</span></div></div>
 <p class="small">Benchmarks such as SWE-bench grade real repository issues by tests. Web and computer-use benchmarks grade state changes in simulated or real interfaces. Report pass rate with budget: model, tools, step cap, token cap, retries, and human help. A score without a budget is marketing, Chapter 9 rule applied to action.</p></div>
@@ -1071,7 +1071,7 @@ body .deep-explain{gap:14px}
 @media(prefers-reduced-motion:reduce){.scrolly-prose article,.scrolly-stages span,.sv-bars i{transition:none}.scrolly-viz>*{animation:none}}
 </style>
 <p class="kicker">Scrollytelling · one agent run</p>
-<h2>Act, observe, verify</h2>
+<h2 id="act-observe-verify">Act, observe, verify</h2>
 <p class="lead">Scroll through one agent fixing a failing test. Each step shows what the harness knows that the model alone does not.</p>
 <div class="scrolly-grid">
 <div class="scrolly-prose" id="agents-scrolly-prose"></div>
@@ -1119,11 +1119,11 @@ body .deep-explain{gap:14px}
 <label class="sliderlab"><span>Recovery after a failed step</span><b id="reclabel"></b></label><input type="range" id="recovery" min="0" max="95" step="5">
 <label class="sliderlab"><span>Cost per attempt</span><b id="costlabel"></b></label><input type="range" id="cost" min="1" max="100" step="1">
 <div class="bars" id="relbars"></div><figure class="viz" role="img" aria-label="Reliability curve: end-to-end success versus number of steps, with and without recovery"><div id="relcurve"></div><figcaption>Coral: no recovery, p to the n. Teal: with recovery, q to the n. Marker is the current horizon. Same shared model as the bars above.</figcaption></figure><p class="small" id="relstats"></p><p class="small" id="relnote"></p>
-<div class="challenge"><h3>Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite">Answer hidden until you predict. Choose above or below to reveal the lab result.</p></div>
+<div class="challenge"><h3 id="predict-first">Predict first</h3><p class="small">At the current settings, is end-to-end success with recovery above or below 50%?</p><div class="btnrow"><button class="btn" data-action="predict" data-val="above">Above 50%</button><button class="btn" data-action="predict" data-val="below">Below 50%</button></div><p class="small" id="predictnote" aria-live="polite">Answer hidden until you predict. Choose above or below to reveal the lab result.</p></div>
 </div></section>
 
 
-<section class="deep" id="modern-agents"><p class="kicker">Modern agents</p><h2>ReAct was the sketch. The harness is the product.</h2>
+<section class="deep" id="modern-agents"><p class="kicker">Modern agents</p><h2 id="react-was-the-sketch-the-harness-is-the-product">ReAct was the sketch. The harness is the product.</h2>
 <p class="intro">Classic ReAct alternated reasoning text and actions. Modern agents interleave hidden or summarized thinking with tool calls, observe structured results, checkpoint state, spawn subagents, and verify end states. The model proposes; the harness bounds, records and repairs.</p>
 <div class="phaseflow"><span class="phase">Think<small>plan, effort</small></span><span>→</span><span class="phase">Act<small>tool, browser, code</small></span><span>→</span><span class="phase">Observe<small>state diff</small></span><span>→</span><span class="phase">Verify<small>tests, policy</small></span><span>→</span><span class="phase">Checkpoint<small>resume, audit</small></span></div>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Pattern</th><th>Status</th><th class="pros">Pros</th><th class="cons">Cons / failure</th></tr></thead><tbody>
@@ -1137,12 +1137,12 @@ body .deep-explain{gap:14px}
 <p><b>Context engineering</b> decides what enters the window: task state, retrieved evidence, tool results, summaries and instructions, each with provenance and expiry. <b>Long-horizon verification</b> uses milestones, tests, simulations, human gates and rollback points, because final-answer grading arrives too late.</p>
 </section>
 
-<section class="deep" id="subagents"><p class="kicker">Delegation inside one system</p><h2>Subagents: fork the context, keep one owner</h2>
+<section class="deep" id="subagents"><p class="kicker">Delegation inside one system</p><h2 id="subagents-fork-the-context-keep-one-owner">Subagents: fork the context, keep one owner</h2>
 <p class="intro">A <b>subagent</b> is a separate agent loop spawned by a parent agent for one bounded job. It gets its own context window, its own tool calls, and usually a narrower permission set, then returns a report or artifact. The parent keeps the goal, the budget, the canonical state, and final verification. Think fork and join, not a committee with no chair.</p>
 <div class="phaseflow" role="img" aria-label="Subagent flow: parent owns the goal, writes a brief, child works in an isolated loop, returns evidence, parent verifies and merges">
 <span class="phase">Parent owns goal<small>state, budget, truth</small></span><span>→</span><span class="phase">Brief<small>scope, deliverable, stop rule</small></span><span>→</span><span class="phase">Child loop<small>isolated context, own tools</small></span><span>→</span><span class="phase">Report + artifacts<small>evidence, paths, risks</small></span><span>→</span><span class="phase">Verify + merge<small>parent decides</small></span></div>
 
-<h3>Subagent, tool, subprocess, or peer?</h3>
+<h3 id="subagent-tool-subprocess-or-peer">Subagent, tool, subprocess, or peer?</h3>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Thing</th><th>What runs</th><th>Context</th><th>Judgment</th><th>Returns</th><th>Reach for it when</th></tr></thead><tbody>
 <tr><td><b>Tool call</b></td><td>One function, API, or MCP tool</td><td>Arguments only</td><td>None beyond the function</td><td>Structured result</td><td>The action is already decided: search, run tests, fetch a record</td></tr>
 <tr><td><b>Subprocess / script</b></td><td>Deterministic code</td><td>Files and flags</td><td>None, by design</td><td>Exit code and output</td><td>The work is mechanical: build, lint, transform, count</td></tr>
@@ -1152,11 +1152,11 @@ body .deep-explain{gap:14px}
 <p class="small">The dividing line is who owns the loop and the state. A tool executes. A subprocess computes. A subagent decides inside a fence the parent built. A peer decides inside its own fence, and you negotiate at the boundary.</p>
 
 <div class="deep-explain">
-<div class="panel"><h4>Spawn when</h4><p><b>Independent pieces:</b> three modules, sources, or hypotheses that do not need each other's intermediate results. <b>Context isolation:</b> a long search, log dive, or untrusted document would flood or poison the parent window; the child returns only the distilled finding. <b>Specialist setup:</b> different tools, model, effort, or permissions fit the subtask. <b>Independent review:</b> a fresh context that did not write the code grades it against the spec, which catches errors the author's context rationalizes away. <b>Parallel breadth:</b> wall-clock matters and the merge is cheap.</p></div>
-<div class="panel"><h4>Do not spawn when</h4><p>The task is <b>serial</b>: each step needs the previous result, so children mostly wait or guess. The task is <b>small</b>: briefing and merging cost more than doing it. The <b>merge is the hard part</b>: one shared file, one design decision, one narrative voice. The child would need <b>almost all of the parent context</b> to start, so isolation buys nothing. Or the action is <b>irreversible</b> and needs one accountable owner with approval gates, not delegated confidence.</p></div>
+<div class="panel"><h4 id="spawn-when">Spawn when</h4><p><b>Independent pieces:</b> three modules, sources, or hypotheses that do not need each other's intermediate results. <b>Context isolation:</b> a long search, log dive, or untrusted document would flood or poison the parent window; the child returns only the distilled finding. <b>Specialist setup:</b> different tools, model, effort, or permissions fit the subtask. <b>Independent review:</b> a fresh context that did not write the code grades it against the spec, which catches errors the author's context rationalizes away. <b>Parallel breadth:</b> wall-clock matters and the merge is cheap.</p></div>
+<div class="panel"><h4 id="do-not-spawn-when">Do not spawn when</h4><p>The task is <b>serial</b>: each step needs the previous result, so children mostly wait or guess. The task is <b>small</b>: briefing and merging cost more than doing it. The <b>merge is the hard part</b>: one shared file, one design decision, one narrative voice. The child would need <b>almost all of the parent context</b> to start, so isolation buys nothing. Or the action is <b>irreversible</b> and needs one accountable owner with approval gates, not delegated confidence.</p></div>
 </div>
 
-<div class="card"><h3>Spawn calculator: latency is not cost</h3>
+<div class="card"><h3 id="spawn-calculator-latency-is-not-cost">Spawn calculator: latency is not cost</h3>
 <p class="small">Hand-set arithmetic, stated assumptions: equal subtasks, one merge step, independence is the share of work that truly overlaps. Parallel children cut wall-clock. Total child-minutes, and roughly total tokens, still add up, plus briefing and merge overhead. Reliability multiplies when every child must succeed.</p>
 <label class="sliderlab"><span>Subtasks <b id="subTasksOut"></b></span></label><input type="range" id="subTasks" min="1" max="8" step="1" value="3">
 <label class="sliderlab"><span>Minutes each, serial <b id="subMinOut"></b></span></label><input type="range" id="subMin" min="2" max="60" step="1" value="20">
@@ -1190,7 +1190,7 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 ['subTasks','subMin','subInd','subMerge','subSucc'].forEach(function(id){document.getElementById(id).addEventListener('input',r);});r();})();
 </script>
 
-<h3>The brief is the contract</h3>
+<h3 id="the-brief-is-the-contract">The brief is the contract</h3>
 <p>A subagent does not inherit the parent conversation by magic. Whatever it needs must be in the brief, in files it can read, or in tools it can call. A weak brief is the most common cause of duplicated work and confident off-scope results.</p>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Brief field</th><th>Say explicitly</th><th>Failure it prevents</th></tr></thead><tbody>
 <tr><td><b>Goal</b></td><td>One outcome, and why it matters to the parent task</td><td>Locally sensible work that does not serve the whole</td></tr>
@@ -1202,18 +1202,18 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 <tr><td><b>Uncertainty</b></td><td>Report blockers and guesses as such; never fill gaps silently</td><td>Hallucinated completion</td></tr>
 </tbody></table></div>
 
-<h3>Shared state, files, and merging</h3>
+<h3 id="shared-state-files-and-merging">Shared state, files, and merging</h3>
 <div class="deep-explain">
-<div class="panel"><h4>One canonical owner</h4><p>Parent owns the task state, checklist, and final artifact. Children read a snapshot and write to disjoint paths, branches, or worktrees. If two children must touch the same file, sequence them or give one the file and the other a review role.</p></div>
-<div class="panel"><h4>Reports carry evidence</h4><p>Paths changed, tests run, sources read, numbers measured, open risks. The parent verifies against evidence, not against the child's confidence. A claim with no path, log, or citation goes back or gets checked independently.</p></div>
-<div class="panel"><h4>Conflicts are information</h4><p>Overlapping edits, contradictory findings, or duplicate work mean the decomposition was wrong. Resolve by evidence and ownership, then fix the brief template. Do not let children negotiate state among themselves unless the architecture says so.</p></div>
-<div class="panel"><h4>Staleness</h4><p>A child briefed an hour ago may act on old state. Pin versions, commits, or timestamps in the brief, and re-check shared state at merge time. Long-running children need a way to receive corrections, or a short enough leash that it does not matter.</p></div>
+<div class="panel"><h4 id="one-canonical-owner">One canonical owner</h4><p>Parent owns the task state, checklist, and final artifact. Children read a snapshot and write to disjoint paths, branches, or worktrees. If two children must touch the same file, sequence them or give one the file and the other a review role.</p></div>
+<div class="panel"><h4 id="reports-carry-evidence">Reports carry evidence</h4><p>Paths changed, tests run, sources read, numbers measured, open risks. The parent verifies against evidence, not against the child's confidence. A claim with no path, log, or citation goes back or gets checked independently.</p></div>
+<div class="panel"><h4 id="conflicts-are-information">Conflicts are information</h4><p>Overlapping edits, contradictory findings, or duplicate work mean the decomposition was wrong. Resolve by evidence and ownership, then fix the brief template. Do not let children negotiate state among themselves unless the architecture says so.</p></div>
+<div class="panel"><h4 id="staleness">Staleness</h4><p>A child briefed an hour ago may act on old state. Pin versions, commits, or timestamps in the brief, and re-check shared state at merge time. Long-running children need a way to receive corrections, or a short enough leash that it does not matter.</p></div>
 </div>
 
-<h3>Supervision, cancellation, and the bill</h3>
+<h3 id="supervision-cancellation-and-the-bill">Supervision, cancellation, and the bill</h3>
 <p><b>Supervision:</b> status and heartbeat, step and token caps, timeout, and a parent that can read partial progress without joining the child's context. <b>Cancellation</b> must propagate to tool calls and nested children, and partial results should land somewhere inspectable. Side effects need idempotency keys or rollback, because a cancelled child may have already sent, written, or paid. <b>Cost:</b> tokens roughly add across children, plus each child's own system prompt and brief. <b>Latency:</b> wall-clock follows the slowest child plus merge, so one straggler sets the pace. <b>Reliability:</b> if every child must succeed, chances multiply downward, the same p^n rule as the lab above. Redundancy and independent review push the other way, at extra cost. Correlated errors are the trap: children sharing a model, brief, and sources often fail together, so agreement is weaker evidence than it looks.</p>
 
-<h3>Patterns, pros and cons</h3>
+<h3 id="patterns-pros-and-cons">Patterns, pros and cons</h3>
 <div class="optwrap" style="overflow-x:auto"><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><table class="opttable"><thead><tr><th>Pattern</th><th>Status</th><th class="pros">Pros</th><th class="cons">Cons / failure mode</th></tr></thead><tbody>
 <tr><td><b>Parallel search or research</b></td><td><span class="chip now">Common now</span></td><td class="pros">Breadth, wall-clock, isolated reading</td><td class="cons">Duplicated sources, synthesis burden on parent</td></tr>
 <tr><td><b>Context isolation worker</b></td><td><span class="chip now">Common now</span></td><td class="pros">Parent window stays clean; untrusted material contained</td><td class="cons">Brief must carry everything; findings can lose nuance</td></tr>
@@ -1224,17 +1224,17 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 </tbody></table></div>
 <p class="optlegend"><span><span class="chip now">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip res">Research</span> active frontier, not settled</span></p>
 
-<div class="card"><h3>Worked example: fix a failing release</h3>
+<div class="card"><h3 id="worked-example-fix-a-failing-release">Worked example: fix a failing release</h3>
 <p class="small">Parent owns the release checklist and the final commit. Three children spawn in parallel with disjoint fences: one reads CI logs and isolates the failing test, read-only; one audits the last diff for the regression, read-only; one drafts release notes from merged changes, writing only to a notes file. Each brief names paths, deliverable, and a 15 minute stop rule. Reports return with log lines, a suspect commit, and a draft. Parent reproduces the failure, makes the one-line fix itself because the edit is serial and risky, runs the suite, and merges the notes. Wall-clock is set by the slowest child plus verification. Total tokens are higher than one serial agent. The win is breadth and a clean parent context, not savings.</p></div>
 <div class="takeaway">Spawn for <b>independence, isolation, specialization, or review</b>. Keep one owner of state and truth. If the merge is harder than the work, do not fork.</div>
 </section>
 
-<section class="deep" id="agent-to-agent"><p class="kicker">Delegation across systems</p><h2>Agent-to-agent: peers, not tools</h2>
+<section class="deep" id="agent-to-agent"><p class="kicker">Delegation across systems</p><h2 id="agent-to-agent-peers-not-tools">Agent-to-agent: peers, not tools</h2>
 <p class="intro"><b>Agent-to-agent</b> delegation crosses an ownership boundary: another team, vendor, or organization runs the other agent, and you cannot see its prompt, tools, or reasoning. The <b>A2A (Agent2Agent) protocol</b> is the open standard for that boundary, originated by Google and now maintained under the Linux Foundation. The official specification reached version 1.0.0, checked December 2026. Its core idea is opacity: agents collaborate through advertised capabilities and task artifacts, without exposing internals.</p>
 <div class="phaseflow" role="img" aria-label="A2A flow: discover the agent card, authenticate, send a message, track the task, receive artifacts, verify before use">
 <span class="phase">Discover<small>Agent Card</small></span><span>→</span><span class="phase">Authenticate<small>declared scheme</small></span><span>→</span><span class="phase">Send message<small>parts: text, data, files</small></span><span>→</span><span class="phase">Task runs<small>stream, poll, or push</small></span><span>→</span><span class="phase">Artifacts return<small>deliverables</small></span><span>→</span><span class="phase">Verify<small>before acting on them</small></span></div>
 
-<h3>The objects</h3>
+<h3 id="the-objects">The objects</h3>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Object</th><th>What it is</th><th>Analogy, with limits</th></tr></thead><tbody>
 <tr><td><b>Agent Card</b></td><td>JSON manifest the server publishes, often at a well-known URL: identity, endpoint, capabilities, advertised skills, input and output modes, authentication requirements</td><td>Business card plus price list. It is a claim, not proof</td></tr>
 <tr><td><b>A2A client</b></td><td>The application or agent initiating requests on behalf of a user or system</td><td>The customer placing the order</td></tr>
@@ -1247,7 +1247,7 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 </tbody></table></div>
 <p class="small">Transport rides existing standards: HTTPS with JSON-RPC, gRPC, or HTTP and JSON bindings, streaming updates, and push notifications for long tasks. Naming trap: an Agent Card lists <b>skills</b>, meaning advertised capabilities. That is not the same as a procedural skill file your own harness loads. Same word, different layer.</p>
 
-<h3>MCP, A2A, subagent, or plain API?</h3>
+<h3 id="mcp-a2a-subagent-or-plain-api">MCP, A2A, subagent, or plain API?</h3>
 <div class="optwrap" style="overflow-x:auto"><span class="scrollcue">Scroll sideways for the comparison →</span><table class="opttable"><thead><tr><th>Route</th><th>Connects</th><th>Other side</th><th class="pros">Pros</th><th class="cons">Cons / failure mode</th></tr></thead><tbody>
 <tr><td><b>Plain API</b></td><td>Code to a service</td><td>Deterministic endpoint</td><td class="pros">Typed, testable, cheap, predictable</td><td class="cons">No judgment; you build all orchestration</td></tr>
 <tr><td><b>MCP tool</b></td><td>Agent to tools, data, resources</td><td>Structured capability</td><td class="pros">Standard discovery and schemas; agent keeps control</td><td class="cons">Server trust and permission scope; still your loop</td></tr>
@@ -1256,22 +1256,22 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 </tbody></table></div>
 <p><b>MCP is vertical, A2A is horizontal.</b> MCP deepens one agent with tools and context. A2A gives a system reach across agents. They compose: your agent uses MCP for its database, delegates a subtask over A2A to a supplier agent, and that supplier uses its own MCP tools you never see. Choose A2A when the other side genuinely owns judgment, data, or a service you should not replicate. Choose an API or MCP tool when inputs and outputs are already well defined. Choose a subagent when it is your system and your state.</p>
 
-<h3>Identity, auth, and trust</h3>
+<h3 id="identity-auth-and-trust">Identity, auth, and trust</h3>
 <div class="deep-explain">
-<div class="panel"><h4>A card is a claim</h4><p>Discovery tells you where to knock and what is advertised. It does not prove identity, quality, or honesty. Pin expected identities, verify signatures where offered, and treat capability claims as marketing until your evals say otherwise.</p></div>
-<div class="panel"><h4>Authenticate, then authorize narrowly</h4><p>The card declares security schemes such as OAuth, API keys, or mutual TLS. Authenticate the client, then scope what that identity may ask, spend, and receive. Per-tenant isolation, rate and budget limits, and audit logs are server-side duties, not protocol magic.</p></div>
-<div class="panel"><h4>Remote text is untrusted input</h4><p>Messages and artifacts from a peer can carry prompt injection, poisoned data, or simply errors. Validate schemas, scan files, check provenance, and verify artifacts independently before acting, especially before payments, sends, or writes.</p></div>
-<div class="panel"><h4>Data minimization</h4><p>Delegation sends context across a boundary. Send the task slice, not the whole history. Agree retention, region, and deletion terms contractually; the protocol moves bytes, it does not settle policy.</p></div>
+<div class="panel"><h4 id="a-card-is-a-claim">A card is a claim</h4><p>Discovery tells you where to knock and what is advertised. It does not prove identity, quality, or honesty. Pin expected identities, verify signatures where offered, and treat capability claims as marketing until your evals say otherwise.</p></div>
+<div class="panel"><h4 id="authenticate-then-authorize-narrowly">Authenticate, then authorize narrowly</h4><p>The card declares security schemes such as OAuth, API keys, or mutual TLS. Authenticate the client, then scope what that identity may ask, spend, and receive. Per-tenant isolation, rate and budget limits, and audit logs are server-side duties, not protocol magic.</p></div>
+<div class="panel"><h4 id="remote-text-is-untrusted-input">Remote text is untrusted input</h4><p>Messages and artifacts from a peer can carry prompt injection, poisoned data, or simply errors. Validate schemas, scan files, check provenance, and verify artifacts independently before acting, especially before payments, sends, or writes.</p></div>
+<div class="panel"><h4 id="data-minimization">Data minimization</h4><p>Delegation sends context across a boundary. Send the task slice, not the whole history. Agree retention, region, and deletion terms contractually; the protocol moves bytes, it does not settle policy.</p></div>
 </div>
 <p><b>Accountability stays home.</b> If a peer agent books, buys, or advises wrongly, your user still blames your system. Keep human approval for irreversible steps, log task ids and artifacts for dispute and replay, version-pin peers where behavior matters, and design fallbacks for a peer that is down, slow, or suddenly different after an update.</p>
 
-<div class="card"><h3>Worked example: procurement across vendors</h3>
+<div class="card"><h3 id="worked-example-procurement-across-vendors">Worked example: procurement across vendors</h3>
 <p class="small">A buyer agent needs a part sourced. It discovers a supplier agent from its Agent Card, authenticates with OAuth, and sends a message with a structured part: part number, quantity, delivery window. The supplier creates a task, replies input-required asking whether a substitute is acceptable, then completes with an artifact: quote, lead time, terms. Inside the supplier, MCP tools check inventory and pricing; the buyer never sees them. The buyer verifies the quote against its own budget and approved-vendor list, and a human approves before any purchase order. A2A carried the negotiation. Trust came from authentication, verification, and the approval gate, not from the protocol alone.</p></div>
 <div class="takeaway">Subagents fork <b>your</b> loop. A2A delegates to <b>someone else's</b> loop. MCP hands either loop its tools. Price the boundary before you cross it.</div>
 <p class="small">Primary sources: <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700">A2A specification ↗</a> and <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener" style="color:var(--teal);font-weight:700">A2A and MCP compared ↗</a>.</p>
 </section>
 
-<section class="deep" id="agent-memory"><p class="kicker">Agent memory taxonomy</p><h2>Short-term state, long-term claims</h2>
+<section class="deep" id="agent-memory"><p class="kicker">Agent memory taxonomy</p><h2 id="short-term-state-long-term-claims">Short-term state, long-term claims</h2>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Memory</th><th>Lifetime</th><th>Stored as</th><th>Main risk</th></tr></thead><tbody>
 <tr><td><b>Working context</b></td><td>One call or turn</td><td>Prompt tokens, KV cache</td><td>Overflow, distraction, injection</td></tr>
 <tr><td><b>Task state</b></td><td>One job</td><td>Checklist, files, diff, trace</td><td>Stale state, lost checkpoint</td></tr>
@@ -1281,7 +1281,7 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 <tr><td><b>User profile</b></td><td>Long term</td><td>Preferences, constraints, identity</td><td>Consent, sensitivity, wrong inference</td></tr></tbody></table></div>
 <div class="phaseflow"><span class="phase">Write<small>worth keeping?</small></span><span>→</span><span class="phase">Retrieve<small>relevant, allowed?</small></span><span>→</span><span class="phase">Use<small>cite provenance</small></span><span>→</span><span class="phase">Update<small>resolve conflict</small></span><span>→</span><span class="phase">Forget<small>expiry, deletion</small></span></div>
 <p><b>Compaction</b> summarizes history to save context, but every summary is lossy and can canonize errors. Keep raw traces or files for audit, compact views for the model, and mark summaries as derived. Memory writes need source, timestamp, confidence, scope and deletion path. When memories conflict, prefer newer authoritative evidence and surface uncertainty rather than silently overwriting.</p>
-<div class="card"><h3>Memory rent calculator</h3>
+<div class="card"><h3 id="memory-rent-calculator">Memory rent calculator</h3>
 <label class="sliderlab"><span>Turns <b id="memTurnsOut"></b></span></label><input type="range" id="memTurns" min="1" max="200" value="40">
 <label class="sliderlab"><span>Tokens per turn <b id="memTokOut"></b></span></label><input type="range" id="memTok" min="100" max="4000" step="100" value="800">
 <label class="sliderlab"><span>Compaction keeps <b id="memKeepOut"></b></span></label><input type="range" id="memKeep" min="5" max="100" step="5" value="25">
@@ -1290,12 +1290,12 @@ subOut.innerHTML='Serial: <b>'+o.serialMinutes.toFixed(0)+' min</b>. Parallel wa
 <script>(function(){function r(){var turns=+memTurns.value,tok=+memTok.value,keep=+memKeep.value/100,chunks=+memChunks.value;var raw=turns*tok;var compacted=Math.round(raw*keep)+chunks*500;memTurnsOut.textContent=turns;memTokOut.textContent=tok;memKeepOut.textContent=memKeep.value+'%';memChunksOut.textContent=chunks;memOut.textContent='Raw history '+raw.toLocaleString()+' tokens. Compacted view plus retrieval about '+compacted.toLocaleString()+' tokens (retrieval assumes 500 tokens per chunk), saving '+Math.max(0,Math.round((1-compacted/raw)*100))+'%. Saving is not free: summary errors and retrieval misses become memory errors.';}['memTurns','memTok','memKeep','memChunks'].forEach(function(id){document.getElementById(id).addEventListener('input',r);});r();})();</script>
 </section>
 
-<section class="deep" id="improvement-playbook"><p class="kicker">Improvement playbook</p><h2>Improve the layer that owns the failure</h2>
+<section class="deep" id="improvement-playbook"><p class="kicker">Improvement playbook</p><h2 id="improve-the-layer-that-owns-the-failure">Improve the layer that owns the failure</h2>
 <p class="intro">Do not start by swapping the model, rewriting the prompt, or adding agents. Start from traces. Label the first step where a run went wrong, substitute one component with an oracle, and see which substitution makes the failure disappear. That tells you whether to iterate on skills, architecture, tools, context, model, or evals.</p>
 <div class="phaseflow" role="img" aria-label="Improvement loop: freeze an eval set, label traces, run oracle substitutions, change one layer, ablate, ship behind a gate, monitor">
 <span class="phase">Freeze eval<small>real tasks, held out</small></span><span>→</span><span class="phase">Label traces<small>first wrong step</small></span><span>→</span><span class="phase">Oracle swap<small>one component</small></span><span>→</span><span class="phase">Change one layer<small>cheapest owner</small></span><span>→</span><span class="phase">Ablate<small>same budget</small></span><span>→</span><span class="phase">Gate + monitor<small>cost, latency, safety</small></span></div>
 
-<div class="card"><h3>Decision tree: where is the bug?</h3>
+<div class="card"><h3 id="decision-tree-where-is-the-bug">Decision tree: where is the bug?</h3>
 <div class="phaseflow"><span class="phase">Can success be graded?<small>no: fix spec or eval first</small></span><span>→</span><span class="phase">Was needed evidence in context?<small>no: context, retrieval, state</small></span><span>→</span><span class="phase">Did it know the procedure?<small>no: skill, prompt, examples</small></span><span>→</span><span class="phase">Could tools express the action?<small>no: tool interface</small></span><span>→</span><span class="phase">Did loop recover and stop?<small>no: harness architecture</small></span><span>→</span><span class="phase">Still wrong with clean inputs?<small>model, effort, routing, training</small></span></div>
 <p class="small">Read it as a triage order, not a law. Real failures interact: a weak tool description looks like bad reasoning, and missing context makes a strong model hallucinate. Oracle tests separate those causes before you spend.</p>
 <div class="btnrow" role="group" aria-label="Pick a failure symptom">
@@ -1325,7 +1325,7 @@ function agentImprovementModel(symptom){
 document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-improve'));});});show('skill');})();
 </script>
 
-<h3>Trace failure taxonomy: signal, owner, first move</h3>
+<h3 id="trace-failure-taxonomy-signal-owner-first-move">Trace failure taxonomy: signal, owner, first move</h3>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>What the trace shows</th><th>Likely owner</th><th>First move</th><th>Oracle or ablation</th></tr></thead><tbody>
 <tr><td>Graders disagree, task impossible, hidden requirement</td><td><b>Spec / evals</b></td><td>Clarify success, gold labels, held-out set</td><td>Human regrade; remove or repair ambiguous cases</td></tr>
 <tr><td>Needed fact absent, stale, buried, or contradicted</td><td><b>Context / memory</b></td><td>Retrieval, pinned state, provenance, compaction policy</td><td>Gold-context injection; context ablation</td></tr>
@@ -1338,35 +1338,35 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 </tbody></table></div>
 
 <div class="deep-explain">
-<div class="panel"><h4>Iterate on skills when</h4><p>The task repeats, the procedure is knowable, and failures are omissions, ordering, format, or domain conventions. Skills are cheap, inspectable, and versionable. Measure trigger precision, adherence, context cost, and whether the skill helps held-out variants, not only the examples that inspired it.</p></div>
-<div class="panel"><h4>Iterate on architecture when</h4><p>Failures come from state, tools, context, recovery, stopping, permissions, or coordination. Architecture buys reliability: checkpoints, verifiers, narrower tools, deterministic workflow rails, parallel search where independent. It also buys complexity, so every added agent or gate must pay in pass rate, latency, or risk.</p></div>
-<div class="panel"><h4>Iterate on model when</h4><p>Inputs are clean, tools are legible, the procedure is present, and the model still reasons, codes, or judges badly. First try effort routing: cheap model for routine steps, strong model for planning, recovery, and final verification. A bigger model everywhere is usually the most expensive way to fix a harness bug.</p></div>
-<div class="panel"><h4>Iterate on data and evals when</h4><p>You cannot tell whether a change helped. Build the eval from real failures, keep a held-out slice, label first-wrong-step, and grade end state where possible. Training comes after that: verified traces can teach behavior, but training on ungraded traces mostly teaches confidence.</p></div>
+<div class="panel"><h4 id="iterate-on-skills-when">Iterate on skills when</h4><p>The task repeats, the procedure is knowable, and failures are omissions, ordering, format, or domain conventions. Skills are cheap, inspectable, and versionable. Measure trigger precision, adherence, context cost, and whether the skill helps held-out variants, not only the examples that inspired it.</p></div>
+<div class="panel"><h4 id="iterate-on-architecture-when">Iterate on architecture when</h4><p>Failures come from state, tools, context, recovery, stopping, permissions, or coordination. Architecture buys reliability: checkpoints, verifiers, narrower tools, deterministic workflow rails, parallel search where independent. It also buys complexity, so every added agent or gate must pay in pass rate, latency, or risk.</p></div>
+<div class="panel"><h4 id="iterate-on-model-when">Iterate on model when</h4><p>Inputs are clean, tools are legible, the procedure is present, and the model still reasons, codes, or judges badly. First try effort routing: cheap model for routine steps, strong model for planning, recovery, and final verification. A bigger model everywhere is usually the most expensive way to fix a harness bug.</p></div>
+<div class="panel"><h4 id="iterate-on-data-and-evals-when">Iterate on data and evals when</h4><p>You cannot tell whether a change helped. Build the eval from real failures, keep a held-out slice, label first-wrong-step, and grade end state where possible. Training comes after that: verified traces can teach behavior, but training on ungraded traces mostly teaches confidence.</p></div>
 </div>
 
-<h3>Ablation ladder</h3>
+<h3 id="ablation-ladder">Ablation ladder</h3>
 <div class="phaseflow"><span class="phase">Baseline<small>frozen tasks + budget</small></span><span>→</span><span class="phase">Oracle swaps<small>context, skill, tool, model</small></span><span>→</span><span class="phase">One change<small>single layer</small></span><span>→</span><span class="phase">Interaction check<small>skill × model, tool × effort</small></span><span>→</span><span class="phase">Held out<small>new tasks, slices</small></span><span>→</span><span class="phase">Shadow / canary<small>real traffic, rollback</small></span></div>
 <p><b>Report the whole bill:</b> task success and pass^k reliability, recovery rate, steps and tool calls, tokens, p50 and p95 latency, cost per verified success, human interventions, and safety violations. A change that adds two points of success at triple cost and double latency may still be right for high-value work. It is not automatically right.</p>
 <p><b>Rule of thumb:</b> fix measurement first, then context and tools, then skills, then harness, then model or training. That order is cheapest and most reversible first. Reverse it only when oracle tests prove capability is the binding constraint.</p>
 </section>
 
-<section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2>Architectures, memory, guardrails</h2>
+<section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2 id="architectures-memory-guardrails">Architectures, memory, guardrails</h2>
 <p class="intro">Status chips use the guide legend: teal common now, amber niche, violet research, grey historical. Pros and cons are design tradeoffs, not vendor claims.</p>
-<h3>Agent architectures</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<h3 id="agent-architectures">Agent architectures</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
 <tr><td>Single loop, ReAct style</td><td><span class="chip now">Common now</span></td><td>Simple, debuggable, feedback every step</td><td>Context grows, local optimum, loops</td></tr>
 <tr><td>Plan then execute</td><td><span class="chip now">Common now</span></td><td>Global structure, parallel subtasks</td><td>Plan staleness, brittle decomposition</td></tr>
 <tr><td>Workflow with model steps</td><td><span class="chip now">Common now</span></td><td>Deterministic rails, predictable cost</td><td>Less flexible on novel tasks</td></tr>
 <tr><td>Multi-agent handoffs</td><td><span class="chip niche">Niche</span></td><td>Specialist tools and context isolation</td><td>Handoff loss, coordination cost, blame fog</td></tr>
 <tr><td>Search over trajectories</td><td><span class="chip res">Research</span></td><td>Backtracking, verifier selection</td><td>Expensive, scorer caps quality</td></tr>
 <tr><td>AutoGPT style open loop</td><td><span class="chip hist">Historical</span></td><td>Showed demand and failure modes early</td><td>Goal drift, runaway cost, weak stopping</td></tr></table></div>
-<h3>Memory designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<h3 id="memory-designs">Memory designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
 <tr><td>Full context transcript</td><td><span class="chip now">Common now</span></td><td>Nothing lost, simple</td><td>Token rent, distraction, context limit</td></tr>
 <tr><td>Summary plus pinned facts</td><td><span class="chip now">Common now</span></td><td>Bounded cost, decisions preserved</td><td>Summary errors become false memory</td></tr>
 <tr><td>RAG over documents</td><td><span class="chip now">Common now</span></td><td>Fresh knowledge without retraining</td><td>Retrieval misses, stale or poisoned chunks</td></tr>
 <tr><td>Files and scratchpad state</td><td><span class="chip now">Common now</span></td><td>Inspectable, editable, durable</td><td>State drift if writes are sloppy</td></tr>
 <tr><td>Vector long-term memory</td><td><span class="chip niche">Niche</span></td><td>Recall across sessions by similarity</td><td>False recall, privacy, deletion hard</td></tr>
 <tr><td>Fine-tune on experience</td><td><span class="chip res">Research</span></td><td>Skills compile into weights</td><td>Slow, opaque, catastrophic forgetting risk</td></tr></table></div>
-<h3>Guardrail designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<h3 id="guardrail-designs">Guardrail designs</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
 <tr><td>Sandbox plus least privilege</td><td><span class="chip now">Common now</span></td><td>Small blast radius by construction</td><td>Setup friction, capability limits</td></tr>
 <tr><td>Human approval gates</td><td><span class="chip now">Common now</span></td><td>Judgment at irreversible boundaries</td><td>Approval fatigue, rubber stamping</td></tr>
 <tr><td>Schema and policy validation</td><td><span class="chip now">Common now</span></td><td>Rejects malformed or forbidden calls early</td><td>Policy gaps, valid call wrong intent</td></tr>
@@ -1376,11 +1376,11 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 <div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div>
 </section>
 
-<section class="deep" id="history"><p class="kicker">History</p><h2>From dialogue tricks to working loops</h2>
+<section class="deep" id="history"><p class="kicker">History</p><h2 id="from-dialogue-tricks-to-working-loops">From dialogue tricks to working loops</h2>
 <div class="card"><p class="small" id="histview"></p><div class="btnrow"><button class="btn" data-action="histprev">← Earlier</button><button class="btn" data-action="histnext">Later →</button></div></div>
 </section>
 
-<section class="deep" id="numbers"><p class="kicker">Numbers</p><h2>Back of the envelope, agent edition</h2>
+<section class="deep" id="numbers"><p class="kicker">Numbers</p><h2 id="back-of-the-envelope-agent-edition">Back of the envelope, agent edition</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>Compounding</b><div><code>success = p^n</code><span>At p = 0.95 and n = 20, success is about 36%. Long horizons need recovery, verification, or shorter tasks.</span></div></div>
 <div class="row"><b>Recovery</b><div><code>q = p + (1-p) r</code><span>If failed steps recover with probability r, effective step success q replaces p. Detection quality is the hidden variable.</span></div></div>
@@ -1390,9 +1390,9 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 <div class="row"><b>Latency</b><div><code>steps × (model + tool) latency</code><span>Serial loops add. Parallel subtasks and speculative tool calls help only where dependencies allow.</span></div></div>
 </div></div></section>
 
-<section class="deep" id="deep"><p class="kicker">Appendix · The deep dive</p><h2>Where agents break</h2>
+<section class="deep" id="deep"><p class="kicker">Appendix · The deep dive</p><h2 id="where-agents-break">Where agents break</h2>
 <p class="intro">Failure taxonomy, security, traces, and multi-agent traps. Each failure names the harness fix, because most agent bugs are system bugs wearing a model costume.</p>
-<section class="deepsec"><h3>Deep dive 1 · Failure taxonomy</h3><figure class="viz" role="img" aria-label="Failure tree: a failed run branches into planning, tool, observation, and loop failures, each with its harness fix">
+<section class="deepsec"><h3 id="deep-dive-1-failure-taxonomy">Deep dive 1 · Failure taxonomy</h3><figure class="viz" role="img" aria-label="Failure tree: a failed run branches into planning, tool, observation, and loop failures, each with its harness fix">
 <div class="failtree">
 <div class="failbranch"><b>Planning</b><span>Wrong decomposition · goal drift · premature done</span><span class="fix">Fix: success test + checklist + verifier</span></div>
 <div class="failbranch"><b>Tool</b><span>Wrong tool · bad arguments · silent partial success</span><span class="fix">Fix: schemas + bounded output + idempotency</span></div>
@@ -1401,22 +1401,22 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 </div>
 <figcaption>Diagnose by branch before changing the prompt. Most branches are harness fixes, not model fixes.</figcaption></figure>
 <div class="deep-explain">
-<div class="panel"><h4>Planning failures</h4><p>Wrong decomposition, missing prerequisite, goal drift, premature done. Fix: success criteria up front, checklist state, verifier before stop.</p></div>
-<div class="panel"><h4>Tool failures</h4><p>Wrong tool, malformed arguments, stale IDs, output too large, silent partial success. Fix: schemas, bounded outputs, idempotency keys, explicit changed-state reports.</p></div>
-<div class="panel"><h4>Observation failures</h4><p>Truncated logs, ambiguous errors, environment changed mid-run. Fix: structured errors, re-read state before irreversible actions, timestamps and versions.</p></div>
-<div class="panel"><h4>Loop failures</h4><p>Retry storms, oscillation, context rot, budget burn. Fix: step caps, loop detection, summary checkpoints, escalation to human.</p></div></div></section>
-<section class="deepsec"><h3>Deep dive 2 · Prompt injection and trust boundaries</h3><div class="card"><p class="small">Any text the agent reads can try to become an instruction: web pages, documents, tickets, code comments, tool outputs. Defenses layer: separate trusted instructions from untrusted data, least-privilege tools, approval for exfiltration-shaped actions, output encoding, and audit traces. No single filter solves it. The security boundary is the harness, not the prompt.</p></div></section>
-<section class="deepsec"><h3>Deep dive 3 · Traces and eval design</h3><div class="card"><p class="small">Log model, prompt version, tool schemas, calls, observations, costs, and final state. Grade end state where possible, trajectory where necessary, and human review where judgment matters. Build eval sets from real failures, keep a held-out slice, and re-run after every prompt, tool, or model change. Chapter 7 judge warnings apply: fluent trajectories impress judges even when state is wrong.</p></div></section>
-<section class="deepsec"><h3>Deep dive 4 · Multi-agent, honestly</h3><div class="deep-explain">
-<div class="panel"><h4>When it helps</h4><p>Parallel independent subtasks, specialist tools, adversarial review, context isolation for untrusted material.</p></div>
-<div class="panel"><h4>When it hurts</h4><p>Serial tasks split for fashion, handoffs that summarize away evidence, agents debating instead of measuring.</p></div>
-<div class="panel"><h4>Handoff contract</h4><p>Goal, artifacts, evidence, open risks, budget, and stopping rule. A handoff without evidence is a rumor with a title.</p></div>
-<div class="panel"><h4>Orchestrator owns truth</h4><p>One component owns state, budget, and final verification. Peers propose, orchestrator disposes.</p></div></div></section>
+<div class="panel"><h4 id="planning-failures">Planning failures</h4><p>Wrong decomposition, missing prerequisite, goal drift, premature done. Fix: success criteria up front, checklist state, verifier before stop.</p></div>
+<div class="panel"><h4 id="tool-failures">Tool failures</h4><p>Wrong tool, malformed arguments, stale IDs, output too large, silent partial success. Fix: schemas, bounded outputs, idempotency keys, explicit changed-state reports.</p></div>
+<div class="panel"><h4 id="observation-failures">Observation failures</h4><p>Truncated logs, ambiguous errors, environment changed mid-run. Fix: structured errors, re-read state before irreversible actions, timestamps and versions.</p></div>
+<div class="panel"><h4 id="loop-failures">Loop failures</h4><p>Retry storms, oscillation, context rot, budget burn. Fix: step caps, loop detection, summary checkpoints, escalation to human.</p></div></div></section>
+<section class="deepsec"><h3 id="deep-dive-2-prompt-injection-and-trust-boundaries">Deep dive 2 · Prompt injection and trust boundaries</h3><div class="card"><p class="small">Any text the agent reads can try to become an instruction: web pages, documents, tickets, code comments, tool outputs. Defenses layer: separate trusted instructions from untrusted data, least-privilege tools, approval for exfiltration-shaped actions, output encoding, and audit traces. No single filter solves it. The security boundary is the harness, not the prompt.</p></div></section>
+<section class="deepsec"><h3 id="deep-dive-3-traces-and-eval-design">Deep dive 3 · Traces and eval design</h3><div class="card"><p class="small">Log model, prompt version, tool schemas, calls, observations, costs, and final state. Grade end state where possible, trajectory where necessary, and human review where judgment matters. Build eval sets from real failures, keep a held-out slice, and re-run after every prompt, tool, or model change. Chapter 7 judge warnings apply: fluent trajectories impress judges even when state is wrong.</p></div></section>
+<section class="deepsec"><h3 id="deep-dive-4-multi-agent-honestly">Deep dive 4 · Multi-agent, honestly</h3><div class="deep-explain">
+<div class="panel"><h4 id="when-it-helps">When it helps</h4><p>Parallel independent subtasks, specialist tools, adversarial review, context isolation for untrusted material.</p></div>
+<div class="panel"><h4 id="when-it-hurts">When it hurts</h4><p>Serial tasks split for fashion, handoffs that summarize away evidence, agents debating instead of measuring.</p></div>
+<div class="panel"><h4 id="handoff-contract">Handoff contract</h4><p>Goal, artifacts, evidence, open risks, budget, and stopping rule. A handoff without evidence is a rumor with a title.</p></div>
+<div class="panel"><h4 id="orchestrator-owns-truth">Orchestrator owns truth</h4><p>One component owns state, budget, and final verification. Peers propose, orchestrator disposes.</p></div></div></section>
 </section>
 
-<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2>Where to go next</h2>
+<section class="deep reading" id="further-reading"><p class="kicker">Further reading</p><h2 id="where-to-go-next">Where to go next</h2>
 <p class="reading-intro">Two shelves. <b>Keep exploring</b> for guides and specs. <b>Landmark papers</b> for primary sources, in historical order.</p>
-<h3>Keep exploring</h3><div class="resource-list">
+<h3 id="keep-exploring">Keep exploring</h3><div class="resource-list">
 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener"><span class="resource-type">Guide</span><span><span class="resource-title">Building Effective Agents ↗</span><span class="resource-source">Anthropic</span><span class="resource-why">Workflows versus agents, routing, parallelization, orchestrator workers, evaluator optimizer. Start here for architecture vocabulary.</span></span></a>
 <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener"><span class="resource-type">Spec</span><span><span class="resource-title">Model Context Protocol ↗</span><span class="resource-source">MCP project</span><span class="resource-why">The open protocol for connecting hosts to tools, resources, and prompts. Read the architecture and security notes.</span></span></a>
 <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener"><span class="resource-type">Spec</span><span><span class="resource-title">A2A Protocol specification ↗</span><span class="resource-source">A2A project, Linux Foundation</span><span class="resource-why">Agent Cards, tasks, messages, artifacts, bindings and security schemes for delegation between opaque agent systems.</span></span></a>
@@ -1424,7 +1424,7 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 <a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener"><span class="resource-type">Survey post</span><span><span class="resource-title">LLM Powered Autonomous Agents ↗</span><span class="resource-source">Lilian Weng</span><span class="resource-why">Planning, memory, tool use taxonomy that shaped much agent vocabulary.</span></span></a>
 <a href="../reasoning/#lab"><span class="resource-type">Chapter 9</span><span><span class="resource-title">Reasoning lab: budgets and verifiers →</span><span class="resource-source">This guide</span><span class="resource-why">The thinking budget math that agent loops spend.</span></span></a>
 </div>
-<h3>Landmark papers</h3><div class="paper-list">
+<h3 id="landmark-papers">Landmark papers</h3><div class="paper-list">
 <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks ↗</span><span class="paper-authors">Lewis et al.</span><span class="paper-why">Retrieval into context as a first-class architecture. The read path behind agent memory.</span><span class="paper-read"><b>How to read it:</b> Retriever plus generator setup and ablations.</span></span></a>
 <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">ReAct: Synergizing Reasoning and Acting in Language Models ↗</span><span class="paper-authors">Yao et al.</span><span class="paper-why">Interleaved thought, action, observation. The founding loop pattern.</span><span class="paper-read"><b>How to read it:</b> Trajectory examples and failure analysis.</span></span></a>
 <a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener"><span class="paper-year">2023</span><span><span class="paper-title">Toolformer: Language Models Can Teach Themselves to Use Tools ↗</span><span class="paper-authors">Schick et al.</span><span class="paper-why">Self-supervised API call learning filtered by loss improvement.</span><span class="paper-read"><b>How to read it:</b> Data generation filter.</span></span></a>
@@ -1543,4 +1543,108 @@ render();
 </script>
 
 <style>
-</style></body></html>
+</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

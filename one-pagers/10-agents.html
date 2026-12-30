@@ -329,10 +329,10 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav"><a class="primary" href="../agents/">← Chapter 10 · Agents</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
-<div class="top"><div><div class="kick">How LLMs Work · One-pager 10</div><h1>Agents <em>at a glance</em></h1><div class="sub">The model proposes, the world disposes. Act, observe, verify, with permissions and budgets bounding the loop.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="top"><div><div class="kick">How LLMs Work · One-pager 10</div><h1 id="agents-at-a-glance">Agents <em>at a glance</em></h1><div class="sub">The model proposes, the world disposes. Act, observe, verify, with permissions and budgets bounding the loop.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span>Act</span><b>→</b><span>Observe</span><b>→</b><span>Verify</span></div>
 <div class="scan"><div><b>ELI5 · 10 seconds</b><span>A model in a loop with tools: try, look, fix, stop when the job checks out.</span></div><div><b>1 minute</b><span>Spine + four diagrams + number tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, confusions, options.</span></div></div>
-<section class="spine" aria-label="Act observe verify visual spine"><div class="spine-head"><span>Visual spine</span><b>Act, observe, verify</b><small>follow the numbered steps</small></div>
+<section class="spine" aria-label="Act observe verify visual spine" id="act-observe-verify-visual-spine"><div class="spine-head"><span>Visual spine</span><b>Act, observe, verify</b><small>follow the numbered steps</small></div>
 <div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Goal, plan, act, observe, verify loop"><rect x="10" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="169" height="10" rx="5" fill="#0f766e"/><circle cx="94" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><circle cx="94" cy="58" r="5" fill="#0f766e"/><text x="94" y="102" text-anchor="middle" class="sv-lab">Goal</text><text x="94" y="140" text-anchor="middle" class="sv-sub">success test</text><path d="M183 70 H207" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M201 61 L213 70 L201 79 Z" fill="#d94f30"/><rect x="213" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#6d5bd0" stroke-width="3"/><rect x="213" y="18" width="169" height="10" rx="5" fill="#6d5bd0"/><circle cx="297" cy="58" r="15" fill="none" stroke="#6d5bd0" stroke-width="3"/><circle cx="297" cy="58" r="5" fill="#6d5bd0"/><text x="297" y="102" text-anchor="middle" class="sv-lab">Plan</text><text x="297" y="140" text-anchor="middle" class="sv-sub">next step</text><path d="M386 70 H410" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M404 61 L416 70 L404 79 Z" fill="#d94f30"/><rect x="416" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#d94f30" stroke-width="3"/><rect x="416" y="18" width="169" height="10" rx="5" fill="#d94f30"/><circle cx="500" cy="58" r="15" fill="none" stroke="#d94f30" stroke-width="3"/><circle cx="500" cy="58" r="5" fill="#d94f30"/><text x="500" y="102" text-anchor="middle" class="sv-lab">Act</text><text x="500" y="140" text-anchor="middle" class="sv-sub">tool call</text><path d="M589 70 H613" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M607 61 L619 70 L607 79 Z" fill="#d94f30"/><rect x="619" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="3"/><rect x="619" y="18" width="169" height="10" rx="5" fill="#b45309"/><circle cx="703" cy="58" r="15" fill="none" stroke="#b45309" stroke-width="3"/><circle cx="703" cy="58" r="5" fill="#b45309"/><text x="703" y="102" text-anchor="middle" class="sv-lab">Observe</text><text x="703" y="140" text-anchor="middle" class="sv-sub">result, error</text><path d="M792 70 H816" stroke="#d94f30" stroke-width="4" stroke-linecap="round"/><path d="M810 61 L822 70 L810 79 Z" fill="#d94f30"/><rect x="822" y="18" width="169" height="104" rx="16" fill="#fffdf8" stroke="#1d1a16" stroke-width="3"/><rect x="822" y="18" width="169" height="10" rx="5" fill="#1d1a16"/><circle cx="906" cy="58" r="15" fill="none" stroke="#1d1a16" stroke-width="3"/><circle cx="906" cy="58" r="5" fill="#1d1a16"/><text x="906" y="102" text-anchor="middle" class="sv-lab">Verify</text><text x="906" y="140" text-anchor="middle" class="sv-sub">done or repair</text><path d="M906 152 C700 176 300 176 94 152" fill="none" stroke="#6b6257" stroke-width="2.5" stroke-dasharray="6 6"/><path d="M102 143 L92 154 L108 158 Z" fill="#6b6257"/><text x="500" y="193" text-anchor="middle" class="sv-loop">repeat with updated state, or stop with evidence</text></svg></div>
 <div class="spine-stack"><ol><li><b>1 · Goal</b><span>success test</span></li><li><b>2 · Plan</b><span>next step</span></li><li><b>3 · Act</b><span>tool call</span></li><li><b>4 · Observe</b><span>result, error</span></li><li><b>5 · Verify</b><span>done or repair</span></li></ol><p class="spine-loop-note">↺ repeat with updated state, or stop with evidence</p></div></section>
 <div class="minis">
@@ -342,16 +342,120 @@ body .deep-explain{gap:14px}
 <figure class="mini"><svg viewBox="0 0 240 86"><rect x="35" y="14" width="170" height="58" rx="10" fill="none" stroke="#b45309" stroke-width="4"/><path d="M75 43 L108 62 L168 24" fill="none" stroke="#b45309" stroke-width="6"/></svg><figcaption><b>Verify gate</b><span>Evidence before done</span></figcaption></figure></div>
 <div class="tiles"><div class="tile"><b>p^n</b><small>success, no recovery</small></div><div class="tile"><b>36%</b><small>0.95^20, twenty steps</small></div><div class="tile"><b>q=p+(1-p)r</b><small>recovery lifts step odds</small></div><div class="tile"><b>cost/success</b><small>honest unit economics</small></div></div>
 <div class="grid">
-<section class="card z-teal"><h2><span class="dot"></span>3 principles</h2><ul><li>Agent = model policy + harness: tools, state, permissions, budgets, stopping.</li><li>Feedback interval matters: act small, observe, replan.</li><li>Schemas constrain, harness executes, verifier decides done.</li></ul></section>
-<section class="card z-violet"><h2><span class="dot"></span>Notation, defined</h2><dl><dt>p</dt><dd>success per step</dd><dt>n</dt><dd>steps in horizon</dd><dt>r</dt><dd>recovery after failure</dd><dt>q</dt><dd>effective step success</dd><dt>trace</dt><dd>calls, observations, decisions</dd></dl></section>
-<section class="card z-coral"><h2><span class="dot"></span>Key concepts</h2><ul><li><b>ReAct</b>: thought, action, observation.</li><li><b>MCP</b>: protocol for tools, resources, prompts.</li><li><b>RAG</b>: retrieval read path into context.</li><li><b>Sandbox</b>: isolated blast radius.</li><li><b>Injection</b>: untrusted text posing as instruction.</li></ul></section>
-<section class="card wide z-amber"><h2><span class="dot"></span>Formulas and back-of-envelope</h2><span class="pill">success = p^n</span><span class="pill">q = p + (1-p)r</span><span class="pill">attempts ≈ n/q</span><span class="pill">reread ≈ nC0 + s n(n-1)/2</span><div class="worked"><b>Worked:</b> p = 0.95, n = 20 gives 36% with no recovery. Recovery r = 0.5 lifts q to 0.975 and success to about 60%. Detection quality is the lever.</div></section>
-<section class="card z-coral conf"><h2><span class="dot"></span>Common confusions</h2><ul><li><b>More agents is not more capability.</b> Handoffs lose evidence.</li><li><b>Long context is not memory.</b> Policy decides what survives.</li><li><b>Fluent trace is not proof.</b> End state grades.</li></ul></section>
-<section class="card full z-teal"><h2><span class="dot"></span>Options: historical vs common now</h2><div class="tblwrap"><table><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
+<section class="card z-teal"><h2 id="3-principles"><span class="dot"></span>3 principles</h2><ul><li>Agent = model policy + harness: tools, state, permissions, budgets, stopping.</li><li>Feedback interval matters: act small, observe, replan.</li><li>Schemas constrain, harness executes, verifier decides done.</li></ul></section>
+<section class="card z-violet"><h2 id="notation-defined"><span class="dot"></span>Notation, defined</h2><dl><dt>p</dt><dd>success per step</dd><dt>n</dt><dd>steps in horizon</dd><dt>r</dt><dd>recovery after failure</dd><dt>q</dt><dd>effective step success</dd><dt>trace</dt><dd>calls, observations, decisions</dd></dl></section>
+<section class="card z-coral"><h2 id="key-concepts"><span class="dot"></span>Key concepts</h2><ul><li><b>ReAct</b>: thought, action, observation.</li><li><b>MCP</b>: protocol for tools, resources, prompts.</li><li><b>RAG</b>: retrieval read path into context.</li><li><b>Sandbox</b>: isolated blast radius.</li><li><b>Injection</b>: untrusted text posing as instruction.</li></ul></section>
+<section class="card wide z-amber"><h2 id="formulas-and-back-of-envelope"><span class="dot"></span>Formulas and back-of-envelope</h2><span class="pill">success = p^n</span><span class="pill">q = p + (1-p)r</span><span class="pill">attempts ≈ n/q</span><span class="pill">reread ≈ nC0 + s n(n-1)/2</span><div class="worked"><b>Worked:</b> p = 0.95, n = 20 gives 36% with no recovery. Recovery r = 0.5 lifts q to 0.975 and success to about 60%. Detection quality is the lever.</div></section>
+<section class="card z-coral conf"><h2 id="common-confusions"><span class="dot"></span>Common confusions</h2><ul><li><b>More agents is not more capability.</b> Handoffs lose evidence.</li><li><b>Long context is not memory.</b> Policy decides what survives.</li><li><b>Fluent trace is not proof.</b> End state grades.</li></ul></section>
+<section class="card full z-teal"><h2 id="options-historical-vs-common-now"><span class="dot"></span>Options: historical vs common now</h2><div class="tblwrap"><table><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
 <tr><td>Single ReAct loop + tools</td><td><span class="chip now">Common now</span></td><td>Simple, debuggable, feedback dense</td><td>Context growth, loops</td></tr>
 <tr><td>Workflow with model steps</td><td><span class="chip now">Common now</span></td><td>Deterministic rails, cost control</td><td>Novel task rigidity</td></tr>
 <tr><td>Multi-agent handoffs</td><td><span class="chip niche">Niche</span></td><td>Specialists, isolation, parallelism</td><td>Handoff loss, coordination cost</td></tr>
 <tr><td>Open-loop AutoGPT style</td><td><span class="chip hist">Historical</span></td><td>Early demand signal</td><td>Drift, runaway cost</td></tr></table></div>
 <div class="legend">Legend: <span class="chip now">Common now</span> <span class="chip niche">Niche</span> <span class="chip res">Research</span> <span class="chip hist">Historical</span></div></section>
-<section class="card full z-teal"><h2>Modern agents and memory</h2><p>Interleaved thinking and tools, coding and browser agents, subagents, MCP and A2A, harness checkpoints and verification. Memory: working context, task state, episodic, semantic, procedural, user profile. Write with provenance, retrieve with permission, compact lossily, forget on purpose.</p></section><section class="card full z-teal"><h2>Delegation: subagents and A2A</h2><p><b>Subagent:</b> fork your loop for independence, isolation, specialization or review. Brief is the contract: goal, context, scope fence, permissions, deliverable, budget, stop rule. Parent owns state, verifies evidence, merges. Latency can fall while total cost rises; joint success multiplies. <b>A2A:</b> delegate across ownership boundaries to an opaque peer. Agent Card discovers, task tracks, artifacts deliver. MCP is vertical tools, A2A horizontal agents. Card is a claim: authenticate, scope, verify artifacts, approve irreversible steps.</p></section><section class="card full z-teal"><h2>Improvement playbook</h2><p>Label first wrong step in traces. Oracle-swap context, skill, tool, verifier, then model. Fix measurement, context/tools, skills, harness, then model/training. Report success, pass^k, cost per verified success, p95 latency and safety.</p></section>
-<section class="card full checkpoint"><h2><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain Agents at a glance from the spine, name one number with its assumption, and name one failure mode.</p></section></div><footer><div><a href="../agents/">Chapter 10</a> · <a href="../agents/#lab">Reliability lab</a> · <a href="../agents/#methods">Options tables</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers state assumptions. Independence is optimistic.</div></footer></main></body></html>
+<section class="card full z-teal"><h2 id="modern-agents-and-memory">Modern agents and memory</h2><p>Interleaved thinking and tools, coding and browser agents, subagents, MCP and A2A, harness checkpoints and verification. Memory: working context, task state, episodic, semantic, procedural, user profile. Write with provenance, retrieve with permission, compact lossily, forget on purpose.</p></section><section class="card full z-teal"><h2 id="delegation-subagents-and-a2a">Delegation: subagents and A2A</h2><p><b>Subagent:</b> fork your loop for independence, isolation, specialization or review. Brief is the contract: goal, context, scope fence, permissions, deliverable, budget, stop rule. Parent owns state, verifies evidence, merges. Latency can fall while total cost rises; joint success multiplies. <b>A2A:</b> delegate across ownership boundaries to an opaque peer. Agent Card discovers, task tracks, artifacts deliver. MCP is vertical tools, A2A horizontal agents. Card is a claim: authenticate, scope, verify artifacts, approve irreversible steps.</p></section><section class="card full z-teal"><h2 id="improvement-playbook">Improvement playbook</h2><p>Label first wrong step in traces. Oracle-swap context, skill, tool, verifier, then model. Fix measurement, context/tools, skills, harness, then model/training. Report success, pass^k, cost per verified success, p95 latency and safety.</p></section>
+<section class="card full checkpoint"><h2 id="takeaways-checkpoint"><span class="dot"></span>Takeaways / checkpoint</h2><p><b>30-second test:</b> explain Agents at a glance from the spine, name one number with its assumption, and name one failure mode.</p></section></div><footer><div><a href="../agents/">Chapter 10</a> · <a href="../agents/#lab">Reliability lab</a> · <a href="../agents/#methods">Options tables</a> · <a href="master.html">Master sheet</a></div><div class="note">Numbers state assumptions. Independence is optimistic.</div></footer></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

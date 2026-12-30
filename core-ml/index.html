@@ -868,7 +868,7 @@ body .deep-explain{gap:14px}
 <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/core-ml.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=core" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Interlude · Core ML</span></div>
-<h1>Learning from examples, <em>honestly graded.</em></h1>
+<h1 id="learning-from-examples-honestly-graded">Learning from examples, <em>honestly graded.</em></h1>
 <p class="sub">Chapter 1 built the machine. This interlude names the game every chapter plays: examples go in, an objective grades the guesses, and the only score that counts is on examples the model has never seen.</p>
 <div class="mantra"><div class="m1"><small>I</small><b>Data</b></div><div class="m2"><small>II</small><b>Objective</b></div><div class="m3"><small>III</small><b>Generalize</b></div></div>
 </header>
@@ -877,7 +877,7 @@ body .deep-explain{gap:14px}
 
 <section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Exam discipline</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Train is homework, validation is practice exams, test is the final.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Peeking at validation still leaks; real data also shifts.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Ruler, not model</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Leakage shortens the ruler; the score rises without skill rising.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Metrics can be gamed even with honest splits.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Noise versus step</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Batch sets gradient noise, learning rate sets step size.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> They interact; neither dial means anything alone.</span></div></div></section>
 
-<nav class="chapter-map" aria-label="In this interlude"><div class="chapter-map-head"><h2>How this interlude is ordered</h2><span class="chapter-position">Between Chapters 1 and 2</span></div>
+<nav class="chapter-map" aria-label="In this interlude"><div class="chapter-map-head"><h2 id="how-this-interlude-is-ordered">How this interlude is ordered</h2><span class="chapter-position">Between Chapters 1 and 2</span></div>
 <p class="chapter-map-intro">Six-step tour, then a lab with two calculators, options tables, history, numbers and an appendix. Read it once and words like <a class="gloss" href="../glossary/#epoch" title="Glossary: epoch">epoch</a>, leakage and F1 stop being jargon.</p>
 <div class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Examples, paradigms, splits, dials, fit, metrics</span></span><span class="route-arrow">↓</span></a>
@@ -891,7 +891,7 @@ body .deep-explain{gap:14px}
 <div class="telemetry"><div class="tele focus-labels"><small>Focus</small><b id="telefocus"></b></div><div class="tele"><small>Live readout</small><b id="teleread"></b></div><div class="tele"><small>Model state</small><b id="telestate"></b></div><div class="tele-actions"><button id="listenbtn">Listen</button><button id="capbtn">Captions</button><button id="animbtn" aria-pressed="false">Pause animation</button></div></div>
 <p class="tour-caption" id="caption"></p>
 
-<section class="panel" data-step="0"><p class="kicker">Step 01 · Examples</p><h2>An example is inputs plus, sometimes, an answer</h2>
+<section class="panel" data-step="0"><p class="kicker">Step 01 · Examples</p><h2 id="an-example-is-inputs-plus-sometimes-an-answer">An example is inputs plus, sometimes, an answer</h2>
 <p class="lead">Each training example has <b>features</b> (the inputs, written x) and often a <b>label</b> or <b>target</b> (the answer, written y). The model is a function f(x) that guesses y. Everything else is bookkeeping about where y comes from and how guesses are graded.</p>
 <div class="card focus-primary"><div class="flowboxes">
 <div class="fb teal"><b>Features x</b><span>Pixels, words, sensor readings. For an LLM: token ids so far.</span></div><span class="arr">→</span>
@@ -901,7 +901,7 @@ body .deep-explain{gap:14px}
 <p class="small"><b>Task shapes:</b> classification picks a label (spam or not), regression predicts a number (price), ranking orders options (search results), generation produces new content token by token. An LLM does classification over its vocabulary at every position, which is why Chapter 0 softmax matters.</p></div>
 <div class="takeaway">Features are what the model may look at. The label is what it must predict. <b>If a feature secretly contains the label, that is leakage, and every score lies.</b></div></section>
 
-<section class="panel" data-step="1"><p class="kicker">Step 02 · Paradigms</p><h2>Four ways to get a grading signal</h2>
+<section class="panel" data-step="1"><p class="kicker">Step 02 · Paradigms</p><h2 id="four-ways-to-get-a-grading-signal">Four ways to get a grading signal</h2>
 <p class="lead">The paradigm is just: <b>who supplies the answer key?</b> Humans, the data itself, nobody, or consequences in a world.</p>
 <div class="card focus-primary"><div class="cm-grid">
 <div class="cm-card teal"><b>Supervised</b><span>Humans label examples: photo → cat. Strong signal, expensive labels. SFT in Chapter 7 is supervised.</span></div>
@@ -911,7 +911,7 @@ body .deep-explain{gap:14px}
 <p class="small">Real systems stack them: self-supervised pretraining, supervised fine-tuning, reinforcement-flavoured preference tuning. Each stage answers a different question: what is language, what should you say, what do people prefer.</p></div>
 <div class="takeaway">Pretraining is self-supervised classification at planetary scale. <b>The label is the next token, and the textbook wrote its own answer key.</b></div></section>
 
-<section class="panel" data-step="2" id="splits-leakage"><p class="kicker">Step 03 · Splits</p><h2>Train, validation, test: three piles, three jobs</h2>
+<section class="panel" data-step="2" id="splits-leakage"><p class="kicker">Step 03 · Splits</p><h2 id="train-validation-test-three-piles-three-jobs">Train, validation, test: three piles, three jobs</h2>
 <p class="lead">You cannot grade a student on the homework answers they memorized. Split data before training, and keep the piles honest.</p>
 <div class="card focus-primary"><div class="splitbar" role="img" aria-label="Data split into train, validation and test"><div style="flex:7;background:var(--teal)">Train</div><div style="flex:1.5;background:var(--violet)">Valid.</div><div style="flex:1.5;background:var(--coral)">Test</div></div><div class="split-legend"><span><i style="background:var(--teal)"></i>Train · learn</span><span><i style="background:var(--violet)"></i>Validation · tune</span><span><i style="background:var(--coral)"></i>Test · final grade</span></div>
 <div class="cm-grid"><div class="cm-card teal"><b>Train</b><span>Parameters fit these examples. Loss here can fall to memorization.</span></div>
@@ -920,7 +920,7 @@ body .deep-explain{gap:14px}
 <p class="small"><b>Leakage</b> is any path by which test answers influence training: duplicates across piles, preprocessing fit on all data, future information in features, benchmark text inside pretraining corpora. Leakage does not make the model better. It makes the ruler shorter.</p></div>
 <div class="takeaway">Validation loss asks: did it learn a rule? <b>Test loss, used once, asks: should anyone believe the number?</b></div></section>
 
-<section class="panel" data-step="3" id="parameters-dials"><p class="kicker">Step 04 · Dials</p><h2>Epoch, batch, step, learning rate</h2>
+<section class="panel" data-step="3" id="parameters-dials"><p class="kicker">Step 04 · Dials</p><h2 id="epoch-batch-step-learning-rate">Epoch, batch, step, learning rate</h2>
 <p class="lead">Four dials, one identity. A <b>step</b> is one parameter update. A <b>batch</b> is the examples averaged into that update. An <b>epoch</b> is one full pass over the training set. The <b>learning rate</b> is how far each step moves.</p>
 <div class="card focus-primary"><div class="formula">steps per epoch = dataset size ÷ batch size &nbsp;·&nbsp; total steps = epochs × steps per epoch</div>
 <div class="cm-grid"><div class="cm-card"><b>Batch size</b><span>Sets gradient noise. Small wanders, large is smooth but fewer updates per epoch.</span></div>
@@ -930,7 +930,7 @@ body .deep-explain{gap:14px}
 <p class="small">LLM pretraining is roughly one epoch over trillions of tokens, so steps and tokens are the budget language. The lab below prices the identity.</p></div>
 <div class="takeaway"><b>Batch sets the noise, learning rate sets the step, epochs set the repetition, compute sets the budget.</b></div></section>
 
-<section class="panel" data-step="4" id="bias-variance"><p class="kicker">Step 05 · Fit</p><h2>Underfit, overfit, and the bias-variance seesaw</h2>
+<section class="panel" data-step="4" id="bias-variance"><p class="kicker">Step 05 · Fit</p><h2 id="underfit-overfit-and-the-bias-variance-seesaw">Underfit, overfit, and the bias-variance seesaw</h2>
 <p class="lead"><b>Bias</b> is error from wrong assumptions: the model family cannot express the pattern. <b>Variance</b> is error from sensitivity: fit the sample noise and the boundary wiggles. Capacity, data and training time trade them off.</p>
 <div class="card focus-primary"><div class="cm-grid">
 <div class="cm-card coral"><b>Underfitting</b><span>Train and validation loss both high. More capacity, longer training, better features.</span></div>
@@ -939,7 +939,7 @@ body .deep-explain{gap:14px}
 <p class="small"><b>Regularization</b> is any pressure toward simpler solutions: weight decay shrinks weights, dropout silences units randomly, augmentation shows varied copies, early stopping quits before noise-fitting. Modern LLM twist: with enough data and scale, bigger models can generalize better, so the classic U-curve is a guide, not a law.</p></div>
 <div class="takeaway">Generalization is the product. <b>Training loss only proves the model can remember; validation loss suggests it understood.</b></div></section>
 
-<section class="panel" data-step="5"><p class="kicker">Step 06 · Metrics</p><h2>Accuracy lies when classes are rare</h2>
+<section class="panel" data-step="5"><p class="kicker">Step 06 · Metrics</p><h2 id="accuracy-lies-when-classes-are-rare">Accuracy lies when classes are rare</h2>
 <p class="lead">A fraud detector that always says “fine” is 99.9% accurate and useless. Metrics name which mistakes you care about: <b>precision</b> (of flagged, how many real), <b>recall</b> (of real, how many caught), <b>F1</b> their harmonic mean, <b>AUC</b> ranking quality across thresholds, <b>calibration</b> whether 70% means 70%.</p>
 <div class="card focus-primary"><div class="conf" role="img" aria-label="Confusion matrix: true positives, false positives, false negatives, true negatives">
 <div class="tp"><b>TP</b><span>caught it</span></div><div class="fp"><b>FP</b><span>false alarm</span></div>
@@ -951,9 +951,9 @@ body .deep-explain{gap:14px}
 <footer class="nav"><button class="btn" id="backbtn">← Back</button><span class="where" id="where"></span><button class="btn primary" id="nextbtn">Next →</button></footer>
 </div>
 
-<section class="deep" id="lab"><p class="kicker">Lab</p><h2>Two calculators, one shared tested model</h2>
+<section class="deep" id="lab"><p class="kicker">Lab</p><h2 id="two-calculators-one-shared-tested-model">Two calculators, one shared tested model</h2>
 <p class="intro">Hand-set teaching arithmetic, labelled as such. The same pure function drives readouts here and unit tests in the repo.</p>
-<div class="card"><h3>1 · Epoch, batch, step identity</h3>
+<div class="card"><h3 id="1-epoch-batch-step-identity">1 · Epoch, batch, step identity</h3>
 <div class="sliderlab"><span>Dataset examples</span><span id="datalab"></span></div><input type="range" id="dataslider" min="3" max="9" step="0.5" value="6" aria-label="Dataset size log10">
 <div class="sliderlab"><span>Batch size</span><span id="batchlab"></span></div><input type="range" id="batchslider" min="4" max="14" step="1" value="8" aria-label="Batch size log2">
 <div class="sliderlab"><span>Epochs</span><span id="epochlab"></span></div><input type="range" id="epochslider" min="1" max="20" step="1" value="3" aria-label="Epochs">
@@ -967,9 +967,9 @@ body .deep-explain{gap:14px}
 <p class="small">Population fixed at 100,000 for readable counts. At 1% prevalence, 90% recall and 1% false positive rate: precision is about 48%, so half of alarms are false, while accuracy still reads about 99%.</p></div>
 </section>
 
-<section class="deep" id="methods"><p class="kicker">Options tables</p><h2>Paradigms, metrics, regularization</h2>
+<section class="deep" id="methods"><p class="kicker">Options tables</p><h2 id="paradigms-metrics-regularization">Paradigms, metrics, regularization</h2>
 <p class="intro">Status chips: common now, niche, research, historical. Teal edge marks pros, coral edge marks cons.</p>
-<div class="card"><h3 style="font-family:Georgia,serif">Learning paradigms</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Paradigm</th><th>Answer key</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
+<div class="card"><h3 style="font-family:Georgia,serif" id="learning-paradigms">Learning paradigms</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Paradigm</th><th>Answer key</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
 <tr><td><b>Self-supervised pretraining</b><br><span class="chip common">Common now</span></td><td>Next token, masked token, contrastive pairs from raw data.</td><td class="pros">Free labels at web scale, learns structure.</td><td class="cons">Objective is a proxy for usefulness.</td><td class="cons">Fluent, confident, wrong.</td></tr>
 <tr><td><b>Supervised fine-tuning</b><br><span class="chip common">Common now</span></td><td>Human demonstrations.</td><td class="pros">Direct behavior shaping, stable.</td><td class="cons">Label cost, bounded by demo quality.</td><td class="cons">Imitates style over substance.</td></tr>
 <tr><td><b>Preference / RL tuning</b><br><span class="chip common">Common now</span></td><td>Rankings, rewards, verifiers.</td><td class="pros">Optimizes what examples cannot show.</td><td class="cons">Reward hacking, instability.</td><td class="cons">Sycophancy, verbosity creep.</td></tr>
@@ -977,7 +977,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>Unsupervised clustering</b><br><span class="chip niche">Niche</span></td><td>No labels, structure only.</td><td class="pros">Exploration, deduplication, discovery.</td><td class="cons">Clusters need human interpretation.</td><td class="cons">Pretty groups, no meaning.</td></tr>
 <tr><td><b>Rule-based expert systems</b><br><span class="chip hist">Historical</span></td><td>Hand-written rules.</td><td class="pros">Auditable, exact in narrow domains.</td><td class="cons">Brittle, does not scale with nuance.</td><td class="cons">Rule explosion.</td></tr>
 </tbody></table></div></div>
-<div class="card"><h3 style="font-family:Georgia,serif">Metrics and regularization</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Tool</th><th>What it does</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
+<div class="card"><h3 style="font-family:Georgia,serif" id="metrics-and-regularization">Metrics and regularization</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Tool</th><th>What it does</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody>
 <tr><td><b>Accuracy</b><br><span class="chip niche">Niche</span></td><td>Fraction correct.</td><td class="pros">Simple, comparable.</td><td class="cons">Useless under class imbalance.</td><td class="cons">Always-negative wins.</td></tr>
 <tr><td><b>Precision / recall / F1</b><br><span class="chip common">Common now</span></td><td>Price false alarms vs misses.</td><td class="pros">Matches operational costs.</td><td class="cons">Threshold dependent.</td><td class="cons">Gaming the threshold.</td></tr>
 <tr><td><b>AUC / ranking metrics</b><br><span class="chip common">Common now</span></td><td>Quality across thresholds.</td><td class="pros">Threshold-free comparison.</td><td class="cons">Ignores calibration.</td><td class="cons">Great ranking, bad probabilities.</td></tr>
@@ -987,7 +987,7 @@ body .deep-explain{gap:14px}
 </tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
 </section>
 
-<section class="deep" id="history"><p class="kicker">History</p><h2>From labelled rows to self-labelling scale</h2>
+<section class="deep" id="history"><p class="kicker">History</p><h2 id="from-labelled-rows-to-self-labelling-scale">From labelled rows to self-labelling scale</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>1958</b><div><code>Perceptron</code><span>Learn weights from labelled examples. Supervised learning is born, limits included.</span></div></div>
 <div class="row"><b>1986</b><div><code>Backpropagation</code><span>Credit assignment for hidden layers. Chapter 1 machinery becomes trainable.</span></div></div>
@@ -996,7 +996,7 @@ body .deep-explain{gap:14px}
 <div class="row"><b>2018</b><div><code>Self-supervised turn</code><span>BERT and GPT pretrain on raw text, fine-tune on labels. The answer key becomes free.</span></div></div>
 <div class="row"><b>Now</b><div><code>Stacked paradigms</code><span>Pretrain self-supervised, tune supervised, polish with preferences and verifiers. Chapters 5, 7 and 9.</span></div></div>
 </div></div>
-<h2 style="margin-top:40px">Numbers to carry</h2>
+<h2 style="margin-top:40px" id="numbers-to-carry">Numbers to carry</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>Split</b><div><code>80 / 10 / 10</code><span>A starting split, not a law. Tiny data wants cross-validation; huge data needs only a sliver for test.</span></div></div>
 <div class="row"><b>Steps</b><div><code>examples ÷ batch × epochs</code><span>1M examples, batch 256, 3 epochs: about 11.7k updates.</span></div></div>
@@ -1004,17 +1004,17 @@ body .deep-explain{gap:14px}
 <div class="row"><b>LLM epoch</b><div><code>about 1 pass</code><span>Trillions of fresh tokens beat repetition; roughly 20 tokens per parameter is the Chinchilla guide.</span></div></div>
 </div></div></section>
 
-<section class="deep" id="deep"><p class="kicker">Appendix</p><h2>Data quality, shift, contamination, calibration</h2>
+<section class="deep" id="deep"><p class="kicker">Appendix</p><h2 id="data-quality-shift-contamination-calibration">Data quality, shift, contamination, calibration</h2>
 <div class="deep-explain">
-<div class="panel"><h4>Data quality beats data quantity, eventually</h4><p>Duplicates inflate epochs without new signal. Mislabeled examples teach confident errors. Deduplication, filtering and mixture design are training decisions, not janitorial work.</p></div>
-<div class="panel"><h4>Distribution shift</h4><p>Test data from a different world than train data: new users, new year, new dialect. Validation only protects you if it resembles deployment. Monitor inputs, not just scores.</p></div>
-<div class="panel"><h4>Contamination</h4><p>Benchmark questions inside training data inflate scores without capability. Fresh private evals, canary strings and decontamination filters are the defences. Chapter 9 returns to this.</p></div>
-<div class="panel"><h4>Calibration</h4><p>A calibrated model that says 70% is right about 70% of the time. Ranking can be perfect while calibration is awful. Temperature scaling on validation data is the classic cheap fix, same knob as Chapter 0.</p></div>
+<div class="panel"><h4 id="data-quality-beats-data-quantity-eventually">Data quality beats data quantity, eventually</h4><p>Duplicates inflate epochs without new signal. Mislabeled examples teach confident errors. Deduplication, filtering and mixture design are training decisions, not janitorial work.</p></div>
+<div class="panel"><h4 id="distribution-shift">Distribution shift</h4><p>Test data from a different world than train data: new users, new year, new dialect. Validation only protects you if it resembles deployment. Monitor inputs, not just scores.</p></div>
+<div class="panel"><h4 id="contamination">Contamination</h4><p>Benchmark questions inside training data inflate scores without capability. Fresh private evals, canary strings and decontamination filters are the defences. Chapter 9 returns to this.</p></div>
+<div class="panel"><h4 id="calibration">Calibration</h4><p>A calibrated model that says 70% is right about 70% of the time. Ranking can be perfect while calibration is awful. Temperature scaling on validation data is the classic cheap fix, same knob as Chapter 0.</p></div>
 </div>
 <div class="takeaway">Core ML in one line: <b>choose the answer key, guard the test pile, price your mistakes, and never confuse memorization with understanding.</b> Next, embeddings: how symbols become the features.</div>
 </section>
 
-<section class="deep" id="reading"><p class="kicker">Further reading</p><h2>Keep exploring, then the landmarks</h2>
+<section class="deep" id="reading"><p class="kicker">Further reading</p><h2 id="keep-exploring-then-the-landmarks">Keep exploring, then the landmarks</h2>
 <div class="card"><div class="shapes">
 <div class="row"><b>Course</b><div><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google ML Crash Course ↗</a><span>Supervised basics, splits, metrics and regularization in short interactive lessons.</span></div></div>
 <div class="row"><b>Book</b><div><a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">Deep Learning, Goodfellow et al. ↗</a><span>Chapter 5 is the classic ML foundations treatment: bias, variance, regularization, evaluation.</span></div></div>
@@ -1089,4 +1089,108 @@ document.addEventListener("click",function(e){
 render();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body></html>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>

@@ -660,7 +660,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/02-embeddings.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=2" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 02 · Embeddings</span></div>
-    <h1>Symbols become <em>places.</em></h1>
+    <h1 id="symbols-become-places">Symbols become <em>places.</em></h1>
     <p class="sub">Chapter 1 gave us a machine that eats numbers. Language arrives as symbols. Embeddings are the learned bridge: each token gets a vector, similar tokens land near each other, and context later bends that starting place into meaning for this sentence.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Lookup</b></div>
@@ -675,7 +675,7 @@ body .deep-explain{gap:14px}
 
 
   <section class="chapter-map" aria-label="Chapter map">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 2 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 2 of 17</span></div>
     <p class="chapter-map-intro">Start with the tour. Then train tiny embeddings yourself, see the history and numbers, and use the appendix for word2vec, geometry and the output head.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: symbols, lookup, company, geometry, context, LLM</span></span><span class="route-arrow">↓</span></a>
@@ -692,7 +692,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · The problem</p>
-    <h2>An id is not a meaning</h2>
+    <h2 id="an-id-is-not-a-meaning">An id is not a meaning</h2>
     <p class="lead">A tokenizer can turn text into integers, but integers carry fake order. Token 417 is not “between” 416 and 418 in meaning. A neural network needs coordinates where distance can mean similarity.</p>
     <div class="card">
       <div class="flow">
@@ -707,7 +707,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1" id="embedding-lookup">
     <p class="kicker">Step 02 · Lookup</p>
-    <h2>The first layer is a table</h2>
+    <h2 id="the-first-layer-is-a-table">The first layer is a table</h2>
     <p class="lead">An embedding table is a weight matrix with one row per token and one column per feature. Looking up a token selects its row. That is exactly a linear layer applied to a one-hot vector, implemented without multiplying by all the zeros.</p>
     <div class="card">
       <div class="chips" id="tokchips"></div>
@@ -720,7 +720,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2">
     <p class="kicker">Step 03 · Company</p>
-    <h2>Meaning from context</h2>
+    <h2 id="meaning-from-context">Meaning from context</h2>
     <p class="lead">The distributional idea: words that appear in similar contexts tend to mean similar things. word2vec turned that into a training task. Predict nearby words, or predict the centre word from its neighbours, and useful geometry falls out.</p>
     <div class="card">
       <div class="seg teal" id="w2vseg">
@@ -735,7 +735,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Geometry</p>
-    <h2>Nearby means related</h2>
+    <h2 id="nearby-means-related">Nearby means related</h2>
     <p class="lead">Once tokens are points, similarity becomes geometry. Cosine similarity compares direction, neighbours reveal clusters, and some directions behave like semantic axes. <a href="../math/#calculus" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 covers dot products and cosine →</a> Tap a word:</p>
     <div class="card">
       <div class="chips" id="embchips"></div>
@@ -756,7 +756,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · Context</p>
-    <h2>One token, many representations</h2>
+    <h2 id="one-token-many-representations">One token, many representations</h2>
     <p class="lead">word2vec gives “bank” one static vector. A Transformer starts with one embedding row, then attention and MLPs rewrite it using the sentence. The input embedding is the starting place, not the final meaning.</p>
     <div class="card">
       <div class="seg teal" id="bankseg">
@@ -771,7 +771,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · Into the LLM</p>
-    <h2>Input table, output table</h2>
+    <h2 id="input-table-output-table">Input table, output table</h2>
     <p class="lead">At the end of a Transformer, the final vector is compared with every vocabulary row to score the next token. Many models tie the output head to the input embedding table, so the same geometry serves both entering and leaving the network.</p>
     <div class="card">
       <div class="flow">
@@ -792,7 +792,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="lab">
     <p class="kicker">Embedding lab</p>
-    <h2>Train places from company</h2>
+    <h2 id="train-places-from-company">Train places from company</h2>
     <p class="intro">This is a real tiny embedding model. Ten words start at random points. Training pulls real context pairs together and pushes random impostor pairs apart, the negative-sampling idea in miniature. Predict first: which clusters should form?</p>
     <div class="card">
       <div class="map" id="labmap"></div>
@@ -809,7 +809,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>From company to context</h2>
+    <h2 id="from-company-to-context">From company to context</h2>
     <p class="intro">For the whole arc on one axis, see the <a href="../#timescale" style="color:var(--coral);font-weight:700">interactive timescale</a> on the home page.</p>
     <div class="card">
       <div id="histview"></div>
@@ -822,7 +822,7 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="numbers">
     <p class="kicker">Numbers</p>
-    <h2>What the table costs</h2>
+    <h2 id="what-the-table-costs">What the table costs</h2>
     <p class="intro">Embedding parameters are vocabulary times width. That sounds simple until vocabulary reaches six figures and width reaches thousands.</p>
     <div class="card">
       <div class="sliderlab"><span>Vocabulary V</span><span id="vocablabel"></span></div>
@@ -842,56 +842,56 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
-    <h2>The deep dive: geometry with a job</h2>
+    <h2 id="the-deep-dive-geometry-with-a-job">The deep dive: geometry with a job</h2>
     <p class="intro">The tour gave the shape. This appendix explains the objectives, the geometry, and where embeddings stop being static.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Linear algebra</p>
-      <h3>Lookup is multiplication with the zeros removed</h3>
+      <h3 id="lookup-is-multiplication-with-the-zeros-removed">Lookup is multiplication with the zeros removed</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>One-hot</b><div><code>e_id ∈ {0,1}^V</code><span>One coordinate is 1, the rest are 0. Every distinct pair has the same distance, so similarity cannot be expressed.</span></div></div>
         <div class="row"><b>Embedding</b><div><code>x = E[id] = e_idᵀE</code><span>Multiplying by the one-hot vector selects one row of E. Implementations gather the row directly.</span></div></div>
         <div class="row"><b>Gradient</b><div><code>∂L/∂E[id] only</code><span>For a given occurrence, gradient flows into the selected row. Other rows do not move from that occurrence.</span></div></div>
       </div></div>
-      <div class="deep-explain"><div class="panel"><h4>Why not just use ids?</h4><p>Ids are names, not quantities. A network fed raw ids would treat nearby numbers as related and would need to unlearn that false structure.</p></div><div class="panel"><h4>Why dense vectors help</h4><p>Dense coordinates let tokens share features. Cat and dog can both activate animal-like directions while differing on smaller coordinates. Generalization comes from shared structure.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="why-not-just-use-ids">Why not just use ids?</h4><p>Ids are names, not quantities. A network fed raw ids would treat nearby numbers as related and would need to unlearn that false structure.</p></div><div class="panel"><h4 id="why-dense-vectors-help">Why dense vectors help</h4><p>Dense coordinates let tokens share features. Cat and dog can both activate animal-like directions while differing on smaller coordinates. Generalization comes from shared structure.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 2 · word2vec</p>
-      <h3>Prediction as a geometry machine</h3>
+      <h3 id="prediction-as-a-geometry-machine">Prediction as a geometry machine</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Skip-gram</b><div><code>centre → context</code><span>Given “cat”, predict nearby words such as “sat” and “mat”. Works well for rare words because each occurrence creates several training pairs.</span></div></div>
         <div class="row"><b>CBOW</b><div><code>context → centre</code><span>Average nearby vectors and predict the missing centre. Faster and smoother, often weaker for rare words.</span></div></div>
         <div class="row"><b>Negative sampling</b><div><code>real pair vs impostors</code><span>Score a true pair high and random pairs low. This approximates the full softmax over vocabulary at a fraction of the cost.</span></div></div>
       </div></div>
-      <div class="deep-explain"><div class="panel"><h4>What the dot product learns</h4><p>A high dot product means “these tokens plausibly occur together.” Training adjusts vectors until real contexts align and random contexts do not.</p><p>Similarity between centre vectors emerges because tokens with similar context distributions need similar dot products with many context vectors.</p></div><div class="panel"><h4>Window size is a meaning dial</h4><p>Small windows emphasize syntax and local substitutes. Larger windows capture topic and broader association.</p><p>There is no single true embedding. The objective defines what similarity means.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="what-the-dot-product-learns">What the dot product learns</h4><p>A high dot product means “these tokens plausibly occur together.” Training adjusts vectors until real contexts align and random contexts do not.</p><p>Similarity between centre vectors emerges because tokens with similar context distributions need similar dot products with many context vectors.</p></div><div class="panel"><h4 id="window-size-is-a-meaning-dial">Window size is a meaning dial</h4><p>Small windows emphasize syntax and local substitutes. Larger windows capture topic and broader association.</p><p>There is no single true embedding. The objective defines what similarity means.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · GloVe and FastText</p>
-      <h3>Counts, ratios and subwords</h3>
+      <h3 id="counts-ratios-and-subwords">Counts, ratios and subwords</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>GloVe</b><div><code>factorize co-occurrence</code><span>Fit vectors so dot products match log co-occurrence counts. Global statistics, similar geometry.</span></div></div>
         <div class="row"><b>FastText</b><div><code>word = sum of pieces</code><span>Character n-gram vectors are added to the word vector, helping rare words, morphology and unseen forms.</span></div></div>
         <div class="row"><b>LLM tokens</b><div><code>piece rows, not word rows</code><span>Modern LLMs embed subword tokens. Meaning is composed by later layers from pieces, position and context.</span></div></div>
       </div></div>
-      <div class="deep-explain"><div class="panel"><h4>Different routes, same pressure</h4><p>word2vec predicts local contexts. GloVe factorizes global counts. Under the hood they are closely related ways to turn co-occurrence into geometry.</p></div><div class="panel"><h4>Subwords change the unit</h4><p>FastText and BPE both reject the idea that the word is the natural atom. Pieces share statistical strength across related forms, at the cost of making spelling and composition part of the model’s job.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="different-routes-same-pressure">Different routes, same pressure</h4><p>word2vec predicts local contexts. GloVe factorizes global counts. Under the hood they are closely related ways to turn co-occurrence into geometry.</p></div><div class="panel"><h4 id="subwords-change-the-unit">Subwords change the unit</h4><p>FastText and BPE both reject the idea that the word is the natural atom. Pieces share statistical strength across related forms, at the cost of making spelling and composition part of the model’s job.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Geometry</p>
-      <h3>Neighbours, directions and caveats</h3>
+      <h3 id="neighbours-directions-and-caveats">Neighbours, directions and caveats</h3>
       <div class="deep-explain">
-        <div class="panel"><h4>Features are directions</h4><p>Individual coordinates rarely mean one clean thing. Useful features are often directions across many coordinates, and one direction can participate in several features.</p></div>
-        <div class="panel"><h4>Anisotropy</h4><p>Real embedding spaces are not evenly spread. Vectors may occupy a narrow cone, making raw cosine similarities inflated. Centering or whitening can change neighbour rankings.</p></div>
-        <div class="panel" id="analogy-arithmetic"><h4>Analogy arithmetic</h4><p>King − man + woman ≈ queen works when gender and royalty directions compose cleanly. Many analogies fail, and nearest-neighbour search can hide how weak the result is.</p></div>
-        <div class="panel"><h4>Bias is geometry too</h4><p>Embeddings learn associations from data, including stereotypes. The same geometry that makes neighbours useful can encode social bias in directions and clusters.</p></div>
+        <div class="panel"><h4 id="features-are-directions">Features are directions</h4><p>Individual coordinates rarely mean one clean thing. Useful features are often directions across many coordinates, and one direction can participate in several features.</p></div>
+        <div class="panel"><h4 id="anisotropy">Anisotropy</h4><p>Real embedding spaces are not evenly spread. Vectors may occupy a narrow cone, making raw cosine similarities inflated. Centering or whitening can change neighbour rankings.</p></div>
+        <div class="panel" id="analogy-arithmetic"><h4 id="analogy-arithmetic-analogy-arithmetic">Analogy arithmetic</h4><p>King − man + woman ≈ queen works when gender and royalty directions compose cleanly. Many analogies fail, and nearest-neighbour search can hide how weak the result is.</p></div>
+        <div class="panel"><h4 id="bias-is-geometry-too">Bias is geometry too</h4><p>Embeddings learn associations from data, including stereotypes. The same geometry that makes neighbours useful can encode social bias in directions and clusters.</p></div>
       </div>
     </section>
 
     <section class="deepsec" id="contextualization">
       <p class="kicker">Deep dive 5 · Contextualization</p>
-      <h3>From row to representation</h3>
+      <h3 id="from-row-to-representation">From row to representation</h3>
       <div class="card">
         <div class="flow">
           <div class="box"><b>E[token]</b><span>static starting row</span></div><span class="arrow">+</span>
@@ -901,33 +901,33 @@ body .deep-explain{gap:14px}
         </div>
         <p class="small">ELMo made contextual word representations explicit with bidirectional LSTMs. BERT and GPT made the Transformer version standard. In a decoder LLM, the representation at each position is trained to predict the next token, so context is not decoration. It is the task.</p>
       </div>
-      <div class="deep-explain"><div class="panel"><h4>Same row, different fate</h4><p>Every occurrence of “bank” starts from the same row. Attention mixes in river or money context, MLPs transform the result, and later layers represent the sense that matters for prediction.</p></div><div class="panel"><h4>Residual stream view</h4><p>The embedding is the first note written into the residual stream. Each block reads that note, adds an update, and passes a richer note upward.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="same-row-different-fate">Same row, different fate</h4><p>Every occurrence of “bank” starts from the same row. Attention mixes in river or money context, MLPs transform the result, and later layers represent the sense that matters for prediction.</p></div><div class="panel"><h4 id="residual-stream-view">Residual stream view</h4><p>The embedding is the first note written into the residual stream. Each block reads that note, adds an update, and passes a richer note upward.</p></div></div>
     </section>
 
     <section class="deepsec" id="output-head">
       <p class="kicker">Deep dive 6 · Output head</p>
-      <h3>Leaving through the same geometry</h3>
+      <h3 id="leaving-through-the-same-geometry">Leaving through the same geometry</h3>
       <div class="card"><div class="shapes">
         <div class="row"><b>Logit</b><div><code>score(token) = h · E[token]</code><span>The final hidden vector is compared with each vocabulary row. Alignment becomes probability after softmax.</span></div></div>
         <div class="row"><b>Tied weights</b><div><code>input E, output Eᵀ</code><span>One table serves both directions. This regularizes and saves parameters, especially when vocabulary is large relative to the model.</span></div></div>
         <div class="row"><b>Untied</b><div><code>separate output matrix</code><span>More capacity and flexibility, at V × d extra parameters. Many large models untie.</span></div></div>
       </div></div>
-      <div class="deep-explain"><div class="panel"><h4>Why tying can help</h4><p>Input and output roles are related: a token that fits a context should be predictable from that context. Sharing the table encodes that symmetry.</p></div><div class="panel"><h4>Why tying can hurt</h4><p>Understanding a token and producing it are not identical jobs. At large scale, separate matrices can specialize.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="why-tying-can-help">Why tying can help</h4><p>Input and output roles are related: a token that fits a context should be predictable from that context. Sharing the table encodes that symmetry.</p></div><div class="panel"><h4 id="why-tying-can-hurt">Why tying can hurt</h4><p>Understanding a token and producing it are not identical jobs. At large scale, separate matrices can specialize.</p></div></div>
     </section>
   </div>
 
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for intuition and tools. <b>Landmark papers</b> for the primary sources, in historical order.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://jalammar.github.io/illustrated-word2vec/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">The Illustrated Word2vec ↗</span><span class="resource-source">Jay Alammar</span><span class="resource-why">Skip-gram, CBOW and negative sampling with clear diagrams.</span></span></a>
       <a href="https://projector.tensorflow.org/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Embedding Projector ↗</span><span class="resource-source">TensorFlow</span><span class="resource-why">Explore high-dimensional embeddings with PCA, t-SNE and UMAP.</span></span></a>
       <a href="https://web.stanford.edu/~jurafsky/slp3/6.pdf" target="_blank" rel="noopener"><span class="resource-type">Textbook</span><span><span class="resource-title">Vector Semantics and Embeddings ↗</span><span class="resource-source">Jurafsky and Martin</span><span class="resource-why">The standard chapter on word vectors, similarity and evaluation.</span></span></a>
       <a href="https://lena-voita.github.io/nlp_course/word_embeddings.html" target="_blank" rel="noopener"><span class="resource-type">Course</span><span><span class="resource-title">Word Embeddings ↗</span><span class="resource-source">Lena Voita</span><span class="resource-why">A visual course chapter from one-hot vectors to contextual embeddings.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <div class="paper-list">
       <a href="https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf" target="_blank" rel="noopener"><span class="paper-year">2003</span><span><span class="paper-title">A Neural Probabilistic Language Model ↗</span><span class="paper-authors">Bengio et al.</span><span class="paper-why">Learned word embeddings inside a neural language model, fighting the curse of dimensionality.</span><span class="paper-read"><b>How to read it:</b> Read the architecture and why distributed representations generalize.</span></span></a>
       <a href="https://arxiv.org/abs/1301.3781" target="_blank" rel="noopener"><span class="paper-year">2013</span><span><span class="paper-title">Efficient Estimation of Word Representations in Vector Space ↗</span><span class="paper-authors">Mikolov et al.</span><span class="paper-why">word2vec: CBOW and skip-gram made high-quality embeddings cheap to train.</span><span class="paper-read"><b>How to read it:</b> Read the two architectures and analogy evaluation.</span></span></a>
@@ -1130,5 +1130,109 @@ body .deep-explain{gap:14px}
 })();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

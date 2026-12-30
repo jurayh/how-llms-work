@@ -387,7 +387,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/00-math.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=0" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Foundations ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
 <header>
 <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 00 · Math Foundations</span></div>
-<h1>Chance, counted <em>honestly.</em></h1>
+<h1 id="chance-counted-honestly">Chance, counted <em>honestly.</em></h1>
 <p class="sub">An LLM is a machine that turns context into a probability distribution over the next token, then learns by being graded on its surprise. This chapter is the small math toolkit underneath every later chapter: distributions, sampling, log probability, <a class="gloss" href="../glossary/#softmax" title="Glossary: softmax">softmax</a>, entropy, <a class="gloss" href="../glossary/#perplexity" title="Glossary: perplexity">perplexity</a>, vectors, gradients and noise.</p>
 <div class="mantra">
 <div class="m1"><small>I</small><b>Count</b></div>
@@ -402,7 +402,7 @@ body .deep-explain{gap:14px}
 
 
 <section class="chapter-map" aria-label="Chapter map">
-<div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 0 · Start anywhere</span></div>
+<div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 0 · Start anywhere</span></div>
 <p class="chapter-map-intro">Read it first for the full toolkit, or dip in when a later chapter says softmax, perplexity or KL and you want the ground under the word. Tour first, then a formula field guide, a hands-on lab, history, numbers, and an appendix catalogue.</p>
 <nav class="route">
 <a href="#tour"><span class="route-num">01</span><span><b>Tour</b><span>Distributions, conditioning, log prob, softmax, surprise, geometry</span></span><span class="route-arrow">↓</span></a>
@@ -421,7 +421,7 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="0">
 <p class="kicker">Step 01 · Distributions</p>
-<h2 class="sec">A distribution is a priced list of futures</h2>
+<h2 class="sec" id="a-distribution-is-a-priced-list-of-futures">A distribution is a priced list of futures</h2>
 <p class="lead">A <b>probability distribution</b> assigns a number to every possible outcome, all numbers at least 0, summing or integrating to 1. The set of outcomes with nonzero chance is the <b>support</b>. Knobs that set the shape are <b>parameters</b>, and each one means something concrete: in a Bernoulli, p is the probability that one trial succeeds; in a normal, mu is the center and sigma is the typical distance from it. The catalogue in Deep dive 1 spells out every knob this way. An LLM next-token head outputs one distribution, a <b>categorical</b> over the vocabulary:</p>
 <div class="card">
 <p class="small" style="text-align:center;font-family:Georgia,serif;font-size:20px;color:var(--text)">The cat sat on the ___</p>
@@ -434,7 +434,7 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="1">
 <p class="kicker">Step 02 · Conditioning</p>
-<h2 class="sec">Context is conditioning</h2>
+<h2 class="sec" id="context-is-conditioning">Context is conditioning</h2>
 <p class="lead">P(next token | context) reads: probability of the next token <b>given</b> the context. The vertical bar means restrict attention to worlds where the context happened, then renormalize. A whole sequence factors by the <b>chain rule</b>, one conditional at a time. That factorization is the entire training objective:</p>
 <div class="card">
 <div class="formula">P(w₁…w_T) = P(w₁) · P(w₂|w₁) · P(w₃|w₁w₂) · … · P(w_T|w₁…w_{T−1})</div>
@@ -446,7 +446,7 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="2">
 <p class="kicker">Step 03 · Log probability</p>
-<h2 class="sec">Logs turn products into sums</h2>
+<h2 class="sec" id="logs-turn-products-into-sums">Logs turn products into sums</h2>
 <p class="lead">Sequence probabilities are products of many numbers below 1, so they underflow to 0 in floating point within a few hundred tokens. The <b>log probability</b> fixes the arithmetic and the intuition: log turns multiplication into addition, and each token contributes a negative score. Closer to 0 is more likely.</p>
 <div class="card">
 <div class="sliderlab"><span>Probability the model gave each true token</span><span id="seqpval"></span></div>
@@ -462,7 +462,7 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="3">
 <p class="kicker">Step 04 · Softmax</p>
-<h2 class="sec">Logits in, probabilities out</h2>
+<h2 class="sec" id="logits-in-probabilities-out">Logits in, probabilities out</h2>
 <p class="lead">The model computes raw scores called <b>logits</b>, any real numbers. <b>Softmax</b> exponentiates and normalizes them into a categorical distribution. Adding the same constant to every logit changes nothing, which is the numerical trick: subtract the max before exponentiating. <b><a class="gloss" href="../glossary/#temperature" title="Glossary: temperature">Temperature</a></b> divides logits first. Below 1 sharpens, above 1 flattens.</p>
 <div class="card">
 <div class="sliderlab"><span>Temperature</span><span id="tempval"></span></div>
@@ -476,10 +476,10 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="4">
 <p class="kicker">Step 05 · Surprise</p>
-<h2 class="sec">Loss is average surprise</h2>
+<h2 class="sec" id="loss-is-average-surprise">Loss is average surprise</h2>
 <p class="lead"><b>Cross-entropy loss</b> is the average surprise of the true token: average negative log probability. With natural log the loss is in <b>nats</b> per token; with log base 2 it is in <b>bits</b> per token. Divide nats by ln 2 (about 0.693) to get bits, or multiply nats by 1.443. <b>Perplexity</b> exponentiates the loss back to a count of choices: perplexity = exp(loss in nats) = 2 raised to (loss in bits). Example: loss 2 nats is 2.89 bits, and perplexity is e<sup>2</sup>, about 7.39, the same as 2<sup>2.89</sup>. Read it as: torn between about 7.4 equally likely tokens at each step.</p>
 <div class="card" id="loss-vs-perplexity">
-<h3>Loss and perplexity: same information, different units</h3>
+<h3 id="loss-and-perplexity-same-information-different-units">Loss and perplexity: same information, different units</h3>
 <p class="small"><b>Loss</b> is the training number: average surprise in <b>nats per token</b>, additive and easy to differentiate, so gradients use it. <b>Perplexity</b> is the human translation: exp(loss), the effective number of equally likely choices the model hesitates among. Neither contains extra information. Converting is exact, like Celsius to Fahrenheit, except the scale is exponential: equal steps in loss multiply perplexity. Adding 0.693 nats doubles perplexity; adding 2.303 nats multiplies it by ten.</p>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr><th style="text-align:left;padding:7px 9px">Loss, nats/token</th><th style="text-align:left;padding:7px 9px">Loss, bits/token</th><th style="text-align:left;padding:7px 9px">Perplexity</th><th style="text-align:left;padding:7px 9px">Reading</th></tr></thead><tbody>
 <tr><td style="padding:7px 9px">0</td><td style="padding:7px 9px">0</td><td style="padding:7px 9px"><b>1</b></td><td style="padding:7px 9px">Certain. One choice, no hesitation.</td></tr>
@@ -499,7 +499,7 @@ body .deep-explain{gap:14px}
 
 <section class="panel" data-panel="5">
 <p class="kicker">Step 06 · Geometry and gradients</p>
-<h2 class="sec">Dots measure agreement, gradients point uphill</h2>
+<h2 class="sec" id="dots-measure-agreement-gradients-point-uphill">Dots measure agreement, gradients point uphill</h2>
 <p class="lead">A <b>vector</b> is a list of numbers, a point or an arrow. It carries two separate facts: <b>direction</b>, the relative pattern of its entries, and <b>length</b>, how big the numbers are overall. The <b>dot product</b> multiplies matching entries and sums, so it mixes both facts: large when vectors point the same way <i>and</i> are long. Divide by both lengths, the <b>norms</b>, and length cancels, leaving <b>cosine similarity</b>, pure angle between −1 and 1. Attention scores, embedding neighbours and the output head are all dot products, which is why keeping length under control matters so much.</p>
 <div class="card">
 <div class="sliderlab"><span>Angle between two unit vectors, degrees</span><span id="angval"></span></div>
@@ -508,7 +508,7 @@ body .deep-explain{gap:14px}
 <p class="small">A <b>matrix</b> is a stack of dot products, a linear transformation that rotates, stretches and projects. The <b>gradient</b> of a loss is the vector of partial derivatives, pointing uphill fastest. The <b>Jacobian</b> generalizes it to vector outputs, the <b>Hessian</b> to curvature, second derivatives that say how sharply the valley bends. Chapter 1 builds descent and backprop on exactly these objects.</p>
 </div>
 <div class="card">
-<h3>RMSNorm: a volume knob for vectors</h3>
+<h3 id="rmsnorm-a-volume-knob-for-vectors">RMSNorm: a volume knob for vectors</h3>
 <p class="small">Think of a token vector as a song and its overall size as the volume. <b>Root mean square</b>, shortened to RMS, measures that volume: square every entry so signs stop cancelling, average the squares, then take the square root to get back to the original units. The result is the <b>typical size of one entry</b>, ignoring sign. RMSNorm divides every entry by that typical size. The song is unchanged, the relative pattern is unchanged, but the volume is reset so a typical entry is near 1. That is the whole trick, and it is why the name reads backward: <b>root</b> of the <b>mean</b> of the <b>squares</b>.</p>
 <div class="formula">x = [3, 4], one token vector with d = 2 entries<br>rms(x) = sqrt((3² + 4²) / 2) = sqrt(12.5) ≈ 3.54<br>RMSNorm(x) = [3 / 3.54, 4 / 3.54] ≈ [0.85, 1.13]<br>Check: rms([0.85, 1.13]) ≈ 1, and 4 / 3 = 1.13 / 0.85, same direction</div>
 <p class="small">Why divide at all? Because dot products grow with length. If one token vector quietly becomes ten times longer than its neighbours, its attention scores and output logits swell for a reason that has nothing to do with meaning. Dividing by RMS hands the next layer a vector whose scale it can predict, so scores reflect direction, the part that carries meaning. It is automatic gain control: keep the signal audible, do not rewrite the song.</p>
@@ -530,41 +530,41 @@ body .deep-explain{gap:14px}
 
 <section class="deep" id="formulas">
 <p class="kicker">Formula field guide</p>
-<h2 class="sec">Every core formula, in plain words</h2>
+<h2 class="sec" id="every-core-formula-in-plain-words">Every core formula, in plain words</h2>
 <p class="lead">Same pattern each time: what it computes, the formula, every symbol, then tiny numbers you can check by hand. Unless stated otherwise, log means natural log, ln, so surprise and loss are in nats.</p>
 <div class="formula-grid">
 
-<article class="formula-card"><h3>Softmax</h3><p>Turns raw scores into probabilities that sum to 1. Bigger score, bigger share, never negative.</p>
+<article class="formula-card"><h3 id="softmax">Softmax</h3><p>Turns raw scores into probabilities that sum to 1. Bigger score, bigger share, never negative.</p>
 <span class="formula-pill">p<sub>i</sub> = exp(z<sub>i</sub>) / Σ<sub>j</sub> exp(z<sub>j</sub>)</span>
 <p class="symbols"><b>Symbols:</b> z<sub>i</sub> is the logit, raw score, for choice i. exp is e raised to that score. Σ<sub>j</sub> means add over every choice j. p<sub>i</sub> is the resulting probability.</p>
 <p class="example"><b>Tiny example:</b> logits [2, 1, 0] become probabilities about [0.665, 0.245, 0.090]. They sum to 1.</p></article>
 
-<article class="formula-card"><h3>Log-softmax</h3><p>Computes log probabilities directly. Training uses this because tiny probabilities underflow, while their logs stay ordinary negative numbers.</p>
+<article class="formula-card"><h3 id="log-softmax">Log-softmax</h3><p>Computes log probabilities directly. Training uses this because tiny probabilities underflow, while their logs stay ordinary negative numbers.</p>
 <span class="formula-pill">log p<sub>i</sub> = z<sub>i</sub> − log Σ<sub>j</sub> exp(z<sub>j</sub>)</span>
 <p class="symbols"><b>Symbols:</b> z<sub>i</sub> is one logit. The subtracted term, log-sum-exp, is the same for every choice. In code, subtract the largest logit first for numerical safety; the result is unchanged.</p>
 <p class="example"><b>Tiny example:</b> logits [2, 1, 0] give log probs about [−0.408, −1.408, −2.408]. Exponentiate one and you recover softmax: exp(−0.408) ≈ 0.665.</p></article>
 
-<article class="formula-card"><h3>Temperature</h3><p>Reshapes softmax before sampling. It changes confidence, not knowledge.</p>
+<article class="formula-card"><h3 id="temperature">Temperature</h3><p>Reshapes softmax before sampling. It changes confidence, not knowledge.</p>
 <span class="formula-pill">p<sub>i</sub>(T) = exp(z<sub>i</sub> / T) / Σ<sub>j</sub> exp(z<sub>j</sub> / T)</span>
 <p class="symbols"><b>Symbols:</b> T is temperature, a positive number. T = 1 is ordinary softmax. T below 1 sharpens toward the top choice. T above 1 flattens toward uniform.</p>
 <p class="example"><b>Tiny example:</b> logits [2, 1, 0]: T = 0.5 gives about [0.867, 0.117, 0.016]; T = 2 gives about [0.506, 0.307, 0.186].</p></article>
 
-<article class="formula-card"><h3>Sequence log probability</h3><p>Scores a whole sequence by adding each token log probability. Addition replaces multiplying many small probabilities.</p>
+<article class="formula-card"><h3 id="sequence-log-probability">Sequence log probability</h3><p>Scores a whole sequence by adding each token log probability. Addition replaces multiplying many small probabilities.</p>
 <span class="formula-pill">log P(w<sub>1</sub>…w<sub>T</sub>) = Σ<sub>t=1</sub><sup>T</sup> log P(w<sub>t</sub> | w<sub>&lt;t</sub>)</span>
 <p class="symbols"><b>Symbols:</b> w<sub>t</sub> is token t. T is sequence length. w<sub>&lt;t</sub> means all tokens before t, the context. Each term is at most 0, so longer sequences usually score lower; divide by T for per-token average.</p>
 <p class="example"><b>Tiny example:</b> token probs [0.5, 0.4, 0.8] multiply to 0.16. Logs add: −0.693 − 0.916 − 0.223 = −1.833, and exp(−1.833) = 0.16.</p></article>
 
-<article class="formula-card"><h3>Chain rule</h3><p>Any sequence probability factors into one conditional per token. This is why autoregressive generation and training match.</p>
+<article class="formula-card"><h3 id="chain-rule">Chain rule</h3><p>Any sequence probability factors into one conditional per token. This is why autoregressive generation and training match.</p>
 <span class="formula-pill">P(w<sub>1</sub>…w<sub>T</sub>) = P(w<sub>1</sub>) · P(w<sub>2</sub>|w<sub>1</sub>) · … · P(w<sub>T</sub>|w<sub>&lt;T</sub>)</span>
 <p class="symbols"><b>Symbols:</b> P(A|B) reads probability of A given B. Each factor predicts the next token from all previous tokens. No independence assumption is made.</p>
 <p class="example"><b>Tiny example:</b> P(cat)=0.5, P(sat|cat)=0.4, P(down|cat sat)=0.8. Whole phrase probability is 0.5 × 0.4 × 0.8 = 0.16.</p></article>
 
-<article class="formula-card"><h3>Bayes rule</h3><p>Flips a conditional when you know the reverse conditional and base rates. Evidence updates belief; it does not erase how rare the claim was.</p>
+<article class="formula-card"><h3 id="bayes-rule">Bayes rule</h3><p>Flips a conditional when you know the reverse conditional and base rates. Evidence updates belief; it does not erase how rare the claim was.</p>
 <span class="formula-pill">P(A|B) = P(B|A) · P(A) / P(B)</span>
 <p class="symbols"><b>Symbols:</b> A is the claim, B is evidence. P(A) is prior, belief before evidence. P(B|A) is likelihood, how expected evidence is if A is true. P(B) is total evidence probability. P(A|B) is posterior, belief after evidence.</p>
 <p class="example"><b>Tiny example:</b> disease prior 1%, test sensitivity 99%, false positive rate 5%. After a positive test, posterior is 0.99×0.01 / (0.99×0.01 + 0.05×0.99) ≈ 16.7%, not 99%.</p></article>
 
-<article class="formula-card" id="surprise"><h3>Surprise</h3><p>How unexpected one outcome was, based on the probability assigned before seeing it. Expected outcomes barely surprise you. Rare outcomes surprise you a lot.</p>
+<article class="formula-card" id="surprise"><h3 id="surprise-surprise">Surprise</h3><p>How unexpected one outcome was, based on the probability assigned before seeing it. Expected outcomes barely surprise you. Rare outcomes surprise you a lot.</p>
 <span class="formula-pill">surprise = −ln p</span>
 <p class="symbols"><b>Symbols:</b> p is the probability assigned to the outcome that actually happened. ln is the natural logarithm, so the result is in <b>nats</b>. The minus sign makes surprise positive: log p is negative for p below 1. As p approaches 1, surprise approaches 0. As p approaches 0, surprise grows without bound.</p>
 <p class="example"><b>Tiny example:</b> p = 0.99 → 0.010 nats. Fair coin p = 0.5 → 0.693 nats = 1 bit. Rare p = 0.01 → 4.605 nats. <b>Entropy</b> is average surprise; cross-entropy, next, is average surprise of true tokens under the model.</p><figure style="margin:12px 0" role="img" aria-label="Surprise curve: negative log probability falls steeply as probability rises toward one">
@@ -574,32 +574,32 @@ body .deep-explain{gap:14px}
 <circle cx="323" cy="139" r="5" fill="var(--teal)"/></svg>
 <figcaption style="color:var(--muted);font-size:13px">The curve is the lesson: halving an already small probability adds a fixed 0.69 nats. Loss punishes confident wrongness without bound.</figcaption></figure></article>
 
-<article class="formula-card"><h3>Cross-entropy loss</h3><p>Average surprise of the true token under the model. Lower is better; 0 is perfect certainty on every true token.</p>
+<article class="formula-card"><h3 id="cross-entropy-loss">Cross-entropy loss</h3><p>Average surprise of the true token under the model. Lower is better; 0 is perfect certainty on every true token.</p>
 <span class="formula-pill">L = −(1/N) Σ<sub>n=1</sub><sup>N</sup> log q<sub>n</sub>(true token)</span>
 <p class="symbols"><b>Symbols:</b> N is number of scored tokens. q<sub>n</sub>(true token) is probability the model assigned to the correct token at position n. The minus sign turns log probability into positive surprise.</p>
 <p class="example"><b>Tiny example:</b> true-token probs [0.8, 0.5] give loss −(log 0.8 + log 0.5)/2 ≈ 0.458 nats per token.</p></article>
 
-<article class="formula-card"><h3>Perplexity</h3><p>Turns loss back into an effective number of equally likely choices. It is a translation of loss, not a separate score.</p>
+<article class="formula-card"><h3 id="perplexity">Perplexity</h3><p>Turns loss back into an effective number of equally likely choices. It is a translation of loss, not a separate score.</p>
 <span class="formula-pill">perplexity = exp(L) &nbsp;when L is in nats</span>
 <p class="symbols"><b>Symbols:</b> L is cross-entropy loss per token. exp is e raised to L. If loss is in bits instead, perplexity is 2 raised to that bit loss. Compare only with the same tokenizer.</p>
 <p class="example"><b>Tiny example:</b> loss 0.458 nats gives perplexity exp(0.458) ≈ 1.58, like being torn between about 1.6 equal choices.</p></article>
 
-<article class="formula-card"><h3>Entropy</h3><p>Average surprise of a distribution itself. It is the floor cross-entropy cannot go below when P is the true distribution.</p>
+<article class="formula-card"><h3 id="entropy">Entropy</h3><p>Average surprise of a distribution itself. It is the floor cross-entropy cannot go below when P is the true distribution.</p>
 <span class="formula-pill">H(P) = −Σ<sub>i</sub> p<sub>i</sub> log p<sub>i</sub></span>
 <p class="symbols"><b>Symbols:</b> P is a distribution, p<sub>i</sub> is probability of outcome i, and the sum runs over all outcomes. H is entropy in nats with natural log.</p>
 <p class="example"><b>Tiny example:</b> coin P = [0.7, 0.3] has entropy about 0.611 nats. A fair coin is higher, 0.693 nats, because it is less predictable.</p></article>
 
-<article class="formula-card"><h3>KL divergence</h3><p>Extra surprise paid for believing Q when reality is P. It is the gap between cross-entropy and entropy.</p>
+<article class="formula-card"><h3 id="kl-divergence">KL divergence</h3><p>Extra surprise paid for believing Q when reality is P. It is the gap between cross-entropy and entropy.</p>
 <span class="formula-pill">KL(P‖Q) = Σ<sub>i</sub> p<sub>i</sub> log(p<sub>i</sub> / q<sub>i</sub>) = H(P,Q) − H(P)</span>
 <p class="symbols"><b>Symbols:</b> P is reality or target, Q is model belief, p<sub>i</sub> and q<sub>i</sub> are their probabilities for outcome i. KL is at least 0 and is not symmetric: KL(P‖Q) need not equal KL(Q‖P).</p>
 <p class="example"><b>Tiny example:</b> P = [0.7, 0.3], Q = [0.5, 0.5]. Cross-entropy is 0.693, entropy is 0.611, so KL is about 0.082 nats.</p></article>
 
-<article class="formula-card"><h3>Softmax Jacobian</h3><p>How each probability moves when each logit moves. Raising one logit raises its own probability and lowers the others, because shares must sum to 1.</p>
+<article class="formula-card"><h3 id="softmax-jacobian">Softmax Jacobian</h3><p>How each probability moves when each logit moves. Raising one logit raises its own probability and lowers the others, because shares must sum to 1.</p>
 <span class="formula-pill">∂p<sub>i</sub>/∂z<sub>j</sub> = p<sub>i</sub>(δ<sub>ij</sub> − p<sub>j</sub>)</span>
 <p class="symbols"><b>Symbols:</b> ∂p<sub>i</sub>/∂z<sub>j</sub> is the rate of change of probability i when logit j increases. δ<sub>ij</sub> is 1 when i = j and 0 otherwise. So diagonal entries are p<sub>i</sub>(1−p<sub>i</sub>), off-diagonal entries are −p<sub>i</sub>p<sub>j</sub>.</p>
 <p class="example"><b>Tiny example:</b> p ≈ [0.665, 0.245, 0.090]. Raising logit 1 has ∂p<sub>1</sub>/∂z<sub>1</sub> ≈ 0.223, while ∂p<sub>2</sub>/∂z<sub>1</sub> ≈ −0.163.</p></article>
 
-<article class="formula-card"><h3>Gradient through softmax + cross-entropy</h3><p>The Jacobian simplifies beautifully in training: gradient on logits is predicted probability minus one-hot truth. Push true logit up, push others down in proportion to their probability.</p>
+<article class="formula-card"><h3 id="gradient-through-softmax-cross-entropy">Gradient through softmax + cross-entropy</h3><p>The Jacobian simplifies beautifully in training: gradient on logits is predicted probability minus one-hot truth. Push true logit up, push others down in proportion to their probability.</p>
 <span class="formula-pill">∂L/∂z<sub>i</sub> = p<sub>i</sub> − y<sub>i</sub></span>
 <p class="symbols"><b>Symbols:</b> L is cross-entropy for one token, z<sub>i</sub> is logit i, p<sub>i</sub> is softmax probability, and y<sub>i</sub> is 1 for the true token and 0 for every other token.</p>
 <p class="example"><b>Tiny example:</b> p ≈ [0.665, 0.245, 0.090], true choice is first, so y = [1, 0, 0] and gradient is about [−0.335, 0.245, 0.090]. Gradient descent subtracts it, raising logit 1.</p></article>
@@ -610,26 +610,26 @@ body .deep-explain{gap:14px}
 
 <section class="deep" id="matrices">
 <p class="kicker">Deep dive · Matrix operations</p>
-<h2 class="sec">Matrices: batched dot products with a shape contract</h2>
+<h2 class="sec" id="matrices-batched-dot-products-with-a-shape-contract">Matrices: batched dot products with a shape contract</h2>
 <p class="lead">A <b>matrix</b> is a rectangular grid of numbers with rows and columns. Its <b>shape</b> is written [rows, columns]. Almost everything a Transformer does is one move repeated: multiply matrices so that every output entry is a dot product of one row from the left matrix with one column from the right matrix. If you can read shapes, you can read the architecture.</p>
 <p class="small">Symbols used here, defined once: <b>B</b> is batch size, the number of sequences processed together. <b>T</b> is sequence length in tokens. <b>d</b> is model width, numbers per token. <b>h</b> is attention heads, and <b>d<sub>h</sub> = d / h</b> is width per head. <b>V</b> is vocabulary size. <b>P</b> is total parameter count, every learned stored number in the model: weights in the loose sense, including embeddings, biases and norm gains. An 8B model has P = 8 billion, written 8e9. Keep the three apart: <b>d</b> is width per token, <b>P</b> is stored numbers in the whole model, <b>D</b> is training tokens seen. <b>X</b> is the token matrix for one sequence, shape [T, d]: one row per token, d numbers describing it. A batch stacks B copies, shape [B, T, d]. That stack of matrices is a <b>tensor</b>: the same idea with more axes.</p>
 
 <div class="card">
-<h3>Try it: one output cell is one dot product</h3>
+<h3 id="try-it-one-output-cell-is-one-dot-product">Try it: one output cell is one dot product</h3>
 <p class="small">Left matrix A has shape [3, 4], right matrix B has shape [4, 2]. The inner 4s must match; they are summed away. The output C has shape [3, 2], the outer numbers. Tap any output cell to see its row, its column, and the arithmetic. Hand-set teaching numbers, computed live.</p>
 <div class="mx-grid" id="mxgrid" aria-label="Interactive matrix multiplication grid"></div>
 <p class="small" id="mxexplain" aria-live="polite"></p>
 </div>
 
 <div class="deep-explain">
-<div class="panel"><h4>Rows ask, columns answer</h4><p>Read A by rows and B by columns. Row i of A is one item, often one token. Column j of B is one feature detector. Their dot product asks how much item i matches detector j. A weight matrix W of shape [d, 4d] holds 4d detector columns, so XW gives every token 4d new feature scores at once. Transposing swaps rows and columns: W<sup>T</sup> has shape [4d, d], and (XW)<sup>T</sup> = W<sup>T</sup>X<sup>T</sup>, order reversed.</p></div>
-<div class="panel"><h4>Elementwise is not matmul</h4><p>Elementwise multiply, written with a circle dot, pairs matching positions and keeps the shape: [T, d] with [T, d] gives [T, d]. Activations, gates, masks and residual adds are elementwise. Matmul mixes across positions or features and changes shape. Confusing the two is the classic shape bug: same inputs, completely different operation.</p></div>
-<div class="panel"><h4>Broadcasting stretches size-1 axes</h4><p>Adding a bias vector of shape [d] to X of shape [T, d] reuses the same d numbers on every token row. Adding a column of shape [T, 1] to [T, d] reuses one number across each row. Axes of size 1 stretch; other axes must match exactly. Broadcasting saves memory because the stretched copy is never stored.</p></div>
-<div class="panel"><h4>Outer product and matrix-vector</h4><p>A column [m, 1] times a row [1, n] gives an [m, n] grid where every entry is one product: rank 1, one pattern scaled. A matrix times one vector, [d, 4d] by [d], is the single-token case of XW, and it is what decode does per token. Batching turns many matrix-vector products back into one matrix-matrix product, which GPUs prefer.</p></div>
+<div class="panel"><h4 id="rows-ask-columns-answer">Rows ask, columns answer</h4><p>Read A by rows and B by columns. Row i of A is one item, often one token. Column j of B is one feature detector. Their dot product asks how much item i matches detector j. A weight matrix W of shape [d, 4d] holds 4d detector columns, so XW gives every token 4d new feature scores at once. Transposing swaps rows and columns: W<sup>T</sup> has shape [4d, d], and (XW)<sup>T</sup> = W<sup>T</sup>X<sup>T</sup>, order reversed.</p></div>
+<div class="panel"><h4 id="elementwise-is-not-matmul">Elementwise is not matmul</h4><p>Elementwise multiply, written with a circle dot, pairs matching positions and keeps the shape: [T, d] with [T, d] gives [T, d]. Activations, gates, masks and residual adds are elementwise. Matmul mixes across positions or features and changes shape. Confusing the two is the classic shape bug: same inputs, completely different operation.</p></div>
+<div class="panel"><h4 id="broadcasting-stretches-size-1-axes">Broadcasting stretches size-1 axes</h4><p>Adding a bias vector of shape [d] to X of shape [T, d] reuses the same d numbers on every token row. Adding a column of shape [T, 1] to [T, d] reuses one number across each row. Axes of size 1 stretch; other axes must match exactly. Broadcasting saves memory because the stretched copy is never stored.</p></div>
+<div class="panel"><h4 id="outer-product-and-matrix-vector">Outer product and matrix-vector</h4><p>A column [m, 1] times a row [1, n] gives an [m, n] grid where every entry is one product: rank 1, one pattern scaled. A matrix times one vector, [d, 4d] by [d], is the single-token case of XW, and it is what decode does per token. Batching turns many matrix-vector products back into one matrix-matrix product, which GPUs prefer.</p></div>
 </div>
 
 <div class="card">
-<h3>Shape calculator: the five matmuls that run an LLM</h3>
+<h3 id="shape-calculator-the-five-matmuls-that-run-an-llm">Shape calculator: the five matmuls that run an LLM</h3>
 <p class="small">Pick an operation and turn the knobs. First the unit: a <b>FLOP</b> is one floating-point operation, one add or one multiply. <b>FLOPs</b>, lowercase s, is a total amount of work, and a multiply-add counts as 2 FLOPs by the usual convention, since it is a multiply and then an add. <b>FLOPS</b>, capital S, is a rate: FLOPs per second, how fast hardware does that work. Orientation: inference costs about <b>2P FLOPs per token</b>, each parameter joining roughly one multiply-add, and training about <b>6PD FLOPs</b> total, forward plus backward over D tokens. Both ignore attention and other extras, so treat them as floors, not bills. Output memory assumes bf16, 2 bytes per number, if the output were fully stored. Real kernels often avoid storing it, which is the FlashAttention story in Chapter 12.</p>
 <div class="seg teal" id="mxseg">
 <button data-mxop="scores" class="on">Attention scores QK<sup>T</sup></button>
@@ -649,11 +649,11 @@ body .deep-explain{gap:14px}
 </div>
 
 <div class="deep-explain">
-<div class="panel"><h4>Attention is two matmuls and a softmax</h4><p>Per head, Q and K have shape [T, d<sub>h</sub>]. QK<sup>T</sup> transposes K so token rows meet token rows, giving scores [T, T]: how much each token wants each other token. Softmax turns rows into weights. Then AV mixes value rows of V [T, d<sub>h</sub>] into [T, d<sub>h</sub>]. With d = 4096 and T = 8192, one head score grid holds 67.1 million numbers, about 134 MB in bf16 if stored. That quadratic grid is why long context is expensive and why FlashAttention tiles instead of storing it.</p></div>
-<div class="panel"><h4>MLP, embedding and head are the same move</h4><p>The MLP maps [T, d] to [T, 4d] and back to [T, d]; at d = 4096 those two matrices hold about 134 million parameters. Embedding lookup is a one-hot row [V] times the table [V, d], which just selects one row, so code gathers instead of multiplying. The output head maps [d] to logits [V]; at V = 128,256 and d = 4096 that is about 525 million parameters scoring every possible next token.</p></div>
-<div class="panel"><h4>Rank, SVD and why LoRA works</h4><p><b>Rank</b> is the number of independent directions a matrix can express. The <b>singular value decomposition</b>, SVD, writes any matrix as rotate, stretch along independent axes, rotate again. The stretch factors are singular values, sorted large to small, and they often decay fast, so a low-rank approximation keeps most of the action. LoRA bets the update a fine-tune needs is low rank: instead of changing a [4096, 4096] matrix with 16.8 million entries, train two thin matrices [4096, 16] and [16, 4096], about 131 thousand entries. Eigenvalues are the symmetric-matrix cousin, useful for Hessians and PCA; most LLM weight matrices are not symmetric, so singular values are the right lens.</p></div>
-<div class="panel"><h4>Scale and conditioning</h4><p>Dot products grow with width: summing d random terms makes typical size grow like sqrt(d), which is why attention divides scores by sqrt(d<sub>h</sub>) and why weights are initialized near 1/sqrt(fan-in). <b>Conditioning</b> is the ratio of largest to smallest singular value. A badly conditioned matrix stretches some directions enormously and crushes others, so gradients and signals distort. Normalization, residual paths and careful initialization all exist to keep that spread tame through depth.</p></div>
-<div class="panel wide"><h4>FLOPs and memory, in one identity</h4><p>Multiplying [m, k] by [k, n] costs about 2·m·k·n FLOPs and produces m·n numbers. Arithmetic intensity, FLOPs per byte moved, decides whether the GPU waits on math or on memory, the roofline of <a href="../systems/#lab">Chapter 12</a>. Big square-ish matmuls reuse each loaded number many times and run near peak. Skinny decode matmuls, one token against a whole weight matrix, reuse almost nothing and run at memory speed. Same operation, opposite regime, decided by shape alone. The block-level view lives in <a href="../transformer/#notation">Chapter 3 notation</a>.</p></div>
+<div class="panel"><h4 id="attention-is-two-matmuls-and-a-softmax">Attention is two matmuls and a softmax</h4><p>Per head, Q and K have shape [T, d<sub>h</sub>]. QK<sup>T</sup> transposes K so token rows meet token rows, giving scores [T, T]: how much each token wants each other token. Softmax turns rows into weights. Then AV mixes value rows of V [T, d<sub>h</sub>] into [T, d<sub>h</sub>]. With d = 4096 and T = 8192, one head score grid holds 67.1 million numbers, about 134 MB in bf16 if stored. That quadratic grid is why long context is expensive and why FlashAttention tiles instead of storing it.</p></div>
+<div class="panel"><h4 id="mlp-embedding-and-head-are-the-same-move">MLP, embedding and head are the same move</h4><p>The MLP maps [T, d] to [T, 4d] and back to [T, d]; at d = 4096 those two matrices hold about 134 million parameters. Embedding lookup is a one-hot row [V] times the table [V, d], which just selects one row, so code gathers instead of multiplying. The output head maps [d] to logits [V]; at V = 128,256 and d = 4096 that is about 525 million parameters scoring every possible next token.</p></div>
+<div class="panel"><h4 id="rank-svd-and-why-lora-works">Rank, SVD and why LoRA works</h4><p><b>Rank</b> is the number of independent directions a matrix can express. The <b>singular value decomposition</b>, SVD, writes any matrix as rotate, stretch along independent axes, rotate again. The stretch factors are singular values, sorted large to small, and they often decay fast, so a low-rank approximation keeps most of the action. LoRA bets the update a fine-tune needs is low rank: instead of changing a [4096, 4096] matrix with 16.8 million entries, train two thin matrices [4096, 16] and [16, 4096], about 131 thousand entries. Eigenvalues are the symmetric-matrix cousin, useful for Hessians and PCA; most LLM weight matrices are not symmetric, so singular values are the right lens.</p></div>
+<div class="panel"><h4 id="scale-and-conditioning">Scale and conditioning</h4><p>Dot products grow with width: summing d random terms makes typical size grow like sqrt(d), which is why attention divides scores by sqrt(d<sub>h</sub>) and why weights are initialized near 1/sqrt(fan-in). <b>Conditioning</b> is the ratio of largest to smallest singular value. A badly conditioned matrix stretches some directions enormously and crushes others, so gradients and signals distort. Normalization, residual paths and careful initialization all exist to keep that spread tame through depth.</p></div>
+<div class="panel wide"><h4 id="flops-and-memory-in-one-identity">FLOPs and memory, in one identity</h4><p>Multiplying [m, k] by [k, n] costs about 2·m·k·n FLOPs and produces m·n numbers. Arithmetic intensity, FLOPs per byte moved, decides whether the GPU waits on math or on memory, the roofline of <a href="../systems/#lab">Chapter 12</a>. Big square-ish matmuls reuse each loaded number many times and run near peak. Skinny decode matmuls, one token against a whole weight matrix, reuse almost nothing and run at memory speed. Same operation, opposite regime, decided by shape alone. The block-level view lives in <a href="../transformer/#notation">Chapter 3 notation</a>.</p></div>
 </div>
 <div class="takeaway">Read every LLM operation as a shape sentence: <b>inner dimensions must match and vanish, outer dimensions survive, and the cost is twice the product of all three.</b> Attention, MLP, embedding and head are that sentence with different nouns.</div>
 </section>
@@ -740,11 +740,11 @@ function matrixModel(o){
 
 <section class="deep" id="lab">
 <p class="kicker">Hands on</p>
-<h2 class="sec">Math lab</h2>
+<h2 class="sec" id="math-lab">Math lab</h2>
 <p class="lead">Four instruments. Every number is computed in your browser from the formulas on the page. Sampling uses real random draws, so histograms wobble, then settle. That settling is the lesson.</p>
 
 <div class="card">
-<h3>1 · Distribution explorer and sample-many histogram</h3>
+<h3 id="1-distribution-explorer-and-sample-many-histogram">1 · Distribution explorer and sample-many histogram</h3>
 <p class="small">Pick a distribution family by the question it answers: choice, count, wait, magnitude, or uncertainty about probabilities. Turn its knob, then sample. The label under the slider says what the number means, and the line under the histogram restates it with the current value. Teal bars are empirical frequencies from your draws. Coral ticks are the true probabilities, or true bin masses for continuous families. Watch the histogram converge as draws accumulate: the <b>law of large numbers</b> in action.</p>
 <div class="seg teal" id="distseg">
 <button data-dist="categorical">Categorical</button>
@@ -775,7 +775,7 @@ function matrixModel(o){
 </div>
 
 <div class="card">
-<h3>2 · Entropy, cross-entropy and KL</h3>
+<h3 id="2-entropy-cross-entropy-and-kl">2 · Entropy, cross-entropy and KL</h3>
 <p class="small">Two coin distributions. P is reality, Q is the model. <b>Entropy</b> H(P) is reality average surprise. <b>Cross-entropy</b> H(P,Q) is surprise when you believed Q. The difference is <b>KL divergence</b> KL(P‖Q), the extra cost of the wrong belief. KL is not symmetric: swapping P and Q prices a different mistake. All three quantities here are in nats, because the logs are natural logs. Divide by ln 2 to read them in bits: a fair coin has entropy ln 2, about 0.693 nats, which is 1 bit.</p>
 <div class="sliderlab"><span>P(heads), reality</span><span id="pval"></span></div>
 <input type="range" id="pcoin" min="1" max="99" value="70">
@@ -786,7 +786,7 @@ function matrixModel(o){
 </div>
 
 <div class="card">
-<h3>3 · Sampling noise and eval wobble</h3>
+<h3 id="3-sampling-noise-and-eval-wobble">3 · Sampling noise and eval wobble</h3>
 <p class="small">An eval score is a sample mean. For a pass rate p measured on n independent items, the <b>standard error</b> is sqrt(p(1−p)/n), and a rough 95% <b>confidence interval</b> is plus or minus two standard errors. Simulate 400 evals of the same model and watch the scores spread.</p>
 <div class="sliderlab"><span>True pass rate</span><span id="evalpval"></span></div>
 <input type="range" id="evalp" min="5" max="95" value="60">
@@ -800,7 +800,7 @@ function matrixModel(o){
 </div>
 
 <div class="card">
-<h3>4 · Monte Carlo expectation</h3>
+<h3 id="4-monte-carlo-expectation">4 · Monte Carlo expectation</h3>
 <p class="small">An <b>expectation</b> E[f(X)] is a probability-weighted average. When the sum or integral is hard, <b>Monte Carlo</b> estimates it by sampling: draw many X, average f(X). Error shrinks like 1/sqrt(n). The explorer above is Monte Carlo for frequencies. RLHF reward estimates, dropout at train time, and self-consistency voting all spend samples to buy down this error.</p>
 <div class="formula">E[f(X)] ≈ (1/n) Σ f(xᵢ), &nbsp; xᵢ sampled from the distribution</div>
 </div>
@@ -808,7 +808,7 @@ function matrixModel(o){
 
 <section class="deep" id="history">
 <p class="kicker">History</p>
-<h2 class="sec">Three centuries of honest counting</h2>
+<h2 class="sec" id="three-centuries-of-honest-counting">Three centuries of honest counting</h2>
 <div class="card">
 <div class="seg" id="histseg"></div>
 <div id="histview"></div>
@@ -821,7 +821,7 @@ function matrixModel(o){
 
 <section class="deep" id="numbers">
 <p class="kicker">Numbers</p>
-<h2 class="sec">Magnitudes to carry</h2>
+<h2 class="sec" id="magnitudes-to-carry">Magnitudes to carry</h2>
 <div class="card">
 <div class="table-frame"><p class="scroll-hint">Scroll sideways for the reading column &#8594;</p><div class="tablewrap"><table>
 <tr><th>Quantity</th><th>Typical value</th><th>Reading</th></tr>
@@ -840,10 +840,10 @@ function matrixModel(o){
 
 <section class="deep" id="deep">
 <p class="kicker">Appendix</p>
-<h2 class="sec">The catalogue, and how sampling actually works</h2>
+<h2 class="sec" id="the-catalogue-and-how-sampling-actually-works">The catalogue, and how sampling actually works</h2>
 
 <div class="deepsec" id="distributions">
-<h3>Deep dive 1 · Distribution catalogue</h3>
+<h3 id="deep-dive-1-distribution-catalogue">Deep dive 1 · Distribution catalogue</h3>
 <p class="lead">Each family answers a shape of question. Support says what can happen. Parameters are knobs with concrete meanings, spelled out in the second column: a probability, an expected count, a center, a spread, or a pseudo-count. Read X as one draw from the distribution, k as a count or label, and x as a numeric value. Tails say how surprised to be by extremes.</p>
 <div class="card"><div class="table-frame"><p class="scroll-hint">Scroll sideways for where LLMs meet it &#8594;</p><div class="tablewrap"><table>
 <tr><th>Family</th><th>Support, and what the knobs mean</th><th>Mean and variance</th><th>Where LLMs meet it</th></tr>
@@ -863,7 +863,7 @@ function matrixModel(o){
 </div>
 
 
-<div class="deepsec" id="family-guide"><h3>Deep dive 1b · Choose the family by the question</h3><p class="lead">Start with the question shape, not the family name. <b>Choices</b> ask which label: categorical, or Bernoulli for two labels. <b>Counts</b> ask how many: binomial when trials are fixed, Poisson when events arrive in a window. <b>Waiting times</b> ask how long: exponential. <b>Uncertainty about probabilities</b> asks what p or probability vector is plausible: Beta for one p, Dirichlet for a vector. Continuous magnitudes split by shape: uniform for bounded flat, normal for additive noise, log-normal for positive multiplicative quantities.</p>
+<div class="deepsec" id="family-guide"><h3 id="deep-dive-1b-choose-the-family-by-the-question">Deep dive 1b · Choose the family by the question</h3><p class="lead">Start with the question shape, not the family name. <b>Choices</b> ask which label: categorical, or Bernoulli for two labels. <b>Counts</b> ask how many: binomial when trials are fixed, Poisson when events arrive in a window. <b>Waiting times</b> ask how long: exponential. <b>Uncertainty about probabilities</b> asks what p or probability vector is plausible: Beta for one p, Dirichlet for a vector. Continuous magnitudes split by shape: uniform for bounded flat, normal for additive noise, log-normal for positive multiplicative quantities.</p>
 <div class="card"><div class="table-frame"><p class="scroll-hint">Scroll sideways for the deciding question &#8594;</p><div class="tablewrap"><table>
 <tr><th>Family</th><th>One draw returns</th><th>Fixed in advance</th><th>Mean / variance</th><th>Deciding question</th></tr>
 <tr><td><b>Bernoulli</b></td><td>0 or 1</td><td>One trial</td><td>p / p(1-p)</td><td>Did this one event happen?</td></tr>
@@ -873,65 +873,65 @@ function matrixModel(o){
 </table></div></div>
 <p class="small">Relations worth carrying: binomial is a sum of independent Bernoulli draws with the same p. Poisson is the limit of binomial when n grows, p shrinks, and np stays at lambda. Categorical with two labels is Bernoulli. Exponential waits between Poisson arrivals. Beta is uncertainty over Bernoulli p; Dirichlet is uncertainty over a categorical vector.</p></div>
 <div class="deep-explain">
-<div class="panel"><h4>Categorical</h4><p><b>Question:</b> Which one label happens?</p><p><b>Random experiment:</b> Draw one token from a vocabulary, one expert from a router, one class from a classifier.</p><p><b>Support:</b> Finite labels {1..K}.</p><p><b>What the knobs mean:</b> K is the number of labels. p<sub>i</sub> is the probability share of label i, where i runs 1 to K. Each p<sub>i</sub> is at least 0 and all shares sum to 1. Read p = [0.5, 0.3, 0.15, 0.05] as: label 1 happens about half the time, label 4 about 1 time in 20.</p><p><b>Formula:</b> PMF: P(X = k) = p<sub>k</sub>. Here X is the one label drawn, k is a specific label, and p<sub>k</sub> is that label share.</p><p><b>Mean and variance:</b> No mean unless labels are numbers. Entropy summarizes spread; effective choices is exp(entropy).</p><p><b>Shape:</b> Bars of unequal height. Sharp means confident, flat means torn.</p><p><b>Sampling recipe:</b> Lay probabilities end to end on [0,1], throw a uniform dart, take the segment it lands in.</p><p><b>In LLMs:</b> Next-token distribution at every generation step; MoE routing; classification heads.</p><p><b>Common confusion:</b> Confusing logits with probabilities. Logits are unnormalized scores; softmax makes the categorical.</p><p><b>Tiny example:</b> p = [0.5, 0.3, 0.15, 0.05]. Outcome 1 has log prob log 0.5 = -0.69. Effective choices about 3.1, not 4.</p></div>
-<div class="panel"><h4>Bernoulli</h4><p><b>Question:</b> Does one yes-or-no event happen?</p><p><b>Random experiment:</b> One eval item passes or fails; one dropout unit stays or drops.</p><p><b>Support:</b> {0,1}.</p><p><b>What the knobs mean:</b> One knob, p: the probability that the single trial succeeds, written X = 1. Failure, X = 0, has probability 1 − p. p = 0.3 means about 30 successes in 100 identical trials, but each single draw is still just 0 or 1.</p><p><b>Formula:</b> PMF: P(X = 1) = p and P(X = 0) = 1 − p, where X is the outcome of the one trial.</p><p><b>Mean and variance:</b> Mean p. Variance p(1-p), largest at p=0.5.</p><p><b>Shape:</b> Two bars. Balanced coin is widest uncertainty.</p><p><b>Sampling recipe:</b> Draw uniform U; return 1 if U is below p, else 0.</p><p><b>In LLMs:</b> Dropout masks, binary rewards, one eval item, acceptance events.</p><p><b>Common confusion:</b> Calling a rate over many trials Bernoulli. Many trials counted together is binomial.</p><p><b>Tiny example:</b> p=0.3: mean 0.3, variance 0.21, standard deviation 0.46. One draw is still only 0 or 1.</p></div>
-<div class="panel"><h4>Binomial</h4><p><b>Question:</b> How many successes in a fixed number of trials?</p><p><b>Random experiment:</b> Run 100 eval items, count passes. Flip 20 coins, count heads.</p><p><b>Support:</b> Counts 0..n.</p><p><b>What the knobs mean:</b> n is the number of trials, fixed in advance. p is the probability that any one trial succeeds, the same for every trial, with trials independent. k is the number of successes you end up counting, from 0 to n. So n = 20, p = 0.5 means 20 fair trials, expecting about np = 10 successes.</p><p><b>Formula:</b> PMF: P(X = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup>. X is the success count, C(n, k) counts the ways to choose which k of the n trials succeed, p<sup>k</sup> prices those k successes, and (1 − p)<sup>n−k</sup> prices the remaining failures.</p><p><b>Mean and variance:</b> Mean np. Variance np(1-p).</p><p><b>Shape:</b> Bell-ish around np, skewed near edges, sharper relatively as n grows.</p><p><b>Sampling recipe:</b> Sum n Bernoulli draws, or use a binomial sampler.</p><p><b>In LLMs:</b> Eval pass counts, self-consistency votes, A/B test conversions.</p><p><b>Common confusion:</b> Using binomial when n is not fixed. Arrivals in a time window with no trial cap is Poisson.</p><p><b>Tiny example:</b> n=20, p=0.5: mean 10, variance 5, P(exactly 10) about 0.176.</p></div>
-<div class="panel"><h4>Poisson</h4><p><b>Question:</b> How many events arrive in a window when events are rare and independent?</p><p><b>Random experiment:</b> Requests reaching a server in one second; rare token occurrences in a page.</p><p><b>Support:</b> Counts 0,1,2,... with no fixed cap.</p><p><b>What the knobs mean:</b> One knob, lambda (λ): the expected number of events in the window. Lambda = 3 requests per second means windows average 3 requests, some 0, some 7. Lambda is an expected count, not a probability, so values above 1 are normal. k is the count in one particular window.</p><p><b>Formula:</b> PMF: P(X = k) = e<sup>−lambda</sup> lambda<sup>k</sup> / k!. X is the count in the window, k is a specific count, e is Euler number about 2.718, and k! means k factorial, 1 × 2 × … × k.</p><p><b>Mean and variance:</b> Mean lambda. Variance lambda. That equality is the fingerprint.</p><p><b>Shape:</b> Right-skewed for small lambda, bell-like for large lambda with width sqrt(lambda).</p><p><b>Sampling recipe:</b> Knuth product-of-uniforms for small lambda; normal approximation or library sampler for large lambda.</p><p><b>In LLMs:</b> Request arrivals, rare events, count data, queueing intuition for inference.</p><p><b>Common confusion:</b> Treating lambda as a probability. Lambda can exceed 1; it is an expected count.</p><p><b>Tiny example:</b> lambda=3 requests/sec: P(0)=e^-3 about 0.05, mean 3, standard deviation 1.73.</p></div>
-<div class="panel"><h4>Uniform, discrete</h4><p><b>Question:</b> Which of equally likely labels happens?</p><p><b>Random experiment:</b> Roll a fair die; pick a random token id for a baseline.</p><p><b>Support:</b> Finite labels, often 1..K.</p><p><b>What the knobs mean:</b> K is the number of equally likely outcomes. If outcomes run from a to b inclusive, then K = b − a + 1. A fair die has a = 1, b = 6, K = 6, so each face has probability 1/6, about 0.167.</p><p><b>Formula:</b> PMF: P(X = k) = 1/K for each label k, where X is the label drawn.</p><p><b>Mean and variance:</b> Mean midpoint. Variance (K^2-1)/12 for labels 1..K.</p><p><b>Shape:</b> Flat bars. Maximum entropy for that support.</p><p><b>Sampling recipe:</b> Floor of K times a uniform dart, plus offset.</p><p><b>In LLMs:</b> Random baselines, shuffling choices, uniform guessing loss ln K.</p><p><b>Common confusion:</b> Assuming uniform over labels means uniform over meanings. Token pieces are not equally meaningful.</p><p><b>Tiny example:</b> Fair die: mean 3.5, variance 2.92. Uniform over 128k tokens has loss ln 128000 = 11.76 nats.</p></div>
-<div class="panel"><h4>Uniform, continuous</h4><p><b>Question:</b> Where does a fair dart land in an interval?</p><p><b>Random experiment:</b> Throw U in [0,1] inside every sampler; draw an initialization value in a range.</p><p><b>Support:</b> Interval [a,b].</p><p><b>What the knobs mean:</b> a is the lowest possible value and b is the highest. The width b − a sets the density height 1/(b − a). Example: a = 0, b = 0.5 gives height 2, because area height × width must total 1. That height is density, not probability.</p><p><b>Formula:</b> PDF: f(x) = 1/(b − a) for x between a and b, else 0. Here x is a candidate value and f(x) is density at x. Probability of a range is the area under f over that range.</p><p><b>Mean and variance:</b> Mean (a+b)/2. Variance (b-a)^2/12.</p><p><b>Shape:</b> Flat density. Height can exceed 1 if width is below 1; area still totals 1.</p><p><b>Sampling recipe:</b> X = a + (b-a)U.</p><p><b>In LLMs:</b> The dart inside categorical, exponential and many other samplers; random ranges.</p><p><b>Common confusion:</b> Reading density height as probability. Exact point probability is 0; interval area is probability.</p><p><b>Tiny example:</b> U[0,1]: P(X below 0.3)=0.3. Width 0.5 gives density height 2, still area 1.</p></div>
-<div class="panel"><h4>Normal / Gaussian</h4><p><b>Question:</b> How far from typical, when many small effects add up?</p><p><b>Random experiment:</b> Measurement noise, weight initialization, average of many eval items.</p><p><b>Support:</b> All real numbers.</p><p><b>What the knobs mean:</b> Mu (μ) is the center: the mean, and also the median and the peak. Sigma (σ) is the standard deviation: the typical distance of a draw from mu. Mu = 2, sigma = 0.5 means values near 2, about 68 percent within 0.5 of it, about 95 percent within 1.0. Doubling sigma spreads the same total area twice as wide and halves the peak height.</p><p><b>Formula:</b> PDF: f(x) = exp(−(x − mu)<sup>2</sup> / (2 sigma<sup>2</sup>)) / (sigma sqrt(2 pi)). Here x is a candidate value, x − mu is its distance from center, and pi is about 3.1416. The denominator makes total area 1.</p><p><b>Mean and variance:</b> Mean mu. Variance sigma^2.</p><p><b>Shape:</b> Symmetric bell, thin tails: 68/95/99.7 percent within 1/2/3 sigma.</p><p><b>Sampling recipe:</b> Box-Muller from two uniforms, or mu + sigma times standard normal.</p><p><b>In LLMs:</b> Initialization, latent noise, diffusion, CLT approximations, activation statistics.</p><p><b>Common confusion:</b> Assuming real tails are Gaussian. Outliers usually mean fat tails or a wrong model, not impossible luck.</p><p><b>Tiny example:</b> mu=2, sigma=0.5: about 68 percent of draws fall in [1.5, 2.5].</p></div>
-<div class="panel"><h4>Log-normal</h4><p><b>Question:</b> How large is a positive quantity built by multiplying many factors?</p><p><b>Random experiment:</b> Latency, token count, file size, serving time with occasional huge values.</p><p><b>Support:</b> Positive values only.</p><p><b>What the knobs mean:</b> Mu (μ) and sigma (σ) live on the log scale: they are the mean and standard deviation of ln X, not of X. So mu is not the average latency and sigma is not its standard deviation. The median of X is e<sup>mu</sup>. Example: median 100 ms means mu = ln 100, about 4.61. Sigma = 1 then makes the mean about 165 ms, pulled up by the tail.</p><p><b>Formula:</b> ln X is normal with mean mu and standard deviation sigma. PDF: f(x) = exp(−(ln x − mu)<sup>2</sup> / (2 sigma<sup>2</sup>)) / (x sigma sqrt(2 pi)), for x above 0. The extra x in the denominator is the price of stretching from log scale back to raw scale.</p><p><b>Mean and variance:</b> Median e^mu. Mean e^(mu+sigma^2/2), pulled above median.</p><p><b>Shape:</b> Right-skewed with a long tail. Mean exceeds median, sometimes by a lot.</p><p><b>Sampling recipe:</b> Draw normal Y, return exp(Y).</p><p><b>In LLMs:</b> Latencies, lengths, costs and other multiplicative serving quantities.</p><p><b>Common confusion:</b> Quoting the mean as typical. Median is typical; mean is tail-sensitive.</p><p><b>Tiny example:</b> Median 100 ms, sigma=1: mean about 165 ms. A few slow requests drag the average.</p></div>
-<div class="panel"><h4>Exponential</h4><p><b>Question:</b> How long until the next event?</p><p><b>Random experiment:</b> Wait for the next request when arrivals are Poisson.</p><p><b>Support:</b> Positive waiting times.</p><p><b>What the knobs mean:</b> Lambda (λ) is the rate: expected events per unit time. The mean wait is 1/lambda, the reciprocal. Lambda = 2 per second means events arrive twice a second on average and the mean wait is 0.5 seconds. Lambda = 0.5 per second means a mean wait of 2 seconds. Rate and wait move in opposite directions.</p><p><b>Formula:</b> PDF: f(x) = lambda e<sup>−lambda x</sup> for wait x at least 0. Survival: P(X &gt; x) = e<sup>−lambda x</sup>, the probability the wait exceeds x. At x equal to the mean wait 1/lambda, survival is e<sup>−1</sup>, about 0.37.</p><p><b>Mean and variance:</b> Mean 1/lambda. Variance 1/lambda^2. Median ln2/lambda.</p><p><b>Shape:</b> Highest at zero, decaying tail. Memoryless: elapsed wait does not change remaining wait.</p><p><b>Sampling recipe:</b> Inverse CDF: -ln(1-U)/lambda.</p><p><b>In LLMs:</b> Inter-arrival waits, survival intuition, queueing.</p><p><b>Common confusion:</b> Confusing rate with mean wait. Higher lambda means shorter waits.</p><p><b>Tiny example:</b> lambda=2/sec: mean wait 0.5 sec, median 0.35 sec, P(wait over 1 sec)=e^-2 about 0.135.</p></div>
-<div class="panel"><h4>Beta</h4><p><b>Question:</b> What probability values are plausible, given counts so far?</p><p><b>Random experiment:</b> Uncertainty over an eval pass rate after seeing passes and failures.</p><p><b>Support:</b> Probabilities in [0,1].</p><p><b>What the knobs mean:</b> Alpha (α) is a pseudo-count of prior successes and beta (β) a pseudo-count of prior failures, as if you had already seen that much evidence. Beta(7, 3) has mean 7/(7+3) = 0.7, like 7 passes against 3 failures. Beta(70, 30) has the same mean 0.7 but ten times the evidence, so it is much tighter. Real counts update the knobs directly: add successes to alpha, failures to beta.</p><p><b>Formula:</b> PDF: f(p) is proportional to p<sup>alpha−1</sup> (1 − p)<sup>beta−1</sup> for p in [0, 1], divided by the Beta(alpha, beta) normalizing constant so total area is 1. Here p is the uncertain probability itself, the thing being drawn.</p><p><b>Mean and variance:</b> Mean alpha/(alpha+beta). Larger alpha+beta, tighter around mean.</p><p><b>Shape:</b> Can be bell, skewed, flat at alpha=beta=1, or U-shaped below 1.</p><p><b>Sampling recipe:</b> Sample two gammas and normalize, or use torch.distributions.Beta.</p><p><b>In LLMs:</b> Posterior over pass rates, Thompson sampling, uncertainty-aware eval comparisons.</p><p><b>Common confusion:</b> Treating Beta mean as certainty. Same mean with small concentration is much weaker evidence.</p><p><b>Tiny example:</b> Beta(7,3): mean 0.7. After 8 passes and 2 failures, posterior Beta(15,5), mean 0.75 and tighter.</p></div>
-<div class="panel"><h4>Dirichlet</h4><p><b>Question:</b> What whole probability vector is plausible?</p><p><b>Random experiment:</b> Uncertainty over topic proportions or a categorical belief before enough counts.</p><p><b>Support:</b> Probability vectors: entries at least 0, summing to 1.</p><p><b>What the knobs mean:</b> Each alpha<sub>i</sub> is a pseudo-count for category i, like prior observations of that category. The mean share of category i is alpha<sub>i</sub> over the sum of all alphas. Alpha = [2, 5, 3] means mean shares [0.2, 0.5, 0.3] with total evidence 10. Alpha = [20, 50, 30] keeps the same mean shares with ten times the evidence, so draws hug the mean vector. Adding a real count of category i raises alpha<sub>i</sub> by 1.</p><p><b>Formula:</b> PDF: f(p) is proportional to the product over i of p<sub>i</sub><sup>alpha<sub>i</sub>−1</sup>, over all share vectors p whose entries are at least 0 and sum to 1. That set of vectors is the simplex. A draw returns the whole vector p, not one label.</p><p><b>Mean and variance:</b> Mean share alpha_i/sum alpha. Larger total, tighter around mean vector.</p><p><b>Shape:</b> Cloud of points on a simplex. Small alphas push mass toward corners, sparse vectors.</p><p><b>Sampling recipe:</b> Sample independent gammas with shapes alpha_i, divide by their sum.</p><p><b>In LLMs:</b> Topic proportions, priors over categoricals, smoothing counts, uncertainty over next-token beliefs.</p><p><b>Common confusion:</b> Confusing a Dirichlet draw with a categorical draw. Dirichlet returns probabilities; categorical returns one label.</p><p><b>Tiny example:</b> Alpha [2,5,3]: mean shares [0.2,0.5,0.3]. One draw might be [0.16,0.57,0.27], still summing to 1.</p></div>
+<div class="panel"><h4 id="categorical">Categorical</h4><p><b>Question:</b> Which one label happens?</p><p><b>Random experiment:</b> Draw one token from a vocabulary, one expert from a router, one class from a classifier.</p><p><b>Support:</b> Finite labels {1..K}.</p><p><b>What the knobs mean:</b> K is the number of labels. p<sub>i</sub> is the probability share of label i, where i runs 1 to K. Each p<sub>i</sub> is at least 0 and all shares sum to 1. Read p = [0.5, 0.3, 0.15, 0.05] as: label 1 happens about half the time, label 4 about 1 time in 20.</p><p><b>Formula:</b> PMF: P(X = k) = p<sub>k</sub>. Here X is the one label drawn, k is a specific label, and p<sub>k</sub> is that label share.</p><p><b>Mean and variance:</b> No mean unless labels are numbers. Entropy summarizes spread; effective choices is exp(entropy).</p><p><b>Shape:</b> Bars of unequal height. Sharp means confident, flat means torn.</p><p><b>Sampling recipe:</b> Lay probabilities end to end on [0,1], throw a uniform dart, take the segment it lands in.</p><p><b>In LLMs:</b> Next-token distribution at every generation step; MoE routing; classification heads.</p><p><b>Common confusion:</b> Confusing logits with probabilities. Logits are unnormalized scores; softmax makes the categorical.</p><p><b>Tiny example:</b> p = [0.5, 0.3, 0.15, 0.05]. Outcome 1 has log prob log 0.5 = -0.69. Effective choices about 3.1, not 4.</p></div>
+<div class="panel"><h4 id="bernoulli">Bernoulli</h4><p><b>Question:</b> Does one yes-or-no event happen?</p><p><b>Random experiment:</b> One eval item passes or fails; one dropout unit stays or drops.</p><p><b>Support:</b> {0,1}.</p><p><b>What the knobs mean:</b> One knob, p: the probability that the single trial succeeds, written X = 1. Failure, X = 0, has probability 1 − p. p = 0.3 means about 30 successes in 100 identical trials, but each single draw is still just 0 or 1.</p><p><b>Formula:</b> PMF: P(X = 1) = p and P(X = 0) = 1 − p, where X is the outcome of the one trial.</p><p><b>Mean and variance:</b> Mean p. Variance p(1-p), largest at p=0.5.</p><p><b>Shape:</b> Two bars. Balanced coin is widest uncertainty.</p><p><b>Sampling recipe:</b> Draw uniform U; return 1 if U is below p, else 0.</p><p><b>In LLMs:</b> Dropout masks, binary rewards, one eval item, acceptance events.</p><p><b>Common confusion:</b> Calling a rate over many trials Bernoulli. Many trials counted together is binomial.</p><p><b>Tiny example:</b> p=0.3: mean 0.3, variance 0.21, standard deviation 0.46. One draw is still only 0 or 1.</p></div>
+<div class="panel"><h4 id="binomial">Binomial</h4><p><b>Question:</b> How many successes in a fixed number of trials?</p><p><b>Random experiment:</b> Run 100 eval items, count passes. Flip 20 coins, count heads.</p><p><b>Support:</b> Counts 0..n.</p><p><b>What the knobs mean:</b> n is the number of trials, fixed in advance. p is the probability that any one trial succeeds, the same for every trial, with trials independent. k is the number of successes you end up counting, from 0 to n. So n = 20, p = 0.5 means 20 fair trials, expecting about np = 10 successes.</p><p><b>Formula:</b> PMF: P(X = k) = C(n, k) p<sup>k</sup> (1 − p)<sup>n−k</sup>. X is the success count, C(n, k) counts the ways to choose which k of the n trials succeed, p<sup>k</sup> prices those k successes, and (1 − p)<sup>n−k</sup> prices the remaining failures.</p><p><b>Mean and variance:</b> Mean np. Variance np(1-p).</p><p><b>Shape:</b> Bell-ish around np, skewed near edges, sharper relatively as n grows.</p><p><b>Sampling recipe:</b> Sum n Bernoulli draws, or use a binomial sampler.</p><p><b>In LLMs:</b> Eval pass counts, self-consistency votes, A/B test conversions.</p><p><b>Common confusion:</b> Using binomial when n is not fixed. Arrivals in a time window with no trial cap is Poisson.</p><p><b>Tiny example:</b> n=20, p=0.5: mean 10, variance 5, P(exactly 10) about 0.176.</p></div>
+<div class="panel"><h4 id="poisson">Poisson</h4><p><b>Question:</b> How many events arrive in a window when events are rare and independent?</p><p><b>Random experiment:</b> Requests reaching a server in one second; rare token occurrences in a page.</p><p><b>Support:</b> Counts 0,1,2,... with no fixed cap.</p><p><b>What the knobs mean:</b> One knob, lambda (λ): the expected number of events in the window. Lambda = 3 requests per second means windows average 3 requests, some 0, some 7. Lambda is an expected count, not a probability, so values above 1 are normal. k is the count in one particular window.</p><p><b>Formula:</b> PMF: P(X = k) = e<sup>−lambda</sup> lambda<sup>k</sup> / k!. X is the count in the window, k is a specific count, e is Euler number about 2.718, and k! means k factorial, 1 × 2 × … × k.</p><p><b>Mean and variance:</b> Mean lambda. Variance lambda. That equality is the fingerprint.</p><p><b>Shape:</b> Right-skewed for small lambda, bell-like for large lambda with width sqrt(lambda).</p><p><b>Sampling recipe:</b> Knuth product-of-uniforms for small lambda; normal approximation or library sampler for large lambda.</p><p><b>In LLMs:</b> Request arrivals, rare events, count data, queueing intuition for inference.</p><p><b>Common confusion:</b> Treating lambda as a probability. Lambda can exceed 1; it is an expected count.</p><p><b>Tiny example:</b> lambda=3 requests/sec: P(0)=e^-3 about 0.05, mean 3, standard deviation 1.73.</p></div>
+<div class="panel"><h4 id="uniform-discrete">Uniform, discrete</h4><p><b>Question:</b> Which of equally likely labels happens?</p><p><b>Random experiment:</b> Roll a fair die; pick a random token id for a baseline.</p><p><b>Support:</b> Finite labels, often 1..K.</p><p><b>What the knobs mean:</b> K is the number of equally likely outcomes. If outcomes run from a to b inclusive, then K = b − a + 1. A fair die has a = 1, b = 6, K = 6, so each face has probability 1/6, about 0.167.</p><p><b>Formula:</b> PMF: P(X = k) = 1/K for each label k, where X is the label drawn.</p><p><b>Mean and variance:</b> Mean midpoint. Variance (K^2-1)/12 for labels 1..K.</p><p><b>Shape:</b> Flat bars. Maximum entropy for that support.</p><p><b>Sampling recipe:</b> Floor of K times a uniform dart, plus offset.</p><p><b>In LLMs:</b> Random baselines, shuffling choices, uniform guessing loss ln K.</p><p><b>Common confusion:</b> Assuming uniform over labels means uniform over meanings. Token pieces are not equally meaningful.</p><p><b>Tiny example:</b> Fair die: mean 3.5, variance 2.92. Uniform over 128k tokens has loss ln 128000 = 11.76 nats.</p></div>
+<div class="panel"><h4 id="uniform-continuous">Uniform, continuous</h4><p><b>Question:</b> Where does a fair dart land in an interval?</p><p><b>Random experiment:</b> Throw U in [0,1] inside every sampler; draw an initialization value in a range.</p><p><b>Support:</b> Interval [a,b].</p><p><b>What the knobs mean:</b> a is the lowest possible value and b is the highest. The width b − a sets the density height 1/(b − a). Example: a = 0, b = 0.5 gives height 2, because area height × width must total 1. That height is density, not probability.</p><p><b>Formula:</b> PDF: f(x) = 1/(b − a) for x between a and b, else 0. Here x is a candidate value and f(x) is density at x. Probability of a range is the area under f over that range.</p><p><b>Mean and variance:</b> Mean (a+b)/2. Variance (b-a)^2/12.</p><p><b>Shape:</b> Flat density. Height can exceed 1 if width is below 1; area still totals 1.</p><p><b>Sampling recipe:</b> X = a + (b-a)U.</p><p><b>In LLMs:</b> The dart inside categorical, exponential and many other samplers; random ranges.</p><p><b>Common confusion:</b> Reading density height as probability. Exact point probability is 0; interval area is probability.</p><p><b>Tiny example:</b> U[0,1]: P(X below 0.3)=0.3. Width 0.5 gives density height 2, still area 1.</p></div>
+<div class="panel"><h4 id="normal-gaussian">Normal / Gaussian</h4><p><b>Question:</b> How far from typical, when many small effects add up?</p><p><b>Random experiment:</b> Measurement noise, weight initialization, average of many eval items.</p><p><b>Support:</b> All real numbers.</p><p><b>What the knobs mean:</b> Mu (μ) is the center: the mean, and also the median and the peak. Sigma (σ) is the standard deviation: the typical distance of a draw from mu. Mu = 2, sigma = 0.5 means values near 2, about 68 percent within 0.5 of it, about 95 percent within 1.0. Doubling sigma spreads the same total area twice as wide and halves the peak height.</p><p><b>Formula:</b> PDF: f(x) = exp(−(x − mu)<sup>2</sup> / (2 sigma<sup>2</sup>)) / (sigma sqrt(2 pi)). Here x is a candidate value, x − mu is its distance from center, and pi is about 3.1416. The denominator makes total area 1.</p><p><b>Mean and variance:</b> Mean mu. Variance sigma^2.</p><p><b>Shape:</b> Symmetric bell, thin tails: 68/95/99.7 percent within 1/2/3 sigma.</p><p><b>Sampling recipe:</b> Box-Muller from two uniforms, or mu + sigma times standard normal.</p><p><b>In LLMs:</b> Initialization, latent noise, diffusion, CLT approximations, activation statistics.</p><p><b>Common confusion:</b> Assuming real tails are Gaussian. Outliers usually mean fat tails or a wrong model, not impossible luck.</p><p><b>Tiny example:</b> mu=2, sigma=0.5: about 68 percent of draws fall in [1.5, 2.5].</p></div>
+<div class="panel"><h4 id="log-normal">Log-normal</h4><p><b>Question:</b> How large is a positive quantity built by multiplying many factors?</p><p><b>Random experiment:</b> Latency, token count, file size, serving time with occasional huge values.</p><p><b>Support:</b> Positive values only.</p><p><b>What the knobs mean:</b> Mu (μ) and sigma (σ) live on the log scale: they are the mean and standard deviation of ln X, not of X. So mu is not the average latency and sigma is not its standard deviation. The median of X is e<sup>mu</sup>. Example: median 100 ms means mu = ln 100, about 4.61. Sigma = 1 then makes the mean about 165 ms, pulled up by the tail.</p><p><b>Formula:</b> ln X is normal with mean mu and standard deviation sigma. PDF: f(x) = exp(−(ln x − mu)<sup>2</sup> / (2 sigma<sup>2</sup>)) / (x sigma sqrt(2 pi)), for x above 0. The extra x in the denominator is the price of stretching from log scale back to raw scale.</p><p><b>Mean and variance:</b> Median e^mu. Mean e^(mu+sigma^2/2), pulled above median.</p><p><b>Shape:</b> Right-skewed with a long tail. Mean exceeds median, sometimes by a lot.</p><p><b>Sampling recipe:</b> Draw normal Y, return exp(Y).</p><p><b>In LLMs:</b> Latencies, lengths, costs and other multiplicative serving quantities.</p><p><b>Common confusion:</b> Quoting the mean as typical. Median is typical; mean is tail-sensitive.</p><p><b>Tiny example:</b> Median 100 ms, sigma=1: mean about 165 ms. A few slow requests drag the average.</p></div>
+<div class="panel"><h4 id="exponential">Exponential</h4><p><b>Question:</b> How long until the next event?</p><p><b>Random experiment:</b> Wait for the next request when arrivals are Poisson.</p><p><b>Support:</b> Positive waiting times.</p><p><b>What the knobs mean:</b> Lambda (λ) is the rate: expected events per unit time. The mean wait is 1/lambda, the reciprocal. Lambda = 2 per second means events arrive twice a second on average and the mean wait is 0.5 seconds. Lambda = 0.5 per second means a mean wait of 2 seconds. Rate and wait move in opposite directions.</p><p><b>Formula:</b> PDF: f(x) = lambda e<sup>−lambda x</sup> for wait x at least 0. Survival: P(X &gt; x) = e<sup>−lambda x</sup>, the probability the wait exceeds x. At x equal to the mean wait 1/lambda, survival is e<sup>−1</sup>, about 0.37.</p><p><b>Mean and variance:</b> Mean 1/lambda. Variance 1/lambda^2. Median ln2/lambda.</p><p><b>Shape:</b> Highest at zero, decaying tail. Memoryless: elapsed wait does not change remaining wait.</p><p><b>Sampling recipe:</b> Inverse CDF: -ln(1-U)/lambda.</p><p><b>In LLMs:</b> Inter-arrival waits, survival intuition, queueing.</p><p><b>Common confusion:</b> Confusing rate with mean wait. Higher lambda means shorter waits.</p><p><b>Tiny example:</b> lambda=2/sec: mean wait 0.5 sec, median 0.35 sec, P(wait over 1 sec)=e^-2 about 0.135.</p></div>
+<div class="panel"><h4 id="beta">Beta</h4><p><b>Question:</b> What probability values are plausible, given counts so far?</p><p><b>Random experiment:</b> Uncertainty over an eval pass rate after seeing passes and failures.</p><p><b>Support:</b> Probabilities in [0,1].</p><p><b>What the knobs mean:</b> Alpha (α) is a pseudo-count of prior successes and beta (β) a pseudo-count of prior failures, as if you had already seen that much evidence. Beta(7, 3) has mean 7/(7+3) = 0.7, like 7 passes against 3 failures. Beta(70, 30) has the same mean 0.7 but ten times the evidence, so it is much tighter. Real counts update the knobs directly: add successes to alpha, failures to beta.</p><p><b>Formula:</b> PDF: f(p) is proportional to p<sup>alpha−1</sup> (1 − p)<sup>beta−1</sup> for p in [0, 1], divided by the Beta(alpha, beta) normalizing constant so total area is 1. Here p is the uncertain probability itself, the thing being drawn.</p><p><b>Mean and variance:</b> Mean alpha/(alpha+beta). Larger alpha+beta, tighter around mean.</p><p><b>Shape:</b> Can be bell, skewed, flat at alpha=beta=1, or U-shaped below 1.</p><p><b>Sampling recipe:</b> Sample two gammas and normalize, or use torch.distributions.Beta.</p><p><b>In LLMs:</b> Posterior over pass rates, Thompson sampling, uncertainty-aware eval comparisons.</p><p><b>Common confusion:</b> Treating Beta mean as certainty. Same mean with small concentration is much weaker evidence.</p><p><b>Tiny example:</b> Beta(7,3): mean 0.7. After 8 passes and 2 failures, posterior Beta(15,5), mean 0.75 and tighter.</p></div>
+<div class="panel"><h4 id="dirichlet">Dirichlet</h4><p><b>Question:</b> What whole probability vector is plausible?</p><p><b>Random experiment:</b> Uncertainty over topic proportions or a categorical belief before enough counts.</p><p><b>Support:</b> Probability vectors: entries at least 0, summing to 1.</p><p><b>What the knobs mean:</b> Each alpha<sub>i</sub> is a pseudo-count for category i, like prior observations of that category. The mean share of category i is alpha<sub>i</sub> over the sum of all alphas. Alpha = [2, 5, 3] means mean shares [0.2, 0.5, 0.3] with total evidence 10. Alpha = [20, 50, 30] keeps the same mean shares with ten times the evidence, so draws hug the mean vector. Adding a real count of category i raises alpha<sub>i</sub> by 1.</p><p><b>Formula:</b> PDF: f(p) is proportional to the product over i of p<sub>i</sub><sup>alpha<sub>i</sub>−1</sup>, over all share vectors p whose entries are at least 0 and sum to 1. That set of vectors is the simplex. A draw returns the whole vector p, not one label.</p><p><b>Mean and variance:</b> Mean share alpha_i/sum alpha. Larger total, tighter around mean vector.</p><p><b>Shape:</b> Cloud of points on a simplex. Small alphas push mass toward corners, sparse vectors.</p><p><b>Sampling recipe:</b> Sample independent gammas with shapes alpha_i, divide by their sum.</p><p><b>In LLMs:</b> Topic proportions, priors over categoricals, smoothing counts, uncertainty over next-token beliefs.</p><p><b>Common confusion:</b> Confusing a Dirichlet draw with a categorical draw. Dirichlet returns probabilities; categorical returns one label.</p><p><b>Tiny example:</b> Alpha [2,5,3]: mean shares [0.2,0.5,0.3]. One draw might be [0.16,0.57,0.27], still summing to 1.</p></div>
 </div>
 </div>
 
 <div class="deepsec" id="sampling">
-<h3>Deep dive 2 · Sampling methods</h3>
+<h3 id="deep-dive-2-sampling-methods">Deep dive 2 · Sampling methods</h3>
 <div class="deep-explain">
-<div class="panel"><h4>Categorical: cumulative bars and a dart</h4><p>Lay the probabilities end to end as segments of [0,1]. Throw a uniform dart. The segment it lands in is the sample. That is inverse CDF sampling for discrete outcomes, and it is what multinomial sampling does under the hood, with faster data structures at vocabulary scale.</p></div>
-<div class="panel"><h4>Inverse CDF</h4><p>For any distribution with CDF F, if U is uniform on [0,1], then F⁻¹(U) has that distribution. Exponential sampling is one line: −ln(1−U)/λ. The CDF is the bridge between one fair dart and every shape.</p></div>
-<div class="panel"><h4>Rejection sampling</h4><p>When you can evaluate an unnormalized density but not sample it, propose from an easy envelope distribution and accept with probability proportional to the ratio. Wasteful when the envelope fits badly, exact when it works. MCMC generalizes the idea for posteriors too complex to normalize.</p></div>
-<div class="panel"><h4>Reparameterization trick</h4><p>Write a Gaussian sample as μ + σ·ε with ε standard normal. Randomness moves into ε, which has no parameters, so gradients flow through μ and σ. This made variational autoencoders trainable and is why <b>rsample</b> exists in PyTorch.</p></div>
-<div class="panel"><h4>Score function, the categorical cousin</h4><p>A sampled token is discrete, so no pathwise gradient exists. The score-function estimator, REINFORCE, uses gradient of log probability times reward: raise log prob of actions that paid off. Higher variance than reparameterization, which is why RLHF needs baselines and careful variance reduction.</p></div>
-<div class="panel"><h4>Temperature and truncation</h4><p>Temperature reshapes the categorical before the dart. Top-k and top-p cut the tail and renormalize. All three change which distribution you sample from, never the model beliefs themselves. Chapter 5 has the filter stack, Chapter 8 the serving cost.</p></div>
+<div class="panel"><h4 id="categorical-cumulative-bars-and-a-dart">Categorical: cumulative bars and a dart</h4><p>Lay the probabilities end to end as segments of [0,1]. Throw a uniform dart. The segment it lands in is the sample. That is inverse CDF sampling for discrete outcomes, and it is what multinomial sampling does under the hood, with faster data structures at vocabulary scale.</p></div>
+<div class="panel"><h4 id="inverse-cdf">Inverse CDF</h4><p>For any distribution with CDF F, if U is uniform on [0,1], then F⁻¹(U) has that distribution. Exponential sampling is one line: −ln(1−U)/λ. The CDF is the bridge between one fair dart and every shape.</p></div>
+<div class="panel"><h4 id="rejection-sampling">Rejection sampling</h4><p>When you can evaluate an unnormalized density but not sample it, propose from an easy envelope distribution and accept with probability proportional to the ratio. Wasteful when the envelope fits badly, exact when it works. MCMC generalizes the idea for posteriors too complex to normalize.</p></div>
+<div class="panel"><h4 id="reparameterization-trick">Reparameterization trick</h4><p>Write a Gaussian sample as μ + σ·ε with ε standard normal. Randomness moves into ε, which has no parameters, so gradients flow through μ and σ. This made variational autoencoders trainable and is why <b>rsample</b> exists in PyTorch.</p></div>
+<div class="panel"><h4 id="score-function-the-categorical-cousin">Score function, the categorical cousin</h4><p>A sampled token is discrete, so no pathwise gradient exists. The score-function estimator, REINFORCE, uses gradient of log probability times reward: raise log prob of actions that paid off. Higher variance than reparameterization, which is why RLHF needs baselines and careful variance reduction.</p></div>
+<div class="panel"><h4 id="temperature-and-truncation">Temperature and truncation</h4><p>Temperature reshapes the categorical before the dart. Top-k and top-p cut the tail and renormalize. All three change which distribution you sample from, never the model beliefs themselves. Chapter 5 has the filter stack, Chapter 8 the serving cost.</p></div>
 </div>
 </div>
 
 <div class="deepsec" id="information">
-<h3>Deep dive 3 · Entropy, KL and mutual information</h3>
+<h3 id="deep-dive-3-entropy-kl-and-mutual-information">Deep dive 3 · Entropy, KL and mutual information</h3>
 <div class="deep-explain">
-<div class="panel"><h4>Entropy is a compression floor</h4><p>Shannon source coding: no lossless code beats entropy bits per symbol on average, and good codes approach it. A language model loss in bits per token is therefore a compression claim about text. Units reminder: entropy with natural log is in nats, with log base 2 in bits, and 1 nat = 1.443 bits. Fair coin entropy is ln 2, about 0.693 nats, equal to 1 bit. Perplexity undoes the log either way: exp(loss in nats) = 2 raised to (loss in bits).</p></div>
-<div class="panel"><h4>KL direction matters</h4><p>KL(P‖Q) punishes Q for assigning near-zero where P has mass. KL(Q‖P) punishes Q for spreading where P has none, so it prefers mode-seeking approximations. Distillation, RLHF penalties and variational inference each pick a direction on purpose.</p></div>
-<div class="panel wide"><h4>Cross-entropy decomposes</h4><p>H(P,Q) = H(P) + KL(P‖Q). Data entropy is fixed, so minimizing cross-entropy and minimizing KL to the data distribution are the same optimization. When a teacher distribution replaces hard labels, cross-entropy also carries the teacher uncertainty, which is the extra signal in distillation.</p></div>
+<div class="panel"><h4 id="entropy-is-a-compression-floor">Entropy is a compression floor</h4><p>Shannon source coding: no lossless code beats entropy bits per symbol on average, and good codes approach it. A language model loss in bits per token is therefore a compression claim about text. Units reminder: entropy with natural log is in nats, with log base 2 in bits, and 1 nat = 1.443 bits. Fair coin entropy is ln 2, about 0.693 nats, equal to 1 bit. Perplexity undoes the log either way: exp(loss in nats) = 2 raised to (loss in bits).</p></div>
+<div class="panel"><h4 id="kl-direction-matters">KL direction matters</h4><p>KL(P‖Q) punishes Q for assigning near-zero where P has mass. KL(Q‖P) punishes Q for spreading where P has none, so it prefers mode-seeking approximations. Distillation, RLHF penalties and variational inference each pick a direction on purpose.</p></div>
+<div class="panel wide"><h4 id="cross-entropy-decomposes">Cross-entropy decomposes</h4><p>H(P,Q) = H(P) + KL(P‖Q). Data entropy is fixed, so minimizing cross-entropy and minimizing KL to the data distribution are the same optimization. When a teacher distribution replaces hard labels, cross-entropy also carries the teacher uncertainty, which is the extra signal in distillation.</p></div>
 </div>
 </div>
 
 <div class="deepsec" id="calculus">
-<h3>Deep dive 4 · Vectors, matrices, gradients, curvature</h3>
+<h3 id="deep-dive-4-vectors-matrices-gradients-curvature">Deep dive 4 · Vectors, matrices, gradients, curvature</h3>
 <div class="deep-explain">
-<div class="panel"><h4>Matrices transform, then bend</h4><p>A linear map sends vectors to vectors and preserves straight lines through the origin. Neural layers alternate matrix multiplies with elementwise bends, activations, because stacked linear maps collapse into one. Rank, the number of independent directions a matrix can express, is why low-rank adapters like LoRA can work.</p></div>
-<div class="panel"><h4>Jacobian and Hessian</h4><p>The Jacobian stacks gradients of every output with respect to every input. Backprop multiplies Jacobians efficiently without forming them. The Hessian stacks second derivatives and describes curvature: sharp valleys demand small steps, flat directions tolerate large ones. Optimizers from momentum to Adam are curvature coping strategies.</p></div>
-<div class="panel wide"><h4>Mean, variance, RMS: three different questions</h4><p>These three summaries sound alike and answer different questions about a vector x with d entries. The <b>mean</b> asks where the entries sit on average, their center. The <b>variance</b> asks how far entries spread around that center, and its square root, the standard deviation σ, states that spread in the original units. The <b>RMS</b> asks a simpler question: how big is a typical entry, sign ignored, center included. Squaring before averaging is what makes big entries count extra and stops positive and negative entries cancelling.</p><p>That difference is exactly the LayerNorm versus RMSNorm choice. <b>LayerNorm</b> subtracts the mean, then divides by σ: it recenters and rescales. <b>RMSNorm</b> skips the recentering and divides by RMS: it only resets volume. If every entry grows by the same constant, LayerNorm erases that shift and RMSNorm keeps it as part of the direction. Modern decoders mostly use RMSNorm, betting that scale control is the part that matters and the mean carries a little signal worth keeping. The bet pays off in practice and the operation is a touch cheaper.</p><p>Connections worth carrying: RMS is the vector length divided by sqrt(d), so RMSNorm and cosine similarity are cousins, both removing length so direction can speak. And because the output ignores positive rescaling of the input, gradients through RMSNorm push on direction rather than raw size, one reason deep stacks train more calmly with it. Worked example and scale slider live in Step 6 above; placement inside the residual stream lives in <a href="../neural-networks/#deep">Chapter 1, Deep dive 1</a>.</p></div>
-<div class="panel"><h4>Expectation over batches</h4><p>A minibatch gradient is a Monte Carlo estimate of the full-data gradient. Batch size trades estimate noise against step count, exactly the 1/sqrt(n) law from the lab, wearing training clothes.</p></div>
+<div class="panel"><h4 id="matrices-transform-then-bend">Matrices transform, then bend</h4><p>A linear map sends vectors to vectors and preserves straight lines through the origin. Neural layers alternate matrix multiplies with elementwise bends, activations, because stacked linear maps collapse into one. Rank, the number of independent directions a matrix can express, is why low-rank adapters like LoRA can work.</p></div>
+<div class="panel"><h4 id="jacobian-and-hessian">Jacobian and Hessian</h4><p>The Jacobian stacks gradients of every output with respect to every input. Backprop multiplies Jacobians efficiently without forming them. The Hessian stacks second derivatives and describes curvature: sharp valleys demand small steps, flat directions tolerate large ones. Optimizers from momentum to Adam are curvature coping strategies.</p></div>
+<div class="panel wide"><h4 id="mean-variance-rms-three-different-questions">Mean, variance, RMS: three different questions</h4><p>These three summaries sound alike and answer different questions about a vector x with d entries. The <b>mean</b> asks where the entries sit on average, their center. The <b>variance</b> asks how far entries spread around that center, and its square root, the standard deviation σ, states that spread in the original units. The <b>RMS</b> asks a simpler question: how big is a typical entry, sign ignored, center included. Squaring before averaging is what makes big entries count extra and stops positive and negative entries cancelling.</p><p>That difference is exactly the LayerNorm versus RMSNorm choice. <b>LayerNorm</b> subtracts the mean, then divides by σ: it recenters and rescales. <b>RMSNorm</b> skips the recentering and divides by RMS: it only resets volume. If every entry grows by the same constant, LayerNorm erases that shift and RMSNorm keeps it as part of the direction. Modern decoders mostly use RMSNorm, betting that scale control is the part that matters and the mean carries a little signal worth keeping. The bet pays off in practice and the operation is a touch cheaper.</p><p>Connections worth carrying: RMS is the vector length divided by sqrt(d), so RMSNorm and cosine similarity are cousins, both removing length so direction can speak. And because the output ignores positive rescaling of the input, gradients through RMSNorm push on direction rather than raw size, one reason deep stacks train more calmly with it. Worked example and scale slider live in Step 6 above; placement inside the residual stream lives in <a href="../neural-networks/#deep">Chapter 1, Deep dive 1</a>.</p></div>
+<div class="panel"><h4 id="expectation-over-batches">Expectation over batches</h4><p>A minibatch gradient is a Monte Carlo estimate of the full-data gradient. Batch size trades estimate noise against step count, exactly the 1/sqrt(n) law from the lab, wearing training clothes.</p></div>
 </div>
 </div>
 
 <div class="deepsec" id="estimation">
-<h3>Deep dive 5 · Estimation noise, honestly</h3>
+<h3 id="deep-dive-5-estimation-noise-honestly">Deep dive 5 · Estimation noise, honestly</h3>
 <div class="deep-explain">
-<div class="panel"><h4>Standard error is not standard deviation</h4><p>Standard deviation describes spread of individual items. Standard error describes spread of the mean estimate, smaller by sqrt(n). Confusing them makes every eval look more certain than it is.</p></div>
-<div class="panel"><h4>Intervals and comparisons</h4><p>Overlapping confidence intervals do not prove two models tie, and non-overlap is stronger than needed. Paired comparisons on the same items cancel item difficulty and detect smaller real differences. Multiple comparisons inflate false wins: test twenty variants, expect one lucky.</p></div>
-<div class="panel wide"><h4>Where the wobble hides in LLM work</h4><p>Eval pass rates, human preference win rates, A/B product metrics, RL reward estimates, and benchmark leaderboards are all sample means. Report n, report the interval, and distrust differences inside the noise. The coming Evals material builds on this panel.</p></div>
+<div class="panel"><h4 id="standard-error-is-not-standard-deviation">Standard error is not standard deviation</h4><p>Standard deviation describes spread of individual items. Standard error describes spread of the mean estimate, smaller by sqrt(n). Confusing them makes every eval look more certain than it is.</p></div>
+<div class="panel"><h4 id="intervals-and-comparisons">Intervals and comparisons</h4><p>Overlapping confidence intervals do not prove two models tie, and non-overlap is stronger than needed. Paired comparisons on the same items cancel item difficulty and detect smaller real differences. Multiple comparisons inflate false wins: test twenty variants, expect one lucky.</p></div>
+<div class="panel wide"><h4 id="where-the-wobble-hides-in-llm-work">Where the wobble hides in LLM work</h4><p>Eval pass rates, human preference win rates, A/B product metrics, RL reward estimates, and benchmark leaderboards are all sample means. Report n, report the interval, and distrust differences inside the noise. The coming Evals material builds on this panel.</p></div>
 </div>
 </div>
 </section>
 
 <section class="reading" id="further-reading">
 <p class="kicker">Further reading</p>
-<h2 class="sec">Keep exploring, then the landmarks</h2>
-<h3>Keep exploring</h3>
+<h2 class="sec" id="keep-exploring-then-the-landmarks">Keep exploring, then the landmarks</h2>
+<h3 id="keep-exploring">Keep exploring</h3>
 <div class="resource-list">
 <a href="https://seeing-theory.brown.edu/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">Seeing Theory ↗</span><span class="resource-source">Brown University</span><span class="resource-why">Visual probability and statistics: distributions, CLT, Bayesian inference, all manipulable. Archived but fully working.</span></span></a>
 <a href="https://www.3blue1brown.com/lessons/bayes-theorem/" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Bayes theorem, the geometry of changing beliefs ↗</span><span class="resource-source">3Blue1Brown</span><span class="resource-why">The clearest visual account of priors, evidence and posteriors.</span></span></a>
@@ -940,7 +940,7 @@ function matrixModel(o){
 <a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">makemore ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">Character language models from counts to Transformers, with negative log likelihood made concrete.</span></span></a>
 <a href="../notebooks/lab/"><span class="resource-type">Hands on</span><span><span class="resource-title">PyTorch lab, math steps →</span><span class="resource-source">This guide</span><span class="resource-why">Sample categorical and normal distributions, compare empirical and true means, ancestral sampling, temperature, KL and reparameterized gradients in code.</span></span></a>
 </div>
-<h3>Landmark papers</h3>
+<h3 id="landmark-papers">Landmark papers</h3>
 <div class="paper-list">
 <a href="http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf" target="_blank" rel="noopener"><span class="paper-year">1948</span><span><span class="paper-title">A Mathematical Theory of Communication ↗</span><span class="paper-authors">Claude Shannon</span><span class="paper-why">Entropy, bits, redundancy and channel capacity. The source of every surprise measure in this chapter.</span><span class="paper-read"><b>How to read it:</b> Introduction and Sections 6 to 7 for entropy, then the n-gram language examples.</span></span></a>
 <a href="https://doi.org/10.1214/aoms/1177729694" target="_blank" rel="noopener"><span class="paper-year">1951</span><span><span class="paper-title">On Information and Sufficiency ↗</span><span class="paper-authors">Kullback and Leibler</span><span class="paper-why">Introduced the divergence that prices believing Q when reality is P.</span><span class="paper-read"><b>How to read it:</b> Short and dense. Read the definition and discrimination interpretation.</span></span></a>
@@ -1327,5 +1327,109 @@ distRender(true);sampleMany(500);klRender();evalRender(0);histRender();
 })();
 </script>
 <style>
-</style></body>
+</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

@@ -645,7 +645,7 @@ body .deep-explain{gap:14px}
   <p style="margin:-12px 0 20px;font-size:13px;line-height:2.15"><a href="../one-pagers/04-tokenization.html" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(217,79,48,.25)">▤ One-pager · printable summary →</a> <a href="../quiz/?ch=4" style="display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-weight:800;text-decoration:none">? Quiz this chapter</a> <span style="color:var(--muted)">· Stage: Architecture ·</span> <a href="../notebooks/lab/" style="color:var(--teal);font-weight:700;text-decoration:none">Hands-on lab</a> <span style="color:var(--muted)">·</span> <a href="../#timescale" style="color:var(--teal);font-weight:700;text-decoration:none">Timescale</a> <span style="color:var(--muted)">·</span> <a href="../one-pagers/master.html" style="display:inline-flex;align-items:center;min-height:32px;padding:5px 11px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:800;text-decoration:none">Master sheet</a></p>
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 04 · Tokenization</span></div>
-    <h1>The model never sees <em>letters.</em></h1>
+    <h1 id="the-model-never-sees-letters">The model never sees <em>letters.</em></h1>
     <p class="sub">Before a Transformer can think, text is chopped into pieces called tokens. That one design choice explains the strawberry problem, the bill, and why some languages cost more than others.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Chop</b></div>
@@ -660,7 +660,7 @@ body .deep-explain{gap:14px}
 
 
 <nav class="chapter-map" aria-label="In this chapter">
-    <div class="chapter-map-head"><h2>How this chapter is ordered</h2><span class="chapter-position">Chapter 4 of 17</span></div>
+    <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 4 of 17</span></div>
     <p class="chapter-map-intro">Start with the six-step tour. Then place tokens in history, learn the conversions, and use the appendix for algorithms and failure modes.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: pieces, trade-off, BPE, languages, consequences, rules</span></span><span class="route-arrow">↓</span></a>
@@ -676,7 +676,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · Pieces</p>
-    <h2>Text arrives as pieces, not letters</h2>
+    <h2 id="text-arrives-as-pieces-not-letters">Text arrives as pieces, not letters</h2>
     <p class="lead">A token is a chunk of text, often a word, sometimes part of one, sometimes a few characters. The model’s whole world is a numbered list of these pieces. Flip the view:</p>
     <div class="card">
       <div class="seg teal" id="viewseg">
@@ -688,7 +688,7 @@ body .deep-explain{gap:14px}
       <p class="hint" id="piecenote"></p>
     </div>
     <div class="card">
-      <h3>Try your own text</h3>
+      <h3 id="try-your-own-text">Try your own text</h3>
       <p class="small">Type anything. This is a rough stand-in for a real tokenizer (same idea, simpler rules), but the piece sizes are about right for English.</p>
       <textarea id="customtext" rows="3" aria-label="Your text">Tokenization is unbelievable. Try strawberry!</textarea>
       <div id="customview" style="margin-top:12px"></div>
@@ -699,7 +699,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · The trade-off</p>
-    <h2>Why not words? Why not letters?</h2>
+    <h2 id="why-not-words-why-not-letters">Why not words? Why not letters?</h2>
     <p class="lead">Both extremes fail. A <a class="gloss" href="../glossary/#vocabulary" title="Glossary: vocabulary">vocabulary</a> of whole words can’t spell anything new. Letters make every sequence far too long. Tokens are the middle ground, and the size of the vocabulary is the dial. Turn it:</p>
     <div class="card">
       <div class="sliderlab"><span>Vocabulary size V</span><span id="vocablabel"></span></div>
@@ -713,7 +713,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="2" id="bpe-merges">
     <p class="kicker">Step 03 · BPE</p>
-    <h2>How the pieces are chosen: merge, repeat</h2>
+    <h2 id="how-the-pieces-are-chosen-merge-repeat">How the pieces are chosen: merge, repeat</h2>
     <p class="lead">Byte-Pair Encoding starts with single characters and repeatedly merges the most frequent neighbouring pair. Frequent chunks earn their own token; rare ones stay assembled. Run it yourself on a tiny corpus:</p>
     <div class="card">
       <div id="bpecorpus"></div>
@@ -728,7 +728,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="3" id="language-costs">
     <p class="kicker">Step 04 · Bytes &amp; languages</p>
-    <h2>Some text costs more tokens than other text</h2>
+    <h2 id="some-text-costs-more-tokens-than-other-text">Some text costs more tokens than other text</h2>
     <p class="lead">Modern tokenizers start from raw bytes, so nothing is ever unrepresentable, but the merges were learned mostly from English. The same sentence, in different clothes:</p>
     <div class="card">
       <div class="bars" id="langbars"></div>
@@ -739,7 +739,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="4" id="token-consequences">
     <p class="kicker">Step 05 · Consequences</p>
-    <h2>Where the pieces bite</h2>
+    <h2 id="where-the-pieces-bite">Where the pieces bite</h2>
     <p class="lead">Most “the model is dumb” moments at the character level are really “the model never saw the characters.” Tap a case:</p>
     <div class="card">
       <div class="seg" id="caseseg">
@@ -752,7 +752,7 @@ body .deep-explain{gap:14px}
       <div class="partdetail" id="casedetail"></div>
     </div>
     <div class="card">
-      <h3>And the bill</h3>
+      <h3 id="and-the-bill">And the bill</h3>
       <div class="sliderlab"><span>Prompt + reply length</span><span id="billtoklabel"></span></div>
       <input type="range" id="billtokslider" min="0" max="5" step="1" aria-label="Token count">
       <div class="sliderlab"><span>Price per million tokens</span><span id="billpricelabel"></span></div>
@@ -764,7 +764,7 @@ body .deep-explain{gap:14px}
 
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · Rules of thumb</p>
-    <h2>What to carry away</h2>
+    <h2 id="what-to-carry-away">What to carry away</h2>
     <p class="lead">Four rules cover most of daily life with tokens:</p>
     <div class="card">
       <div class="shapes">
@@ -785,26 +785,26 @@ body .deep-explain{gap:14px}
 
   <div class="deep" id="history">
     <p class="kicker">History</p>
-    <h2>How we got tokens</h2>
+    <h2 id="how-we-got-tokens">How we got tokens</h2>
     <p class="intro">Tokenization is older than neural networks. It is compression, borrowed:</p>
 <div class="card"><div class="shapes"><div class="row"><b>1994</b><div><code>Byte pair encoding</code><span>Philip Gage proposes BPE as a data compression trick: repeatedly replace the most frequent pair with a new symbol. Nobody is thinking about language models.</span></div></div><div class="row"><b>2016</b><div><code>BPE meets translation</code><span>Sennrich et al. apply BPE to neural machine translation and rare words stop being a wall. Subwords become the standard input unit.</span></div></div><div class="row"><b>2018</b><div><code>WordPiece and SentencePiece</code><span>BERT uses WordPiece, a likelihood-flavoured cousin. SentencePiece treats text as raw bytes with a space marker, no language-specific pre-splitting. Llama still uses it.</span></div></div><div class="row"><b>2019</b><div><code>Byte-level BPE</code><span>GPT-2 runs BPE over bytes, so any text at all can be encoded, emoji and typos included. Vocabulary 50,257. No unknown token, ever.</span></div></div><div class="row"><b>2023</b><div><code>Vocabularies grow up</code><span>GPT-4 around 100k, Llama 3 at 128k. Bigger vocabularies shorten sequences and help other languages, at the price of a fatter embedding table.</span></div></div></div></div>
   </div>
 
   <div class="deep" id="numbers">
     <p class="kicker">Numbers</p>
-    <h2>Back of the envelope: tokens</h2>
+    <h2 id="back-of-the-envelope-tokens">Back of the envelope: tokens</h2>
     <p class="intro">The conversions worth carrying:</p>
 <div class="card"><div class="shapes"><div class="row"><b>English</b><div><code>1 token ≈ 4 characters ≈ ¾ word</code><span>A page of text is about 500 tokens. A novel is roughly 100k to 150k. A 128k context holds about a novel.</span></div></div><div class="row"><b>Code and JSON</b><div><code>1 token ≈ 2 to 3 characters</code><span>Punctuation and indentation chop finely. Budget double the tokens for structured text.</span></div></div><div class="row"><b>Embedding cost</b><div><code>V × d parameters</code><span>128k vocab at d=4096 is 524M parameters, about 1 GB at fp16, before layer one. Vocabulary is not free.</span></div></div><div class="row"><b>The bill</b><div><code>tokens × price per token</code><span>At $2.50 per million input tokens, a 100k-token document costs 25 cents to read once. A million users doing that daily is $250k a day. Context is a budget line.</span></div></div><div class="row"><b>Training data</b><div><code>15T tokens ≈ 60 TB of text</code><span>At 4 characters per token. The whole training set fits on a shelf of drives; the compute to read it once is the expensive part.</span></div></div></div></div><div class="takeaway">Count in tokens, <b>budget in tokens</b>, and remember characters are not the unit the model pays in.</div>
   </div>
 
   <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
-    <h2>The deep dive: the tokenizer, closer up</h2>
+    <h2 id="the-deep-dive-the-tokenizer-closer-up">The deep dive: the tokenizer, closer up</h2>
     <p class="intro">The algorithm in full, the economics of vocabulary size, how the major tokenizers differ, special tokens and chat templates, and the failure modes that only exist because of pieces.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · The algorithm</p>
-      <h3>BPE, precisely</h3>
+      <h3 id="bpe-precisely">BPE, precisely</h3>
       <p class="lead">Training a tokenizer is a compression exercise run once, before the model exists:</p>
       <div class="card">
         <div class="formula" style="text-align:left;white-space:pre-wrap">1. Start: vocabulary = 256 byte values
@@ -818,12 +818,12 @@ Encoding new text: apply merges in rank order.</div>
         <p class="small">The tokenizer is frozen before model training and shipped with the model. Change the tokenizer and every embedding row means something else. They are a matched pair for life.</p>
       </div>
       <div class="takeaway">A tokenizer is a <b>learned compression scheme</b>, trained on frequency, then fixed forever.</div>
-    <div class="deep-explain"><div class="panel"><h4>BPE is learned compression</h4><p>Frequent pairs become single symbols because they save sequence length. The vocabulary is therefore a fossil record of the training corpus: common words, code fragments and markup get short codes; rare strings stay expensive.</p><p>The tokenizer is trained before the model and then frozen, so its biases become part of the model’s world.</p></div><div class="panel"><h4>Merges are order, not just vocabulary</h4><p>Knowing the final pieces is not enough. Merge rank decides how a new string is segmented when several splits are possible.</p><p>That is why two tokenizers with similar vocabularies can produce different token counts and different failure modes.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="bpe-is-learned-compression">BPE is learned compression</h4><p>Frequent pairs become single symbols because they save sequence length. The vocabulary is therefore a fossil record of the training corpus: common words, code fragments and markup get short codes; rare strings stay expensive.</p><p>The tokenizer is trained before the model and then frozen, so its biases become part of the model’s world.</p></div><div class="panel"><h4 id="merges-are-order-not-just-vocabulary">Merges are order, not just vocabulary</h4><p>Knowing the final pieces is not enough. Merge rank decides how a new string is segmented when several splits are possible.</p><p>That is why two tokenizers with similar vocabularies can produce different token counts and different failure modes.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker" id="vocabulary-economics">Deep dive 2 · Vocabulary economics</p>
-      <h3>What V really costs</h3>
+      <h3 id="what-v-really-costs">What V really costs</h3>
       <p class="lead">Every vocabulary entry is a row of the embedding matrix, and usually of the output head too. Turn both dials:</p>
       <div class="card">
         <div class="sliderlab"><span>Vocabulary V</span><span id="econVlabel"></span></div>
@@ -833,12 +833,12 @@ Encoding new text: apply merges in rank order.</div>
         <div class="bigstats" id="econstats"></div>
         <p class="small">For a 7B model (d = 4096), moving V from 32k to 128k adds about 400M embedding parameters. That is real money, but it shortens sequences, improves multilingual coverage, and speeds generation. Llama 3 made exactly that trade. Small models feel it most: GPT-2’s 50k×768 embedding is a large share of its 124M parameters.</p>
       </div>
-    <div class="deep-explain"><div class="panel"><h4>Bigger vocabulary, shorter sequences</h4><p>A larger vocabulary spends parameters on embedding and output rows to buy fewer tokens per document. Fewer tokens mean less attention and MLP work per character.</p><p>The optimum depends on width, data mix and serving cost. Vocabulary is an economic choice, not a purity contest.</p></div><div class="panel"><h4>The hidden tax</h4><p>Rare tokens get fewer training updates. A huge vocabulary can contain many undertrained rows, while a small vocabulary forces longer sequences and harder composition.</p><p>Good tokenizers balance compression against statistical support.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="bigger-vocabulary-shorter-sequences">Bigger vocabulary, shorter sequences</h4><p>A larger vocabulary spends parameters on embedding and output rows to buy fewer tokens per document. Fewer tokens mean less attention and MLP work per character.</p><p>The optimum depends on width, data mix and serving cost. Vocabulary is an economic choice, not a purity contest.</p></div><div class="panel"><h4 id="the-hidden-tax">The hidden tax</h4><p>Rare tokens get fewer training updates. A huge vocabulary can contain many undertrained rows, while a small vocabulary forces longer sequences and harder composition.</p><p>Good tokenizers balance compression against statistical support.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 3 · The family</p>
-      <h3>Tokenizers you will actually meet</h3>
+      <h3 id="tokenizers-you-will-actually-meet">Tokenizers you will actually meet</h3>
       <div class="card">
         <div class="shapes">
           <div class="row"><b>GPT-2 · 50,257</b><div><code>byte-level BPE</code><span>The template most others copied. English-centric.</span></div></div>
@@ -848,14 +848,14 @@ Encoding new text: apply merges in rank order.</div>
           <div class="row"><b>BERT · ~30k</b><div><code>WordPiece</code><span>Encoder era: likelihood-based merges, ## continuation markers.</span></div></div>
           <div class="row"><b>T5 · 32k</b><div><code>SentencePiece unigram</code><span>Probabilistic: keeps the segmentation that maximises likelihood.</span></div></div>
         </div>
-        <p class="small">Same text, different tokenizers, different counts, sometimes 2× apart. A token budget or price quote means little unless it names the tokenizer.</p><h4 style="font-family:Georgia,serif;font-size:19px;margin:18px 0 4px">The options, side by side</h4><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Approach</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>Byte-level BPE</b><br><span class="chip common">Common now</span></td><td>Merge most frequent byte pairs, regex pre-split first. GPT-2, GPT-4, Llama 3 style.</td><td class="pros">Any text encodable, no unknown token. Fast, well tooled, good compression.</td><td class="cons">Corpus bias baked in. Digit and whitespace quirks. Glitch tokens from rare merges.</td><td class="cons">Rare strings stay expensive; arithmetic digit chunking surprises.</td></tr><tr><td><b>SentencePiece BPE</b><br><span class="chip common">Common now</span></td><td>BPE on raw text, space as visible marker, no language pre-split. Llama 2, many multilingual models.</td><td class="pros">Language agnostic, reversible, no pre-tokenizer assumptions.</td><td class="cons">Byte fallback and vocab size decide quality. Small vocabs punish Cyrillic and CJK.</td><td class="cons">Long sequences for under-represented scripts.</td></tr><tr><td><b>Unigram</b><br><span class="chip niche">Niche</span></td><td>Probabilistic: start large, prune pieces that hurt likelihood least. T5, XLNet, SentencePiece option.</td><td class="pros">Principled segmentation, can sample segmentations for regularization.</td><td class="cons">Slower training, less common tooling in decoder LLMs.</td><td class="cons">Segmentation ambiguity needs care at inference.</td></tr><tr><td><b>WordPiece</b><br><span class="chip hist">Historical</span></td><td>Likelihood-gain merges, ## continuation markers. BERT era.</td><td class="pros">Worked well for encoders, deterministic longest-match encoding.</td><td class="cons">Unknown token for unseen characters. Tied to BERT-era pipelines.</td><td class="cons">UNK collapse on emoji, rare scripts, code.</td></tr><tr><td><b>Character / byte only</b><br><span class="chip research">Research</span></td><td>No merges: every byte or character is a token. ByT5, MegaByte style research.</td><td class="pros">Zero tokenizer bias, perfect spelling and morphology access.</td><td class="cons">Sequences 4 to 10 times longer. Attention and decode cost explode.</td><td class="cons">Compute bill kills it at chat scale today.</td></tr><tr><td><b>tiktoken-style</b><br><span class="chip common">Common now</span></td><td>Byte-level BPE with production regexes and large vocab, fast Rust encoder. OpenAI encodings.</td><td class="pros">Very fast, digit caps, good code and multilingual coverage at 100k plus vocab.</td><td class="cons">Encoding is model-specific. Counts do not transfer across models.</td><td class="cons">Assuming token counts are universal units. They are not.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p>
+        <p class="small">Same text, different tokenizers, different counts, sometimes 2× apart. A token budget or price quote means little unless it names the tokenizer.</p><h4 style="font-family:Georgia,serif;font-size:19px;margin:18px 0 4px" id="the-options-side-by-side">The options, side by side</h4><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Approach</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>Byte-level BPE</b><br><span class="chip common">Common now</span></td><td>Merge most frequent byte pairs, regex pre-split first. GPT-2, GPT-4, Llama 3 style.</td><td class="pros">Any text encodable, no unknown token. Fast, well tooled, good compression.</td><td class="cons">Corpus bias baked in. Digit and whitespace quirks. Glitch tokens from rare merges.</td><td class="cons">Rare strings stay expensive; arithmetic digit chunking surprises.</td></tr><tr><td><b>SentencePiece BPE</b><br><span class="chip common">Common now</span></td><td>BPE on raw text, space as visible marker, no language pre-split. Llama 2, many multilingual models.</td><td class="pros">Language agnostic, reversible, no pre-tokenizer assumptions.</td><td class="cons">Byte fallback and vocab size decide quality. Small vocabs punish Cyrillic and CJK.</td><td class="cons">Long sequences for under-represented scripts.</td></tr><tr><td><b>Unigram</b><br><span class="chip niche">Niche</span></td><td>Probabilistic: start large, prune pieces that hurt likelihood least. T5, XLNet, SentencePiece option.</td><td class="pros">Principled segmentation, can sample segmentations for regularization.</td><td class="cons">Slower training, less common tooling in decoder LLMs.</td><td class="cons">Segmentation ambiguity needs care at inference.</td></tr><tr><td><b>WordPiece</b><br><span class="chip hist">Historical</span></td><td>Likelihood-gain merges, ## continuation markers. BERT era.</td><td class="pros">Worked well for encoders, deterministic longest-match encoding.</td><td class="cons">Unknown token for unseen characters. Tied to BERT-era pipelines.</td><td class="cons">UNK collapse on emoji, rare scripts, code.</td></tr><tr><td><b>Character / byte only</b><br><span class="chip research">Research</span></td><td>No merges: every byte or character is a token. ByT5, MegaByte style research.</td><td class="pros">Zero tokenizer bias, perfect spelling and morphology access.</td><td class="cons">Sequences 4 to 10 times longer. Attention and decode cost explode.</td><td class="cons">Compute bill kills it at chat scale today.</td></tr><tr><td><b>tiktoken-style</b><br><span class="chip common">Common now</span></td><td>Byte-level BPE with production regexes and large vocab, fast Rust encoder. OpenAI encodings.</td><td class="pros">Very fast, digit caps, good code and multilingual coverage at 100k plus vocab.</td><td class="cons">Encoding is model-specific. Counts do not transfer across models.</td><td class="cons">Assuming token counts are universal units. They are not.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p>
       </div>
-    <div class="deep-explain"><div class="panel"><h4>Family resemblance</h4><p>Most modern tokenizers are byte-level BPE or close relatives. Differences in corpus mix show up as different strengths: code, multilingual text, numbers, whitespace and special formats.</p><p>Never compare token counts across models without naming the tokenizer.</p></div><div class="panel"><h4>What to check in practice</h4><ul><li>Tokens per word in your language and domain.</li><li>Digit chunking for arithmetic.</li><li>Whitespace and indentation handling for code.</li><li>Special-token and chat-template behavior.</li></ul></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="family-resemblance">Family resemblance</h4><p>Most modern tokenizers are byte-level BPE or close relatives. Differences in corpus mix show up as different strengths: code, multilingual text, numbers, whitespace and special formats.</p><p>Never compare token counts across models without naming the tokenizer.</p></div><div class="panel"><h4 id="what-to-check-in-practice">What to check in practice</h4><ul><li>Tokens per word in your language and domain.</li><li>Digit chunking for arithmetic.</li><li>Whitespace and indentation handling for code.</li><li>Special-token and chat-template behavior.</li></ul></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Special tokens</p>
-      <h3>The tokens that aren’t text</h3>
+      <h3 id="the-tokens-that-arent-text">The tokens that aren’t text</h3>
       <p class="lead">Reserved ids mark structure the model must never confuse with content: beginning/end of sequence, padding, and the role markers of a chat template. Assemble one:</p>
       <div class="card">
         <div class="seg teal" id="chatseg">
@@ -866,12 +866,12 @@ Encoding new text: apply merges in rank order.</div>
         <div id="chatview"></div>
         <p class="small">This is why “the model ignored my system prompt” and prompt-injection are token-level stories: if user text can emit the role markers, it can forge a turn. APIs therefore strip or escape special tokens in user input. The boundary is enforced at the tokenizer.</p>
       </div>
-    <div class="deep-explain"><div class="panel"><h4>Structure needs reserved symbols</h4><p>Role markers and end tokens are control signals. If ordinary user text could forge them freely, the model could not distinguish instruction from content.</p><p>Chat templates are therefore part of the model interface, not cosmetic formatting.</p></div><div class="panel"><h4>Why templates break models</h4><p>A model trained with one template may behave poorly with another because the special-token pattern is part of what it learned. Correct weights with the wrong wrapper can look like a much weaker model.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="structure-needs-reserved-symbols">Structure needs reserved symbols</h4><p>Role markers and end tokens are control signals. If ordinary user text could forge them freely, the model could not distinguish instruction from content.</p><p>Chat templates are therefore part of the model interface, not cosmetic formatting.</p></div><div class="panel"><h4 id="why-templates-break-models">Why templates break models</h4><p>A model trained with one template may behave poorly with another because the special-token pattern is part of what it learned. Correct weights with the wrong wrapper can look like a much weaker model.</p></div></div>
     </section>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 5 · Failure modes</p>
-      <h3>Glitches, healing, and other piece-shaped bugs</h3>
+      <h3 id="glitches-healing-and-other-piece-shaped-bugs">Glitches, healing, and other piece-shaped bugs</h3>
       <div class="card">
         <div class="shapes">
           <div class="row"><b>Glitch tokens</b><div><code>SolidGoldMagikarp</code><span>Tokens in the vocabulary but nearly absent from training data get untrained embeddings; the model behaves strangely when they appear.</span></div></div>
@@ -881,7 +881,7 @@ Encoding new text: apply merges in rank order.</div>
         </div>
       </div>
       <div class="takeaway">The tokenizer is how the model senses text. Its quirks are not cosmetic. They shape what can be perceived, counted, cached and billed.</div>
-    <div class="deep-explain"><div class="panel"><h4>Pieces create blind spots</h4><p>The model does not naturally see letters inside a token. Spelling, reversal and character counting require it to infer sub-token structure from training.</p><p>Many apparent reasoning failures are representation failures at the input boundary.</p></div><div class="panel"><h4>Glitch tokens are data holes</h4><p>A token can exist in the vocabulary while almost never appearing in training. Its embedding stays near initialization, so the model has no stable meaning for it.</p><p>Vocabulary coverage is not the same as learned coverage.</p></div></div>
+    <div class="deep-explain"><div class="panel"><h4 id="pieces-create-blind-spots">Pieces create blind spots</h4><p>The model does not naturally see letters inside a token. Spelling, reversal and character counting require it to infer sub-token structure from training.</p><p>Many apparent reasoning failures are representation failures at the input boundary.</p></div><div class="panel"><h4 id="glitch-tokens-are-data-holes">Glitch tokens are data holes</h4><p>A token can exist in the vocabulary while almost never appearing in training. Its embedding stays near initialization, so the model has no stable meaning for it.</p><p>Vocabulary coverage is not the same as learned coverage.</p></div></div>
     </section>
   </div>
 
@@ -889,9 +889,9 @@ Encoding new text: apply merges in rank order.</div>
 
   <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
-    <h2>Where to go next</h2>
+    <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
-    <h3>Keep exploring</h3>
+    <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener"><span class="resource-type">Video</span><span><span class="resource-title">Let's Build the GPT Tokenizer ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">Two hours that explain BPE, regex pre-splitting, special tokens and the strange behaviors tokenizers cause.</span></span></a>
       <a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">minbpe ↗</span><span class="resource-source">Andrej Karpathy</span><span class="resource-why">A minimal BPE implementation with exercises that lead to a GPT-4-style tokenizer.</span></span></a>
@@ -900,7 +900,7 @@ Encoding new text: apply merges in rank order.</div>
       <a href="https://sebastianraschka.com/blog/2025/bpe-from-scratch.html" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">Byte Pair Encoding from Scratch ↗</span><span class="resource-source">Sebastian Raschka</span><span class="resource-why">A compact implementation-first explanation of merges, encoding and decoding.</span></span></a>
       <a href="https://github.com/openai/tiktoken" target="_blank" rel="noopener"><span class="resource-type">Code</span><span><span class="resource-title">tiktoken ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The production tokenizer library behind GPT models. Read the encoding definitions and regexes.</span></span></a>
     </div>
-    <h3>Landmark papers</h3>
+    <h3 id="landmark-papers">Landmark papers</h3>
     <p class="reading-intro">Read these for rigor and history, not necessarily cover to cover. The guidance under each title names the parts that still matter.</p>
     <div class="paper-list">
       <a href="http://jontallen.ece.illinois.edu/uploads/537.F18/Papers/OLD/Shannon48.pdf" target="_blank" rel="noopener"><span class="paper-year">1948</span><span><span class="paper-title">A Mathematical Theory of Communication ↗</span><span class="paper-authors">Claude Shannon</span><span class="paper-why">Founded information theory: entropy, redundancy, compression and the bit. Tokenization is applied source coding.</span><span class="paper-read"><b>How to read it:</b> Read the introduction and discrete noiseless systems. Do not try to finish it in one sitting.</span></span></a>
@@ -1228,5 +1228,109 @@ Encoding new text: apply merges in rank order.</div>
 })();
 </script>
 <style>
-</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+</style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body>
 </html>

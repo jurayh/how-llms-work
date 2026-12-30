@@ -330,16 +330,120 @@ body .deep-explain{gap:14px}
 }
 </style><!-- /atlas-design --></head><body class="atlas-sheet"><main class="sheet">
 <nav class="sheetnav" aria-label="One-pager navigation"><a class="primary" href="../futures/">← Chapter 16 · Futures</a><a href="../">Guide home</a><a href="index.html">All one-pagers</a><a href="master.html">Master sheet</a><a href="../quiz/">Quiz</a></nav>
-<div class="top"><div><div class="kick">How LLMs Work · One-pager 16</div><h1>Futures <em>at a glance</em></h1><div class="sub">Scenarios, evidence labels, bottlenecks and signposts. No crystal ball.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
+<div class="top"><div><div class="kick">How LLMs Work · One-pager 16</div><h1 id="futures-at-a-glance">Futures <em>at a glance</em></h1><div class="sub">Scenarios, evidence labels, bottlenecks and signposts. No crystal ball.</div></div><button class="printbtn" onclick="window.print()">Print / PDF</button></div>
 <div class="mantra"><span class="pill">Imagine</span><span class="pill">Test</span><span class="pill">Prepare</span></div>
 <div class="scan"><div><b>ELI5 · 10 seconds</b><span>Weather forecast: several paths, confidence labels, clouds to watch.</span></div><div><b>1 minute</b><span>Spine + mechanism diagrams + tiles.</span></div><div><b>5 minutes</b><span>Principles, formulas, options, failures.</span></div></div>
-<section class="spine"><div class="spine-head"><span>Visual spine</span><b>Imagine to Prepare</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Imagine, RSI, Worlds, Robots, Science, Prepare"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Imagine</text><text x="82" y="140" text-anchor="middle" class="sv-sub">scenario set</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">RSI</text><text x="247" y="140" text-anchor="middle" class="sv-sub">loop gain</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Worlds</text><text x="412" y="140" text-anchor="middle" class="sv-sub">plan in simulation</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Robots</text><text x="577" y="140" text-anchor="middle" class="sv-sub">VLA + safety</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Science</text><text x="742" y="140" text-anchor="middle" class="sv-sub">reality grades</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Prepare</text><text x="907" y="140" text-anchor="middle" class="sv-sub">options + signposts</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">update scenario weights as signposts move</text></svg></div><div class="spine-stack"><ol><li><b>1 · Imagine</b><span>scenario set</span></li><li><b>2 · RSI</b><span>loop gain</span></li><li><b>3 · Worlds</b><span>plan in simulation</span></li><li><b>4 · Robots</b><span>VLA + safety</span></li><li><b>5 · Science</b><span>reality grades</span></li><li><b>6 · Prepare</b><span>options + signposts</span></li></ol><p class="spine-loop-note">update scenario weights as signposts move</p></div></section>
+<section class="spine" id="visual-spineimagine-to-preparefollow-the-numbered-steps1imag"><div class="spine-head"><span>Visual spine</span><b>Imagine to Prepare</b><small>follow the numbered steps</small></div><div class="spine-scroll"><svg viewBox="0 0 1000 198" role="img" aria-label="Imagine, RSI, Worlds, Robots, Science, Prepare"><rect x="10" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="10" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="82" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="82" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">1</text><text x="82" y="102" text-anchor="middle" class="sv-lab">Imagine</text><text x="82" y="140" text-anchor="middle" class="sv-sub">scenario set</text><path d="M158 70 H172" stroke="#d94f30" stroke-width="3"/><path d="M166 63 L174 70 L166 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="175" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="175" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="247" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="247" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">2</text><text x="247" y="102" text-anchor="middle" class="sv-lab">RSI</text><text x="247" y="140" text-anchor="middle" class="sv-sub">loop gain</text><path d="M323 70 H337" stroke="#d94f30" stroke-width="3"/><path d="M331 63 L339 70 L331 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="340" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="340" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="412" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="412" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">3</text><text x="412" y="102" text-anchor="middle" class="sv-lab">Worlds</text><text x="412" y="140" text-anchor="middle" class="sv-sub">plan in simulation</text><path d="M488 70 H502" stroke="#d94f30" stroke-width="3"/><path d="M496 63 L504 70 L496 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="505" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="505" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="577" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="577" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">4</text><text x="577" y="102" text-anchor="middle" class="sv-lab">Robots</text><text x="577" y="140" text-anchor="middle" class="sv-sub">VLA + safety</text><path d="M653 70 H667" stroke="#d94f30" stroke-width="3"/><path d="M661 63 L669 70 L661 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="670" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="670" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="742" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="742" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">5</text><text x="742" y="102" text-anchor="middle" class="sv-lab">Science</text><text x="742" y="140" text-anchor="middle" class="sv-sub">reality grades</text><path d="M818 70 H832" stroke="#d94f30" stroke-width="3"/><path d="M826 63 L834 70 L826 77" fill="none" stroke="#d94f30" stroke-width="3"/><rect x="835" y="18" width="145" height="104" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="3"/><rect x="835" y="18" width="145" height="10" rx="5" fill="#0f766e"/><circle cx="907" cy="58" r="15" fill="none" stroke="#0f766e" stroke-width="3"/><text x="907" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">6</text><text x="907" y="102" text-anchor="middle" class="sv-lab">Prepare</text><text x="907" y="140" text-anchor="middle" class="sv-sub">options + signposts</text><path d="M920 150 C700 190 300 190 80 150" fill="none" stroke="#6d5bd0" stroke-width="3" stroke-dasharray="7 7"/><text x="500" y="193" text-anchor="middle" class="sv-loop">update scenario weights as signposts move</text></svg></div><div class="spine-stack"><ol><li><b>1 · Imagine</b><span>scenario set</span></li><li><b>2 · RSI</b><span>loop gain</span></li><li><b>3 · Worlds</b><span>plan in simulation</span></li><li><b>4 · Robots</b><span>VLA + safety</span></li><li><b>5 · Science</b><span>reality grades</span></li><li><b>6 · Prepare</b><span>options + signposts</span></li></ol><p class="spine-loop-note">update scenario weights as signposts move</p></div></section>
 <div class="minis"><div class="mini"><b>Bottleneck chain</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="150" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="70" height="16" rx="8" fill="#d94f30"/></svg><span>Deployability capped by weakest link</span></div><div class="mini"><b>Loop gain</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="60" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="120" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="200" height="16" rx="8" fill="#d94f30"/></svg><span>Above 1 compounds, below 1 fades</span></div><div class="mini"><b>Evidence labels</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="130" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="60" height="16" rx="8" fill="#d94f30"/></svg><span>Observed, plausible, speculative</span></div><div class="mini"><b>Scenario fan</b><svg viewBox="0 0 240 90"><rect x="20" y="18" width="200" height="16" rx="8" fill="#0f766e"/><rect x="20" y="42" width="160" height="16" rx="8" fill="#6d5bd0"/><rect x="20" y="66" width="90" height="16" rx="8" fill="#d94f30"/></svg><span>Steady, agent, physical, constraint</span></div></div>
 <div class="tiles"><div class="tile"><b>Min()</b><span>weakest bottleneck sets deployment</span></div><div class="tile"><b>Loop gain</b><span>automation × verification × compute</span></div><div class="tile"><b>4</b><span>scenarios, no single prophecy</span></div><div class="tile"><b>2026-12-26</b><span>snapshot date for evidence labels</span></div></div>
 <div class="grid">
-<section class="card z-teal"><h2>3 principles</h2><p><b>Label evidence.</b> Observed, plausible, speculative, historical.</p><p><b>Watch bottlenecks.</b> Verification, embodiment, governance.</p><p><b>Prepare options.</b> Moves that help across scenarios.</p></section>
-<section class="card z-violet"><h2>Notation</h2><p><b>RSI</b> recursive self-improvement · <b>VLA</b> vision-language-action · <b>world model</b> learned simulator · <b>signpost</b> observable scenario signal</p></section>
-<section class="card wide z-amber"><h2>Numbers and formulas</h2><p class="worked">Toy capability = 0.4 compute + 0.35 algorithms + 0.25 data. Deployable is capped near weakest gate + 15.</p><p class="worked">Toy loop gain = compute × algorithms × verification × 2.2, each as a fraction. Above 1 compounds under assumptions.</p></section>
-<section class="card z-coral"><h2>Options and failures</h2><p><span class="chip now">Observed</span> AI science where verification is fast, open diffusion.</p><p><span class="chip niche">Plausible</span> agent acceleration, physical wave. <span class="chip res">Speculative</span> full RSI, continual learning.</p><p><b>Failures:</b> date prophecy, benchmark theater, pretty world models, governance lag.</p></section>
-<section class="card full checkpoint"><h2>Takeaways / 30-second checkpoint</h2><p>Can you name four scenarios, evidence label for each claim, weakest bottleneck, three signposts and one preparation that helps if you are wrong?</p></section></div>
-<footer><div class="note">Chapter: <a href="../futures/">16 Futures</a> · Lab: <a href="../futures/#lab">bottleneck calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#rsi">Glossary</a></div></footer></main></body></html>
+<section class="card z-teal"><h2 id="3-principles">3 principles</h2><p><b>Label evidence.</b> Observed, plausible, speculative, historical.</p><p><b>Watch bottlenecks.</b> Verification, embodiment, governance.</p><p><b>Prepare options.</b> Moves that help across scenarios.</p></section>
+<section class="card z-violet"><h2 id="notation">Notation</h2><p><b>RSI</b> recursive self-improvement · <b>VLA</b> vision-language-action · <b>world model</b> learned simulator · <b>signpost</b> observable scenario signal</p></section>
+<section class="card wide z-amber"><h2 id="numbers-and-formulas">Numbers and formulas</h2><p class="worked">Toy capability = 0.4 compute + 0.35 algorithms + 0.25 data. Deployable is capped near weakest gate + 15.</p><p class="worked">Toy loop gain = compute × algorithms × verification × 2.2, each as a fraction. Above 1 compounds under assumptions.</p></section>
+<section class="card z-coral"><h2 id="options-and-failures">Options and failures</h2><p><span class="chip now">Observed</span> AI science where verification is fast, open diffusion.</p><p><span class="chip niche">Plausible</span> agent acceleration, physical wave. <span class="chip res">Speculative</span> full RSI, continual learning.</p><p><b>Failures:</b> date prophecy, benchmark theater, pretty world models, governance lag.</p></section>
+<section class="card full checkpoint"><h2 id="takeaways-30-second-checkpoint">Takeaways / 30-second checkpoint</h2><p>Can you name four scenarios, evidence label for each claim, weakest bottleneck, three signposts and one preparation that helps if you are wrong?</p></section></div>
+<footer><div class="note">Chapter: <a href="../futures/">16 Futures</a> · Lab: <a href="../futures/#lab">bottleneck calculator</a> · <a href="master.html">Master sheet</a> · <a href="../glossary/#rsi">Glossary</a></div></footer></main><!-- deep-links --><style id="deep-links-style">
+.deep-link{display:inline-block;margin-left:.38em;padding:0 .18em;border-radius:6px;
+  color:var(--muted,#5D6661);font-family:var(--atlas-mono,ui-monospace,monospace);
+  font-size:.68em;font-weight:600;line-height:1.4;text-decoration:none;vertical-align:.12em;
+  opacity:0;transition:opacity .15s ease,color .15s ease}
+h1:hover>.deep-link,h2:hover>.deep-link,h3:hover>.deep-link,h4:hover>.deep-link,
+h1:focus-within>.deep-link,h2:focus-within>.deep-link,h3:focus-within>.deep-link,
+h4:focus-within>.deep-link{opacity:.75}
+.deep-link:hover,.deep-link:focus-visible{opacity:1;color:var(--coral,#A93412)}
+.deep-link.copied{opacity:1;color:var(--teal,#0E6E6E)}
+@media (hover:none){.deep-link{opacity:.38}}
+.deep-target{outline:2px solid color-mix(in srgb,var(--amber,#C88719) 65%,transparent);
+  outline-offset:6px;border-radius:6px}
+@media print{.deep-link{display:none!important}}
+</style><script id="deep-links-script">(function(){
+"use strict";
+function headingText(h){var c=h.cloneNode(true);var l=c.querySelector(".deep-link");
+  if(l)l.remove();return c.textContent.replace(/\s+/g," ").trim();}
+document.querySelectorAll("h1[id],h2[id],h3[id],h4[id]").forEach(function(h){
+  if(h.querySelector(":scope > .deep-link")||h.closest("a"))return;
+  var a=document.createElement("a");
+  a.className="deep-link";a.href="#"+h.id;a.textContent="#";
+  a.title="Copy link to this section";
+  a.setAttribute("aria-label","Copy link to section: "+headingText(h));
+  a.addEventListener("click",function(ev){
+    ev.preventDefault();
+    var url=location.href.split("#")[0]+"#"+h.id;
+    function done(){a.textContent="✓";a.classList.add("copied");
+      a.title="Link copied";
+      setTimeout(function(){a.textContent="#";a.classList.remove("copied");
+        a.title="Copy link to this section";},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=url;
+      t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);
+      t.select();try{document.execCommand("copy");done();}catch(e){}
+      t.remove();}
+    if(history.pushState)history.pushState(null,"","#"+h.id);
+    else location.hash=h.id;
+    highlight(h);
+  });
+  h.appendChild(a);
+});
+function highlight(el){
+  document.querySelectorAll(".deep-target").forEach(function(x){
+    x.classList.remove("deep-target");});
+  el.classList.add("deep-target");
+  setTimeout(function(){el.classList.remove("deep-target");},2400);
+}
+function activatePanel(panel){
+  var panels=Array.prototype.slice.call(
+    document.querySelectorAll("section.panel[data-panel],section.panel[data-step]"));
+  var idx=panels.indexOf(panel);if(idx<0)return;
+  /* Sync the page's own tour state when its step buttons are identifiable,
+     so prev/next continue from the linked step. */
+  var nav=document.getElementById("stepnav");
+  var btn=null;
+  if(nav){
+    btn=nav.querySelector('button[data-action="goto"][data-val="'+idx+'"]')||
+        nav.querySelector('button[data-step="'+idx+'"]')||
+        nav.querySelectorAll("button")[idx]||null;
+  }
+  if(btn&&!btn.classList.contains("on"))btn.click();
+  panels.forEach(function(p){
+    var on=p===panel;
+    p.classList.toggle("on",on);
+    p.style.display=on?"block":"none";
+  });
+  if(nav)nav.querySelectorAll("button").forEach(function(b,j){
+    b.classList.toggle("on",j===idx);
+    if(j===idx)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+}
+function activateHash(scroll){
+  if(!location.hash||location.hash.length<2)return;
+  var id;
+  try{id=decodeURIComponent(location.hash.slice(1));}
+  catch(e){id=location.hash.slice(1);}
+  var el=document.getElementById(id);if(!el)return;
+  var node=el;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  var panel=el.closest?el.closest("section.panel[data-panel],section.panel[data-step]"):null;
+  if(panel)activatePanel(panel);
+  if(scroll){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        el.scrollIntoView({block:"start",behavior:"auto"});
+        highlight(el);
+      },60);
+    });
+  }else highlight(el);
+}
+window.addEventListener("hashchange",function(){activateHash(true);});
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href^="#"]'):null;
+  if(a&&!a.classList.contains("deep-link"))
+    setTimeout(function(){activateHash(true);},0);
+});
+activateHash(true);
+/* Fonts and scrollytelling observers can shift layout after first paint;
+   re-land once shortly after load when arriving on a hash. */
+if(location.hash)setTimeout(function(){activateHash(true);},450);
+})();</script><!-- /deep-links --></body></html>
