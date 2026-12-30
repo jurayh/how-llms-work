@@ -1154,7 +1154,17 @@ body .deep-explain{gap:14px}
     </section>
   </section>
 
-  <section class="deep reading" id="further-reading">
+
+<section class="deep" id="verifier-bridge"><p class="kicker">Verifier bridge</p><h2 id="one-checker-three-jobs">One checker, three jobs</h2>
+<p>The same verifier can grade an evaluation, select among sampled answers at inference time, and supply reward for RLVR. That reuse is efficient and dangerous: a loophole found in evaluation becomes a training target in RL.</p>
+<div class="deep-explain">
+<div class="panel"><h4 id="rlhf-reward">RLHF reward</h4><p>Usually a learned model of human preference. Good for tone, helpfulness, and fuzzy quality. Risk: fluent confidence and sycophancy can outscore truth.</p></div>
+<div class="panel"><h4 id="rlvr-reward">RLVR reward</h4><p>A program checks the outcome: tests, exact equivalence, constraints. Good for math and code. Risk: extraction brittleness, narrow tricks, and silence on everything unchecked.</p></div>
+<div class="panel"><h4 id="distillation-filter">Distillation filter</h4><p>Teacher traces that pass the verifier become SFT data for a student. Grade the student on held-out outcomes, response length, and cost, not on how teacher-like its traces look.</p></div>
+<div class="panel"><h4 id="before-training-on-it">Before training on it</h4><p>Unit-test the verifier, audit false accepts and false rejects, freeze extraction and normalization, and keep a held-out checker or human audit the optimizer cannot see.</p></div>
+</div>
+<p class="small">Hands-on version: <a href="../reasoning/#verifier-lab">verifier lab</a> and <a href="../reasoning/#same-harness-reasoning-bill">same-harness reasoning bill</a> in Chapter 9.</p></section>
+<section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for docs and books. <b>Landmark papers</b> for primary sources, in historical order.</p>

@@ -1093,6 +1093,36 @@ body .deep-explain{gap:14px}
 </div>
 <p class="small">Measure it like any other failure: build eval slices per type above, track unsupported-claim rate and citation precision separately from overall quality, and re-run them on every model, prompt or retriever change. Crosslinks: <a href="../rag/">Chapter 14 RAG</a> for grounding, <a href="../reasoning/">Chapter 9 Reasoning</a> for verifiers, <a href="../production/#practical-safety">Chapter 15 safety playbook</a> for review gates, <a href="../transformer/#repeat-instruction">Chapter 3</a> for why mechanism alone produces fluent error.</p>
 </section>
+
+<section id="evaluation-selector"><p class="kicker">Evaluation selector</p><h2 id="choose-the-instrument-that-matches-the-claim">Choose the instrument that matches the claim</h2>
+<p>Different graders measure different things. Pick by the claim you need to defend, then name how the instrument can be gamed. For reasoning answers, start with the <a href="../reasoning/#verifier-lab">verifier lab in Chapter 9</a>.</p>
+<div class="card"><label class="sliderlab"><span>Instrument</span></label>
+<select id="evalSelector" aria-label="Evaluation instrument" style="padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)">
+<option value="mc-gen">Multiple choice, generated letter</option><option value="mc-logprob">Multiple choice, option log-probs</option><option value="verifier">Programmatic verifier</option><option value="elo">Pairwise Elo / Bradley–Terry</option><option value="judge">LLM judge with rubric</option><option value="prm">Process reward model</option></select>
+<div id="evalSelectorOut" aria-live="polite" style="margin-top:12px"></div></div>
+<span class="scrollcue">Scroll sideways for the selector table →</span>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Instrument</th><th>Measures</th><th class="pros">Use when</th><th class="cons">How it gets gamed / misread</th></tr></thead><tbody>
+<tr><td><b>MC generated letter</b></td><td>Answer plus instruction following and format compliance</td><td class="pros">Deployed behavior includes producing the letter</td><td class="cons">Extraction failures masquerade as ignorance; letter position bias</td></tr>
+<tr><td><b>MC option log-probs</b></td><td>Relative preference among fixed options, no generation</td><td class="pros">Cheap, deterministic scoring of knowledge or discrimination</td><td class="cons">Option wording and length bias; says little about open-ended answers</td></tr>
+<tr><td><b>Verifier</b></td><td>Checked outcome: tests pass, value equivalent, constraints satisfied</td><td class="pros">Math, code, structured tasks; also supplies RL reward</td><td class="cons">Loopholes, brittle extraction, false rejects from equivalent forms</td></tr>
+<tr><td><b>Elo / Bradley–Terry</b></td><td>Relative strength from pairwise wins; Bradley–Terry fits win probabilities with uncertainty</td><td class="pros">Open-ended quality where absolute scores are mushy</td><td class="cons">Opponent pool, prompt mix, style bias; rating is not accuracy</td></tr>
+<tr><td><b>LLM judge + rubric</b></td><td>Rubric-scored quality at scale</td><td class="pros">Helpfulness, tone, completeness with human spot checks</td><td class="cons">Verbosity, self-preference, position bias, rubric drift</td></tr>
+<tr><td><b>Process reward model</b></td><td>Step-level promise or correctness</td><td class="pros">Search guidance and diagnosing where traces go wrong</td><td class="cons">Plausible steps can score well while the answer fails; step labels are costly</td></tr>
+</tbody></table></div>
+<p class="small"><b>Bradley–Terry in one line:</b> each model gets a latent strength; win probability rises with the strength gap. Report the gap with uncertainty and the opponent/prompt pool, not a bare Elo number. <b>Response length</b> belongs beside every reasoning score: mean and p95 output tokens, latency, and cost per correct answer.</p>
+</section>
+<script>
+(function(){const data={
+'mc-gen':['Generated letter','Measures knowledge plus format compliance.','Audit extraction failures and shuffle option order.'],
+'mc-logprob':['Option log-probs','Measures preference among fixed options without generation.','Normalize option length and wording; do not claim open-ended skill.'],
+'verifier':['Programmatic verifier','Measures checked outcomes and can become an RL reward.','Unit-test extraction, normalization, equivalence, and loopholes.'],
+'elo':['Elo / Bradley–Terry','Measures relative pairwise strength under a prompt and opponent pool.','Report uncertainty, pool, and prompt mix; rating is not accuracy.'],
+'judge':['LLM judge','Measures rubric quality at scale.','Calibrate against humans; control length, position, and self-preference.'],
+'prm':['Process reward model','Measures step-level promise for search and diagnosis.','Validate against final outcomes; plausible is not correct.']};
+const sel=document.getElementById('evalSelector'),out=document.getElementById('evalSelectorOut');if(!sel)return;
+function render(){const d=data[sel.value];out.innerHTML='<b>'+d[0]+'.</b> '+d[1]+' <span style="color:var(--muted)">Guardrail: '+d[2]+'</span>';}
+sel.addEventListener('change',render);render();})();
+</script>
 <section id="further-reading"><p class="kicker">Further reading</p><h2 id="primary-sources-and-field-guides">Primary sources and field guides</h2><ul class="source-list">
 <li><a href="https://arxiv.org/abs/2009.03300">MMLU, Hendrycks et al. 2020</a>: knowledge benchmark and saturation lesson.</li>
 <li><a href="https://arxiv.org/abs/2103.00020">Measuring Mathematical Problem Solving, Cobbe et al. 2021</a>: GSM8K and verifier direction.</li>

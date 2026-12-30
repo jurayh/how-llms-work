@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel','tiny-transformer':'tinyTransformerModel','architecture-knobs':'architectureKnobsModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel','agent-improvement':'agentImprovementModel','subagents':'subagentModel','tiny-transformer':'tinyTransformerModel','architecture-knobs':'architectureKnobsModel','reasoning-verifier':'reasoningVerifierModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -256,3 +256,11 @@ for (const knob of ['layers','width','heads','headwidth','mlp','vocab','context'
   const r = knobs({knob});
   assert.ok(Object.values(r.ratios).every(Number.isFinite), knob + ' ratios finite');
 }
+
+const rv = extract('reasoning/index.html','reasoning-verifier');
+assert.equal(rv({raw:'Final answer: \\boxed{\\frac{1}{2}}',expected:'0.5'}).correct,true);
+assert.equal(rv({raw:'Final answer: 50%',expected:'0.5'}).correct,true);
+assert.equal(rv({raw:'no marker here 12 and 34',expected:'42'}).failure,'extraction');
+assert.equal(rv({raw:'Final answer: 36',expected:'42',failureHint:'reasoning'}).failure,'reasoning');
+assert.equal(rv({raw:'Final answer: 1+x',expected:'x+1'}).correct,true);
+console.log('reasoning verifier model ok');

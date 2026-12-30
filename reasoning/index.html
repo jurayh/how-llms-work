@@ -1190,12 +1190,143 @@ body .deep-explain{gap:14px}
 <div class="panel"><h4 id="verifier-design">Verifier design</h4><p>Prefer executable checks, exact answers, property tests and independent rubrics. Measure false accepts, false rejects, gaming and distribution shift. A verifier used for search and training becomes a target, so hold out fresh checks.</p></div>
 <div class="panel"><h4 id="distillation-transfer">Distillation transfer</h4><p>Teacher traces can move reasoning style and skills into a smaller student at lower serving cost. Transfer fails when traces omit key decisions, student capacity is too small, or teacher blind spots are copied. Verify student on held-out hard cases, not trace similarity.</p></div>
 </div></section>
+
+<section class="deep" id="verifier-bundle">
+<p class="kicker">Reasoning verifier bundle</p>
+<h2 id="build-the-measuring-instrument-first">Build the measuring instrument first</h2>
+<p class="intro">Before buying more thinking, build the checker that tells you whether thinking helped. A verifier is a bridge: first it grades evaluation runs, then the same signal can select samples, guide search, or become a reinforcement-learning reward. If extraction or grading is sloppy, every later accuracy number inherits the sloppiness.</p>
+
+<h3 id="three-levers-for-better-reasoning">Three levers, three different bills</h3>
+<div class="deep-explain">
+<div class="panel"><h4 id="1-inference-time-compute">1 · Inference-time compute</h4><p>Longer traces, more samples, voting, search, tools. No weight change, so it can be dialed per request. Bill: latency, output tokens, KV cache, and more chances to talk yourself into a wrong answer.</p></div>
+<div class="panel"><h4 id="2-verifier-driven-rl">2 · Verifier-driven RL</h4><p>Sample attempts, reward checked success, update weights so good paths become more likely. This is RLVR when reward comes from tests, exact answers, or another program. Bill: rollouts, verifier design, reward hacking, and forgetting outside the checked task.</p></div>
+<div class="panel"><h4 id="3-teacher-trace-distillation">3 · Teacher-trace distillation</h4><p>Collect strong traces, filter them with a verifier, then SFT a smaller or cheaper student on the survivors. Bill: teacher cost and blind spots. The student can learn the style of reasoning without the teacher's reliability, so grade outcomes, not trace resemblance.</p></div>
+<div class="panel"><h4 id="when-not-to-reason">When not to reason</h4><p>Skip long thinking for recall, extraction, formatting, classification, and easy arithmetic a tool can do exactly. Also skip it when no checker or evidence can tell a better trace from a more confident one. Spend on retrieval, tools, constraints, or human review instead.</p></div>
+</div>
+<p class="small"><b>Reward source matters.</b> RLHF usually rewards predicted human preference. RLVR rewards a checkable outcome. Preference can reward fluent confidence; a verifier can reward a narrow trick. Name which one is steering before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
+
+<h3 id="verifier-lab">Verifier lab: extract, normalize, compare</h3>
+<p>Pick a case. The pipeline is deliberately boring: pull the final answer out of the text, rewrite equivalent forms into one canonical form, then compare. Most grading bugs live in the first two steps, not in the model.</p>
+<div class="card">
+<div id="verifierCases" role="group" aria-label="Verifier cases"></div>
+<div class="grid2" style="margin-top:14px">
+<div><p class="kicker">Model output</p><pre id="verifierRaw" style="white-space:pre-wrap"></pre><p class="small" id="verifierExpected"></p></div>
+<div><div id="verifierPipeline"></div><p id="verifierVerdict" aria-live="polite"></p><p class="small" id="verifierFix"></p></div>
+</div>
+<label class="sliderlab"><span>Try your own final answer for: what is 6 × 7?</span></label>
+<input id="verifierCustom" type="text" value="The answer is \boxed{42.0}" aria-label="Custom final answer" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)">
+<p class="small" id="verifierCustomOut" aria-live="polite"></p>
+</div>
+<span class="scrollcue">Scroll sideways for the failure taxonomy →</span>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Failure class</th><th>What happened</th><th class="pros">First defense</th><th class="cons">Trap</th></tr></thead><tbody>
+<tr><td><b>Reasoning</b></td><td>Extracted answer is simply wrong</td><td class="pros">Better method, tools, training, more compute</td><td class="cons">Blaming the grader hides real weakness</td></tr>
+<tr><td><b>Extraction</b></td><td>No final answer, or the wrong number is pulled from the trace</td><td class="pros">Require a final-answer marker; log extraction rate</td><td class="cons">Counting these as reasoning errors understates skill</td></tr>
+<tr><td><b>Formatting</b></td><td>Right value, unexpected unit, percent, comma, or notation</td><td class="pros">State units in the prompt; normalize before comparing</td><td class="cons">Over-strict string match punishes correct answers</td></tr>
+<tr><td><b>Normalization</b></td><td>Equivalent forms not recognized: 1/2, 0.5, 50%</td><td class="pros">Canonical numeric and symbolic forms, tolerance where apt</td><td class="cons">Loose tolerance can mark near misses correct</td></tr>
+<tr><td><b>Verifier</b></td><td>Checker itself is wrong, incomplete, or gameable</td><td class="pros">Unit-test the verifier; audit false accepts and rejects</td><td class="cons">RL will find the loophole faster than you will</td></tr>
+<tr><td><b>Prompt / template</b></td><td>Chat template, system text, or stop rule changes behavior</td><td class="pros">Freeze and version the whole harness</td><td class="cons">Comparing models under different templates measures the template</td></tr>
+</tbody></table></div>
+
+<h3 id="same-harness-reasoning-bill">Same harness, full bill</h3>
+<p><b>Hand-set teaching numbers, not a benchmark.</b> Same tasks, same template, same grader. Only the answering setting changes. Accuracy without response length, latency, cost, and uncertainty is half a result.</p>
+<div class="card">
+<label class="sliderlab"><span>Tasks in the subset <b id="harnessNOut"></b></span></label>
+<input id="harnessN" type="range" min="0" max="4" step="1" value="2" aria-label="Subset size">
+<label class="sliderlab"><span>Prompt template</span></label>
+<select id="harnessTemplate" aria-label="Prompt template" style="padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)"><option value="matched">Matched to training / frozen</option><option value="mismatched">Mismatched template</option></select>
+<div id="harnessTable" style="overflow-x:auto;margin-top:12px"></div>
+<p class="small" id="harnessNote" aria-live="polite"></p>
+</div>
+<div class="deep-explain">
+<div class="panel"><h4 id="response-length-is-a-metric">Response length is a metric</h4><p>Report mean and p95 output tokens beside accuracy. Length is latency, cost, KV pressure, and sometimes a warning sign: rambling, loops, and overthinking. But length is not quality. Penalizing tokens blindly teaches terse guessing; rewarding them teaches padding. Track accuracy per 1,000 output tokens and inspect the longest failures.</p></div>
+<div class="panel"><h4 id="subset-and-template-warnings">Subset and template warnings</h4><p>A 50-task subset can swing several points from luck alone, so confidence intervals widen as the subset shrinks. A mismatched chat template can cost more than a model upgrade gains. Freeze prompt, template, sampling, stop rules, extraction, and grader, then change one thing at a time.</p></div>
+</div>
+<p class="small">Next: <a href="../evaluation/#evaluation-selector">choose the evaluation instrument in Chapter 13</a>, or run the tiny verifier dataset in the <a href="../notebooks/">Build Ladder notebook</a>.</p>
+</section>
+<script>
+/* MODEL:reasoning-verifier */
+function reasoningVerifierModel(input){
+  function normalize(v){
+    if(v===null||typeof v==="undef"+"ined") return null;
+    let s=String(v).trim().toLowerCase().replace(/,/g,'').replace(/\$/g,'').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'$1/$2').replace(/\\boxed\{([^}]*)\}/g,'$1').replace(/\s+/g,'');
+    let pct=s.endsWith('%'); if(pct) s=s.slice(0,-1);
+    s=s.replace(/(dollars|meters|metres|seconds|units|cm|kg)$/,'');
+    if(/^[+-]?\d+\/\d+$/.test(s)){const p=s.split('/');return String(Number(p[0])/Number(p[1])/(pct?100:1));}
+    if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return String(Number(s)/(pct?100:1));
+    const terms=s.split('+').filter(Boolean).sort();
+    if(terms.length>1) return terms.join('+');
+    return s;
+  }
+  function extract(raw){
+    const bi=String(raw).indexOf('\\boxed{');
+    if(bi>=0){let depth=0,start=bi+7;for(let i=start;i<String(raw).length;i++){if(raw[i]==='{')depth++;if(raw[i]==='}'){if(depth===0)return String(raw).slice(start,i);depth--;}}}
+    const final=String(raw).match(/final answer[:\s]*([^\n.]+)/i); if(final) return final[1].trim();
+    const nums=String(raw).match(/[+-]?\d[\d,]*\.?\d*\s*%?/g);
+    return nums&&nums.length===1?nums[0].trim():null;
+  }
+  const extracted=extract(input.raw), got=normalize(extracted), want=normalize(input.expected);
+  let failure='none', verdict='correct';
+  if(extracted===null){failure='extraction';verdict='ungraded';}
+  else if(got!==want){failure=input.failureHint||'reasoning';verdict='incorrect';}
+  else if(String(extracted).trim()!==String(input.expected).trim()){failure='formatting-normalized';}
+  return {extracted,got,want,verdict,failure,correct:verdict==='correct'};
+}
+function sameHarnessModel(input){
+  const rows=[
+    {name:'Base, direct',acc:0.42,mean:38,p95:90},
+    {name:'Instruct, direct',acc:0.55,mean:64,p95:150},
+    {name:'Reasoning, long trace',acc:0.71,mean:1450,p95:3600},
+    {name:'Reasoning, vote of 5',acc:0.76,mean:7250,p95:18000}
+  ];
+  const penalty=input.template==='mismatched'?0.09:0;
+  return rows.map(r=>{
+    const acc=Math.max(0,r.acc-penalty);
+    const half=1.96*Math.sqrt(acc*(1-acc)/input.n);
+    const latency=r.mean*0.008, cost=r.mean*8/1e6;
+    return {...r,acc,ciLow:Math.max(0,acc-half),ciHigh:Math.min(1,acc+half),half,latency,cost,per1k:acc/(r.mean/1000)};
+  });
+}
+/* /MODEL:reasoning-verifier */
+(function(){
+  const cases=[
+    {label:'Equivalent fraction',raw:'Half the ribbon remains. Final answer: \\boxed{\\frac{1}{2}}',expected:'0.5',fix:'Normalization recognizes fraction and decimal as the same value.'},
+    {label:'Missing final answer',raw:'I tried 6 groups of 7 and got close to forty, then ran out of room.',expected:'42',fix:'Extraction failure. Require a final-answer marker and report extraction rate separately.',hint:'extraction'},
+    {label:'Percent form',raw:'Final answer: 50%',expected:'0.5',fix:'Percent normalization prevents a formatting false reject.'},
+    {label:'Units attached',raw:'Final answer: 42 units',expected:'42',fix:'Strip stated units only when the prompt defines them; otherwise units are part of the answer.'},
+    {label:'Real reasoning error',raw:'Six sevens are thirty-six. Final answer: \\boxed{36}',expected:'42',fix:'Extraction and normalization worked. The reasoning was wrong.',hint:'reasoning'},
+    {label:'Symbolic reorder',raw:'Final answer: 1+x',expected:'x+1',fix:'A tiny symbolic canonicalizer sorts additive terms. Real systems need a proper equivalence checker with guardrails.'}
+  ];
+  const wrap=document.getElementById('verifierCases'); if(!wrap) return;
+  let active=0;
+  function render(){
+    wrap.innerHTML=cases.map((c,i)=>'<button type="button" data-case="'+i+'" aria-pressed="'+(i===active)+'" style="margin:0 6px 8px 0;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:'+(i===active?'var(--surface-muted)':'var(--surface)')+';color:var(--text);font:inherit;cursor:pointer">'+c.label+'</button>').join('');
+    const c=cases[active], r=reasoningVerifierModel({raw:c.raw,expected:c.expected,failureHint:c.hint});
+    document.getElementById('verifierRaw').textContent=c.raw;
+    document.getElementById('verifierExpected').textContent='Expected: '+c.expected;
+    document.getElementById('verifierPipeline').innerHTML='<ol><li>Extract: <b>'+(r.extracted??'nothing found')+'</b></li><li>Normalize: <b>'+(r.got??'none')+'</b> vs expected <b>'+r.want+'</b></li><li>Compare: <b>'+r.verdict+'</b></li></ol>';
+    document.getElementById('verifierVerdict').innerHTML='<b>Failure class:</b> '+r.failure;
+    document.getElementById('verifierFix').textContent=c.fix;
+  }
+  wrap.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b){active=Number(b.dataset.case);render();}});
+  const custom=document.getElementById('verifierCustom');
+  function renderCustom(){const r=reasoningVerifierModel({raw:custom.value,expected:'42'});document.getElementById('verifierCustomOut').textContent='Extracted '+(r.extracted??'nothing')+' → normalized '+(r.got??'none')+' → '+r.verdict+' ('+r.failure+').';}
+  custom.addEventListener('input',renderCustom); render(); renderCustom();
+  const ns=[25,50,200,1000,5000], nEl=document.getElementById('harnessN'), tEl=document.getElementById('harnessTemplate');
+  function renderHarness(){
+    const n=ns[Number(nEl.value)], rows=sameHarnessModel({n,template:tEl.value});
+    document.getElementById('harnessNOut').textContent=n.toLocaleString()+' tasks';
+    document.getElementById('harnessTable').innerHTML='<table class="opttable"><thead><tr><th>Setting</th><th>Accuracy (95% CI)</th><th>Mean / p95 tokens</th><th>Latency floor</th><th>Output cost</th><th>Accuracy per 1k tokens</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>'+r.name+'</b></td><td>'+Math.round(r.acc*100)+'% ('+Math.round(r.ciLow*100)+'–'+Math.round(r.ciHigh*100)+'%)</td><td>'+r.mean.toLocaleString()+' / '+r.p95.toLocaleString()+'</td><td>'+r.latency.toFixed(2)+' s</td><td>$'+r.cost.toFixed(4)+'</td><td>'+r.per1k.toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
+    document.getElementById('harnessNote').textContent=(n<200?'Small subset: intervals are wide, so rank changes may be luck. ':'Larger subset: intervals narrow, but template and grader choices still matter. ')+(tEl.value==='mismatched'?'Mismatched template costs 9 points in this teaching model, larger than many model gaps.':'Template frozen and matched, so differences are attributable to the setting.')+' Latency uses 8 ms/token and cost uses $8 per million output tokens, stated assumptions only.';
+  }
+  nEl.addEventListener('input',renderHarness); tEl.addEventListener('change',renderHarness); renderHarness();
+})();
+</script>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for posts and code. <b>Landmark papers</b> for primary sources, in historical order.</p>
     <h3 id="keep-exploring">Keep exploring</h3>
-    <div class="resource-list">
+    <div class="resource-list"><a href="https://www.manning.com/books/build-a-reasoning-model-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Book, MEAP</span><span><span class="resource-title">Build a Reasoning Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka, Manning</span><span class="resource-why">Evaluation before improvement, verifier construction, and accuracy paired with response length and runtime. The verifier bundle above uses original examples inspired by those patterns.</span></span></a>
       <a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener"><span class="resource-type">Research post</span><span><span class="resource-title">Learning to Reason with LLMs ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The o1 announcement: RL-trained reasoning, test-time compute scaling curves, and what longer thinking buys.</span></span></a>
       <a href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener"><span class="resource-type">Code + weights</span><span><span class="resource-title">DeepSeek-R1 repository ↗</span><span class="resource-source">DeepSeek, GitHub</span><span class="resource-why">Open reasoning model, distilled variants, and the training recipe summary. Read the usage notes on temperature and prompts.</span></span></a>
       <a href="../post-training/#methods" ><span class="resource-type">Chapter 7</span><span><span class="resource-title">Method table: RLVR and process rewards →</span><span class="resource-source">This guide</span><span class="resource-why">The training side of this chapter, side by side with SFT, RLHF and DPO.</span></span></a>
