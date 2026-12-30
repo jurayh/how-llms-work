@@ -1148,7 +1148,30 @@ body .deep-explain{gap:14px}
     </section>
   </section>
 
-  <section class="deep reading" id="further-reading">
+
+<section class="deep" id="reasoning-intuition"><p class="kicker">Reasoning intuition bundle</p><h2>Same problem, five ways to spend compute</h2>
+<p class="intro"><b>Hand-set teaching model, not a benchmark.</b> Move difficulty and verifiability. Verifiability means how cheaply and reliably an answer or step can be checked: unit tests and arithmetic are high; taste and open research are low.</p>
+<div class="card"><div class="grid2"><div>
+<label class="sliderlab"><span>Difficulty <b id="riDiffOut"></b></span></label><input id="riDiff" type="range" min="0" max="100" step="5" value="60" aria-label="Problem difficulty">
+<label class="sliderlab"><span>Verifiability <b id="riVerOut"></b></span></label><input id="riVer" type="range" min="0" max="100" step="5" value="70" aria-label="Verifiability">
+<label class="sliderlab"><span>Base direct accuracy <b id="riBaseOut"></b></span></label><input id="riBase" type="range" min="10" max="95" step="5" value="55" aria-label="Base direct accuracy">
+</div><div><div id="riBars"></div><p class="small" id="riNote"></p></div></div>
+<p class="small"><b>Reading:</b> direct is cheapest. CoT buys serial steps. Voting buys diversity. Search buys selection, valuable mainly when verifier is trustworthy. Tools buy external facts or exact computation, but add tool-error and latency risk. Accuracy gains saturate and can reverse when errors correlate or verifier is gamed.</p></div>
+<span class="scrollcue">Scroll sideways for when thinking helps or hurts →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Situation</th><th>Best first spend</th><th class="pros">Why it helps</th><th class="cons">How it hurts</th></tr></thead><tbody>
+<tr><td><b>Easy recall / format</b></td><td>Direct</td><td class="pros">Fast, stable</td><td class="cons">CoT can second-guess and add errors</td></tr>
+<tr><td><b>Multi-step, checkable</b></td><td>CoT + verifier/tools</td><td class="pros">Decompose, test, repair</td><td class="cons">Wrong early step poisons trace</td></tr>
+<tr><td><b>Many plausible paths</b></td><td>Vote / search</td><td class="pros">Diversity plus selection</td><td class="cons">Correlated wrong mode wins</td></tr>
+<tr><td><b>Low verifiability</b></td><td>Evidence, rubric, human review</td><td class="pros">Grounding beats more guessing</td><td class="cons">Search optimizes scorer, not truth</td></tr>
+<tr><td><b>Exact computation / fresh facts</b></td><td>Tools / retrieval</td><td class="pros">Calculator, code, search beat mental arithmetic</td><td class="cons">Tool misuse, stale or injected evidence</td></tr>
+<tr><td><b>High stakes</b></td><td>Independent checks</td><td class="pros">Different methods catch different failures</td><td class="cons">Same-model self-check shares blind spots</td></tr>
+</tbody></table></div>
+<div class="deep-explain">
+<div class="panel"><h4>Self-correction limits</h4><p>Asking the same model “are you sure?” often flips correct answers or rationalizes wrong ones. Correction works better with new evidence: failing tests, retrieved sources, a verifier, or a genuinely different method. Without new information, self-critique is another sample from the same biases.</p></div>
+<div class="panel"><h4>Visible vs latent reasoning</h4><p>Visible CoT spends tokens and can be inspected, but may not be faithful. Latent or looped reasoning spends internal passes without tokens, potentially faster and less legible. Neither guarantees truth; evaluate outcomes and side effects.</p></div>
+<div class="panel"><h4>Verifier design</h4><p>Prefer executable checks, exact answers, property tests and independent rubrics. Measure false accepts, false rejects, gaming and distribution shift. A verifier used for search and training becomes a target, so hold out fresh checks.</p></div>
+<div class="panel"><h4>Distillation transfer</h4><p>Teacher traces can move reasoning style and skills into a smaller student at lower serving cost. Transfer fails when traces omit key decisions, student capacity is too small, or teacher blind spots are copied. Verify student on held-out hard cases, not trace similarity.</p></div>
+</div></section>
+<section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2>Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for posts and code. <b>Landmark papers</b> for primary sources, in historical order.</p>
@@ -1213,6 +1236,23 @@ body .deep-explain{gap:14px}
       recall:recall,falseAccept:falseAccept,precision:precision};
   }
   /* /MODEL:reasoning */
+  /* MODEL:reasoning-strategy */
+  function reasoningStrategyModel(input){
+    var d=input.difficulty,v=input.verifiability,base=input.base;
+    function cap(x){return Math.max(0.02,Math.min(0.99,x));}
+    var strategies=[
+      {name:'Direct',tokens:50,accuracy:cap(base*(1-0.35*d))},
+      {name:'CoT',tokens:1200,accuracy:cap(base*(1-0.35*d)+0.22*d*(0.4+0.6*v)-0.04*(1-d))},
+      {name:'Vote x8',tokens:9600,accuracy:cap(base*(1-0.35*d)+0.28*d*(0.3+0.7*v))},
+      {name:'Search + verifier',tokens:20000,accuracy:cap(base*(1-0.35*d)+0.42*d*v-0.10*d*(1-v))},
+      {name:'Tools + CoT',tokens:1800,accuracy:cap(base*(1-0.35*d)+0.30*d*(0.35+0.65*v))}
+    ];
+    strategies.forEach(function(x){x.costPerSuccess=x.tokens/Math.max(0.02,x.accuracy);});
+    var best=strategies.slice().sort(function(a,b){return b.accuracy-a.accuracy;})[0];
+    return {strategies:strategies,best:best.name};
+  }
+  /* /MODEL:reasoning-strategy */
+
   var TOURFOCUS=[["Depth","Tokens"],["Trace","Decompose"],["Samples","Vote"],["Branch","Verify"],["Traces","Reward"],["Budget","Returns"]];
   var TOURCAPTIONS=[
     "Step 1. Direct answers spend depth. Scratchpad tokens buy serial steps, one fresh pass per token.",
@@ -1342,5 +1382,15 @@ function render(){
 document.addEventListener("click",function(e){var b=e.target.closest("[data-effort]");if(b){effort=b.getAttribute("data-effort");render();}});
 document.getElementById("effort-difficulty").addEventListener("input",function(e){difficulty=+e.target.value;render();});
 render();
-})();</script><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
+})();
+  function renderReasoningIntuition(){
+    var d=+document.getElementById('riDiff').value,v=+document.getElementById('riVer').value,b=+document.getElementById('riBase').value;
+    var m=reasoningStrategyModel({difficulty:d/100,verifiability:v/100,base:b/100});
+    document.getElementById('riDiffOut').textContent=d+'%';document.getElementById('riVerOut').textContent=v+'%';document.getElementById('riBaseOut').textContent=b+'%';
+    document.getElementById('riBars').innerHTML=m.strategies.map(function(x){return '<div class="bar"><span class="word">'+x.name+'</span><div class="track"><div class="fill" style="width:'+Math.round(x.accuracy*100)+'%"></div></div><span class="pct">'+Math.round(x.accuracy*100)+'% · '+x.tokens.toLocaleString()+' tok</span></div>';}).join('');
+    document.getElementById('riNote').innerHTML='<b>Highest illustrative accuracy:</b> '+m.best+'. Compare cost per success, not accuracy alone. Low verifiability makes search much less attractive.';
+  }
+  ['riDiff','riVer','riBase'].forEach(function(id){document.getElementById(id).addEventListener('input',renderReasoningIntuition);});
+  renderReasoningIntuition();
+</script><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
 </html>

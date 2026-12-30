@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel','interpretability':'interpretabilityModel','reasoning-strategy':'reasoningStrategyModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -199,3 +199,10 @@ const im = extract('interpretability/index.html', 'interpretability');
 const im1 = im({sparsity:0.9,clamp:10}); assert.ok(im1.packable>10 && im1.bridge===100 && im1.coherence<50,'interpretability clamp');
 const im0 = im({sparsity:0.5,clamp:0}); assert.ok(im0.packable<im1.packable && im0.bridge===0,'interpretability sparsity');
 console.log('interpretability model ok');
+
+const rs = extract('reasoning/index.html', 'reasoning-strategy');
+const rsHigh = rs({difficulty:0.8,verifiability:0.9,base:0.55});
+const rsLow = rs({difficulty:0.8,verifiability:0.1,base:0.55});
+assert.ok(rsHigh.strategies[3].accuracy>rsLow.strategies[3].accuracy,'verifier value depends on verifiability');
+assert.ok(rsHigh.strategies[1].accuracy>rsHigh.strategies[0].accuracy && rsHigh.strategies[2].tokens>rsHigh.strategies[1].tokens,'cot/vote tradeoff');
+console.log('reasoning strategy model ok');
