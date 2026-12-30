@@ -797,7 +797,8 @@ body .deep-explain{gap:14px}
 <div class="card"><div class="shapes"><div class="row"><b>English</b><div><code>1 token ≈ 4 characters ≈ ¾ word</code><span>A page of text is about 500 tokens. A novel is roughly 100k to 150k. A 128k context holds about a novel.</span></div></div><div class="row"><b>Code and JSON</b><div><code>1 token ≈ 2 to 3 characters</code><span>Punctuation and indentation chop finely. Budget double the tokens for structured text.</span></div></div><div class="row"><b>Embedding cost</b><div><code>V × d parameters</code><span>128k vocab at d=4096 is 524M parameters, about 1 GB at fp16, before layer one. Vocabulary is not free.</span></div></div><div class="row"><b>The bill</b><div><code>tokens × price per token</code><span>At $2.50 per million input tokens, a 100k-token document costs 25 cents to read once. A million users doing that daily is $250k a day. Context is a budget line.</span></div></div><div class="row"><b>Training data</b><div><code>15T tokens ≈ 60 TB of text</code><span>At 4 characters per token. The whole training set fits on a shelf of drives; the compute to read it once is the expensive part.</span></div></div></div></div><div class="takeaway">Count in tokens, <b>budget in tokens</b>, and remember characters are not the unit the model pays in.</div>
   </div>
 
-  <div class="deep" id="deep">
+  <details class="optional-shelf" id="optional-shelf-1"><summary>Appendix · deep dives<span>Reference depth beyond the core path. Open when you want the machinery, failures and edge cases.</span></summary>
+<div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2 id="the-deep-dive-the-tokenizer-closer-up">The deep dive: the tokenizer, closer up</h2>
     <p class="intro">The algorithm in full, the economics of vocabulary size, how the major tokenizers differ, special tokens and chat templates, and the failure modes that only exist because of pieces.</p>
@@ -887,7 +888,8 @@ Encoding new text: apply merges in rank order.</div>
 
 
 
-  <section class="deep reading" id="further-reading">
+  </details>
+<section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>

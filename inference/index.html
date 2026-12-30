@@ -1011,6 +1011,7 @@ body .deep-explain{gap:14px}
 </div>
 <div class="takeaway">Rule of thumb: <b>time and weight memory scale linearly with parameters</b>. 0.8B to 8B is about 10x slower and 10x the weight bytes at equal precision, hardware and batch. Context length is the thing that squares.</div>
 </section>
+<details class="optional-shelf" id="optional-shelf-1"><summary>Deep shelf · prefill and decode anatomy<span>Complexity, KV growth, batching and serial decode in detail. Main path continues to the lab.</span></summary>
 <section class="deep" id="prefill-anatomy">
     <p class="kicker">Diagrams</p>
     <h2 id="prefill-up-close">Prefill, up close</h2>
@@ -1214,6 +1215,7 @@ body .deep-explain{gap:14px}
 })();
 </script>
 </section>
+</details>
 <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
     <h2 id="inference-lab">Inference lab</h2>
@@ -1366,7 +1368,8 @@ body .deep-explain{gap:14px}
     <div class="takeaway">If you remember one ratio: <b>prefill moves bytes once for T tokens of math, decode moves all the bytes for one token of math.</b> Everything else is engineering around that asymmetry.</div>
   </section>
 
-  <section class="deep" id="deep">
+  <details class="optional-shelf" id="optional-shelf-2"><summary>Appendix · deep dives<span>Reference depth beyond the core path. Open when you want the machinery, failures and edge cases.</span></summary>
+<section class="deep" id="deep">
     <p class="kicker">Appendix · The deep dive</p>
     <h2 id="how-serving-actually-works">How serving actually works</h2>
     <p class="intro">Six deep dives: paging the KV cache, prefix trees, scheduling, structured output, speculation in detail, and quantization with kernels and parallelism.</p>
@@ -1475,6 +1478,7 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
 /* /MODEL:parameter-scaling */
 (function(){var ids=['scBits','scBw','scBatch'];function fmt(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d||0});}function render(){var bits=+scBits.value,bw=+scBw.value,batch=+scBatch.value;var r=parameterScalingModel({smallB:0.8,bigB:8,bits:bits,bandwidthGBs:bw,batch:batch});scBitsOut.textContent=bits+' bits';scBwOut.textContent=fmt(bw)+' GB/s';scBatchOut.textContent=batch;scStats.innerHTML='<div class="stat"><b>'+fmt(r.small.weightsGB,2)+' GB</b><span>0.8B weights</span></div><div class="stat"><b>'+fmt(r.big.weightsGB,1)+' GB</b><span>8B weights</span></div><div class="stat"><b>'+fmt(r.small.stepMs,2)+' ms</b><span>0.8B decode floor / token</span></div><div class="stat"><b>'+fmt(r.big.stepMs,1)+' ms</b><span>8B decode floor / token</span></div><div class="stat"><b>'+fmt(r.small.throughput)+' tok/s</b><span>0.8B ceiling, batch '+batch+'</span></div><div class="stat"><b>'+fmt(r.big.throughput)+' tok/s</b><span>8B ceiling, batch '+batch+'</span></div>';scNote.textContent='Ratio stays '+r.ratio.toFixed(1)+'x at every setting: precision, bandwidth and batch move both models together. Prefill math per token: about '+r.small.prefillGflops.toFixed(1)+' vs '+r.big.prefillGflops.toFixed(0)+' GFLOPs.';}ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});render();})();
 </script>
+</details>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>

@@ -558,7 +558,8 @@
   .dataflow-controls input{flex:1 1 160px}
   @media(max-width:640px){.dataflow-track{grid-template-columns:repeat(2,1fr)}.dataflow-stage:last-child{grid-column:1/-1}}
   @media(prefers-reduced-motion:reduce){.dataflow-stage{transition:none}}
-<style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}<style>/* Token Journey */.tj-sentence{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.tj-token{min-height:48px;padding:9px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.tj-token small{display:block;color:var(--muted);font-size:10px}.tj-token.on{border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}.tj-token.focus{background:var(--surface-muted)}.tj-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:start}.tj-stages{display:grid;gap:4px}.tj-stage{text-align:left;min-height:56px;padding:11px 13px;border:1.5px solid var(--border);border-left:6px solid var(--teal);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}.tj-stage b{display:block}.tj-stage span{color:var(--muted);font-size:13px;line-height:1.4}.tj-stage.on{border-color:var(--coral);border-left-color:var(--coral)}.tj-down{text-align:center;color:var(--coral);font-weight:900;line-height:1}.tj-ledger{margin-top:14px}.tj-masks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-mask{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}.tj-mask span{aspect-ratio:1;border-radius:4px;background:var(--surface-muted)}.tj-mask span.on{background:var(--teal)}@media(max-width:760px){.tj-grid{grid-template-columns:1fr}.tj-token{flex:1 1 28%}}</style>
+<style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}<style>/* Token Journey */.tj-sentence{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.tj-token{min-height:48px;padding:9px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.tj-token small{display:block;color:var(--muted);font-size:10px}.tj-token.on{border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}.tj-token.focus{background:var(--surface-muted)}.tj-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:start}.tj-stages{display:grid;gap:4px}.tj-stage{text-align:left;min-height:56px;padding:11px 13px;border:1.5px solid var(--border);border-left:6px solid var(--teal);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}.tj-stage b{display:block}.tj-stage span{color:var(--muted);font-size:13px;line-height:1.4}.tj-stage.on{border-color:var(--coral);border-left-color:var(--coral)}.tj-down{text-align:center;color:var(--coral);font-weight:900;line-height:1}.tj-ledger{margin-top:14px}.tj-masks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-mask{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}.tj-mask span{aspect-ratio:1;border-radius:4px;background:var(--surface-muted)}.tj-mask span.on{background:var(--teal)}@media(max-width:760px){.tj-grid{grid-template-columns:1fr}.tj-token{flex:1 1 28%}}.optional-shelf{margin:22px 0}.optional-shelf>summary{cursor:pointer}.optional-shelf:not([open]){padding-bottom:4px}
+</style>
 
 <!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
 /* Clean guide design system: final override layer.
@@ -776,14 +777,14 @@ body .deep-explain{gap:14px}
 
 <nav class="chapter-map" aria-label="In this chapter">
     <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 3 of 17</span></div>
-    <p class="chapter-map-intro">Read top to bottom and each part earns the next. <b>Parts 1 to 2 are the whole chapter.</b> Parts 3 to 6 zoom into one block. Part 7 prices it. Part 8 is reference depth you can dip into. One running example throughout: the token <b>it</b> in “The animal didn’t cross the street because it was tired.”</p>
+    <p class="chapter-map-intro"><b>Core path:</b> Parts 1 to 6, then the tiny numeric capstone. Optional alternate views sit after Part 1 in a closed shelf: open one only if the main explanation does not click. Part 7 prices the machine. Part 8 is appendix reference. One running example throughout: the token <b>it</b> in “The animal didn’t cross the street because it was tired.”</p>
     <div class="route">
       <a href="#story" data-section="story"><span class="route-num">01</span><span><b>The story in 60 seconds</b><span>The whole machine before any detail</span><span><b>1 min · start here</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#tour" data-section="tour"><span class="route-num">02</span><span><b>Guided tour</b><span>Predict, vectors, attention, compute, repeat, answer</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#one-block" data-section="one-block"><span class="route-num">03</span><span><b>One block, anatomised</b><span>Residual stream, norm, attention, MLP, residual adds</span><span><b>6 min · core</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#attention-intuition" data-section="attention-intuition"><span class="route-num">04</span><span><b>Attention, slowly</b><span>Ask, advertise, deliver. Then many heads</span><span><b>10 min · core</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#mlp-residual-norm" data-section="mlp-residual-norm"><span class="route-num">05</span><span><b>MLP, residual, norm</b><span>Compute alone, add the edit, reset the volume</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
-      <a href="#stack-output" data-section="stack-output"><span class="route-num">06</span><span><b>Stack, output, evidence</b><span>Layers sharpen the guess. Experiments break parts</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
+      <a href="#stack-output" data-section="stack-output"><span class="route-num">06</span><span><b>Stack, output, evidence</b><span>Layers, output, experiments, then tiny numeric capstone</span><span><b>8 min · core</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#numbers" data-section="numbers"><span class="route-num">07</span><span><b>Notation, numbers, field marks</b><span>Symbols, magnitudes, real models, KV pricing</span><span><b>10 min · reference</b></span></span><span class="route-arrow">↓</span></a>
       <a href="#deep" data-section="deep"><span class="route-num">08</span><span><b>Appendix, grouped</b><span>Tensors, families, cache, position, history, reading</span><span><b>dip in · deep</b></span></span><span class="route-arrow">↓</span></a>
     </div>
@@ -842,6 +843,7 @@ body .deep-explain{gap:14px}
         <p class="small">The 2017 original had two stacks: an encoder that reads the input both ways, and a decoder with cross-attention into the encoder. Modern chat LLMs keep only the decoder stack above. The tour, Step 5, has the tappable blueprint and the full 2017 figure. Appendix B1 compares the three families.</p>
   </section>
 
+<details class="appendix-group optional-shelf"><summary>Optional alternate views<span>Choose one if the main path does not click: six lenses, Token Journey, university patterns. Not required for the core path.</span></summary>
 <section class="story" id="lenses">
     <p class="kicker">Choose your lens</p><h2 id="same-mechanism-six-translations">Same mechanism, six translations</h2>
     <p class="lead">No single metaphor is the machine. Pick the lens that clicks, then notice where it stops being true.</p>
@@ -919,61 +921,9 @@ body .deep-explain{gap:14px}
 <p class="small">Lab Build 21 runs these gates on a tiny causal attention block.</p></div>
 </section>
 
-<section class="story" id="tiny-worked-example">
-<style>
-.tinywrap{border:2px solid var(--teal);border-radius:20px;padding:18px;background:var(--surface);margin:26px 0}
-.tinysteps{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tinysteps button{border:1px solid var(--border);background:var(--surface-muted);color:var(--text);border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}.tinysteps button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
-.tiny-scroll{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
-.tiny-prose article{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:31px;font-weight:600;line-height:1.12}.tiny-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}.term-q{color:var(--violet);font-weight:700}.term-k{color:var(--amber);font-weight:700}.term-v{color:var(--teal);font-weight:700}.term-w{color:var(--coral);font-weight:700}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
-.tiny-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 116px);overflow:auto}
-.tiny-head{position:sticky;top:-14px;z-index:2;background:var(--surface-muted);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--border)}
-.tiny-head .tiny-stack{margin-bottom:2px}
-.tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
-.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{animation:tinyRise .38s ease both}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}.tiny-probbars{flex-basis:100%;margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
-.tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
-.tinyprov{border-left:4px solid var(--coral);background:var(--surface);border-radius:10px;padding:11px 13px;margin:14px 0;font-size:14px;line-height:1.55}.tinycode{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre}
-.causalgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px;max-width:620px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
-@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:flex;flex-direction:column}.tiny-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
-@media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i,.tiny-stack span,.tiny-probbars i{transition:none}.tinymat{animation:none}}
-</style>
-<div class="tinywrap">
-<p class="kicker">Tiny worked example · scroll the story, watch the matrices</p>
-<h2 id="one-miniature-transformer-end-to-end">One miniature Transformer, end to end</h2>
-<p class="lead">Sentence: <b>“Mia hid the key under ___”</b>. Five tokens, model width <b>d = 3</b> numbers per token, one attention head of width <b>4</b>, vocabulary of 8. Weights are hand-set for readable arithmetic, not trained. Every matrix is computed live from those weights.</p>
-<p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling. For the same step as code beside a residual-bypass diagram, see <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
-<div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
-<div class="tiny-scroll">
-<div class="tiny-prose" id="tiny-prose"></div>
-<div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
-<div class="tiny-head">
-<div class="small"><b id="tiny-count"></b> · <span id="tiny-title"></span></div>
-<div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
-<div class="tiny-stack" id="tiny-stack" aria-label="Residual stream stages"></div>
-</div>
-<div class="tinymats" id="tiny-mats"></div>
-<div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
-<div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
-<p class="small" id="tiny-note"></p>
-</div>
-</div>
-</div>
-<div class="card" id="repeat-instruction">
-<h3 id="why-repeating-the-instruction-at-the-end-can-help">Why repeating the instruction at the end can help</h3>
-<p class="small">Causal attention lets a token read itself and earlier tokens, never later ones. An instruction placed before a long article forms its representation before the article exists in context. The same instruction repeated after the article can attend back over the whole article, so its final representation is instruction-plus-evidence. Toggle the layout:</p>
-<div class="tinysteps"><button id="causal-before" aria-pressed="true">Instruction first only</button><button id="causal-repeat" aria-pressed="false">Repeat instruction at end</button></div>
-<div class="causalgrid" id="causal-grid" aria-label="Causal visibility of instruction tokens"></div>
-<p class="small" id="causal-note" aria-live="polite"></p>
-<p class="small">Implications of the same mechanism: hallucination is a sampled or top-ranked token with nonzero probability, not a separate lying module. Compression is the training pressure: better next-token probabilities require storing reusable patterns in weights, without guaranteeing exact recall. Tokenization explains letter-counting failures when several letters share one token.</p>
-</div>
-<div class="grid2" id="ambiguity-notes">
-<div class="card"><h3 id="ambiguity-is-the-job-description">Ambiguity is the job description</h3><p class="small">Same token, different needed note: <b>bank</b> beside river versus loan; <b>magazine</b> as issue you read versus store of ammunition; <b>it</b> pointing to animal, street, trophy or suitcase. Static embeddings start identical. Attention gathers disambiguating context, MLP transforms it, residual keeps both starting identity and selected sense.</p></div>
-<div class="card"><h3 id="useful-heuristic-with-limits">Useful heuristic, with limits</h3><p class="small"><b>Attention retrieves from context. MLP recalls and transforms learned patterns.</b> That predicts where to look first: pronoun resolution needs routing, factual completion often leans on MLP key-value memories. Limit: attention can encode learned biases, MLPs can process retrieved context, and real circuits cross both. Treat it as a map legend, not anatomy.</p></div>
-</div>
-<div class="card" id="layer-notes"><h3 id="layer-by-layer-hypothetical-notes">Layer-by-layer hypothetical notes</h3><p class="small">For “The animal did not cross the street because it was tired”, a plausible reading of depth is:</p><div class="flowboxes"><div class="fb"><b>Embedding</b><span>it = pronoun, position 9</span></div><span class="arr">→</span><div class="fb"><b>Early layers</b><span>syntax: subject candidate, verb nearby</span></div><span class="arr">→</span><div class="fb"><b>Middle layers</b><span>animal is animate; street is location</span></div><span class="arr">→</span><div class="fb"><b>Late layers</b><span>tired selects animal; prepare was</span></div></div><p class="small">Hypothetical labels, not readouts. Interpretability earns such labels only with probes plus causal patching or ablation, and superposition means one note carries many features at once.</p></div>
-</section>
-
+</details>
 <nav class="mini-toc" aria-label="Chapter 3 parts">
-    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#token-journey"><b>★</b>Journey</a><a href="#tiny-worked-example"><b>5×3</b>Tiny</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
+    <a href="#story"><b>1</b>Story</a><a href="#overall-diagram"><b>▦</b>Diagram</a><a href="#lenses"><b>◇</b>Optional views</a><a href="#tour"><b>2</b>Tour</a><a href="#one-block"><b>3</b>One block</a><a href="#attention-intuition"><b>4</b>Attention</a><a href="#mlp-residual-norm"><b>5</b>MLP + norm</a><a href="#stack-output"><b>6</b>Stack</a><a href="#tiny-worked-example"><b>5×3</b>Tiny capstone</a><a href="#numbers"><b>7</b>Numbers</a><a href="#deep"><b>8</b>Appendix</a>
   </nav>
 <section class="part-signpost" id="tour-part">
     <p class="kicker">Part 2 · Guided tour</p><h2 id="walk-the-whole-machine-once">Walk the whole machine once</h2><p class="question">What happens to “it”, from raw token to next-token scores?</p>
@@ -1493,7 +1443,8 @@ body .deep-explain{gap:14px}
 
         </div>
       </div>
-      <div class="card">
+      <details class="appendix-group optional-shelf"><summary>Why attention is designed this way<span>Failures it fixes, routing versus writing, K versus V, self versus cross. Open for depth; core path continues to many heads.</span></summary>
+<div class="card">
         <h3 style="font-family:Georgia,serif" id="earn-attention-by-failures">Earn attention by failures</h3>
         <div class="flow">
           <div class="box"><b>Average everyone</b><span>context, but “it” gets the whole sentence equally. Too blunt.</span></div><div class="arrow">→</div>
@@ -1546,6 +1497,7 @@ body .deep-explain{gap:14px}
         <p class="small"><b>Sharing the cache:</b> MHA stores K/V per query head, GQA shares one KV head across a group of query heads, MQA shares a single KV head across all, MLA caches a compressed latent and expands on use. Query heads drive attention work; stored KV elements drive memory. Part 7 field marks price each variant, and <a href="../inference/" style="color:var(--coral);font-weight:700">Chapter 8</a> shows the serving bill.</p>
       </div>
       <div class="takeaway">Attention is a <b>soft dictionary lookup</b>: query asks, keys advertise, values deliver, softmax decides the blend. Self or cross only changes whose dictionary it is.</div>
+</details>
     </section>
 
     <section class="deepsec">
@@ -1575,7 +1527,8 @@ body .deep-explain{gap:14px}
         </tbody></table></div>
         <p class="small">With GQA, W<sub>K</sub> and W<sub>V</sub> project to h<sub>kv</sub> × d<sub>head</sub> instead of d. Query heads stay numerous; stored KV heads shrink. Batch adds a leading B axis to activations.</p>
         </div>
-        <div class="card" id="attention-t2">
+        <details class="appendix-group optional-shelf"><summary>Heads at scale<span>T squared cost, GQA, compute versus memory bound, Q/K/V roles. Reference depth; core path continues to MLP.</span></summary>
+<div class="card" id="attention-t2">
 <h3 id="why-attention-is-t2-one-head-shape-by-shape">Why attention is T²: one head, shape by shape</h3>
 <p class="small">Take one head with head width 128. Every token position has one query vector, one key vector and one value vector. Stack T positions and each becomes a matrix:</p>
 <div class="flow">
@@ -1619,9 +1572,9 @@ body .deep-explain{gap:14px}
         <div class="bars" id="attsharp"></div>
         <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
         <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
-      </div>
       <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
     <div class="deep-explain"><div class="panel"><h4 id="q-k-and-v-are-roles">Q, K and V are roles</h4><p>The same token vector is projected three ways. Query says what I need, key says what I contain, value says what I will pass along if selected.</p><p>Separating key from value lets a token be easy to find for one reason and useful for another. That separation is a large part of attention’s expressive power.</p></div><div class="panel"><h4 id="why-scale-by-root-d">Why scale by root d</h4><p>Dot products grow with dimension. Without scaling, softmax saturates into near one-hot choices and gradients vanish. Dividing by sqrt(d_head) keeps scores in a range where several positions can share weight and learning can still move them.</p><p>Temperature later plays a similar role at sampling time, but attention scaling is about trainability.</p></div></div>
+</details></div>
     </section>
 
 <details class="checkpoint" id="checkpoint-predict-first-a-head-attends-70-to-because"><summary>Checkpoint, predict first: a head attends 70% to “because”. Is that a meaning head or a grammar head?</summary><p>Grammar or position head. Meaning heads gather referents like “animal”. Different heads ask different questions in parallel subspaces, then their outputs are stitched back into one update.</p></details>
@@ -1711,6 +1664,7 @@ body .deep-explain{gap:14px}
     </div>
   </div>
 
+<details class="appendix-group optional-shelf"><summary>Reference shelf · frozen, dynamic, KV cache, shapes<span>Matrices versus activations, Q/K/V naming, vector, T over time, KV cache and shape flow. Dip in when a symbol bites.</span></summary>
 <div class="card" id="frozen-dynamic">
 <h3 id="frozen-versus-dynamic-matrices-stay-activations-flow">Frozen versus dynamic: matrices stay, activations flow</h3>
 <p class="small"><b>Short answer:</b> after training, the learned matrices are frozen during ordinary inference. The Q, K and V <b>vectors</b> are not frozen. They are computed fresh from each prompt, at every layer, by multiplying the current residual stream by frozen projection matrices. Fine-tuning is the exception: then some or all parameters update again.</p>
@@ -1862,6 +1816,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 <p class="small">See also <a href="../glossary/#parameter">parameter</a>, <a href="../glossary/#activation">activation</a>, <a href="../glossary/#kv-cache">KV cache</a>, and the <a href="../one-pagers/03-transformer.html">Chapter 3 one-pager</a>. <a href="../quiz/?ch=3">Quiz this chapter</a>.</p>
 </div>
 
+</details>
   <div class="deep" id="lab">
     <p class="kicker">Part 6 · Intuition lab</p>
     <h2 id="why-it-works-in-three-experiments">Why it works, in three experiments</h2>
@@ -1932,6 +1887,59 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
   </div>
 
 <details class="checkpoint" id="checkpoint-predict-first-early-layers-guess-mush-late-lay"><summary>Checkpoint, predict first: early layers guess mush, late layers commit. What does that say depth is for?</summary><p>Depth is iterative refinement of the residual stream. No single layer needs the whole answer; each only has to make the note more useful.</p></details>
+<section class="story" id="tiny-worked-example">
+<style>
+.tinywrap{border:2px solid var(--teal);border-radius:20px;padding:18px;background:var(--surface);margin:26px 0}
+.tinysteps{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tinysteps button{border:1px solid var(--border);background:var(--surface-muted);color:var(--text);border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}.tinysteps button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tiny-scroll{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
+.tiny-prose article{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:31px;font-weight:600;line-height:1.12}.tiny-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}.term-q{color:var(--violet);font-weight:700}.term-k{color:var(--amber);font-weight:700}.term-v{color:var(--teal);font-weight:700}.term-w{color:var(--coral);font-weight:700}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
+.tiny-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 116px);overflow:auto}
+.tiny-head{position:sticky;top:-14px;z-index:2;background:var(--surface-muted);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.tiny-head .tiny-stack{margin-bottom:2px}
+.tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
+.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{animation:tinyRise .38s ease both}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}.tiny-probbars{flex-basis:100%;margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
+.tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
+.tinyprov{border-left:4px solid var(--coral);background:var(--surface);border-radius:10px;padding:11px 13px;margin:14px 0;font-size:14px;line-height:1.55}.tinycode{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre}
+.causalgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px;max-width:620px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
+@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:flex;flex-direction:column}.tiny-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
+@media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i,.tiny-stack span,.tiny-probbars i{transition:none}.tinymat{animation:none}}
+</style>
+<div class="tinywrap">
+<p class="kicker">Core capstone · tiny worked example, scroll the story, watch the matrices</p>
+<h2 id="one-miniature-transformer-end-to-end">One miniature Transformer, end to end</h2>
+<p class="lead">Sentence: <b>“Mia hid the key under ___”</b>. Five tokens, model width <b>d = 3</b> numbers per token, one attention head of width <b>4</b>, vocabulary of 8. Weights are hand-set for readable arithmetic, not trained. Every matrix is computed live from those weights.</p>
+<p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling. For the same step as code beside a residual-bypass diagram, see <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
+<div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
+<div class="tiny-scroll">
+<div class="tiny-prose" id="tiny-prose"></div>
+<div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
+<div class="tiny-head">
+<div class="small"><b id="tiny-count"></b> · <span id="tiny-title"></span></div>
+<div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
+<div class="tiny-stack" id="tiny-stack" aria-label="Residual stream stages"></div>
+</div>
+<div class="tinymats" id="tiny-mats"></div>
+<div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
+<div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
+<p class="small" id="tiny-note"></p>
+</div>
+</div>
+</div>
+<div class="card" id="repeat-instruction">
+<h3 id="why-repeating-the-instruction-at-the-end-can-help">Why repeating the instruction at the end can help</h3>
+<p class="small">Causal attention lets a token read itself and earlier tokens, never later ones. An instruction placed before a long article forms its representation before the article exists in context. The same instruction repeated after the article can attend back over the whole article, so its final representation is instruction-plus-evidence. Toggle the layout:</p>
+<div class="tinysteps"><button id="causal-before" aria-pressed="true">Instruction first only</button><button id="causal-repeat" aria-pressed="false">Repeat instruction at end</button></div>
+<div class="causalgrid" id="causal-grid" aria-label="Causal visibility of instruction tokens"></div>
+<p class="small" id="causal-note" aria-live="polite"></p>
+<p class="small">Implications of the same mechanism: hallucination is a sampled or top-ranked token with nonzero probability, not a separate lying module. Compression is the training pressure: better next-token probabilities require storing reusable patterns in weights, without guaranteeing exact recall. Tokenization explains letter-counting failures when several letters share one token.</p>
+</div>
+<div class="grid2" id="ambiguity-notes">
+<div class="card"><h3 id="ambiguity-is-the-job-description">Ambiguity is the job description</h3><p class="small">Same token, different needed note: <b>bank</b> beside river versus loan; <b>magazine</b> as issue you read versus store of ammunition; <b>it</b> pointing to animal, street, trophy or suitcase. Static embeddings start identical. Attention gathers disambiguating context, MLP transforms it, residual keeps both starting identity and selected sense.</p></div>
+<div class="card"><h3 id="useful-heuristic-with-limits">Useful heuristic, with limits</h3><p class="small"><b>Attention retrieves from context. MLP recalls and transforms learned patterns.</b> That predicts where to look first: pronoun resolution needs routing, factual completion often leans on MLP key-value memories. Limit: attention can encode learned biases, MLPs can process retrieved context, and real circuits cross both. Treat it as a map legend, not anatomy.</p></div>
+</div>
+<div class="card" id="layer-notes"><h3 id="layer-by-layer-hypothetical-notes">Layer-by-layer hypothetical notes</h3><p class="small">For “The animal did not cross the street because it was tired”, a plausible reading of depth is:</p><div class="flowboxes"><div class="fb"><b>Embedding</b><span>it = pronoun, position 9</span></div><span class="arr">→</span><div class="fb"><b>Early layers</b><span>syntax: subject candidate, verb nearby</span></div><span class="arr">→</span><div class="fb"><b>Middle layers</b><span>animal is animate; street is location</span></div><span class="arr">→</span><div class="fb"><b>Late layers</b><span>tired selects animal; prepare was</span></div></div><p class="small">Hypothetical labels, not readouts. Interpretability earns such labels only with probes plus causal patching or ablation, and superposition means one note carries many features at once.</p></div>
+</section>
+
 <section class="part-signpost" id="numbers-part">
     <p class="kicker">Part 7 · Notation, numbers, field marks</p><h2 id="now-price-the-machine">Now price the machine</h2><p class="question">You know the shape. How big is it, what does context cost, how do real models differ?</p>
     <div class="path-grid">
@@ -2174,12 +2182,13 @@ function architectureKnobsModel(o){
     <div class="card"><h3 style="font-family:Georgia,serif" id="attention-variants-side-by-side">Attention variants, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Variant</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>GQA</b><br><span class="chip common">Common now</span></td><td>Groups of query heads share one KV head. Llama, Mistral, Qwen default.</td><td class="pros">KV cache shrinks by group size, quality near MHA. Serving win is large.</td><td class="cons">Some quality cost versus MHA at same size. Group size is a bet.</td><td class="cons">Cache still grows linearly with context and batch.</td></tr><tr><td><b>MHA</b><br><span class="chip hist">Historical</span></td><td>Every query head has its own keys and values. Original Transformer, GPT-2/3.</td><td class="pros">Maximum head diversity, simplest mental model.</td><td class="cons">KV cache is huge: 4,608 KiB per token for GPT-3 shape.</td><td class="cons">Decode becomes a memory-capacity problem.</td></tr><tr><td><b>MQA</b><br><span class="chip niche">Niche</span></td><td>All query heads share a single KV head. Falcon, PaLM style.</td><td class="pros">Smallest simple cache, fastest decode reads.</td><td class="cons">Quality drop can be real, training instability reported.</td><td class="cons">Heads compete for one memory channel.</td></tr><tr><td><b>MLA</b><br><span class="chip common">Common now</span></td><td>Cache a compressed latent vector, expand to keys and values on use. DeepSeek V2/V3.</td><td class="pros">Cache smaller than GQA at similar quality. Decouples capacity from cache.</td><td class="cons">More complex kernels. Some implementations expand the latent and lose the win.</td><td class="cons">Implementation complexity, RoPE needs decoupling.</td></tr><tr><td><b>Sliding window / sparse</b><br><span class="chip niche">Niche</span></td><td>Attend only to recent window or selected blocks. Mistral window, sparse research.</td><td class="pros">Bounds cache and attention cost. Great for local structure.</td><td class="cons">Long-range recall suffers unless mixed with full layers.</td><td class="cons">Needle-in-haystack failures past the window.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
   </div>
 
+<section id="moe" class="deep"><p class="kicker">Mixture of experts</p><h2 id="dense-uses-everyone-moe-calls-specialists">Dense uses everyone. MoE calls specialists.</h2><p class="lead">In a dense block, every token passes through the same MLP. In an MoE block, a router scores expert MLPs and sends each token to the top-k. A shared expert may always run for common skills.</p><div class="card"><div class="flow"><div class="box"><b>Router</b><span>score experts per token</span></div><span class="arrow">→</span><div class="box"><b>Top-k</b><span>usually 1, 2 or more experts</span></div><span class="arrow">→</span><div class="box"><b>Combine</b><span>weighted expert outputs</span></div><span class="arrow">→</span><div class="box"><b>Residual</b><span>same stream width d</span></div></div><p class="small"><b>Total parameters</b> set memory. <b>Active parameters</b> set most compute per token. Load-balancing losses and expert capacity stop collapse onto one popular expert. See <a href="../systems/#moe">Systems MoE economics</a> for memory, local fit and expert parallelism.</p></div></section>
   <div class="deep" id="deep">
     <p class="kicker">Part 8 · Appendix, grouped</p>
     <h2 id="reference-depth-in-four-shelves">Reference depth, in four shelves</h2>
     <p class="intro">Nothing here is required for the story. Dip in by question: <b>A</b> how tensors and GPUs work, <b>B</b> architecture families, <b>C</b> cache and position, <b>D</b> history and reading. Groups collapse so the chapter ends cleanly. Old anchors still land, and a linked group opens itself.</p>
 <p class="small">Notation is defined once in <a href="#notation" style="color:var(--coral);font-weight:700">Part 7</a>. Appendix formulas reuse B, T, d, L, h, h<sub>kv</sub>, V, P and D with those meanings.</p>
-<details class="appendix-group" open><summary>A · Tensors and compute<span>Shapes, matrix multiplies, why GPUs love this architecture.</span></summary>    <section class="deepsec">
+<details class="appendix-group"><summary>A · Tensors and compute<span>Shapes, matrix multiplies, why GPUs love this architecture.</span></summary>    <section class="deepsec">
       <p class="kicker">Appendix A1 · Tensors</p>
       <h3 id="everything-is-a-tensor-and-shapes-are-the-contract">Everything is a tensor, and shapes are the contract</h3>
       <p class="lead">A <b>tensor</b> is just a grid of numbers with a shape: a vector is 1-D, a matrix 2-D, the activations for a whole batch 3-D: <b>[B, T, d]</b>. Almost every bug and every cost in a Transformer can be read off the shapes. Pick a model size and watch every tensor in one block:</p>
@@ -3893,4 +3902,4 @@ activateHash(true);
    re-land once shortly after load when arriving on a hash. */
 if(location.hash)setTimeout(function(){activateHash(true);},450);
 })();</script><!-- /deep-links --></body>
-</html><section id="moe" class="deep"><p class="kicker">Mixture of experts</p><h2 id="dense-uses-everyone-moe-calls-specialists">Dense uses everyone. MoE calls specialists.</h2><p class="lead">In a dense block, every token passes through the same MLP. In an MoE block, a router scores expert MLPs and sends each token to the top-k. A shared expert may always run for common skills.</p><div class="card"><div class="flow"><div class="box"><b>Router</b><span>score experts per token</span></div><span class="arrow">→</span><div class="box"><b>Top-k</b><span>usually 1, 2 or more experts</span></div><span class="arrow">→</span><div class="box"><b>Combine</b><span>weighted expert outputs</span></div><span class="arrow">→</span><div class="box"><b>Residual</b><span>same stream width d</span></div></div><p class="small"><b>Total parameters</b> set memory. <b>Active parameters</b> set most compute per token. Load-balancing losses and expert capacity stop collapse onto one popular expert. See <a href="../systems/#moe">Systems MoE economics</a> for memory, local fit and expert parallelism.</p></div></section>
+</html>

@@ -779,7 +779,8 @@ body .deep-explain{gap:14px}
     <div class="takeaway">Price any run with <b>6ND FLOPs, 16 bytes per parameter, 20 tokens per parameter</b> and you will be within a factor of two.</div>
   </div>
 
-  <div class="deep" id="deep">
+  <details class="optional-shelf" id="optional-shelf-1"><summary>Appendix · deep dives<span>Reference depth beyond the core path. Open when you want the machinery, failures and edge cases.</span></summary>
+<div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2 id="the-deep-dive-running-the-loop-at-scale">The deep dive: running the loop at scale</h2>
     <p class="intro">Mixed precision, parallelism, and the ways runs go wrong.</p>
@@ -963,6 +964,7 @@ body .deep-explain{gap:14px}
 </script>
 </section>
 <section class="deep" id="practical-debugging"><p class="kicker">Practical playbook</p><h2 id="when-training-breaks-freeze-bisect-restart">When training breaks: freeze, bisect, restart</h2><p class="intro">A loss spike is evidence, not a verdict. Preserve the exact state before changing knobs, or the bug becomes folklore.</p><div class="card"><div class="flow"><div class="box"><b>Detect</b><span>loss, grad norm, tokens/sec alerts</span></div><span class="arrow">→</span><div class="box"><b>Freeze</b><span>checkpoint, batch ids, config, code</span></div><span class="arrow">→</span><div class="box"><b>Inspect</b><span>worst examples, masks, lengths</span></div><span class="arrow">→</span><div class="box"><b>Bisect</b><span>data, precision, LR, hardware</span></div><span class="arrow">→</span><div class="box"><b>Restart</b><span>last good checkpoint, changed one thing</span></div></div></div><div class="card"><h3 id="symptom-to-first-check">Symptom to first check</h3><div class="tblwrap" style="overflow-x:auto"><table class="opttable"><tr><th>Symptom</th><th>Check first</th><th>Common causes</th></tr><tr><td>Loss spike</td><td>Batch ids and per-example loss</td><td>Bad shard, duplicated junk, LR too high, corrupted labels</td></tr><tr><td>NaN or Inf</td><td>First tensor that went non-finite</td><td>Overflow in fp16, division by zero, extreme logits, bad input</td></tr><tr><td>Grad norm explodes</td><td>Clip rate and longest sequences</td><td>Mask bug, packing leak, unstable layer, sudden data shift</td></tr><tr><td>Loss flat</td><td>Labels shifted, mask, LR actually applied</td><td>Wrong target alignment, frozen weights, optimizer not stepping</td></tr><tr><td>Throughput drops</td><td>Sequence lengths, stragglers, data loader</td><td>Padding, slow rank, checkpoint storm, network contention</td></tr></table></div></div><div class="deep-explain"><div class="panel"><h4 id="checkpoint-restart-rule">Checkpoint restart rule</h4><p>Save weights, optimizer state, scaler, RNG, data cursor and step together. Restarting weights alone changes the trajectory and can recreate the spike.</p></div><div class="panel"><h4 id="reproducibility-bundle">Reproducibility bundle</h4><p>Code commit, config, data version, tokenizer, seeds, library and driver versions, hardware shape, checkpoint lineage. If one item is missing, say so in the run card.</p></div></div><div class="takeaway">Change one variable per restart. Otherwise you fixed it, maybe, and learned nothing.</div></section>
+</details>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>

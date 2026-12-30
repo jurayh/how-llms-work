@@ -814,7 +814,7 @@ body .deep-explain{gap:14px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
 }
-</style><!-- /atlas-design --></head>
+</style><!-- /atlas-design --><style>.optional-shelf{margin:22px 0;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:6px 18px}.optional-shelf>summary{cursor:pointer;font-weight:750;padding:12px 0}.optional-shelf>summary span{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:3px}</style></head>
 
 <body class="atlas-page">
 <div class="wrap">
@@ -1111,7 +1111,8 @@ body .deep-explain{gap:14px}
     <div class="takeaway">Post-training budgets are <b>data and rollout budgets</b>. Pretraining bought capability with FLOPs; this stage buys behavior with judgement.</div>
   </section>
 
-  <section class="deep" id="deep">
+  <details class="optional-shelf" id="optional-shelf-1"><summary>Appendix · deep dives<span>Reference depth beyond the core path. Open when you want the machinery, failures and edge cases.</span></summary>
+<section class="deep" id="deep">
     <p class="kicker">Appendix · The deep dive</p>
     <h2 id="how-post-training-actually-works">How post-training actually works</h2>
     <p class="intro">RL basics, PPO clipping, reward hacking, sycophancy, dataset engineering, and evaluation that does not fool itself.</p>
@@ -1164,6 +1165,7 @@ body .deep-explain{gap:14px}
 <div class="panel"><h4 id="before-training-on-it">Before training on it</h4><p>Unit-test the verifier, audit false accepts and false rejects, freeze extraction and normalization, and keep a held-out checker or human audit the optimizer cannot see.</p></div>
 </div>
 <p class="small">Hands-on version: <a href="../reasoning/#verifier-lab">verifier lab</a> and <a href="../reasoning/#same-harness-reasoning-bill">same-harness reasoning bill</a> in Chapter 9.</p></section>
+</details>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
