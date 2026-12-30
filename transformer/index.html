@@ -940,7 +940,7 @@ body .deep-explain{gap:14px}
 <p class="kicker">Tiny worked example · scroll the story, watch the matrices</p>
 <h2 id="one-miniature-transformer-end-to-end">One miniature Transformer, end to end</h2>
 <p class="lead">Sentence: <b>“Mia hid the key under ___”</b>. Five tokens, model width <b>d = 3</b> numbers per token, one attention head of width <b>4</b>, vocabulary of 8. Weights are hand-set for readable arithmetic, not trained. Every matrix is computed live from those weights.</p>
-<p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling.</p>
+<p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling. For the same step as code beside a residual-bypass diagram, see <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
 <div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
 <div class="tiny-scroll">
 <div class="tiny-prose" id="tiny-prose"></div>
@@ -1224,6 +1224,56 @@ body .deep-explain{gap:14px}
 @media(max-width:900px){.attn-mats{grid-template-columns:1fr}.attn-mat{min-width:0}.attn-flow{grid-template-columns:1fr}}
 @media(max-width:640px){.attn-questions,.attn-controls{grid-template-columns:1fr}.attn-table td{min-width:38px;font-size:11px}.attn-equation{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.attn-score-row .fill{transition:none}}
+.block-pattern{margin-top:22px;border-top:1px solid var(--border);padding-top:18px}
+.bp-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:14px}
+.bp-grid>*{min-width:0}
+.bp-code{background:var(--text);color:var(--bg);border-radius:14px;padding:14px 10px;font:13.5px/1.9 var(--atlas-mono);overflow-x:auto}
+.bp-line{min-height:0!important;display:block;width:100%;text-align:left;background:none;border:none;border-left:4px solid transparent;color:inherit;font:inherit;padding:2px 8px;white-space:pre;cursor:pointer;border-radius:6px;opacity:.55;transition:opacity .25s ease,background .25s ease}
+.bp-line.on{opacity:1;background:color-mix(in srgb,var(--coral) 26%,transparent);border-left-color:var(--coral);font-weight:700}
+.bp-line .cm{opacity:.62}
+.bp-steps article{min-height:34vh;display:flex;flex-direction:column;justify-content:center;padding:18px 2px;opacity:.35;transition:opacity .3s ease}
+.bp-steps article.active{opacity:1}
+.bp-steps h4{font-family:var(--atlas-serif);font-size:23px;margin:0 0 7px}
+.bp-steps p{font-family:var(--atlas-serif);font-size:17.5px;line-height:1.55;color:var(--muted);margin:0}
+.bp-diagram{position:sticky;top:110px;text-align:center;font-family:var(--atlas-serif)}
+.bp-stage{border:1.5px solid var(--border);border-radius:16px;padding:14px;background:var(--surface);opacity:.5;transition:opacity .3s ease,border-color .3s ease,box-shadow .3s ease}
+.bp-stage.on{opacity:1;border-color:var(--coral);box-shadow:inset 0 0 0 1.5px var(--coral)}
+.bp-stage h4{font-size:20px;margin:0 0 5px}
+.bp-bypass-note{font:600 11px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-top:8px}
+.bp-plus{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px 0;font-size:18px}
+.bp-plus>i{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--teal);border-radius:50%;font-style:normal;font-weight:800;color:var(--teal);background:var(--surface)}
+.ub-formula{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 7px;font-family:var(--atlas-serif);font-size:19px;line-height:1.3;margin:14px 0}
+.ub{display:inline-flex;flex-direction:column;align-items:center;text-align:center}
+.ub>span{padding:0 2px}
+.ub>small{margin-top:3px;padding-top:4px;border-top:2px solid var(--coral);border-radius:0 0 8px 8px;font:600 10.5px var(--atlas-mono);letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.ub-op{align-self:center;padding-bottom:26px}
+@media(max-width:900px){.bp-grid{grid-template-columns:1fr}.bp-diagram{position:static;order:-1}.bp-steps article{min-height:0;padding:14px 2px;opacity:1}}
+@media(max-width:640px){.bp-code{font-size:12px}.ub-formula{font-size:16.5px}.ub>small{font-size:9.5px}}
+@media(prefers-reduced-motion:reduce){.bp-line,.bp-steps article,.bp-stage{transition:none}}
+
+.attn-code-diagram{margin-top:20px;border-top:1px solid var(--border);padding-top:18px}
+.acd-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px;align-items:start;margin-top:14px}
+.acd-grid>*{min-width:0}.acd-grid h4{margin:0 0 9px}
+.acd-code{background:var(--text);color:var(--bg);border-radius:14px;padding:16px;overflow-x:auto;font:13px/1.78 var(--atlas-mono);white-space:pre;margin:0}
+.acd-code .cm{opacity:.62}.acd-code .kw{color:var(--coral);font-weight:700}
+.acd-diagram{position:relative;padding-left:40px;text-align:center;font-family:var(--atlas-serif)}
+.acd-input{margin-left:-40px;font-size:21px;line-height:1.25}
+.acd-shape{display:block;font:600 12.5px var(--atlas-mono);color:var(--muted);margin-top:2px}
+.acd-shape b{font-weight:600;border-bottom:2px dotted currentColor}
+.acd-bypass{position:absolute;left:11px;top:52px;bottom:64px;width:29px;border-left:2.5px solid var(--teal);border-top:2.5px solid var(--teal);border-bottom:2.5px solid var(--teal);border-radius:16px 0 0 16px}
+.acd-bypass span{position:absolute;left:-7px;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;font:600 10.5px var(--atlas-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);background:var(--surface);padding:8px 1px}
+.acd-feed{position:absolute;left:40px;right:calc(50% - 20px);border-top:2.5px solid var(--teal)}
+.acd-feed.top{top:52px}.acd-feed.bottom{bottom:64px}
+.acd-box{border:1.5px solid var(--border);border-radius:16px;padding:15px 14px 13px;background:var(--surface);margin-top:14px}
+.acd-box h4{font-family:var(--atlas-serif);font-size:21px;margin:0 0 12px}
+.acd-qkv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acd-formula{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.acd-arrow{color:var(--coral);font-weight:800;line-height:1;margin:8px 0 5px}
+.acd-plus{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:13px;font-size:19px}
+.acd-plus>i{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--teal);border-radius:50%;font-style:normal;font-weight:800;color:var(--teal);background:var(--surface)}
+@media(max-width:900px){.acd-grid{grid-template-columns:1fr}.acd-diagram-wrap{order:-1}}
+@media(max-width:640px){.acd-diagram{padding-left:32px}.acd-input{margin-left:-32px}.acd-bypass{left:7px;width:25px}.acd-feed{left:32px;right:calc(50% - 16px)}.acd-formula{font-size:15px}.acd-code{font-size:11px;padding:12px}.acd-qkv{gap:4px}.acd-box{padding:13px 8px 11px}}
+
 </style>
         <h3 id="attention-one-row-at-a-time">Attention, one row at a time</h3>
         <p class="small">Same original tiny sentence as the scrollytelling example: <b>“Mia hid the key under ___”</b>. The matrices below use RoPE-rotated Q and K, so position is already inside the routing scores. V is not rotated. Pick the asking token and one source token. The arithmetic updates live from the hand-set toy weights.</p>
@@ -1241,6 +1291,149 @@ body .deep-explain{gap:14px}
         <div class="attn-flow">
           <div class="panelbox"><h4 id="all-pairs-then-scale-mask-softmax">All pairs, then scale, mask, softmax</h4><p class="small" id="attn-score-note"></p><div id="attn-score-rows"></div><p class="small">Doing the selected dot product for every source gives one row of <b>QK<sup>T</sup></b>. Doing it for every asking token gives the full 5×5 score matrix. Divide by √4 = 2, set future scores to −∞, then softmax each row.</p></div>
           <div class="panelbox"><h4 id="weighted-values-are-the-answer">Weighted values are the answer</h4><p class="small" id="attn-value-note"></p><div class="attn-contrib" id="attn-contrib"></div><p class="small">Each contribution is <b>weight × V row</b>. Add the contribution vectors entry by entry. That width-4 result is this head’s output for the asking token, before W<sub>O</sub> writes it back to residual width 3.</p></div>
+        </div>
+
+        <div class="attn-code-diagram" id="attention-shape-code-diagram">
+          <h3 id="the-whole-attention-step-code-and-shapes">The whole attention step: code and shapes</h3>
+          <p class="small">Read the code and the diagram as the same object. Every line names its output shape in the comment. The diagram shows why the last line is legal: attention may work in head width 4, but <span class="term-w">W<sub>O</sub></span> writes the update back to residual width <b>d = 3</b>, so it can be added to the original <span class="term-v">X</span>.</p>
+          <div class="acd-grid">
+            <div>
+              <h4 id="code-with-shape-comments">Code, with shape comments</h4>
+<pre class="acd-code" aria-label="Attention pseudocode with tensor shapes"><span class="kw">def</span> attention(X):  <span class="cm"># X (5,3)=(T,d)</span>
+    <span class="term-q">Q</span> = rope(X @ W_Q)   <span class="cm"># (5, 4)</span>
+    <span class="term-k">K</span> = rope(X @ W_K)   <span class="cm"># (5, 4)</span>
+    <span class="term-v">V</span> = X @ W_V         <span class="cm"># (5, 4)</span>
+
+    scores = <span class="term-q">Q</span>@<span class="term-k">K</span>.T/sqrt(4) <span class="cm"># (5,5)</span>
+    weights = softmax(
+        causal_mask(scores)) <span class="cm"># (5, 5)</span>
+
+    head = weights @ <span class="term-v">V</span>   <span class="cm"># (5, 4)</span>
+    update = head @ <span class="term-w">W_O</span> <span class="cm"># (5,3) back to d</span>
+    <span class="kw">return</span> X + update     <span class="cm"># (5, 3)</span></pre>
+              <p class="small"><b><span class="term-w">W<sub>O</sub></span> is the translator back.</b> In this toy it is a frozen 4×3 matrix. In a real block, head outputs first concatenate to width h × d<sub>head</sub>, then W<sub>O</sub> maps that width back to d and mixes the heads into one residual edit. Often h × d<sub>head</sub> already equals d, so W<sub>O</sub> looks square, but its job is still mixing and writing, not passing values through unchanged.</p>
+            </div>
+            <div class="acd-diagram-wrap">
+              <h4 id="diagram-with-residual-bypass">Diagram, with the residual bypass</h4>
+              <div class="acd-diagram" role="img" aria-label="Attention diagram: input X, 5 by 3, splits into a residual bypass around the attention box. Inside, Q, K and V are each 5 by 4, scores and weights are 5 by 5, head output is 5 by 4, W O maps it to a 5 by 3 update, and the bypass rejoins at a plus sign giving X prime equals X plus update, 5 by 3.">
+                <div class="acd-input">Input <span class="term-v"><i>X</i></span><span class="acd-shape"><b>5</b> × <b>3</b> &nbsp;(T × d)</span></div>
+                <div class="acd-bypass" aria-hidden="true"><span>Residual stream</span></div>
+                <div class="acd-feed top" aria-hidden="true"></div>
+                <div class="acd-feed bottom" aria-hidden="true"></div>
+                <div class="acd-box">
+                  <h4 id="attention-box">Attention</h4>
+                  <div class="acd-qkv">
+                    <div class="acd-formula"><span class="term-q"><i>Q</i></span> = RoPE(<span class="term-v"><i>X</i></span><span class="term-w">W<sub>Q</sub></span>)<span class="acd-shape"><b>5</b> × <b>4</b></span></div>
+                    <div class="acd-formula"><span class="term-k"><i>K</i></span> = RoPE(<span class="term-v"><i>X</i></span><span class="term-w">W<sub>K</sub></span>)<span class="acd-shape"><b>5</b> × <b>4</b></span></div>
+                    <div class="acd-formula"><span class="term-v"><i>V</i></span> = <span class="term-v"><i>X</i></span><span class="term-w">W<sub>V</sub></span><span class="acd-shape"><b>5</b> × <b>4</b></span></div>
+                  </div>
+                  <div class="acd-arrow" aria-hidden="true">↓</div>
+                  <div class="acd-formula"><i>Scores</i> = <span class="term-q"><i>Q</i></span><span class="term-k"><i>K</i></span><sup>T</sup> / √4<span class="acd-shape"><b>5</b> × <b>5</b></span></div>
+                  <div class="acd-arrow" aria-hidden="true">↓</div>
+                  <div class="acd-formula"><i>Weights</i> = softmax(masked scores)<span class="acd-shape"><b>5</b> × <b>5</b></span></div>
+                  <div class="acd-arrow" aria-hidden="true">↓</div>
+                  <div class="acd-formula"><i>Head</i> = <i>Weights</i> <span class="term-v"><i>V</i></span><span class="acd-shape"><b>5</b> × <b>4</b></span></div>
+                  <div class="acd-arrow" aria-hidden="true">↓</div>
+                  <div class="acd-formula"><i>Update</i> = <i>Head</i> <span class="term-w">W<sub>O</sub></span><span class="acd-shape"><b>5</b> × <b>3</b></span></div>
+                </div>
+                <div class="acd-plus"><i aria-hidden="true">+</i><span><span class="term-v"><i>X′</i></span> = <span class="term-v"><i>X</i></span> + <i>Update</i><span class="acd-shape"><b>5</b> × <b>3</b></span></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="small"><b>Same shape in, same shape out.</b> Input and output representations both have width d, so the attention update can be added to the original input instead of replacing it. That residual connection lets the model combine new context with the existing token note, and it gives gradients a direct path through depth. The bypass is not decoration: it is the reason blocks can stack.</p>
+          <p class="small"><b>Real-block footnote:</b> modern pre-norm blocks usually let the attention branch read RMSNorm(X), while the bypass still carries the unnormalized X to the plus sign. The toy omits that norm so the shapes stay visible. See the <a href="#tiny-worked-example">tiny worked example</a> for the numbers and <a href="#shape-flow">shape flow</a> for the same diagram at real model sizes, with batch, GQA and many heads.</p>
+        <div class="block-pattern" id="one-block-pseudocode">
+          <h3 id="one-block-in-four-lines">One block in four lines</h3>
+          <p class="small">Zoom out one level. A Transformer block is two residual edits, repeated. Scroll the steps, or tap a line: the highlighted pseudocode line and the diagram stage stay in sync. The tiny worked example above drives the same highlight, attention steps lighting line 2 and the MLP step lighting line 3.</p>
+          <div class="bp-grid">
+            <div>
+              <div class="bp-code" role="group" aria-label="Transformer block pseudocode, tap a line to highlight its stage">
+                <button type="button" class="bp-line" data-bp="loop">for layer in range(L):      <span class="cm"># repeat the block</span></button>
+                <button type="button" class="bp-line on" data-bp="attn">    x = x + attention(norm(x))  <span class="cm"># communicate</span></button>
+                <button type="button" class="bp-line" data-bp="mlp">    x = x + mlp(norm(x))        <span class="cm"># compute</span></button>
+                <button type="button" class="bp-line" data-bp="head">logits = norm(x) @ W_unembed    <span class="cm"># [T, V]</span></button>
+              </div>
+              <div class="ub-formula" aria-label="Residual attention formula with labelled parts">
+                <span class="ub"><span><i>x′</i></span><small>activation [T, d]</small></span>
+                <span class="ub-op">=</span>
+                <span class="ub"><span><i>x</i></span><small>residual input [T, d]</small></span>
+                <span class="ub-op">+</span>
+                <span class="ub"><span>attention(</span><small>branch</small></span>
+                <span class="ub"><span>norm(</span><small>scale reset</small></span>
+                <span class="ub"><span><i>x</i></span><small>activation [T, d]</small></span>
+                <span class="ub"><span>)</span><small>same shape</small></span>
+                <span class="ub"><span>)</span><small>update [T, d]</small></span>
+              </div>
+              <div class="bp-steps" id="bp-steps">
+                <article data-bp="attn" class="active"><h4 id="line-2-communicate">Line 2: communicate</h4><p>Norm resets the scale of each note, attention lets tokens read earlier tokens, and W<sub>O</sub> writes the gathered context back at width d. The plus sign keeps the old note and adds the edit. Nothing is replaced.</p></article>
+                <article data-bp="mlp"><h4 id="line-3-compute">Line 3: compute</h4><p>Same shape, different job. The MLP reads each token alone, widens it, bends it, and projects back to width d. No token sees another token here. Attention moved information; the MLP transforms what arrived.</p></article>
+                <article data-bp="loop"><h4 id="the-loop-depth-is-repetition">The loop: depth is repetition</h4><p>Run those two lines L times, each layer with its own frozen weights. Depth buys more rounds of communicate then compute. After the last block, a final norm and the unembedding turn the last note into vocabulary logits.</p></article>
+              </div>
+            </div>
+            <div class="bp-diagram" id="bp-diagram" aria-label="Block diagram: attention stage with residual bypass, then MLP stage with residual bypass, repeated per layer">
+              <div class="acd-formula">Residual <span class="term-v"><i>x</i></span><span class="acd-shape"><b>T</b> × <b>d</b></span></div>
+              <div class="acd-arrow" aria-hidden="true">↓</div>
+              <div class="bp-stage on" data-bp-stage="attn">
+                <h4 id="stage-attention-norm-then-attend">Attention: norm, then attend</h4>
+                <div class="acd-formula"><i>Update</i> = attention(norm(<span class="term-v"><i>x</i></span>))<span class="acd-shape"><b>T</b> × <b>d</b></span></div>
+                <div class="bp-bypass-note">x bypasses around this box</div>
+              </div>
+              <div class="bp-plus"><i aria-hidden="true">+</i><span><i>x</i> + attention update</span></div>
+              <div class="bp-stage" data-bp-stage="mlp">
+                <h4 id="stage-mlp-norm-then-compute">MLP: norm, then compute</h4>
+                <div class="acd-formula"><i>Update</i> = mlp(norm(<span class="term-v"><i>x</i></span>))<span class="acd-shape"><b>T</b> × <b>d</b></span></div>
+                <div class="bp-bypass-note">x bypasses around this box too</div>
+              </div>
+              <div class="bp-plus"><i aria-hidden="true">+</i><span><i>x</i> + MLP update</span></div>
+              <div class="bp-stage" data-bp-stage="loop">
+                <h4 id="stage-repeat-then-predict">Repeat L times, then predict</h4>
+                <div class="acd-formula"><i>Logits</i> = norm(<span class="term-v"><i>x</i></span>) <span class="term-w">W<sub>unembed</sub></span><span class="acd-shape"><b>T</b> × <b>V</b></span></div>
+              </div>
+            </div>
+          </div>
+          <h4 id="inside-mlp-swiglu-now-relu-then">Inside mlp(): SwiGLU now, ReLU then</h4>
+          <p class="small">Modern blocks usually use <b>SwiGLU</b>: two parallel projections, one acting as a learned valve on the other. The tiny example uses the older, simpler ReLU form so every number stays readable. Same residual contract either way: width d in, width d out.</p>
+          <div class="ub-formula" aria-label="SwiGLU MLP formula with labelled parts">
+            <span class="ub"><span>mlp(<i>h</i>)</span><small>update [T, d]</small></span>
+            <span class="ub-op">=</span>
+            <span class="ub"><span>[ SiLU(</span><small>valve</small></span>
+            <span class="ub"><span><i>h</i></span><small>activation [T, d]</small></span>
+            <span class="ub"><span><span class="term-w">W<sub>gate</sub></span></span><small>weights [d, d_ff]</small></span>
+            <span class="ub"><span>) ⊙ </span><small>elementwise</small></span>
+            <span class="ub"><span><i>h</i></span><small>activation [T, d]</small></span>
+            <span class="ub"><span><span class="term-w">W<sub>up</sub></span></span><small>weights [d, d_ff]</small></span>
+            <span class="ub"><span> ] </span><small>hidden [T, d_ff]</small></span>
+            <span class="ub"><span><span class="term-w">W<sub>down</sub></span></span><small>weights [d_ff, d]</small></span>
+          </div>
+          <div class="ub-formula" aria-label="Historical ReLU MLP formula with labelled parts">
+            <span class="ub"><span>mlp<sub>2017</sub>(<i>h</i>)</span><small>update [T, d]</small></span>
+            <span class="ub-op">=</span>
+            <span class="ub"><span>ReLU(</span><small>bend</small></span>
+            <span class="ub"><span><i>h</i></span><small>activation [T, d]</small></span>
+            <span class="ub"><span><span class="term-w">W<sub>up</sub></span></span><small>weights [d, 4d]</small></span>
+            <span class="ub"><span>)</span><small>hidden [T, 4d]</small></span>
+            <span class="ub"><span><span class="term-w">W<sub>down</sub></span></span><small>weights [4d, d]</small></span>
+          </div>
+          <p class="small"><b>Historical note:</b> the 2017 Transformer used ReLU with d<sub>ff</sub> = 4d. GELU became common next, then gated variants such as SwiGLU, usually with d<sub>ff</sub> near 8d/3 so the extra gate matrix keeps total parameters comparable. The toy keeps ReLU, 3 → 6 → 3, for readable arithmetic.</p>
+        </div>
+<script>
+(function(){
+ var lines=document.querySelectorAll(".bp-line"),stages=document.querySelectorAll("[data-bp-stage]"),steps=document.querySelectorAll("#bp-steps article");
+ if(!lines.length)return;
+ function set(key){
+  lines.forEach(function(l){l.classList.toggle("on",l.dataset.bp===key||(key==="loop"&&l.dataset.bp==="head"))});
+  stages.forEach(function(s){s.classList.toggle("on",s.dataset.bpStage===key)});
+  steps.forEach(function(a){a.classList.toggle("active",a.dataset.bp===key)});
+ }
+ window.__bpSet=set;
+ lines.forEach(function(l){l.addEventListener("click",function(){set(l.dataset.bp==="head"?"loop":l.dataset.bp)})});
+ if("IntersectionObserver" in window&&window.innerWidth>900){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)set(en.target.dataset.bp)})},{rootMargin:"-42% 0px -42% 0px",threshold:0});
+  steps.forEach(function(a){io.observe(a)});
+ }
+})();
+</script>
+
         </div>
       </div>
       <div class="card">
@@ -1536,7 +1729,7 @@ body .deep-explain{gap:14px}
 
 <div class="card" id="shape-flow" style="margin-top:14px">
 <h4 id="shape-flow-frozen-matrices-dynamic-vectors">Shape flow: frozen matrices, dynamic vectors</h4>
-<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4.</p>
+<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4. The toy version, code beside diagram, is <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
 <label class="small">Batch B <b id="sf-blabel">1</b><input type="range" id="sf-b" min="1" max="8" step="1" value="1" aria-label="Shape flow batch"></label>
 <label class="small">Current tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
@@ -3458,7 +3651,7 @@ function tinyTransformerModel(){
   document.getElementById("tiny-mats").innerHTML=st.mats.map(matHTML).join("")+(cur===steps.length-1?probBars():"");
   var stages=["Embed","Route","Attend","Residual","MLP","Residual","Head"],stageOf=[1,1,2,2,2,3,4,6];
   document.getElementById("tiny-stack").innerHTML=stages.map(function(n,i){return "<span class='"+(i<stageOf[cur]?"done":i===stageOf[cur]?"now":"")+"'>"+n+"</span>"}).join("");
-  document.getElementById("tiny-code").textContent=st.code;
+  document.getElementById("tiny-code").textContent=st.code;if(window.__bpSet){var tr=document.getElementById("tiny-worked-example").getBoundingClientRect();if(tr.bottom>0&&tr.top<innerHeight&&(!location.hash||location.hash==="#tiny-worked-example"))window.__bpSet(cur<=5?"attn":cur===6?"mlp":"loop")}
   document.getElementById("tiny-note").textContent=st.note;
   document.getElementById("tiny-prov").innerHTML="Tap or hover any number to see where it came from.";
   Array.prototype.forEach.call(document.querySelectorAll("#tiny-steps button"),function(b,i){b.setAttribute("aria-pressed",i===cur?"true":"false")});
