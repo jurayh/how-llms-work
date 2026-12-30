@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel','fine-tuning':'fineTuningModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -186,3 +186,11 @@ assert.ok(Math.abs(scm.big.stepMs-8)<1e-9 && Math.abs(scm.small.stepMs-0.8)<1e-9
 const scq = sc({smallB:0.8, bigB:8, bits:4.5, bandwidthGBs:400, batch:32});
 assert.ok(Math.abs(scq.ratio-10)<1e-9 && scq.big.throughput>scm.big.throughput,'scaling quant/batch keeps ratio');
 console.log('parameter scaling model ok');
+
+const ft = extract('post-training/index.html', 'fine-tuning');
+const ftm = ft({goal:'style',method:'lora',examples:5000,tokensPerExample:1024,completionShare:0.4,epochs:2,paramsB:8});
+assert.equal(ftm.completionTokens,2048000); assert.equal(ftm.trainTokens,10240000);
+assert.ok(Math.abs(ftm.flops-6*8e9*10240000)<1e6 && ftm.memoryGB>16 && ftm.memoryGB<17,'fine-tuning lora arithmetic');
+const ftFull = ft({goal:'deep',method:'full',examples:5000,tokensPerExample:1024,completionShare:0.4,epochs:2,paramsB:8});
+assert.equal(ftFull.memoryGB,128); assert.ok(ft({goal:'knowledge',method:'lora',examples:100,tokensPerExample:128,completionShare:0.5,epochs:1,paramsB:8}).recommendation.startsWith('RAG'));
+console.log('fine-tuning model ok');

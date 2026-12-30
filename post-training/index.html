@@ -1021,6 +1021,34 @@ body .deep-explain{gap:14px}
 <p><b>Data:</b> hundreds of excellent, deduplicated, representative examples often beat tens of thousands of noisy ones for format and tone. Cover edge cases, refusals and tool formats. Hold out eval data before training, never after peeking.</p>
 <p><b>Learning rate and epochs:</b> full fine-tuning usually uses lower learning rates than pretraining, LoRA can use higher adapter rates, and 1 to 3 epochs is a starting range rather than a law. Watch validation loss and task slices each fraction of an epoch. More epochs memorize style and then facts, then damage general ability.</p>
 <p><b>Catastrophic forgetting</b> is capability loss outside the training distribution. Defenses: lower rate, fewer epochs, LoRA, replay general data, KL regularization, merge interpolation, and regression evals on reasoning, safety, language and long context. See <a href="../evaluation/">Chapter 13</a>.</p>
+
+<div class="card" id="fine-tuning-rules" style="margin-top:18px">
+<h3>Rules of thumb: data, compute, expected win</h3>
+<p class="small"><b>Orientation, not promises.</b> Count <b>completion tokens</b>, the answer tokens that receive loss, not just examples. Quality, coverage and deduplication usually beat raw count. Hold out evals before training and keep a general regression set for forgetting.</p>
+<span class="scrollcue">Scroll sideways for data needs and likely wins →</span>
+<div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Goal</th><th>Starting data</th><th>First method</th><th class="pros">Likely win</th><th class="cons">Limit / failure</th></tr></thead><tbody>
+<tr><td><b>Format / schema</b></td><td>100 to 1,000 clean examples; cover edge cases</td><td>Prompt, then LoRA</td><td class="pros">Large consistency win, fast</td><td class="cons">Does not add knowledge; brittle off-distribution</td></tr>
+<tr><td><b>Style / tone / task behavior</b></td><td>500 to 10,000 examples</td><td>LoRA</td><td class="pros">Strong behavior shift, cheap adapters</td><td class="cons">Overfits voice, refusal and diversity can narrow</td></tr>
+<tr><td><b>Domain workflow / jargon</b></td><td>5,000 to 100,000 examples, plus RAG for facts</td><td>LoRA, compare full</td><td class="pros">Better task success and terminology</td><td class="cons">Needs representative hard cases and eval slices</td></tr>
+<tr><td><b>New / changing knowledge</b></td><td>Documents, not mainly examples</td><td>RAG first</td><td class="pros">Fresh, citable, reversible</td><td class="cons">Fine-tuning memorizes stale facts poorly and can hallucinate</td></tr>
+<tr><td><b>Deep language / capability shift</b></td><td>100k+ examples or continued pretraining tokens</td><td>Full fine-tuning</td><td class="pros">Highest ceiling when LoRA plateaus</td><td class="cons">Optimizer memory, forgetting, slower iteration</td></tr>
+</tbody></table></div>
+<p class="small"><b>LoRA vs full decision:</b> start LoRA when behavior is narrow, data or GPU is limited, many variants must swap, or forgetting risk matters. Try full when LoRA rank/targets plateau on held-out evals, the shift is deep domain or language, data is plentiful and clean, and you can afford regression testing. QLoRA is LoRA on a 4-bit frozen base when memory is the binding constraint.</p>
+<div class="grid2">
+<div>
+<label class="sliderlab"><span>Goal</span></label><select id="ftGoal" aria-label="Fine-tuning goal"><option value="format">Format</option><option value="style" selected>Style / behavior</option><option value="domain">Domain workflow</option><option value="knowledge">New knowledge</option><option value="deep">Deep shift</option></select>
+<label class="sliderlab"><span>Method</span></label><select id="ftMethod" aria-label="Fine-tuning method"><option value="lora" selected>LoRA</option><option value="qlora">QLoRA</option><option value="full">Full fine-tuning</option></select>
+<label class="sliderlab"><span>Examples <b id="ftExOut"></b></span></label><input id="ftEx" type="range" min="100" max="100000" step="100" value="5000" aria-label="Examples">
+<label class="sliderlab"><span>Tokens per example <b id="ftTokOut"></b></span></label><input id="ftTok" type="range" min="128" max="8192" step="128" value="1024" aria-label="Tokens per example">
+<label class="sliderlab"><span>Completion share <b id="ftShareOut"></b></span></label><input id="ftShare" type="range" min="5" max="100" step="5" value="40" aria-label="Completion share percent">
+<label class="sliderlab"><span>Epochs <b id="ftEpochOut"></b></span></label><input id="ftEpoch" type="range" min="1" max="5" step="1" value="2" aria-label="Epochs">
+<label class="sliderlab"><span>Model size <b id="ftParamsOut"></b></span></label><input id="ftParams" type="range" min="1" max="70" step="1" value="8" aria-label="Model parameters in billions">
+</div>
+<div><div class="stats" id="ftStats"></div><p class="small" id="ftNote"></p>
+<p class="small"><b>Assumptions:</b> training FLOPs about 6 × parameters × all tokens × epochs. Time uses 300 useful TFLOP/s on one GPU, before data loading, checkpointing and failures. Memory excludes activations and fragmentation: full about 16 bytes/parameter with mixed-precision Adam; LoRA bf16 base plus small adapter state; QLoRA about 0.55 bytes/parameter base plus adapters. Long context can make activations the real wall.</p></div>
+</div>
+<div class="deep-explain"><div class="panel"><h4>Eval gate</h4><p>Ship only if task slices improve without unacceptable general regression. Track format validity, refusal, safety, long context and a frozen general set. Compare prompt-only and RAG baselines, not just base model.</p></div><div class="panel"><h4>When not to fine-tune</h4><p>One-off instruction: prompt. Fresh or citable facts: RAG. Exact calculation or policy: code/tools. Fine-tune stable behavior that examples can demonstrate repeatedly.</p></div></div>
+</div>
 </section>
 <section class="deep" id="classifiers"><p class="kicker">Classifiers and decision models</p><h2>Not every job needs generation</h2>
 <p class="intro">Classification turns input into a label, score or structured decision. The cheapest reliable decision model often beats a frontier generator on latency, cost, calibration and auditability.</p>
@@ -1170,6 +1198,20 @@ body .deep-explain{gap:14px}
       loraParams:loraParams,loraShare:loraParams/(input.paramsB*1e9)};
   }
   /* /MODEL:post-training */
+  /* MODEL:fine-tuning */
+  function fineTuningModel(input){
+    var totalTokens=input.examples*input.tokensPerExample;
+    var completionTokens=totalTokens*input.completionShare;
+    var trainTokens=totalTokens*input.epochs;
+    var flops=6*input.paramsB*1e9*trainTokens;
+    var gpuHours=flops/(300e12*3600);
+    var adapterParams=input.paramsB*1e9*0.005;
+    var memoryGB=input.method==='full'?input.paramsB*16:(input.method==='qlora'?input.paramsB*0.55+adapterParams*12/1e9:input.paramsB*2+adapterParams*12/1e9);
+    var rec=input.goal==='knowledge'?'RAG first; fine-tune only stable behavior around retrieved facts.':input.goal==='deep'?'Compare high-rank LoRA with full fine-tuning; deep shift may need full.':input.goal==='domain'&&input.examples>=50000?'LoRA baseline, then full fine-tuning comparison on held-out slices.':'LoRA first; escalate only if held-out evals plateau.';
+    return {totalTokens:totalTokens,completionTokens:completionTokens,trainTokens:trainTokens,flops:flops,gpuHours:gpuHours,memoryGB:memoryGB,adapterParams:adapterParams,recommendation:rec};
+  }
+  /* /MODEL:fine-tuning */
+
   var TOURFOCUS=[["Base","Behavior"],["Mask","Format"],["Chosen","Rejected"],["Reward","KL leash"],["Margin","Log-ratio"],["Group","Verifier"]];
   var TOURCAPTIONS=[
     "Step 1. Pretraining teaches language. Post-training teaches behavior: imitate, prefer, verify.",
@@ -1283,6 +1325,16 @@ body .deep-explain{gap:14px}
 </script>
 <script>
 (function(){var bar=document.createElement("div");bar.className="reading-progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);function update(){var max=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";}window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();})();
+
+  function renderFineTuning(){
+    var ex=+document.getElementById('ftEx').value,tok=+document.getElementById('ftTok').value,share=+document.getElementById('ftShare').value,ep=+document.getElementById('ftEpoch').value,par=+document.getElementById('ftParams').value;
+    var m=fineTuningModel({goal:document.getElementById('ftGoal').value,method:document.getElementById('ftMethod').value,examples:ex,tokensPerExample:tok,completionShare:share/100,epochs:ep,paramsB:par});
+    document.getElementById('ftExOut').textContent=fmt(ex);document.getElementById('ftTokOut').textContent=fmt(tok);document.getElementById('ftShareOut').textContent=share+'%';document.getElementById('ftEpochOut').textContent=ep;document.getElementById('ftParamsOut').textContent=par+'B';
+    document.getElementById('ftStats').innerHTML=statHTML([[fmt(m.completionTokens),'completion tokens / epoch'],[fmt(m.trainTokens),'training tokens incl. epochs'],[m.gpuHours<1?Math.round(m.gpuHours*60)+' min':m.gpuHours.toFixed(1)+' h','one-GPU time floor'],[m.memoryGB.toFixed(1)+' GB','memory before activations']]);
+    document.getElementById('ftNote').innerHTML='<b>Recommendation:</b> '+m.recommendation+' Completion tokens are the supervised signal; prompt tokens still cost compute.';
+  }
+  ['ftGoal','ftMethod','ftEx','ftTok','ftShare','ftEpoch','ftParams'].forEach(function(id){document.getElementById(id).addEventListener('input',renderFineTuning);});
+  renderFineTuning();
 </script>
 <style>
 </style><style id="quiz-anchor-fix">section.panel:target{display:block!important}</style></body>
