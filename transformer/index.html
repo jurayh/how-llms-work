@@ -926,6 +926,8 @@ body .deep-explain{gap:14px}
 .tiny-scroll{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.55fr);gap:40px;align-items:start}
 .tiny-prose article{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;opacity:.34;transition:opacity .3s ease}.tiny-prose article.active{opacity:1}.tiny-prose h3{margin:0 0 10px;font-family:var(--atlas-serif);font-size:31px;font-weight:600;line-height:1.12}.tiny-prose p{font-family:var(--atlas-serif);font-size:19px;line-height:1.58;color:var(--muted)}.term-q{color:var(--violet);font-weight:700}.term-k{color:var(--amber);font-weight:700}.term-v{color:var(--teal);font-weight:700}.term-w{color:var(--coral);font-weight:700}.tiny-prose .fix{border-left:4px solid var(--coral);padding-left:11px;color:var(--text)}
 .tiny-panel{position:sticky;top:98px;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);padding:14px;max-height:calc(100vh - 116px);overflow:auto}
+.tiny-head{position:sticky;top:-14px;z-index:2;background:var(--surface-muted);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.tiny-head .tiny-stack{margin-bottom:2px}
 .tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
 .tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{animation:tinyRise .38s ease both}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}.tiny-probbars{flex-basis:100%;margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
 .tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
@@ -943,9 +945,11 @@ body .deep-explain{gap:14px}
 <div class="tiny-scroll">
 <div class="tiny-prose" id="tiny-prose"></div>
 <div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
+<div class="tiny-head">
 <div class="small"><b id="tiny-count"></b> · <span id="tiny-title"></span></div>
 <div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
 <div class="tiny-stack" id="tiny-stack" aria-label="Residual stream stages"></div>
+</div>
 <div class="tinymats" id="tiny-mats"></div>
 <div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
 <div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
