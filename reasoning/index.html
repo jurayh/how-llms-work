@@ -1205,7 +1205,7 @@ body .deep-explain{gap:14px}
 </div>
 <p class="small"><b>Reward source matters.</b> RLHF usually rewards predicted human preference. RLVR rewards a checkable outcome. Preference can reward fluent confidence; a verifier can reward a narrow trick. Name which one is steering before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
 
-<h3 id="verifier-lab">Verifier lab: extract, normalize, compare</h3>
+<p class="small"><b>Two inference-scaling shapes worth naming:</b> self-consistency samples independent paths and votes; self-refinement feeds a draft back for critique and revision, which helps only when critique adds information. Log-probability scoring can rank candidate answers without generating each one, but option wording and length can bias the ranking.</p><h3 id="verifier-lab">Verifier lab: extract, normalize, compare</h3>
 <p>Pick a case. The pipeline is deliberately boring: pull the final answer out of the text, rewrite equivalent forms into one canonical form, then compare. Most grading bugs live in the first two steps, not in the model.</p>
 <div class="card">
 <div id="verifierCases" role="group" aria-label="Verifier cases"></div>
@@ -1331,7 +1331,7 @@ function sameHarnessModel(input){
       <a href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener"><span class="resource-type">Code + weights</span><span><span class="resource-title">DeepSeek-R1 repository ↗</span><span class="resource-source">DeepSeek, GitHub</span><span class="resource-why">Open reasoning model, distilled variants, and the training recipe summary. Read the usage notes on temperature and prompts.</span></span></a>
       <a href="../post-training/#methods" ><span class="resource-type">Chapter 7</span><span><span class="resource-title">Method table: RLVR and process rewards →</span><span class="resource-source">This guide</span><span class="resource-why">The training side of this chapter, side by side with SFT, RLHF and DPO.</span></span></a>
       <a href="../inference/#numbers" ><span class="resource-type">Chapter 8</span><span><span class="resource-title">Inference numbers: decode floor and KV rent →</span><span class="resource-source">This guide</span><span class="resource-why">The price list every thinking token pays.</span></span></a>
-    </div>
+    <a href="https://github.com/rasbt/reasoning-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Code, Apache-2.0</span><span><span class="resource-title">reasoning-from-scratch ↗</span><span class="resource-source">Sebastian Raschka, GitHub</span><span class="resource-why">Chapter notebooks plus exercise solutions: generation, verifier evaluation, inference scaling, self-refinement, GRPO, distillation. Structure inspired the bundle organization; implementation here is original.</span></span></a></div>
     <h3 id="landmark-papers">Landmark papers</h3>
     <div class="paper-list">
       <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models ↗</span><span class="paper-authors">Wei et al., Google</span><span class="paper-why">Worked examples unlock stepwise reasoning at scale. The founding result of this chapter.</span><span class="paper-read"><b>How to read it:</b> Emergence curves and failure examples.</span></span></a>
