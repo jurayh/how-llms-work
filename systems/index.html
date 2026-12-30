@@ -1045,7 +1045,7 @@ body .deep-explain{gap:14px}
 
 
 <section id="local-models"><p class="kicker">Local models · explicit fit</p><h2>What fits on your machine, and at what quality?</h2>
-<p class="lead">Local inference is a memory equation first: weights plus KV cache plus runtime reserve. Decode speed is then mostly memory bandwidth divided by weight bytes read per token.</p>
+<p class="lead">Local inference is a memory equation first: weights plus KV cache plus runtime reserve. Decode speed is then mostly memory bandwidth divided by weight bytes read per token. That is why 10x parameters means about 10x weight memory and decode time at equal precision, not 100x: <a href="../inference/#parameter-scaling" style="color:var(--teal);font-weight:700">parameter scaling rule of thumb</a>.</p>
 <div class="formula">weights GB about params in billions x bits per weight / 8 x 1.05 overhead &nbsp;·&nbsp; KV GB = KiB per token x 1,024 x context x batch / 1,000,000,000</div>
 <div class="card"><h3>Fit calculator</h3><p class="small">Defaults: 8B model, Q4-class 4.5 bits per weight, 128 KiB KV per token, 32k context, batch 1, 24 GB memory, 400 GB/s bandwidth. Reserve is 1.5 GB for runtime, activations and fragmentation. Real files vary by embeddings, scales and architecture.</p>
 <div class="labgrid"><div>

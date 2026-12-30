@@ -12,7 +12,7 @@ function extract(file, name) {
   assert(start >= 0 && end > start, file + ' missing MODEL:' + name);
   const code = html.slice(start, end);
   assert(!/NaN|undefined/.test(code), name + ' contains placeholder');
-  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel'})[name] + ';')();
+  return new Function(code + '; return ' + ({'attention-variant':'attentionVariantModel','inference-workload':'inferenceWorkloadModel','post-training':'postTrainingModel','reasoning':'reasoningModel','core-ml':'coreMlModel','agents':'agentsModel','systems':'systemsModel','evaluation':'evaluationModel','rag':'ragModel','production':'productionModel','futures':'futuresModel','data':'dataModel','pretraining':'pretrainingModel','matrix':'matrixModel','practical-serving':'practicalServingModel','parameter-scaling':'parameterScalingModel'})[name] + ';')();
 }
 
 const attn = extract('transformer/index.html', 'attention-variant');
@@ -177,3 +177,12 @@ assert(Math.abs(psm.ttftMs-136)<1e-9 && Math.abs(psm.totalSec-6.136)<1e-9);
 const psCache = ps({requests:100000,prompt:4000,output:500,cacheHit:0.9});
 assert(psCache.costDay<psm.costDay && psCache.ttftMs<psm.ttftMs,'cache helps cost and TTFT');
 console.log('practical serving model ok');
+
+const sc = extract('inference/index.html', 'parameter-scaling');
+const scm = sc({smallB:0.8, bigB:8, bits:16, bandwidthGBs:2000, batch:1});
+assert.ok(Math.abs(scm.small.weightsGB-1.6)<1e-9 && Math.abs(scm.big.weightsGB-16)<1e-9,'scaling weights');
+assert.ok(Math.abs(scm.ratio-10)<1e-9 && Math.abs(scm.stepRatio-10)<1e-9,'scaling ratio 10x');
+assert.ok(Math.abs(scm.big.stepMs-8)<1e-9 && Math.abs(scm.small.stepMs-0.8)<1e-9,'scaling decode floor');
+const scq = sc({smallB:0.8, bigB:8, bits:4.5, bandwidthGBs:400, batch:32});
+assert.ok(Math.abs(scq.ratio-10)<1e-9 && scq.big.throughput>scm.big.throughput,'scaling quant/batch keeps ratio');
+console.log('parameter scaling model ok');

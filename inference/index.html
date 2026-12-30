@@ -962,6 +962,36 @@ body .deep-explain{gap:14px}
 </div>
 <p class="small">GQA helps the decode side by shrinking KV cache reads: 32 query heads can share 8 KV heads. It does not remove the serial dependency: token n+1 still waits for token n. <a href="../transformer/#gqa-visual" style="color:var(--coral);font-weight:700">GQA groups in Chapter 3 →</a> · <a href="../transformer/#attention-t2" style="color:var(--coral);font-weight:700">Attention T² shapes →</a></p>
 </div>
+<section class="deep" id="parameter-scaling"><p class="kicker">Rule of thumb</p><h2>10x parameters means about 10x time and weight memory, not 100x</h2>
+<p class="intro"><b>P</b> is parameter count, the learned numbers stored as weights. Compare a dense 0.8B model with a dense 8B model on the same hardware, precision and batch: P grows 10x, so weight bytes, prefill math per token and decode weight-streaming time each grow about 10x. Nothing squares P. The squares in this chapter belong to context length T in attention, not to model size.</p>
+<div class="card"><h3>0.8B versus 8B, same conditions</h3>
+<p class="scrollcue">Table scrolls sideways on phones.</p><div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Quantity</th><th>0.8B</th><th>8B</th><th>Ratio</th><th>Why</th></tr></thead><tbody>
+<tr><td><b>Weights, bf16 (2 bytes each)</b></td><td>1.6 GB</td><td>16 GB</td><td><b>10x</b></td><td>weight bytes = P x bytes per weight</td></tr>
+<tr><td><b>Weights, Q4-class (about 4.5 bits each)</b></td><td>about 0.45 GB</td><td>about 4.5 GB</td><td><b>10x</b></td><td>quantization shrinks both, ratio stays</td></tr>
+<tr><td><b>Prefill math per prompt token</b></td><td>about 1.6 GFLOPs</td><td>about 16 GFLOPs</td><td><b>10x</b></td><td>about 2P FLOPs per token, linear in P</td></tr>
+<tr><td><b>Decode floor per token, batch 1, bf16, 2 TB/s</b></td><td>about 0.8 ms</td><td>about 8 ms</td><td><b>10x</b></td><td>stream all weights once per token: bytes / bandwidth</td></tr>
+<tr><td><b>Decode ceiling, same setup</b></td><td>about 1,250 tok/s</td><td>about 125 tok/s</td><td><b>10x slower</b></td><td>bandwidth / weight bytes; ceilings, real rates lower</td></tr>
+<tr><td><b>KV cache per token</b></td><td colspan="2">set by layers x KV heads x head width, not by P alone</td><td><b>varies</b></td><td>a wider or deeper 8B usually has more, GQA or MLA can shrink it</td></tr>
+</tbody></table></div>
+<div class="kvgrow" role="img" aria-label="Weight bytes bar: 0.8B bar is one tenth the length of the 8B bar">
+<div class="krow"><span>0.8B bf16</span><div class="kbar"><i style="flex:1"></i><i style="flex:9;background:transparent"></i></div></div>
+<div class="krow"><span>8B bf16</span><div class="kbar"><i style="flex:10"></i></div></div>
+</div>
+<p class="cap">Bars are weight bytes at the same precision. Ten times the parameters, ten times the bar. That is the whole intuition: inference cost is mostly reading and multiplying weights, and both bills are linear in how many weights there are.</p>
+<h4>Try it: move precision, bandwidth and batch</h4>
+<div class="grid2"><div>
+<label class="sliderlab"><span>Bits per weight</span><b id="scBitsOut"></b></label><input id="scBits" type="range" min="4" max="16" step="0.5" value="16">
+<label class="sliderlab"><span>Memory bandwidth</span><b id="scBwOut"></b></label><input id="scBw" type="range" min="100" max="3000" step="50" value="2000">
+<label class="sliderlab"><span>Batch (sequences sharing one weight read)</span><b id="scBatchOut"></b></label><input id="scBatch" type="range" min="1" max="64" step="1" value="1">
+</div><div><div class="stats" id="scStats"></div><p class="small" id="scNote"></p></div></div>
+<p class="small">Calculator assumptions: dense models, every weight read once per decode step, no KV reads, sampling or kernel overhead. It prices the bandwidth floor only, so treat tokens per second as a ceiling. Batching shares one weight read across sequences, which lifts total throughput; per-sequence speed holds only until compute, KV reads or scheduling become the limit.</p>
+</div>
+<div class="deep-explain">
+<div class="panel"><h4>Where the 10x rule bends</h4><p><b>Batching:</b> at large batch, decode stops being purely bandwidth-bound and compute per token takes over; the ratio stays near the parameter ratio, but both models get faster per token. <b>Quantization:</b> an 8B at Q4 reads about as many bytes as a 2B at bf16, so precision can erase a size gap. <b>MoE:</b> total parameters set memory, active parameters per token set most of the time; a sparse 80B with 8B active decodes closer to an 8B, if the needed experts fit and routing is balanced. <b>Small-model overhead:</b> kernel launches and sampling are fixed costs, so a 0.8B rarely reaches its ceiling and the real gap is often less than 10x.</p></div>
+<div class="panel"><h4>What does not scale with P</h4><p>KV cache scales with layers, KV heads, head width, context and batch. Activations scale with batch, context and width. So total memory is weights (linear in P) plus KV (architecture and context) plus reserve. At short context the 8B is about 10x the memory; at very long context with many users, KV can dominate both and the ratio shrinks. Price the pieces separately, as in the <a href="../systems/#local-models" style="color:var(--coral);font-weight:700">Systems fit calculator</a>.</p></div>
+</div>
+<div class="takeaway">Rule of thumb: <b>time and weight memory scale linearly with parameters</b>. 0.8B to 8B is about 10x slower and 10x the weight bytes at equal precision, hardware and batch. Context length is the thing that squares.</div>
+</section>
 <section class="deep" id="prefill-anatomy">
     <p class="kicker">Diagrams</p>
     <h2>Prefill, up close</h2>
@@ -1333,6 +1363,12 @@ body .deep-explain{gap:14px}
 function practicalServingModel(o){var uncached=o.prompt*(1-o.cacheHit),cached=o.prompt*o.cacheHit;var costDay=o.requests*(uncached*1+cached*0.1+o.output*4)/1e6;var ttftMs=80+uncached*0.02;var totalSec=(ttftMs+o.output*12)/1000;return{uncached:uncached,cached:cached,costDay:costDay,costMonth:costDay*30,ttftMs:ttftMs,tpotMs:12,totalSec:totalSec,tokensDay:o.requests*(o.prompt+o.output)};}
 /* /MODEL:practical-serving */
 (function(){var ids=['psReq','psPrompt','psOut','psCache'];function fmt(n){return Math.round(n).toLocaleString('en-US');}function render(){var r=practicalServingModel({requests:+psReq.value,prompt:+psPrompt.value,output:+psOut.value,cacheHit:+psCache.value/100});psReqOut.textContent=fmt(+psReq.value);psPromptOut.textContent=fmt(+psPrompt.value);psOutOut.textContent=fmt(+psOut.value);psCacheOut.textContent=psCache.value+'%';psStats.innerHTML='<div class="stat"><b>$'+r.costDay.toFixed(2)+'</b><span>cost per day</span></div><div class="stat"><b>$'+fmt(r.costMonth)+'</b><span>cost per 30 days</span></div><div class="stat"><b>'+fmt(r.ttftMs)+' ms</b><span>toy TTFT</span></div><div class="stat"><b>'+r.totalSec.toFixed(1)+' s</b><span>toy total latency</span></div>';psNote.textContent=fmt(r.tokensDay)+' tokens per day. Cache removes '+fmt(r.cached)+' prompt tokens from full-price prefill per request.';}ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});render();})();
+</script>
+<script>
+/* MODEL:parameter-scaling */
+function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=gb/o.bandwidthGBs*1000;return{paramsB:p,weightsGB:gb,stepMs:stepMs,tokPerSec:1000/stepMs,throughput:o.batch*1000/stepMs,prefillGflops:2*p};}var small=one(o.smallB),big=one(o.bigB);return{small:small,big:big,ratio:big.weightsGB/small.weightsGB,stepRatio:big.stepMs/small.stepMs};}
+/* /MODEL:parameter-scaling */
+(function(){var ids=['scBits','scBw','scBatch'];function fmt(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d||0});}function render(){var bits=+scBits.value,bw=+scBw.value,batch=+scBatch.value;var r=parameterScalingModel({smallB:0.8,bigB:8,bits:bits,bandwidthGBs:bw,batch:batch});scBitsOut.textContent=bits+' bits';scBwOut.textContent=fmt(bw)+' GB/s';scBatchOut.textContent=batch;scStats.innerHTML='<div class="stat"><b>'+fmt(r.small.weightsGB,2)+' GB</b><span>0.8B weights</span></div><div class="stat"><b>'+fmt(r.big.weightsGB,1)+' GB</b><span>8B weights</span></div><div class="stat"><b>'+fmt(r.small.stepMs,2)+' ms</b><span>0.8B decode floor / token</span></div><div class="stat"><b>'+fmt(r.big.stepMs,1)+' ms</b><span>8B decode floor / token</span></div><div class="stat"><b>'+fmt(r.small.throughput)+' tok/s</b><span>0.8B ceiling, batch '+batch+'</span></div><div class="stat"><b>'+fmt(r.big.throughput)+' tok/s</b><span>8B ceiling, batch '+batch+'</span></div>';scNote.textContent='Ratio stays '+r.ratio.toFixed(1)+'x at every setting: precision, bandwidth and batch move both models together. Prefill math per token: about '+r.small.prefillGflops.toFixed(1)+' vs '+r.big.prefillGflops.toFixed(0)+' GFLOPs.';}ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});render();})();
 </script>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
