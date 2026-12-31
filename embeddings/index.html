@@ -458,7 +458,7 @@
   @media(max-width:640px){.site-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{font-size:10.5px;padding:4px 1px}.site-nav .nav-num{font-size:8.5px;margin-right:2px}}
 <style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style>
 
-<!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
+<style>.optional-shelf{margin:22px 0;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:6px 18px}.optional-shelf>summary{cursor:pointer;font-weight:750;padding:12px 0}.optional-shelf>summary span{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:3px}</style><!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
 /* Clean guide design system: final override layer.
    Crisp, light and readable. Restrained accents, no paper texture or map motifs. */
 :root{
@@ -707,12 +707,12 @@ body .deep-explain{gap:14px}
 <section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">Each token starts as a point on a learned map. Tokens used in similar ways start near each other, then context moves the point.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> A map where neighborhoods mean similar use. <span style="color:var(--coral)">Limit: the map has thousands of dimensions; flat pictures distort it.</span></p></section>
 <section id="coherence" aria-label="Where we are" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Representation</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Core ML needs features. Language features start as learned vectors.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Core ML: features. Chapter 1: vectors and weights.</span></div></section>
 
-<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Map of meanings</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Similar tokens sit near each other; directions encode relations.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The map is thousands-dimensional; 2D pictures distort distances.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Dictionary lookup</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Token id selects a learned row, the starting note.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The row is context-free until the Transformer rewrites it.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Notebook start</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block"><a class="gloss" href="../glossary/#embedding" title="Glossary: embedding">Embedding</a> is page one of the residual-stream notebook.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Later layers overwrite by adding; the start is not preserved verbatim.</span></div></div></section>
+<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Alternate views · analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Map of meanings</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Similar tokens sit near each other; directions encode relations.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The map is thousands-dimensional; 2D pictures distort distances.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Dictionary lookup</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Token id selects a learned row, the starting note.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The row is context-free until the Transformer rewrites it.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Notebook start</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block"><a class="gloss" href="../glossary/#embedding" title="Glossary: embedding">Embedding</a> is page one of the residual-stream notebook.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Later layers overwrite by adding; the start is not preserved verbatim.</span></div></div></section>
 
 
   <section class="chapter-map" aria-label="Chapter map">
     <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 2 of 17</span></div>
-    <p class="chapter-map-intro">Start with the tour. Then train tiny embeddings yourself, see the history and numbers, and use the appendix for word2vec, geometry and the output head.</p>
+    <p class="chapter-map-intro">Tour, lab, history, numbers, then optional appendix depth.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: symbols, lookup, company, geometry, context, LLM</span></span><span class="route-arrow">↓</span></a>
       <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Embedding lab</b><span>Train vectors from co-occurrence in your browser</span></span><span class="route-arrow">↓</span></a>
@@ -784,7 +784,14 @@ body .deep-explain{gap:14px}
 <text x="300" y="38" font-size="13" font-weight="700" fill="var(--text)">small angle · cos near 1</text>
 <text x="445" y="45" font-size="13" font-weight="700" fill="var(--text)">90 degrees · cos 0</text>
 <text x="90" y="165" font-size="12" fill="var(--muted)">direction compared, length ignored</text></svg></figure>
-<div class="formula">king − man + woman ≈ queen</div>
+<figure style="margin:12px 0" role="img" aria-label="Analogy parallelogram: man to king and woman to queen are parallel royalty directions, so king minus man plus woman lands near queen">
+<svg viewBox="0 0 640 200" width="100%"><defs><marker id="emb-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="var(--teal)"/></marker></defs>
+<g stroke="var(--border)" stroke-width="2"><line x1="170" y1="150" x2="470" y2="150"/><line x1="170" y1="55" x2="470" y2="55"/></g>
+<g stroke="var(--teal)" stroke-width="3" marker-end="url(#emb-arrow)"><line x1="170" y1="145" x2="170" y2="62"/><line x1="470" y1="145" x2="470" y2="62"/></g>
+<g font-size="15" font-weight="700" fill="var(--text)"><text x="145" y="175">man</text><text x="145" y="42">king</text><text x="438" y="175">woman</text><text x="438" y="42">queen</text></g>
+<text x="182" y="105" font-size="12" fill="var(--muted)">royalty direction</text>
+<text x="255" y="140" font-size="12" fill="var(--muted)">same offset, second pair</text></svg>
+<figcaption class="small">king − man + woman ≈ queen, drawn as a parallelogram: the relation is a reusable direction, when it is consistent.</figcaption></figure>
       <p class="small">Analogies are real enough to be useful and messy enough to distrust. The arithmetic works when a relation is encoded as a fairly consistent direction. It fails when frequency, polysemy or bias dominate the geometry.</p>
     </div>
     <div class="takeaway">An embedding space is a map learned from usage. <b>Distance is evidence, not a definition.</b></div>
@@ -880,7 +887,7 @@ body .deep-explain{gap:14px}
 <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2 id="the-deep-dive-geometry-with-a-job">The deep dive: geometry with a job</h2>
-    <p class="intro">The tour gave the shape. This appendix explains the objectives, the geometry, and where embeddings stop being static.</p>
+    <p class="intro">Objectives, geometry, and where embeddings stop being static.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Linear algebra</p>
@@ -957,7 +964,7 @@ body .deep-explain{gap:14px}
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
-    <p class="reading-intro">Two shelves. <b>Keep exploring</b> for intuition and tools. <b>Landmark papers</b> for the primary sources, in historical order.</p>
+    <p class="reading-intro"><b>Keep exploring</b> for intuition and tools. <b>Landmark papers</b> for primary sources.</p>
     <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://jalammar.github.io/illustrated-word2vec/" target="_blank" rel="noopener"><span class="resource-type">Blog</span><span><span class="resource-title">The Illustrated Word2vec ↗</span><span class="resource-source">Jay Alammar</span><span class="resource-why">Skip-gram, CBOW and negative sampling with clear diagrams.</span></span></a>

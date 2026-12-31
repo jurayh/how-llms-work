@@ -970,7 +970,7 @@ body .deep-explain{gap:14px}
 
 <section class="card" id="eli5"><p class="kicker">ELI5</p><h2 id="do-not-trust-one-exam-grade">Do not trust one exam grade</h2><p class="lead">A test only tells you about the questions asked, the answer key used, and the day it was taken. A good evaluation uses many fair questions, checks the grader, repeats noisy parts, reports uncertainty, and asks whether the grade predicts the real job.</p><p class="small"><b>Analogy limit:</b> models are not students with stable knowledge. Prompts, tools, effort, sampling and product wrappers change the system being measured, so the unit of evaluation is model plus harness plus budget.</p></section>
 
-<section class="card"><p class="kicker">Where we are · why now</p><h2 id="grading-every-earlier-claim">Grading every earlier claim</h2><p>Chapter 11 compared models, Chapter 12 priced the machine. Evaluation decides whether any comparison deserves belief: capability, safety, cost, latency and reliability all need evidence matched to a decision.</p><p><b>You need:</b> <a href="../core-ml/">Core ML splits and metrics</a>, <a href="../math/#formulas">probability and surprise</a>, <a href="../reasoning/#effort">reasoning effort</a>, <a href="../agents/">agent traces</a>. Symbols are defined at first use.</p></section>
+<section class="card"><p class="kicker">Where we are · why now</p><h2 id="grading-every-earlier-claim">Grading every earlier claim</h2><p>Evaluation decides whether a comparison deserves belief: capability, safety, cost, latency and reliability each need evidence matched to a decision.</p><p><b>You need:</b> <a href="../core-ml/">Core ML splits and metrics</a>, <a href="../math/#formulas">probability and surprise</a>, <a href="../reasoning/#effort">reasoning effort</a>, <a href="../agents/">agent traces</a>. Symbols are defined at first use.</p></section>
 
 <section id="canonical"><p class="kicker">The canonical picture</p><h2 id="from-claim-to-decision-with-leaks-marked">From claim to decision, with leaks marked</h2>
 <div class="phaseflow" role="img" aria-label="Evaluation flow: claim, tasks, harness, grader, statistics, decision, monitoring">
@@ -1001,6 +1001,18 @@ body .deep-explain{gap:14px}
 <section class="panel" data-panel="2" id="metrics"><p class="kicker">03 · Metrics</p><h2 id="choose-the-metric-that-matches-the-cost-of-being-wrong">Choose the metric that matches the cost of being wrong</h2>
 <p class="lead">Accuracy treats every error alike. Real decisions rarely do. Metrics encode values, so state them.</p>
 <div class="sysgrid"><div class="sysbox"><b>pass@1</b><span>One attempt succeeds. Right for single-shot product behavior.</span></div><div class="sysbox"><b>pass@k</b><span>At least one of k attempts succeeds: 1 - (1-p)^k if independent. Right when a verifier can select.</span></div><div class="sysbox"><b>Calibration</b><span>When the model says 80 percent, it should be right about 80 percent of the time.</span></div><div class="sysbox"><b>Cost per success</b><span>Total spend divided by successful jobs. Attempts, thinking tokens, tools and retries all count.</span></div></div>
+<div class="card"><h3 id="calibration-reliability-diagram">Calibration: stated confidence versus observed frequency</h3>
+<figure style="margin:8px 0" role="img" aria-label="Reliability diagram: diagonal is perfect calibration, curve below it is overconfident, curve above it is underconfident">
+<svg viewBox="0 0 640 260" width="100%"><line x1="110" y1="20" x2="110" y2="215" stroke="var(--border)" stroke-width="2"/><line x1="110" y1="215" x2="570" y2="215" stroke="var(--border)" stroke-width="2"/>
+<line x1="110" y1="215" x2="570" y2="20" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M110,215 C260,190 430,150 570,105" fill="none" stroke="var(--coral)" stroke-width="3"/>
+<path d="M110,215 C250,120 420,55 570,20" fill="none" stroke="var(--violet)" stroke-width="3"/>
+<circle cx="478" cy="128" r="6" fill="var(--coral)"/>
+<g font-size="12" fill="var(--muted)"><text x="300" y="242">stated confidence</text><text x="28" y="120" transform="rotate(-90 28 120)">observed frequency</text>
+<text x="385" y="70" fill="var(--text)" font-weight="700">perfect: diagonal</text>
+<text x="330" y="178" fill="var(--coral)" font-weight="700">overconfident: says 80%, right 62%</text>
+<text x="150" y="80" fill="var(--violet)" font-weight="700">underconfident</text></g></svg>
+<figcaption class="small">Illustrative curves. Bin predictions by stated confidence, then plot how often each bin was right.</figcaption></figure></div>
 <div class="card"><h3 id="same-model-different-metric-different-story">Same model, different metric, different story</h3>
 <div class="bar2"><span>pass@1, p = 30%</span><span class="track"><span class="fill coral" style="display:block;width:30%"></span></span><output>30%</output></div>
 <div class="bar2"><span>pass@8</span><span class="track"><span class="fill" style="display:block;width:94%"></span></span><output>94%</output></div>
@@ -1078,7 +1090,7 @@ body .deep-explain{gap:14px}
 <div><b>2024</b><span>SWE-bench style agent tasks grade repository end states. Harness and attempts become part of the claim.</span></div>
 <div><b>2025 to 2026</b><span>Time-horizon, computer-use, safety and cost-per-success reporting push evals from answers toward trajectories and consequences.</span></div></div></section>
 
-<section id="analogy-lenses"><p class="kicker">Analogy lenses</p><h2 id="three-ways-to-see-measurement">Three ways to see measurement</h2><div class="grid2">
+<section id="analogy-lenses"><p class="kicker">Alternate views · analogy lenses</p><h2 id="three-ways-to-see-measurement">Three ways to see measurement</h2><div class="grid2">
 <div class="card"><h3 id="exam-and-job">Exam and job</h3><p>The exam is a proxy, the job is the construct. Limit: production feedback can be biased and unsafe to collect.</p></div>
 <div class="card"><h3 id="scale-calibration">Scale calibration</h3><p>Judges and rubrics are instruments needing known weights. Limit: quality is multidimensional, not one mass.</p></div>
 <div class="card"><h3 id="clinical-trial">Clinical trial</h3><p>Randomization, power, endpoints and guardrails discipline comparisons. Limit: models and prompts change faster than drugs.</p></div></div></section>
@@ -1147,7 +1159,7 @@ body .deep-explain{gap:14px}
 <tr><td><b>Process reward model</b></td><td>Step-level promise or correctness</td><td class="pros">Search guidance and diagnosing where traces go wrong</td><td class="cons">Plausible steps can score well while the answer fails; step labels are costly</td></tr>
 </tbody></table></div>
 <p class="small"><b>Bradley–Terry in one line:</b> each model gets a latent strength; win probability rises with the strength gap. Report the gap with uncertainty and the opponent/prompt pool, not a bare Elo number. <b>Response length</b> belongs beside every reasoning score: mean and p95 output tokens, latency, and cost per correct answer.</p>
-</section>
+</section></details>
 <script>
 (function(){const data={
 'mc-gen':['Generated letter','Measures knowledge plus format compliance.','Audit extraction failures and shuffle option order.'],
@@ -1160,7 +1172,6 @@ const sel=document.getElementById('evalSelector'),out=document.getElementById('e
 function render(){const d=data[sel.value];out.innerHTML='<b>'+d[0]+'.</b> '+d[1]+' <span style="color:var(--muted)">Guardrail: '+d[2]+'</span>';}
 sel.addEventListener('change',render);render();})();
 </script>
-</details>
 <section id="further-reading"><p class="kicker">Further reading</p><h2 id="primary-sources-and-field-guides">Primary sources and field guides</h2><ul class="source-list">
 <li><a href="https://arxiv.org/abs/2009.03300">MMLU, Hendrycks et al. 2020</a>: knowledge benchmark and saturation lesson.</li>
 <li><a href="https://arxiv.org/abs/2103.00020">Measuring Mathematical Problem Solving, Cobbe et al. 2021</a>: GSM8K and verifier direction.</li>

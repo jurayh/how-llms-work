@@ -710,12 +710,12 @@ body .deep-explain{gap:14px}
 <section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">A neural network is many simple dials in layers. Each unit adds up signals, bends the total, and passes it on. Learning means turning dials so mistakes shrink.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> Like a mixing desk with billions of knobs. <span style="color:var(--coral)">Limit: no single knob means one idea; meaning is spread across many.</span></p></section>
 <section id="coherence" aria-label="Where we are" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Foundations</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Math priced the guess. Now the machine that makes and improves guesses.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Chapter 0: loss as surprise.</span></div></section>
 
-<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Weighted vote, then bend</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Each neuron votes with weights, activation bends the total.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Votes are numbers in superposition, not opinions.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Notebook edits</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Residual connections add edits to a running note.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The note is a vector; features share dimensions and interfere.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Blame assignment</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Backprop splits blame for the error across weights.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Blame is local sensitivity, not semantic responsibility.</span></div></div></section>
+<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Alternate views · analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Weighted vote, then bend</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Each neuron votes with weights, activation bends the total.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Votes are numbers in superposition, not opinions.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Notebook edits</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Residual connections add edits to a running note.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> The note is a vector; features share dimensions and interfere.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Blame assignment</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Backprop splits blame for the error across weights.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Blame is local sensitivity, not semantic responsibility.</span></div></div></section>
 
 
 <nav class="chapter-map" aria-label="In this chapter">
     <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 1 of 17</span></div>
-    <p class="chapter-map-intro">Start with the six-step tour. Then see the whole network, train one yourself, place it in history, and use the appendix for machinery and numbers.</p>
+    <p class="chapter-map-intro">Tour, whole network, training lab, history, then optional appendix depth.</p>
     <div class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Six steps: neuron, layers, bend, loss, backprop, embeddings</span></span><span class="route-arrow">↓</span></a>
 <a href="#network" data-section="network"><span class="route-num">02</span><span><b>See the network</b><span>Layers, connections, activation and sizing</span></span><span class="route-arrow">↓</span></a>
@@ -829,7 +829,16 @@ body .deep-explain{gap:14px}
       <div class="panel"><h4 id="why-noisy-steps-can-help">Why noisy steps can help</h4><p>Mini-batch gradients are estimates, not the full-data truth. Noise makes training cheaper per step and can shake the model out of sharp, brittle spots, but too much noise sets a floor under the loss. Batch size trades noise against parallelism.</p></div>
       <div class="panel"><h4 id="minima-are-not-the-main-villain">Minima are not the main villain</h4><p>In high dimensions, saddle points and flat plateaus are usually more relevant than bad local minima. Many different weight settings can implement similar functions, so training needs a good basin, not the one global bottom.</p></div>
     </div>
-    <div class="takeaway">Gradient descent is the engine under all of it. <b>Every weight, every step, slightly less wrong.</b></div>
+    <figure style="margin:14px 0" role="img" aria-label="Narrow loss valley: contour ellipses steep across and gentle along, with descent zigzagging across while crawling along">
+<svg viewBox="0 0 640 210" width="100%"><g fill="none" stroke="var(--border)" stroke-width="2"><ellipse cx="330" cy="105" rx="275" ry="82"/><ellipse cx="330" cy="105" rx="205" ry="62"/><ellipse cx="330" cy="105" rx="135" ry="42"/><ellipse cx="330" cy="105" rx="65" ry="22"/></g>
+<polyline points="75,45 150,160 225,58 300,148 365,78 420,128 470,105" fill="none" stroke="var(--coral)" stroke-width="3"/>
+<g fill="var(--coral)"><circle cx="75" cy="45" r="5"/><circle cx="150" cy="160" r="5"/><circle cx="225" cy="58" r="5"/><circle cx="300" cy="148" r="5"/><circle cx="365" cy="78" r="5"/><circle cx="420" cy="128" r="5"/></g>
+<circle cx="470" cy="105" r="6" fill="var(--teal)"/>
+<text x="62" y="30" font-size="13" font-weight="700" fill="var(--text)">start</text>
+<text x="478" y="100" font-size="13" font-weight="700" fill="var(--text)">minimum</text>
+<text x="62" y="198" font-size="12" fill="var(--muted)">steep across the valley, gentle along it: one step size zigzags across and crawls along</text></svg>
+<figcaption class="small">Alternate view of descent: contours of equal loss in two weight directions. Curvature, not distance, sets the safe step.</figcaption></figure>
+<div class="takeaway">Gradient descent is the engine under all of it. <b>Every weight, every step, slightly less wrong.</b></div>
   </section>
 
   <section class="panel" data-panel="4">
@@ -956,7 +965,7 @@ body .deep-explain{gap:14px}
 <div class="deep" id="deep">
     <p class="kicker">Appendix</p>
     <h2 id="the-deep-dive-training-machinery">The deep dive: training machinery</h2>
-    <p class="intro">Normalization, initialization, optimizers, overfitting, and how each piece shows up inside a Transformer.</p>
+    <p class="intro">Normalization, initialization, optimizers, overfitting, Transformer bridge.</p>
 
     <section class="deepsec">
       <p class="kicker">Deep dive 1 · Normalization</p>
@@ -1159,7 +1168,7 @@ body .deep-explain{gap:14px}
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
-    <p class="reading-intro">Two shelves. <b>Keep exploring</b> is for intuition: interactive pages, blogs, videos, slides and code. <b>Landmark papers</b> is the scientific record: primary sources that introduced the ideas, in historical order, with a note on what each changed and how to read it without drowning.</p>
+    <p class="reading-intro"><b>Keep exploring</b> for intuition. <b>Landmark papers</b> for primary sources, with reading notes.</p>
     <h3 id="keep-exploring">Keep exploring</h3>
     <div class="resource-list">
       <a href="https://playground.tensorflow.org/" target="_blank" rel="noopener"><span class="resource-type">Interactive</span><span><span class="resource-title">TensorFlow Playground ↗</span><span class="resource-source">Google</span><span class="resource-why">Train tiny networks in the browser and watch features, depth and learning rate change the decision boundary.</span></span></a>

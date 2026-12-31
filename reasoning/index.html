@@ -894,7 +894,7 @@ body .deep-explain{gap:14px}
   <header>
     <div class="folio"><span><b>How LLMs Work</b> · A field guide</span><span>Chapter 09 · Reasoning</span></div>
     <h1 id="the-answer-is-cheap-thinking-is-the-budget">The answer is cheap. <em>Thinking is the budget.</em></h1>
-    <p class="sub">Chapter 7 trained behavior, Chapter 8 priced serving it. Reasoning is where the two meet: spend extra tokens, samples and search at answer time, and hard problems get easier. This chapter is how that trade works, and where it stops working.</p>
+    <p class="sub">Chapter 7 trained behavior, Chapter 8 priced serving it. Reasoning spends extra tokens, samples and search at answer time. This chapter is how that trade works, and where it stops.</p>
     <div class="mantra">
       <div class="m1"><small>I</small><b>Think</b></div>
       <div class="m2"><small>II</small><b>Check</b></div>
@@ -904,12 +904,12 @@ body .deep-explain{gap:14px}
 <section id="eli5" aria-label="ELI5 summary" style="margin:22px 0 8px;border:2px solid var(--teal);border-radius:18px;background:var(--surface);padding:16px 18px"><p class="kicker" style="color:var(--teal)">ELI5 · plain words first</p><p style="font-family:Georgia,serif;font-size:20px;line-height:1.45;margin:6px 0">Thinking tokens give the model more steps before answering. Trying several paths and checking them can beat one quick guess, if checking is reliable.</p><p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0"><b>Analogy:</b> Scratch paper plus a checker. <span style="color:var(--coral)">Limit: longer scratch work is not always smarter, and traces can sound convincing while being wrong.</span></p></section>
 <section id="coherence" aria-label="Where we are" style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:8px"><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--coral)">Where we are · Behavior</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Serving priced every token. Now decide how many thinking tokens to buy.</span></div><div style="flex:1 1 180px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:11px 13px"><b style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)">You need</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5">Inference costs, sampling, verifiers from post-training.</span></div></section>
 
-<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Scratchpad</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Thinking tokens are serial compute the model writes for itself.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Traces need not be faithful reports of internal computation.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Fan out and vote</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Sample many paths, majority or <a class="gloss" href="../glossary/#verifier" title="Glossary: verifier">verifier</a> picks.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Voting amplifies the mode, right or wrong; diversity is the fuel.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Search tree</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Branch, score, prune: spend compute where promise is highest.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Verifiers misjudge; search can optimize the scorer, not truth.</span></div></div></section>
+<section id="analogy-lenses" style="margin:26px 0 8px"><p class="kicker">Alternate views · analogy lenses, with limits</p><div style="display:flex;flex-wrap:wrap;gap:10px"><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Scratchpad</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Thinking tokens are serial compute the model writes for itself.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Traces need not be faithful reports of internal computation.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Fan out and vote</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Sample many paths, majority or <a class="gloss" href="../glossary/#verifier" title="Glossary: verifier">verifier</a> picks.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Voting amplifies the mode, right or wrong; diversity is the fuel.</span></div><div style="flex:1 1 200px;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px"><b style="display:block;margin-bottom:4px">Search tree</b><span style="color:var(--muted);font-size:13.5px;line-height:1.5;display:block">Branch, score, prune: spend compute where promise is highest.</span><span style="color:var(--coral);font-size:12.5px;line-height:1.45;display:block;margin-top:6px"><b>Limit:</b> Verifiers misjudge; search can optimize the scorer, not truth.</span></div></div></section>
 
 
   <section class="chapter-map" aria-label="Chapter map">
     <div class="chapter-map-head"><h2 id="how-this-chapter-is-ordered">How this chapter is ordered</h2><span class="chapter-position">Chapter 9 of 17</span></div>
-    <p class="chapter-map-intro">Assumes Chapter 7 post-training (RLVR, verifiers) and Chapter 8 inference (decode cost). Tour first: scratchpad, <a class="gloss" href="../glossary/#chain-of-thought" title="Glossary: chain-of-thought">chain-of-thought</a>, voting, search, training reasoning, test-time budgets. Then lab calculators, the method table, history, numbers, and an appendix on faithfulness, overthinking and eval.</p>
+    <p class="chapter-map-intro">Core first, alternate views after. Assumes Chapter 7 (RLVR, verifiers) and Chapter 8 (decode cost). Tour: scratchpad, <a class="gloss" href="../glossary/#chain-of-thought" title="Glossary: chain-of-thought">chain-of-thought</a>, voting, search, training, budgets. Then lab, effort, methods, history and numbers. Alternate views (planning horizon, five ways to spend, verifier design) and a failure-mode appendix follow.</p>
     <nav class="route">
       <a href="#tour" data-section="tour"><span class="route-num">01</span><span><b>Tour</b><span>Scratchpad, CoT, voting, search, training, budgets</span></span><span class="route-arrow">↓</span></a>
       <a href="#lab" data-section="lab"><span class="route-num">02</span><span><b>Reasoning lab</b><span>pass@k and voting, thinking budget, search size, verifier threshold</span></span><span class="route-arrow">↓</span></a>
@@ -917,7 +917,7 @@ body .deep-explain{gap:14px}
       <a href="#methods" data-section="methods"><span class="route-num">04</span><span><b>Method table</b><span>CoT prompting to budget forcing, era chips, pros, cons, failure modes</span></span><span class="route-arrow">↓</span></a>
       <a href="#history" data-section="history"><span class="route-num">05</span><span><b>History</b><span>Chain-of-thought to DeepSeek-R1</span></span><span class="route-arrow">↓</span></a>
       <a href="#numbers" data-section="numbers"><span class="route-num">06</span><span><b>Numbers</b><span>Token budgets, vote math, cost per correct answer</span></span><span class="route-arrow">↓</span></a>
-      <a href="#deep" data-section="deep"><span class="route-num">07</span><span><b>Appendix</b><span>Faithfulness, overthinking, contamination, when thinking hurts</span></span><span class="route-arrow">↓</span></a>
+      <a href="#reasoning-intuition" data-section="reasoning-intuition"><span class="route-num">07</span><span><b>Spend and check</b><span>Five ways to spend compute, verifier lab, failure appendix</span></span><span class="route-arrow">↓</span></a>
       <a href="#further-reading" data-section="further-reading"><span class="route-num">08</span><span><b>Further reading</b><span>Docs and landmark papers</span></span><span class="route-arrow">↓</span></a>
     </nav>
   </section>
@@ -935,28 +935,28 @@ body .deep-explain{gap:14px}
   <section class="panel" data-panel="0">
     <p class="kicker">Step 01 · Direct versus scratchpad</p>
     <h2 id="tokens-buy-serial-steps">Tokens buy serial steps</h2>
-    <p class="lead">One forward pass has fixed depth: L layers, then an answer token. A hard problem may need more sequential computation than L layers hold. <b>Writing intermediate tokens buys more serial steps</b>, because each new token gets a fresh pass through all L layers, with the scratchpad as working memory in context.</p>
+    <p class="lead">One pass has fixed depth: L layers, then an answer. Hard problems may need more sequential computation than L layers hold. <b>Intermediate tokens buy serial steps</b>: each gets a fresh pass through all L layers, scratchpad as working memory.</p>
     <div class="card">
       <p class="small"><b>Direct:</b> question, then answer. All the work must fit inside one pass.</p>
       <div class="scratch"><span>17 × 24 = ?</span><span class="direct">408</span></div>
       <p class="small"><b>Scratchpad:</b> decompose, compute pieces, combine. Each token is one more serial step, hand-set illustration.</p>
       <div class="scratch"><span>17 × 24</span><span>= 17 × 20 + 17 × 4</span><span>= 340 + 68</span><span class="ans">= 408</span></div>
-      <p class="small">This is why reasoning traces exist at all. The model is not stalling. It is renting depth, one token at a time, and Chapter 8 set the rent: decode is serial and bandwidth-bound.</p>
+      <p class="small">That is why traces exist: renting depth one token at a time, at Chapter 8 decode prices.</p>
     </div>
-    <div class="takeaway">Direct answering spends <b>depth</b>. Scratchpad answering spends <b>tokens to buy depth</b>. Reasoning methods are ways to spend that budget well.</div>
+    <div class="takeaway">Direct spends <b>depth</b>; scratchpad spends <b>tokens to buy depth</b>. Methods differ in how well they spend.</div>
   </section>
 
   <section class="panel" data-panel="1">
     <p class="kicker">Step 02 · Chain-of-thought</p>
     <h2 id="ask-for-the-work-get-the-work">Ask for the work, get the work</h2>
-    <p class="lead">Chain-of-thought (CoT) prompting shows or requests intermediate steps before the answer. Few-shot CoT puts worked examples in the prompt. Zero-shot CoT is the famous trick: append <b>“think step by step”</b> and accuracy on arithmetic and logic jumps, no training required.</p>
+    <p class="lead">Chain-of-thought (CoT) prompting shows or requests steps before the answer: worked examples (few-shot), or just <b>“think step by step”</b> (zero-shot), which lifts arithmetic and logic with no training.</p>
     <div class="card">
       <div class="flowboxes">
         <div class="fb coral"><b>Prompt</b><span>Question plus worked examples, or one instruction to go stepwise.</span></div><span class="arr">→</span>
         <div class="fb"><b>Trace</b><span>Decomposition, sub-results, checks. Each step conditions the next.</span></div><span class="arr">→</span>
         <div class="fb teal"><b>Answer</b><span>Read off the end of the trace instead of guessed in one pass.</span></div>
       </div>
-      <p class="small">Why it works: decomposition turns one hard prediction into several easier ones, and errors become local instead of total. Why it fails: a wrong early step poisons everything after it, and fluent traces can rationalize a wrong answer. CoT is elicitation, not new capability. The skill was latent in pretraining; the prompt gives it room.</p>
+      <p class="small">Decomposition makes each prediction easier and errors local. But a wrong early step poisons the rest, and fluent traces can rationalize wrong answers. CoT elicits latent skill; it adds no new capability.</p>
     </div>
     <div class="takeaway">CoT is the cheapest reasoning upgrade ever found: <b>same weights, more serial steps</b>, paid in output tokens.</div>
   </section>
@@ -964,14 +964,14 @@ body .deep-explain{gap:14px}
   <section class="panel" data-panel="2" id="self-consistency">
     <p class="kicker">Step 03 · Self-consistency</p>
     <h2 id="sample-many-vote-once">Sample many, vote once</h2>
-    <p class="lead">One trace is one path, and paths wander. Self-consistency samples many traces at temperature, extracts each final answer, and takes the <b>majority vote</b>. Correct reasoning tends to converge; wrong reasoning scatters. Hand-set illustration:</p>
+    <p class="lead">One trace is one wandering path. Self-consistency samples many, extracts final answers, takes the <b>majority vote</b>: correct reasoning converges, wrong reasoning scatters. Hand-set:</p>
     <div class="card">
       <div class="fanout" role="img" aria-label="Nine sampled traces voting: six for 408, two for 398, one for 418">
         <div class="lane win"><b>408</b><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>6 votes</span></div>
         <div class="lane"><b>398</b><span class="dots"><i></i><i></i></span><span>2 votes</span></div>
         <div class="lane"><b>418</b><span class="dots"><i></i></span><span>1 vote</span></div>
       </div>
-      <p class="small">The vote only helps if samples are diverse enough to disagree and accurate enough that the right answer is the mode. Correlated errors, same wrong shortcut in every sample, vote confidently for wrong. The lab computes the exact binomial math: majority accuracy and pass@k, the chance at least one of k samples is right.</p>
+      <p class="small">Voting needs diverse samples and the right answer as mode. Correlated errors vote confidently for wrong. The lab computes the exact binomial math.</p>
     </div>
     <div class="takeaway">Voting trades <b>parallel samples</b> for reliability. It is Chapter 8 batching turned into an accuracy knob.</div>
   </section>
@@ -979,15 +979,15 @@ body .deep-explain{gap:14px}
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Search and verifiers</p>
     <h2 id="branch-score-prune">Branch, score, prune</h2>
-    <p class="lead">Voting waits until the end. Search intervenes mid-trace: branch into candidate next steps, score them, prune the weak. Tree of Thoughts and beam search are the classic shapes. The scorer is a <b>verifier</b>: an outcome reward model (ORM) grades finished answers, a process reward model (PRM) grades each step.</p>
+    <p class="lead">Search intervenes mid-trace: branch, score, prune. Tree of Thoughts and beam search are the classic shapes. The scorer is a <b>verifier</b>: outcome models (ORM) grade answers, process models (PRM) grade steps.</p>
     <div class="card">
-      <div class="tree" role="img" aria-label="Search tree: three branches, verifier prunes two, one path continues">
+      <div class="tree" role="img" aria-label="Search tree with verifier scores: branches scoring 0.8 and 0.7 are kept, the 0.3 branch is pruned, then verification keeps 0.9 and 0.75 and prunes 0.2">
         <div class="lvl"><small>Start</small><span class="node keep">problem</span></div>
-        <div class="lvl"><small>Branch</small><span class="node keep">split cases</span><span class="node prune">guess formula</span><span class="node keep">draw diagram</span></div>
-        <div class="lvl"><small>Verify</small><span class="node keep">case A checks</span><span class="node prune">case B contradicts</span><span class="node keep">diagram consistent</span></div>
+        <div class="lvl"><small>Branch</small><span class="node keep">split cases · 0.8 keep</span><span class="node prune">guess formula · 0.3 prune</span><span class="node keep">draw diagram · 0.7 keep</span></div>
+        <div class="lvl"><small>Verify</small><span class="node keep">case A checks · 0.9</span><span class="node prune">case B contradicts · 0.2 prune</span><span class="node keep">diagram consistent · 0.75</span></div>
         <div class="lvl"><small>Choose</small><span class="node keep">answer</span></div>
       </div>
-      <p class="small">Search multiplies cost by branching factor to the depth, so pruning quality is everything. A weak verifier prunes the right path early and search becomes expensive confidence. A strong verifier, tests that run, answers that check, is the same signal Chapter 7 used for RLVR, now spent at answer time instead of training time.</p>
+      <p class="small">Scores are verifier estimates, not truth. Cost multiplies by branching factor to the depth, so pruning quality is everything: a weak verifier prunes the right path early. A strong one, tests that run and answers that check, is Chapter 7 RLVR signal spent at answer time.</p>
     </div>
     <div class="takeaway">Think generates candidates. <b>Check</b> is what makes search better than sampling blindly.</div>
   </section>
@@ -995,7 +995,7 @@ body .deep-explain{gap:14px}
   <section class="panel" data-panel="4">
     <p class="kicker">Step 05 · Training reasoning</p>
     <h2 id="teach-the-trace-not-just-the-answer">Teach the trace, not just the answer</h2>
-    <p class="lead">Prompting elicits reasoning. Training installs it. Four routes, all Chapter 7 machinery pointed at traces: <b>SFT on reasoning traces</b>, <b>rejection sampling</b> (STaR: sample, keep verified traces, fine-tune, repeat), <b>distillation</b> from a stronger teacher, and <b>RLVR</b> where verifiable rewards grow long traces on their own.</p>
+    <p class="lead">Prompting elicits; training installs. Four Chapter 7 routes: <b>SFT on traces</b>, <b>rejection sampling</b> (STaR), <b>distillation</b> from a teacher, and <b>RLVR</b>, where verifiable rewards grow long traces.</p>
     <div class="card">
       <div class="flowboxes">
         <div class="fb coral"><b>Sample</b><span>Many traces per problem, temperature up.</span></div><span class="arr">→</span>
@@ -1003,7 +1003,7 @@ body .deep-explain{gap:14px}
         <div class="fb"><b>Train</b><span>SFT on winners, or RL against the verifier directly.</span></div><span class="arr">→</span>
         <div class="fb teal"><b>Repeat</b><span>Harder problems enter reach. Traces lengthen. Backtracking appears.</span></div>
       </div>
-      <p class="small">DeepSeek-R1 is the public landmark: large-scale RLVR produced self-checking, backtracking behavior, then SFT and preference stages polished it, and distillation carried it into smaller models. The catch is data: verified reasoning problems are finite, and training on traces can narrow diversity until every sample thinks alike.</p>
+      <p class="small">DeepSeek-R1 is the landmark: RLVR grew self-checking, backtracking traces; SFT polished them; distillation shrank them. The catch: verified problems are finite, and trace training can narrow diversity until samples think alike.</p>
     </div>
     <div class="takeaway">Training moves reasoning from <b>prompt trick to default behavior</b>, at data and rollout cost.</div>
   </section>
@@ -1011,7 +1011,7 @@ body .deep-explain{gap:14px}
   <section class="panel" data-panel="5">
     <p class="kicker">Step 06 · Test-time compute and limits</p>
     <h2 id="more-thinking-diminishing-returns">More thinking, diminishing returns</h2>
-    <p class="lead">Test-time compute is the budget: thinking tokens, samples, search nodes, spent per answer. Accuracy rises with budget, then flattens, then can fall as traces wander, second-guess, and talk themselves out of right answers. Hand-set shape:</p>
+    <p class="lead">Test-time compute is the per-answer budget: tokens, samples, search nodes. Accuracy rises, flattens, then can fall as traces wander and second-guess. Hand-set shape:</p>
     <div class="card">
       <div class="curve" role="img" aria-label="Accuracy rises with thinking tokens then flattens">
         <div class="col"><i style="height:34%"></i><small>direct</small></div>
@@ -1021,7 +1021,7 @@ body .deep-explain{gap:14px}
         <div class="col"><i style="height:90%"></i><small>16k tok</small></div>
         <div class="col hot"><i style="height:88%"></i><small>64k tok</small></div>
       </div>
-      <p class="small">Every point on that curve is latency and money from Chapter 8: decode steps, KV growth, batch seats. And the trace is not a window into the model. Faithfulness studies show stated reasoning can omit or invent the real drivers. Treat traces as useful work product, not sworn testimony. The appendix goes deeper.</p>
+      <p class="small">Every point is Chapter 8 latency and money. And traces are work product, not sworn testimony: stated reasoning can omit or invent the real drivers (appendix).</p>
     </div>
     <div class="takeaway">Reasoning is a <b>budget allocation problem</b>: spend thinking where uncertainty is high and checking is cheap.</div>
   </section>
@@ -1035,11 +1035,11 @@ body .deep-explain{gap:14px}
   <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
     <h2 id="reasoning-lab">Reasoning lab</h2>
-    <p class="intro">Four calculators, one shared tested model. Vote and pass@k math is exact binomial arithmetic. Budget numbers use Chapter 8 assumptions: 8B model, bf16, 128 KiB KV per token, 8 ms decode floor per token. Accuracy curves are hand-set and labelled. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
+    <p class="intro">Four calculators, one tested model. Vote math is exact binomial; budgets use Chapter 8 assumptions (8B, bf16, 128 KiB KV/token, 8 ms/token). Accuracy curves are hand-set. <button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
 
     <div class="deepsec"><h3 id="passk-vote">1 · pass@k and majority vote</h3>
       <div class="card">
-        <p class="small">One sample is right with probability p. pass@k is the chance at least one of k samples is right, the ceiling a perfect verifier could pick from. Majority vote is what self-consistency actually gets. The gap between them is the value of checking.</p>
+        <p class="small">pass@k: chance at least one of k samples is right, the ceiling a perfect verifier could pick from. Majority vote is what self-consistency gets. The gap is the value of checking.</p>
         <div class="sliderlab"><span>Single-sample accuracy p</span><span id="votelabel"></span></div>
         <input type="range" id="vote" min="0" max="4" step="1" aria-label="Single sample accuracy and sample count">
         <div class="bars" id="votebars"></div>
@@ -1050,7 +1050,7 @@ body .deep-explain{gap:14px}
 
     <div class="deepsec"><h3 id="2-thinking-token-budget">2 · Thinking-token budget</h3>
       <div class="card">
-        <p class="small">Thinking tokens are decode tokens. Samples run in parallel in one batch, so latency follows tokens per trace, while total tokens and KV follow samples times tokens. Accuracy is a hand-set saturating curve, shape only.</p>
+        <p class="small">Samples batch in parallel: latency follows tokens per trace, total tokens and KV follow samples times tokens. Accuracy curve hand-set, shape only.</p>
         <div class="sliderlab"><span>Thinking tokens per trace, samples</span><span id="budgetlabel"></span></div>
         <input type="range" id="budget" min="0" max="4" step="1" aria-label="Thinking token budget">
         <div class="bars" id="budgetbars"></div>
@@ -1061,7 +1061,7 @@ body .deep-explain{gap:14px}
 
     <div class="deepsec"><h3 id="3-search-branching">3 · Search branching</h3>
       <div class="card">
-        <p class="small">Branching factor b, depth d: full tree nodes grow as b to the d. Beam search keeps only the best w paths per level, so verifier calls stay near w times b times d. Pruning is the whole game.</p>
+        <p class="small">Full tree: b to the d nodes. Beam search keeps w paths per level, so verifier calls stay near w·b·d. Pruning is the whole game.</p>
         <div class="sliderlab"><span>Branching, depth, beam width</span><span id="searchlabel"></span></div>
         <input type="range" id="search" min="0" max="4" step="1" aria-label="Search branching">
         <div class="stats" id="searchstats"></div>
@@ -1071,7 +1071,7 @@ body .deep-explain{gap:14px}
 
     <div class="deepsec"><h3 id="4-verifier-threshold">4 · Verifier threshold</h3>
       <div class="card">
-        <p class="small">Verifier scores for good and bad answers overlap, hand-set normal distributions. Move the acceptance threshold: stricter raises precision, the share of accepted answers that are truly good, and lowers recall, the share of good answers kept.</p>
+        <p class="small">Good and bad scores overlap (hand-set normals). Stricter threshold: higher precision (accepted that are truly good), lower recall (good answers kept).</p>
         <div class="sliderlab"><span>Acceptance threshold</span><span id="threshlabel"></span></div>
         <input type="range" id="thresh" min="0" max="4" step="1" aria-label="Verifier threshold">
         <div class="bars" id="threshbars"></div>
@@ -1085,7 +1085,7 @@ body .deep-explain{gap:14px}
   <section class="deep" id="effort">
     <p class="kicker">Reasoning effort</p>
     <h2 id="reasoning-effort-low-to-xhigh-plus-adaptive">Reasoning effort: low to xhigh, plus adaptive</h2>
-    <p class="intro"><b>Reasoning effort</b> is a control that asks a reasoning model to spend more or less test-time compute before answering. <b>Thinking tokens</b> are the generated reasoning tokens spent doing that work. They may be hidden from the user, summarized, or shown as a trace depending on the product, but they still consume decode steps, latency, context or KV capacity, and often billable output tokens. A visible summary is a compressed report, not necessarily the raw chain-of-thought.</p>
+    <p class="intro"><b>Reasoning effort</b> controls how much test-time compute a model spends before answering. <b>Thinking tokens</b> are that work: hidden, summarized or shown, they still cost decode steps, latency, KV capacity and often billable output. A visible summary is a compressed report, not necessarily the raw chain-of-thought.</p>
     <div class="card">
       <div class="flowboxes" role="img" aria-label="Effort routing diagram: classify difficulty and risk, choose effort, generate thinking tokens, verify, then answer or escalate">
         <div class="fb coral"><b>Classify</b><span>Difficulty, uncertainty, stakes, checkability</span></div><span class="arr">→</span>
@@ -1095,7 +1095,7 @@ body .deep-explain{gap:14px}
         <div class="fb teal"><b>Answer / escalate</b><span>Stop, retry harder, or ask a human</span></div>
       </div>
       <h3 id="try-the-dial">Try the dial</h3>
-      <p class="small">Illustrative calculator, not a provider benchmark. Token budgets and accuracy index are hand-set to show shape. Latency uses Chapter 8 assumptions: 8 ms per decode token floor. KV uses 128 KiB per thinking token. Relative cost counts thinking tokens only.</p>
+      <p class="small">Illustrative, not a provider benchmark. Budgets and accuracy index are hand-set for shape. Latency: 8 ms per decode token floor. KV: 128 KiB per thinking token. Cost counts thinking tokens only.</p>
       <div class="seg teal" id="effortseg" aria-label="Reasoning effort">
         <button data-effort="low">Low</button><button data-effort="medium" class="on">Medium</button><button data-effort="high">High</button><button data-effort="xhigh">xhigh</button><button data-effort="adaptive">Adaptive</button>
       </div>
@@ -1113,12 +1113,12 @@ body .deep-explain{gap:14px}
       <tr><td><b>Adaptive</b></td><td class="pros">Mixed traffic where difficulty varies</td><td>Chosen per request or step</td><td class="pros">Spends where uncertainty and stakes are high</td><td class="cons">Router can misjudge difficulty or hide cost variance</td></tr>
     </tbody></table></div></div>
     <div class="deep-explain">
-      <div class="panel"><h4 id="adaptive-effort-and-routing">Adaptive effort and routing</h4><p>Route by predicted difficulty, stakes, uncertainty, and whether the answer can be checked. Start low, verify, escalate only on failure or low confidence. In agents, vary effort by step: low for routine calls, high for planning, recovery, and final verification. See <a href="../agents/#numbers">Agents numbers</a>.</p></div>
-      <div class="panel"><h4 id="overthinking">Overthinking</h4><p>More tokens can reduce accuracy when the model revisits a solved problem, invents objections, or follows a wrong branch longer. Cap effort, require a check, and compare against a direct answer on easy tasks.</p></div>
-      <div class="panel"><h4 id="budget-forcing">Budget forcing</h4><p>Budget forcing controls trace length directly, for example by appending a continuation cue such as “wait” or by stopping thinking at a token cap. It is cruder than a trained effort control and can derail a correct trace.</p></div>
-      <div class="panel"><h4 id="interleaved-thinking-and-tools">Interleaved thinking and tools</h4><p>Thinking need not be one block before action. A model can think, call a tool, read the result, then think again with new evidence. That is the agent loop in <a href="../agents/#tour">Chapter 10</a>, with effort chosen at each turn.</p></div>
-      <div class="panel"><h4 id="provider-parameter-caveats">Provider parameter caveats</h4><p>Names and values are provider-specific and change. APIs may expose an effort enum, a thinking-token budget, an adaptive or dynamic mode, or no direct control. Defaults, maximums, whether <b>xhigh</b> exists, hidden-token billing, summary visibility, and interaction with temperature or tool choice all vary. Treat low/medium/high as relative labels inside one provider and model, never as portable token counts. Check current provider docs before coding against them.</p></div>
-      <div class="panel"><h4 id="serving-bill">Serving bill</h4><p>Thinking tokens are decode tokens: serial latency, KV growth, batch seats, and timeout risk. Chapter 8 prices the mechanism in <a href="../inference/#lab">Inference lab</a> and the decode sections.</p></div>
+      <div class="panel"><h4 id="adaptive-effort-and-routing">Adaptive effort and routing</h4><p>Route by difficulty, stakes, uncertainty and checkability. Start low, verify, escalate on failure or low confidence. In agents, vary effort by step: low for routine calls, high for planning, recovery and final checks. See <a href="../agents/#numbers">Agents numbers</a>.</p></div>
+      <div class="panel"><h4 id="overthinking">Overthinking</h4><p>Past a point, more tokens can reduce accuracy: revisiting solved steps, inventing objections, following a wrong branch longer. Cap effort, require a check, and benchmark against a direct answer on easy tasks. Deep dive 2 below has the length evidence.</p></div>
+      <div class="panel"><h4 id="budget-forcing">Budget forcing</h4><p>Force length directly: append a continuation cue such as “wait”, or stop at a token cap. Cruder than a trained effort control, and it can derail a correct trace. See the method table.</p></div>
+      <div class="panel"><h4 id="interleaved-thinking-and-tools">Interleaved thinking and tools</h4><p>Think, call a tool, read the result, think again with new evidence. That is the agent loop in <a href="../agents/#tour">Chapter 10</a>, with effort chosen per turn.</p></div>
+      <div class="panel"><h4 id="provider-parameter-caveats">Provider parameter caveats</h4><p>Names and values are provider-specific and change: an effort enum, a token budget, an adaptive mode, or no control. Defaults, maximums, whether <b>xhigh</b> exists, hidden-token billing, summary visibility and temperature or tool interactions all vary. Treat low/medium/high as relative labels within one provider and model, never portable token counts. Check current docs before coding against them.</p></div>
+      <div class="panel"><h4 id="serving-bill">Serving bill</h4><p>Serial latency, KV growth, batch seats, timeout risk. Chapter 8 prices this in <a href="../inference/#lab">Inference lab</a>.</p></div>
     </div>
     <div class="takeaway">Effort is not intelligence. <b>Effort is purchased serial compute.</b> Buy it where uncertainty is high, stakes justify it, and checking can tell whether it worked.</div>
   </section>
@@ -1126,18 +1126,18 @@ body .deep-explain{gap:14px}
   <section class="deep" id="methods">
     <p class="kicker">Comparison</p>
     <h2 id="verifier-methods">Every method, side by side</h2>
-    <p class="intro">One legend across the guide: teal common now, amber niche, violet research, grey historical. Pros carry a teal edge, cons a coral edge.</p>
+    <p class="intro">Teal common now, amber niche, violet research, grey historical. Pros teal edge, cons coral.</p>
     <div class="card"><span class="scrollcue">Scroll sideways for pros, cons, needs and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Needs and failure mode</th></tr></thead><tbody>
-    <tr><td><b>Few-shot CoT prompting</b><br><span class="chip hist">Historical</span></td><td>Worked examples in the prompt show stepwise solutions, model imitates the format.</td><td class="pros">No training, instant, the 2022 breakthrough that started the field.</td><td class="cons">Prompt tokens every request, brittle to example choice, superseded by trained reasoning.</td><td class="cons">Needs: good exemplars. Failure: format copied, logic not.</td></tr>
-    <tr><td><b>Zero-shot CoT</b><br><span class="chip niche">Niche</span></td><td>Append think step by step, or a system instruction to reason before answering.</td><td class="pros">One line, works on base and chat models, still a useful probe.</td><td class="cons">Uncontrolled length and quality, weak versus trained traces.</td><td class="cons">Needs: nothing. Failure: rambling rationalization.</td></tr>
-    <tr><td><b>Self-consistency voting</b><br><span class="chip common">Common now</span></td><td>Sample k traces, majority-vote the final answer.</td><td class="pros">Simple, robust gains, embarrassingly parallel in one batch.</td><td class="cons">k times the decode cost, correlated errors vote wrong together.</td><td class="cons">Needs: extractable answers, temperature diversity. Failure: confident wrong mode.</td></tr>
-    <tr><td><b>Tree / Graph of Thoughts</b><br><span class="chip research">Research</span></td><td>Branch candidate steps, score states, search with backtracking.</td><td class="pros">Explores alternatives CoT cannot revisit, strong on planning puzzles.</td><td class="cons">Expensive, orchestration-heavy, scorer quality caps everything.</td><td class="cons">Needs: state scorer, search infra. Failure: pruning the right branch early.</td></tr>
-    <tr><td><b>ORM / PRM verifiers</b><br><span class="chip common">Common now</span></td><td>Outcome model grades answers, process model grades each step, used to rank or prune.</td><td class="pros">Turns sampling into selection, PRM catches right answer wrong reasoning.</td><td class="cons">Step labels costly, verifier biases become selection biases.</td><td class="cons">Needs: labelled steps or rollouts. Failure: gaming the verifier style.</td></tr>
-    <tr><td><b>STaR / rejection sampling</b><br><span class="chip common">Common now</span></td><td>Sample traces, keep verified, fine-tune on winners, repeat on harder problems.</td><td class="pros">Bootstraps from the model own distribution, no teacher required.</td><td class="cons">Wastes samples, diversity narrows each round.</td><td class="cons">Needs: verifier, problems with checkable answers. Failure: mode collapse.</td></tr>
-    <tr><td><b>Trace distillation</b><br><span class="chip common">Common now</span></td><td>Train a smaller model on a stronger teacher reasoning traces.</td><td class="pros">Reasoning at small-model serving cost, fast to deploy.</td><td class="cons">Student inherits teacher blind spots, licence and provenance questions.</td><td class="cons">Needs: teacher traces at scale. Failure: fluent mimicry without the skill.</td></tr>
-    <tr><td><b>RLVR reasoning RL</b><br><span class="chip common">Common now</span></td><td>RL against verifiable rewards, GRPO-style, traces lengthen and self-check.</td><td class="pros">Strongest known reasoning gains, behavior generalises beyond training tasks.</td><td class="cons">Rollout compute heavy, only where answers verify, length explosion.</td><td class="cons">Needs: verifiable tasks, RL infra. Failure: verifier gaming, overthinking.</td></tr>
-    <tr><td><b>Budget forcing</b><br><span class="chip research">Research</span></td><td>Force longer thinking by appending wait tokens, or cap it for easy questions.</td><td class="pros">Direct control of the accuracy-latency dial per request.</td><td class="cons">Crude, forced continuation can derail correct traces.</td><td class="cons">Needs: trace format control. Failure: thinking past the answer.</td></tr>
-    <tr><td><b>Hidden / latent reasoning</b><br><span class="chip research">Research</span></td><td>Reason in hidden states or compressed tokens instead of readable text.</td><td class="pros">Faster, no token tax, no trace to leak answers.</td><td class="cons">Uninspectable, training methods immature, faithfulness unknowable.</td><td class="cons">Needs: new architectures or training. Failure: silent wrong computation.</td></tr>
+    <tr><td><b>Few-shot CoT prompting</b><br><span class="chip hist">Historical</span></td><td>Worked examples show stepwise solutions; model imitates.</td><td class="pros">No training; the 2022 breakthrough.</td><td class="cons">Prompt cost every request; brittle; superseded.</td><td class="cons">Needs: good exemplars. Failure: format copied, logic not.</td></tr>
+    <tr><td><b>Zero-shot CoT</b><br><span class="chip niche">Niche</span></td><td>Append think step by step, or instruct stepwise reasoning.</td><td class="pros">One line; still a useful probe.</td><td class="cons">Uncontrolled length; weak versus trained traces.</td><td class="cons">Needs: nothing. Failure: rambling rationalization.</td></tr>
+    <tr><td><b>Self-consistency voting</b><br><span class="chip common">Common now</span></td><td>Sample k traces, majority-vote the final answer.</td><td class="pros">Simple, robust, parallel in one batch.</td><td class="cons">k times the decode cost, correlated errors vote wrong together.</td><td class="cons">Needs: extractable answers, temperature diversity. Failure: confident wrong mode.</td></tr>
+    <tr><td><b>Tree / Graph of Thoughts</b><br><span class="chip research">Research</span></td><td>Branch steps, score states, backtrack.</td><td class="pros">Explores alternatives CoT cannot revisit.</td><td class="cons">Expensive; scorer quality caps everything.</td><td class="cons">Needs: state scorer, search infra. Failure: pruning the right branch early.</td></tr>
+    <tr><td><b>ORM / PRM verifiers</b><br><span class="chip common">Common now</span></td><td>Grade answers (ORM) or steps (PRM); rank or prune.</td><td class="pros">Sampling becomes selection; PRM catches right answer, wrong reasoning.</td><td class="cons">Step labels costly, verifier biases become selection biases.</td><td class="cons">Needs: labelled steps or rollouts. Failure: gaming the verifier style.</td></tr>
+    <tr><td><b>STaR / rejection sampling</b><br><span class="chip common">Common now</span></td><td>Sample, keep verified, fine-tune, repeat harder.</td><td class="pros">No teacher required.</td><td class="cons">Wastes samples, diversity narrows each round.</td><td class="cons">Needs: verifier, problems with checkable answers. Failure: mode collapse.</td></tr>
+    <tr><td><b>Trace distillation</b><br><span class="chip common">Common now</span></td><td>Train a smaller model on teacher traces.</td><td class="pros">Small-model serving cost.</td><td class="cons">Student inherits teacher blind spots, licence and provenance questions.</td><td class="cons">Needs: teacher traces at scale. Failure: fluent mimicry without the skill.</td></tr>
+    <tr><td><b>RLVR reasoning RL</b><br><span class="chip common">Common now</span></td><td>RL on verifiable rewards; traces lengthen, self-check.</td><td class="pros">Strongest known gains; generalises beyond training tasks.</td><td class="cons">Rollout compute heavy, only where answers verify, length explosion.</td><td class="cons">Needs: verifiable tasks, RL infra. Failure: verifier gaming, overthinking.</td></tr>
+    <tr><td><b>Budget forcing</b><br><span class="chip research">Research</span></td><td>Append wait tokens, or cap thinking.</td><td class="pros">Direct control of the accuracy-latency dial per request.</td><td class="cons">Crude, forced continuation can derail correct traces.</td><td class="cons">Needs: trace format control. Failure: thinking past the answer.</td></tr>
+    <tr><td><b>Hidden / latent reasoning</b><br><span class="chip research">Research</span></td><td>Reason in hidden states, not readable text.</td><td class="pros">Faster, no token tax, no trace to leak answers.</td><td class="cons">Uninspectable, training methods immature, faithfulness unknowable.</td><td class="cons">Needs: new architectures or training. Failure: silent wrong computation.</td></tr>
     </tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
   </section>
 
@@ -1153,63 +1153,21 @@ body .deep-explain{gap:14px}
     <p class="kicker">Numbers</p>
     <h2 id="back-of-the-envelope-reasoning-edition">Back of the envelope, reasoning edition</h2>
     <div class="card"><div class="shapes">
-      <div class="row"><b>pass@k</b><div><code>1 − (1 − p)^k</code><span>p = 0.3, k = 8 gives 94 percent at least one right. That ceiling is why verifiers matter: voting captures only part of it.</span></div></div>
+      <div class="row"><b>pass@k</b><div><code>1 − (1 − p)^k</code><span>p = 0.3, k = 8: 94 percent at least one right. Voting captures only part of that ceiling; verifiers capture more.</span></div></div>
       <div class="row"><b>Majority vote</b><div><code>binomial tail above k/2</code><span>p = 0.6, k = 9 lifts accuracy to about 73 percent. Below p = 0.5 voting hurts: the wrong mode wins more reliably.</span></div></div>
-      <div class="row"><b>Thinking latency</b><div><code>tokens × 8 ms floor</code><span>Chapter 8 assumptions, 8B bf16 at 2 TB/s. A 4k-token trace is at least 32 seconds of serial decode before batching relief.</span></div></div>
-      <div class="row"><b>KV rent</b><div><code>128 KiB per token</code><span>16k thinking tokens hold about 2 GiB of KV for one sequence. Long reasoning is a memory decision too.</span></div></div>
-      <div class="row"><b>Search size</b><div><code>b^d nodes, beam w·b·d calls</code><span>Branching 4, depth 6 is 4,096 leaves. Beam width 8 needs about 192 verifier calls. Pruning is a 20x saving.</span></div></div>
-      <div class="row"><b>Cost per correct</b><div><code>total tokens / accuracy</code><span>The honest metric. Doubling samples for 2 points of accuracy doubles cost per correct answer unless errors were expensive.</span></div></div>
+      <div class="row"><b>Thinking latency</b><div><code>tokens × 8 ms floor</code><span>8B bf16 at 2 TB/s. A 4k-token trace is at least 32 seconds of serial decode.</span></div></div>
+      <div class="row"><b>KV rent</b><div><code>128 KiB per token</code><span>16k thinking tokens: about 2 GiB of KV for one sequence.</span></div></div>
+      <div class="row"><b>Search size</b><div><code>b^d nodes, beam w·b·d calls</code><span>Branching 4, depth 6: 4,096 leaves. Beam width 8: about 192 verifier calls, a 20x saving.</span></div></div>
+      <div class="row"><b>Cost per correct</b><div><code>total tokens / accuracy</code><span>Doubling samples for 2 points of accuracy doubles cost per correct answer, unless errors were expensive.</span></div></div>
     </div></div>
     <div class="takeaway">Reasoning budgets are <b>decode budgets</b>. Every accuracy point has a token price, and Chapter 8 wrote the price list.</div>
   </section>
 
-  <details class="optional-shelf" id="optional-shelf-1"><summary>Appendix · deep dives<span>Failure modes and reference depth. Reasoning intuition and verifier bundle stay on the main path below.</span></summary>
-<section class="deep" id="deep">
-    <p class="kicker">Appendix · The deep dive</p>
-    <h2 id="where-reasoning-breaks">Where reasoning breaks</h2>
-    <p class="intro">Faithfulness, overthinking, contamination, and the cases where thinking makes answers worse.</p>
 
-    <section class="deepsec"><h3 id="deep-dive-1-faithfulness-traces-are-not-testimony">Deep dive 1 · Faithfulness: traces are not testimony</h3>
-      <div class="deep-explain">
-        <div class="panel"><h4 id="stated-versus-actual">Stated versus actual</h4><p>Models can produce plausible traces that omit the real driver of the answer, for example a hint planted in the prompt that the trace never mentions. Turpin and colleagues showed biased hints change answers while traces argue as if they did not. The trace is generated text, subject to the same next-token pressures as any other text.</p></div>
-        <div class="panel"><h4 id="what-traces-are-good-for">What traces are good for</h4><p>Debugging, partial credit, verifier input, and user trust calibration, used with care. A trace that checks its own work and catches an error is evidence. A fluent trace with no checks is mostly evidence of fluency.</p></div>
-        <div class="panel"><h4 id="hidden-traces">Hidden traces</h4><p>Frontier systems often hide raw reasoning, for safety monitoring, distillation defence, and product reasons. That removes user auditability while keeping internal monitoring possible. The trade is real in both directions.</p></div>
-        <div class="panel"><h4 id="monitorability">Monitorability</h4><p>If traces are the safety signal, training them to look clean destroys the signal. Keep raw traces monitorable, penalise outcomes, and be careful what the reward touches.</p></div>
-      </div>
-    </section>
-
-    <section class="deepsec"><h3 id="deep-dive-2-overthinking-and-length">Deep dive 2 · Overthinking and length</h3>
-      <div class="deep-explain">
-        <div class="panel"><h4 id="length-is-not-effort-well-spent">Length is not effort well spent</h4><p>RLVR rewards correct answers, not short ones, so traces grow: repeated checking, restating, exploring dead ends. Past a point accuracy flattens while latency and cost keep climbing. Length penalties and budget forcing are the counterweights, each with its own failure mode.</p></div>
-        <div class="panel"><h4 id="easy-questions-hard-treatment">Easy questions, hard treatment</h4><p>Reasoning models spend thousands of tokens on questions a direct answer nails, and occasionally talk themselves out of the right answer. Adaptive budgets, estimate difficulty first, spend accordingly, are the serving answer.</p></div>
-        <div class="panel"><h4 id="second-guessing">Second-guessing</h4><p>Self-checking helps when checks are independent. When the same misconception drives both solution and check, the trace just agrees with itself at length.</p></div>
-        <div class="panel"><h4 id="when-direct-wins">When direct wins</h4><p>Recall, classification, translation, style tasks: extra reasoning adds latency and drift. Reasoning is for multi-step, verifiable, high-uncertainty work.</p></div>
-      </div>
-    </section>
-
-    <section class="deepsec"><h3 id="deep-dive-3-contamination-and-eval">Deep dive 3 · Contamination and eval</h3>
-      <div class="card"><div class="shapes">
-        <div class="row"><b>Benchmark leakage</b><div><code>problems in training traces</code><span>Math and code benchmarks are small and public. Traces distilled or RL-trained on near-duplicates inflate scores without capability. Private, refreshed problem sets are the fix.</span></div></div>
-        <div class="row"><b>pass@k versus pass@1</b><div><code>report the budget with the score</code><span>A model at pass@64 and a model at pass@1 are different products at different prices. Scores without sample and token budgets are marketing.</span></div></div>
-        <div class="row"><b>Verifier coverage</b><div><code>checked domains improve fastest</code><span>Math, code and formal tasks have verifiers, so reasoning gains concentrate there. Open-ended judgement improves slower and measures worse.</span></div></div>
-        <div class="row"><b>Judge-graded reasoning</b><div><code>style beats substance</code><span>LLM judges reward long, structured, confident traces. Grade final answers and checkable steps where possible, Chapter 7 judge warnings apply double.</span></div></div>
-      </div></div>
-    </section>
-
-    <section class="deepsec"><h3 id="deep-dive-4-bridge-to-agents">Deep dive 4 · Bridge to Agents</h3>
-      <div class="deep-explain">
-        <div class="panel"><h4 id="reasoning-inside-a-loop">Reasoning inside a loop</h4><p>Agents interleave thinking with tool calls: plan, act, observe, replan. Every tool result is a verifier of sorts, grounding the trace in the world instead of its own fluency.</p></div>
-        <div class="panel"><h4 id="budget-becomes-policy">Budget becomes policy</h4><p>How long to think before acting, when to sample alternatives, when to stop and ask: Chapter 10 territory, built on this chapter budget math.</p></div>
-      </div>
-    </section>
-  </section>
-
-
-</details>
 <section class="deep" id="planning-ahead">
-<p class="kicker">Planning ahead</p>
+<p class="kicker">Alternate view · planning horizon</p>
 <h2 id="one-token-out-a-longer-horizon-inside">One token out, a longer horizon inside</h2>
-<p class="intro">A model emits one token at a time, but that does not make each choice purely local. Before the token appears, dozens of layers transform the whole context into a latent state. Training then rewards token choices that keep good continuations reachable. The horizon is implicit, learned, and uneven.</p>
+<p class="intro">One token at a time does not mean purely local choices. Dozens of layers transform the context into a latent state first, and training rewards tokens that keep good continuations reachable. The horizon is implicit, learned and uneven.</p>
 <div class="deep-explain">
 <div class="panel"><h4 id="local-choice-what-you-see">Local choice: what you see</h4>
 <div class="flowboxes" role="img" aria-label="Context produces a probability distribution and one next token is sampled">
@@ -1217,31 +1175,31 @@ body .deep-explain{gap:14px}
 <div class="fb violet"><b>p(next token)</b><span>One distribution over the vocabulary</span></div><span class="arr">→</span>
 <div class="fb coral"><b>Emit 1 token</b><span>Greedy pick or sample</span></div>
 </div>
-<p><b>Surface view:</b> autoregressive decoding is serial and local in output. No future token is written yet, and a bad early commitment can narrow every later option.</p></div>
+<p><b>Surface view:</b> output is serial and local. No future token exists yet, and a bad early commitment narrows every later option.</p></div>
 <div class="panel"><h4 id="latent-horizon-what-training-shapes">Latent horizon: what training shapes</h4>
 <div class="flowboxes" role="img" aria-label="Deep internal computation forms a latent goal state that favors tokens leading to coherent future continuations">
 <div class="fb teal"><b>Deep pass</b><span>Attention and MLP layers revise each token note</span></div><span class="arr">→</span>
 <div class="fb violet"><b>Latent state</b><span>Goal, constraints, style, likely structure</span></div><span class="arr">→</span>
 <div class="fb coral"><b>Future-aware odds</b><span>Tokens that preserve coherent endings rise</span></div>
 </div>
-<p><b>Mechanism view:</b> conditional distributions are trained on whole sequences. A token that makes the next hundred tokens predictable is easier to learn than one that creates a dead end, so probability mass can encode future consequences without an explicit tree search.</p></div>
+<p><b>Mechanism view:</b> distributions are trained on whole sequences. Tokens that keep the next hundred predictable beat dead ends, so probability mass can encode future consequences without explicit search.</p></div>
 </div>
 <div class="deep-explain">
-<div class="panel"><h4 id="where-the-horizon-comes-from">Where the horizon comes from</h4><p><b>Depth:</b> each forward pass is substantial computation, not a lookup. <b>Data:</b> proofs, code, stories, plans and dialogue contain long-range dependencies. <b>Scale:</b> wider and deeper models can maintain more latent variables and subgoals. <b>Post-training:</b> traces, preference data and verifier rewards teach decomposition, checking and recovery. Capability can look emergent when these pieces cross a usable threshold, but it is still pattern completion under a learned distribution.</p></div>
-<div class="panel"><h4 id="externalizing-the-plan">Externalizing the plan</h4><p>Scratchpads turn latent intent into tokens the model can reread. Search keeps several candidate futures alive. Verifiers score branches. Tools and agents add state, observations and checkpoints. These do not prove the base model planned globally; they give planning more serial steps, memory and chances to backtrack.</p></div>
-<div class="panel"><h4 id="limits-myopia-without-a-guarantee">Limits: myopia without a guarantee</h4><p>There is no general promise of global search, optimal lookahead or backtracking inside one forward pass. Horizon shrinks on novel, adversarial or tightly constrained problems. The model can choose a locally fluent token that makes the final answer impossible, then rationalize forward instead of revising. Explicit constraints, decomposition, sampling, search and verification are the counterweights.</p></div>
-<div class="panel"><h4 id="planning-rule-of-thumb">Rule of thumb</h4><p>Treat direct generation as <b>amortized planning</b>: past training compiled common lookahead into weights and latent state. Treat scratchpad, search and tools as <b>paid planning</b>: extra compute bought when the horizon is long, branching is high, or mistakes are expensive. See <a href="../transformer/#overall-diagram">the Transformer stack</a> for the deep pass and <a href="../agents/#tour">Agents</a> for plan, act, observe, replan.</p></div>
+<div class="panel"><h4 id="where-the-horizon-comes-from">Where the horizon comes from</h4><p><b>Depth:</b> each pass is substantial computation. <b>Data:</b> proofs, code, stories and plans carry long-range dependencies. <b>Scale:</b> more latent variables and subgoals fit. <b>Post-training:</b> traces and verifier rewards teach decomposition and recovery. Crossing a usable threshold can look emergent; it is still pattern completion.</p></div>
+<div class="panel"><h4 id="externalizing-the-plan">Externalizing the plan</h4><p>Scratchpads make intent rereadable, search keeps candidate futures alive, verifiers score branches, tools add state and checkpoints. None proves the base model planned globally; together they buy serial steps, memory and backtracking.</p></div>
+<div class="panel"><h4 id="limits-myopia-without-a-guarantee">Limits: myopia without a guarantee</h4><p>No promise of global search or backtracking inside one pass. The horizon shrinks on novel or tightly constrained problems, and a locally fluent token can make the answer impossible. Constraints, decomposition, sampling, search and verification are the counterweights.</p></div>
+<div class="panel"><h4 id="planning-rule-of-thumb">Rule of thumb</h4><p>Direct generation is <b>amortized planning</b>: training compiled common lookahead into weights. Scratchpad, search and tools are <b>paid planning</b> for long horizons, high branching or expensive mistakes. See <a href="../transformer/#overall-diagram">the Transformer stack</a> for the deep pass and <a href="../agents/#tour">Agents</a> for plan, act, observe, replan.</p></div>
 </div>
 </section>
 
-<section class="deep" id="reasoning-intuition"><p class="kicker">Reasoning intuition bundle</p><h2 id="same-problem-five-ways-to-spend-compute">Same problem, five ways to spend compute</h2>
-<p class="intro"><b>Hand-set teaching model, not a benchmark.</b> Move difficulty and verifiability. Verifiability means how cheaply and reliably an answer or step can be checked: unit tests and arithmetic are high; taste and open research are low.</p>
+<section class="deep" id="reasoning-intuition"><p class="kicker">Alternate view · where to spend</p><h2 id="same-problem-five-ways-to-spend-compute">Same problem, five ways to spend compute</h2>
+<p class="intro"><b>Hand-set teaching model, not a benchmark.</b> Verifiability is how cheaply and reliably a step can be checked: unit tests high, taste low.</p>
 <div class="card"><div class="grid2"><div>
 <label class="sliderlab"><span>Difficulty <b id="riDiffOut"></b></span></label><input id="riDiff" type="range" min="0" max="100" step="5" value="60" aria-label="Problem difficulty">
 <label class="sliderlab"><span>Verifiability <b id="riVerOut"></b></span></label><input id="riVer" type="range" min="0" max="100" step="5" value="70" aria-label="Verifiability">
 <label class="sliderlab"><span>Base direct accuracy <b id="riBaseOut"></b></span></label><input id="riBase" type="range" min="10" max="95" step="5" value="55" aria-label="Base direct accuracy">
 </div><div><div id="riBars"></div><p class="small" id="riNote"></p></div></div>
-<p class="small"><b>Reading:</b> direct is cheapest. CoT buys serial steps. Voting buys diversity. Search buys selection, valuable mainly when verifier is trustworthy. Tools buy external facts or exact computation, but add tool-error and latency risk. Accuracy gains saturate and can reverse when errors correlate or verifier is gamed.</p></div>
+<p class="small"><b>Reading:</b> direct is cheapest; CoT buys serial steps, voting diversity, search selection, tools facts or exact computation. Gains saturate and reverse when errors correlate or the verifier is gamed.</p></div>
 <span class="scrollcue">Scroll sideways for when thinking helps or hurts →</span><div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Situation</th><th>Best first spend</th><th class="pros">Why it helps</th><th class="cons">How it hurts</th></tr></thead><tbody>
 <tr><td><b>Easy recall / format</b></td><td>Direct</td><td class="pros">Fast, stable</td><td class="cons">CoT can second-guess and add errors</td></tr>
 <tr><td><b>Multi-step, checkable</b></td><td>CoT + verifier/tools</td><td class="pros">Decompose, test, repair</td><td class="cons">Wrong early step poisons trace</td></tr>
@@ -1251,28 +1209,43 @@ body .deep-explain{gap:14px}
 <tr><td><b>High stakes</b></td><td>Independent checks</td><td class="pros">Different methods catch different failures</td><td class="cons">Same-model self-check shares blind spots</td></tr>
 </tbody></table></div>
 <div class="deep-explain">
-<div class="panel"><h4 id="self-correction-limits">Self-correction limits</h4><p>Asking the same model “are you sure?” often flips correct answers or rationalizes wrong ones. Correction works better with new evidence: failing tests, retrieved sources, a verifier, or a genuinely different method. Without new information, self-critique is another sample from the same biases.</p></div>
-<div class="panel"><h4 id="visible-vs-latent-reasoning">Visible vs latent reasoning</h4><p>Visible CoT spends tokens and can be inspected, but may not be faithful. Latent or looped reasoning spends internal passes without tokens, potentially faster and less legible. Neither guarantees truth; evaluate outcomes and side effects.</p></div>
-<div class="panel"><h4 id="verifier-design">Verifier design</h4><p>Prefer executable checks, exact answers, property tests and independent rubrics. Measure false accepts, false rejects, gaming and distribution shift. A verifier used for search and training becomes a target, so hold out fresh checks.</p></div>
-<div class="panel"><h4 id="distillation-transfer">Distillation transfer</h4><p>Teacher traces can move reasoning style and skills into a smaller student at lower serving cost. Transfer fails when traces omit key decisions, student capacity is too small, or teacher blind spots are copied. Verify student on held-out hard cases, not trace similarity.</p></div>
+<div class="panel"><h4 id="self-correction-limits">Self-correction limits</h4><p>“Are you sure?” often flips correct answers. Correction needs new evidence: failing tests, sources, a verifier, a different method. Without it, self-critique resamples the same biases.</p></div>
+<div class="panel"><h4 id="visible-vs-latent-reasoning">Visible vs latent reasoning</h4><p>Visible CoT is inspectable but may be unfaithful. Latent or looped reasoning spends internal passes instead of tokens: faster, less legible. Evaluate outcomes either way.</p></div>
+<div class="panel"><h4 id="verifier-design">Verifier design</h4><p>Prefer executable checks, exact answers, property tests, independent rubrics. Measure false accepts, false rejects and gaming. A verifier used for search and training becomes a target: hold out fresh checks.</p></div>
+<div class="panel"><h4 id="distillation-transfer">Distillation transfer</h4><p>Teacher traces move skill into a cheaper student, unless key decisions are omitted, capacity is too small, or blind spots copy over. Verify on held-out hard cases, not trace similarity.</p></div>
 </div></section>
 
 <section class="deep" id="verifier-bundle">
-<p class="kicker">Reasoning verifier bundle</p>
+<p class="kicker">Verifier design · the checker first</p>
 <h2 id="build-the-measuring-instrument-first">Build the measuring instrument first</h2>
-<p class="intro">Before buying more thinking, build the checker that tells you whether thinking helped. A verifier is a bridge: first it grades evaluation runs, then the same signal can select samples, guide search, or become a reinforcement-learning reward. If extraction or grading is sloppy, every later accuracy number inherits the sloppiness.</p>
+<p class="intro">Before buying more thinking, build the checker that tells you whether it helped. The same verifier signal grades evals, selects samples, guides search and can become an RL reward. Sloppy extraction or grading contaminates every later number.</p>
 
 <h3 id="three-levers-for-better-reasoning">Three levers, three different bills</h3>
 <div class="deep-explain">
-<div class="panel"><h4 id="1-inference-time-compute">1 · Inference-time compute</h4><p>Longer traces, more samples, voting, search, tools. No weight change, so it can be dialed per request. Bill: latency, output tokens, KV cache, and more chances to talk yourself into a wrong answer.</p></div>
-<div class="panel"><h4 id="2-verifier-driven-rl">2 · Verifier-driven RL</h4><p>Sample attempts, reward checked success, update weights so good paths become more likely. This is RLVR when reward comes from tests, exact answers, or another program. Bill: rollouts, verifier design, reward hacking, and forgetting outside the checked task.</p></div>
-<div class="panel"><h4 id="3-teacher-trace-distillation">3 · Teacher-trace distillation</h4><p>Collect strong traces, filter them with a verifier, then SFT a smaller or cheaper student on the survivors. Bill: teacher cost and blind spots. The student can learn the style of reasoning without the teacher's reliability, so grade outcomes, not trace resemblance.</p></div>
-<div class="panel"><h4 id="when-not-to-reason">When not to reason</h4><p>Skip long thinking for recall, extraction, formatting, classification, and easy arithmetic a tool can do exactly. Also skip it when no checker or evidence can tell a better trace from a more confident one. Spend on retrieval, tools, constraints, or human review instead.</p></div>
+<div class="panel"><h4 id="1-inference-time-compute">1 · Inference-time compute</h4><p>Longer traces, samples, voting, search, tools. No weight change; dial per request. Bill: latency, tokens, KV, and more chances to talk yourself wrong.</p></div>
+<div class="panel"><h4 id="2-verifier-driven-rl">2 · Verifier-driven RL</h4><p>Reward checked success and update weights: RLVR when tests or exact answers supply the reward. Bill: rollouts, verifier design, reward hacking, forgetting outside the checked task.</p></div>
+<div class="panel"><h4 id="3-teacher-trace-distillation">3 · Teacher-trace distillation</h4><p>Filter strong traces with a verifier, SFT a cheaper student on survivors. Bill: teacher cost and blind spots. Grade outcomes, not trace resemblance.</p></div>
+<div class="panel"><h4 id="when-not-to-reason">When not to reason</h4><p>Skip it for recall, extraction, formatting, classification and exact arithmetic, and whenever no checker can tell better from merely more confident. Spend on retrieval, tools, constraints or human review.</p></div>
 </div>
-<p class="small"><b>Reward source matters.</b> RLHF usually rewards predicted human preference. RLVR rewards a checkable outcome. Preference can reward fluent confidence; a verifier can reward a narrow trick. Name which one is steering before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
+<p class="small"><b>Reward source matters.</b> RLHF rewards predicted preference, which can favour fluent confidence. RLVR rewards a checkable outcome, which can favour a narrow trick. Name the steering signal before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
 
-<p class="small"><b>Two inference-scaling shapes worth naming:</b> self-consistency samples independent paths and votes; self-refinement feeds a draft back for critique and revision, which helps only when critique adds information. Log-probability scoring can rank candidate answers without generating each one, but option wording and length can bias the ranking.</p><h3 id="verifier-lab">Verifier lab: extract, normalize, compare</h3>
-<p>Pick a case. The pipeline is deliberately boring: pull the final answer out of the text, rewrite equivalent forms into one canonical form, then compare. Most grading bugs live in the first two steps, not in the model.</p>
+<p class="small"><b>Two more shapes:</b> self-refinement revises a draft after critique, helping only when critique adds information. Log-probability scoring ranks candidates without generating each, but wording and length bias it. (Self-consistency is Step 03.)</p><h3 id="calibration-stated-versus-actual">Calibration: stated versus actual</h3>
+<p class="small">A verifier or model that says “80 percent sure” should be right about 80 percent of the time. Plot stated confidence against actual accuracy on held-out cases: on the diagonal is calibrated, below it is overconfident. Route and escalate on calibrated numbers, not raw scores.</p>
+<figure style="margin:12px 0"><svg viewBox="0 0 340 230" width="100%" style="max-width:460px;display:block" role="img" aria-label="Calibration plot: actual accuracy against stated confidence. The dashed diagonal is perfect calibration. A curve below it shows overconfidence, for example stating 80 percent while being right 60 percent of the time.">
+<line x1="45" y1="195" x2="320" y2="195" stroke="var(--border)" stroke-width="1.5"/>
+<line x1="45" y1="195" x2="45" y2="20" stroke="var(--border)" stroke-width="1.5"/>
+<line x1="45" y1="195" x2="320" y2="20" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M45 195 C 130 185, 220 150, 320 95" fill="none" stroke="var(--coral)" stroke-width="2.5"/>
+<circle cx="265" cy="125" r="4.5" fill="var(--coral)"/>
+<line x1="265" y1="125" x2="265" y2="195" stroke="var(--coral)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="205" y="52" font-size="12" fill="var(--muted)">perfect: stated = actual</text>
+<text x="150" y="165" font-size="12" fill="var(--coral)" font-weight="700">overconfident</text>
+<text x="222" y="115" font-size="12" fill="var(--coral)">says 80%, right 60%</text>
+<text x="150" y="218" font-size="12" fill="var(--muted)">stated confidence →</text>
+<text x="8" y="110" font-size="12" fill="var(--muted)" transform="rotate(-90 14 110)">actual accuracy →</text>
+</svg><figcaption class="small">Hand-set shape. Measure yours on held-out cases, per task type: one global curve hides where confidence breaks.</figcaption></figure>
+<h3 id="verifier-lab">Verifier lab: extract, normalize, compare</h3>
+<p>Extract the final answer, normalize equivalent forms, compare. Most grading bugs live in the first two steps, not the model.</p>
 <div class="card">
 <div id="verifierCases" role="group" aria-label="Verifier cases"></div>
 <div class="grid2" style="margin-top:14px">
@@ -1286,15 +1259,15 @@ body .deep-explain{gap:14px}
 <span class="scrollcue">Scroll sideways for the failure taxonomy →</span>
 <div class="optwrap" style="overflow-x:auto"><table class="opttable"><thead><tr><th>Failure class</th><th>What happened</th><th class="pros">First defense</th><th class="cons">Trap</th></tr></thead><tbody>
 <tr><td><b>Reasoning</b></td><td>Extracted answer is simply wrong</td><td class="pros">Better method, tools, training, more compute</td><td class="cons">Blaming the grader hides real weakness</td></tr>
-<tr><td><b>Extraction</b></td><td>No final answer, or the wrong number is pulled from the trace</td><td class="pros">Require a final-answer marker; log extraction rate</td><td class="cons">Counting these as reasoning errors understates skill</td></tr>
-<tr><td><b>Formatting</b></td><td>Right value, unexpected unit, percent, comma, or notation</td><td class="pros">State units in the prompt; normalize before comparing</td><td class="cons">Over-strict string match punishes correct answers</td></tr>
-<tr><td><b>Normalization</b></td><td>Equivalent forms not recognized: 1/2, 0.5, 50%</td><td class="pros">Canonical numeric and symbolic forms, tolerance where apt</td><td class="cons">Loose tolerance can mark near misses correct</td></tr>
+<tr><td><b>Extraction</b></td><td>No final answer, or wrong number pulled from trace</td><td class="pros">Final-answer marker; log extraction rate</td><td class="cons">Counting these as reasoning errors understates skill</td></tr>
+<tr><td><b>Formatting</b></td><td>Right value, unexpected unit, percent, comma, or notation</td><td class="pros">State units; normalize before comparing</td><td class="cons">Over-strict string match punishes correct answers</td></tr>
+<tr><td><b>Normalization</b></td><td>Equivalent forms not recognized: 1/2, 0.5, 50%</td><td class="pros">Canonical forms, tolerance where apt</td><td class="cons">Loose tolerance can mark near misses correct</td></tr>
 <tr><td><b>Verifier</b></td><td>Checker itself is wrong, incomplete, or gameable</td><td class="pros">Unit-test the verifier; audit false accepts and rejects</td><td class="cons">RL will find the loophole faster than you will</td></tr>
-<tr><td><b>Prompt / template</b></td><td>Chat template, system text, or stop rule changes behavior</td><td class="pros">Freeze and version the whole harness</td><td class="cons">Comparing models under different templates measures the template</td></tr>
+<tr><td><b>Prompt / template</b></td><td>Template, system text or stop rule changes behavior</td><td class="pros">Freeze and version the whole harness</td><td class="cons">Different templates measure the template</td></tr>
 </tbody></table></div>
 
 <h3 id="same-harness-reasoning-bill">Same harness, full bill</h3>
-<p><b>Hand-set teaching numbers, not a benchmark.</b> Same tasks, same template, same grader. Only the answering setting changes. Accuracy without response length, latency, cost, and uncertainty is half a result.</p>
+<p><b>Hand-set teaching numbers, not a benchmark.</b> Same tasks, template and grader; only the setting changes. Accuracy without length, latency, cost and uncertainty is half a result.</p>
 <div class="card">
 <label class="sliderlab"><span>Tasks in the subset <b id="harnessNOut"></b></span></label>
 <input id="harnessN" type="range" min="0" max="4" step="1" value="2" aria-label="Subset size">
@@ -1304,8 +1277,8 @@ body .deep-explain{gap:14px}
 <p class="small" id="harnessNote" aria-live="polite"></p>
 </div>
 <div class="deep-explain">
-<div class="panel"><h4 id="response-length-is-a-metric">Response length is a metric</h4><p>Report mean and p95 output tokens beside accuracy. Length is latency, cost, KV pressure, and sometimes a warning sign: rambling, loops, and overthinking. But length is not quality. Penalizing tokens blindly teaches terse guessing; rewarding them teaches padding. Track accuracy per 1,000 output tokens and inspect the longest failures.</p></div>
-<div class="panel"><h4 id="subset-and-template-warnings">Subset and template warnings</h4><p>A 50-task subset can swing several points from luck alone, so confidence intervals widen as the subset shrinks. A mismatched chat template can cost more than a model upgrade gains. Freeze prompt, template, sampling, stop rules, extraction, and grader, then change one thing at a time.</p></div>
+<div class="panel"><h4 id="response-length-is-a-metric">Response length is a metric</h4><p>Report mean and p95 tokens beside accuracy. Length means latency, cost and KV pressure, and can signal rambling. But penalizing tokens teaches terse guessing; rewarding them teaches padding. Track accuracy per 1,000 tokens; inspect the longest failures.</p></div>
+<div class="panel"><h4 id="subset-and-template-warnings">Subset and template warnings</h4><p>Small subsets swing points on luck; a mismatched template can cost more than an upgrade gains. Freeze prompt, template, sampling, stop rules, extraction and grader; change one thing at a time.</p></div>
 </div>
 <p class="small">Next: <a href="../evaluation/#evaluation-selector">choose the evaluation instrument in Chapter 13</a>, or run the tiny verifier dataset in the <a href="../notebooks/">Build Ladder notebook</a>.</p>
 </section>
@@ -1387,17 +1360,60 @@ function sameHarnessModel(input){
   nEl.addEventListener('input',renderHarness); tEl.addEventListener('change',renderHarness); renderHarness();
 })();
 </script>
+  <details class="optional-shelf" id="optional-shelf-1"><summary>Appendix · deep dives<span>Failure modes and reference depth, after the main path.</span></summary>
+<section class="deep" id="deep">
+    <p class="kicker">Appendix · The deep dive</p>
+    <h2 id="where-reasoning-breaks">Where reasoning breaks</h2>
+    <p class="intro">Faithfulness, overthinking, contamination, and the cases where thinking makes answers worse.</p>
+
+    <section class="deepsec"><h3 id="deep-dive-1-faithfulness-traces-are-not-testimony">Deep dive 1 · Faithfulness: traces are not testimony</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4 id="stated-versus-actual">Stated versus actual</h4><p>Traces can omit the real driver: Turpin and colleagues showed biased hints change answers while traces argue as if they did not. A trace is generated text, under the same next-token pressures as any other text.</p></div>
+        <div class="panel"><h4 id="what-traces-are-good-for">What traces are good for</h4><p>Debugging, partial credit, verifier input, trust calibration. A trace that catches its own error is evidence. A fluent trace with no checks is mostly evidence of fluency.</p></div>
+        <div class="panel"><h4 id="hidden-traces">Hidden traces</h4><p>Frontier systems often hide raw reasoning for safety monitoring, distillation defence and product reasons: less user auditability, internal monitoring still possible.</p></div>
+        <div class="panel"><h4 id="monitorability">Monitorability</h4><p>If traces are the safety signal, training them to look clean destroys it. Keep raw traces monitorable; penalise outcomes, not trace appearance.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec"><h3 id="deep-dive-2-overthinking-and-length">Deep dive 2 · Overthinking and length</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4 id="length-is-not-effort-well-spent">Length is not effort well spent</h4><p>RLVR rewards correct answers, not short ones, so traces grow: repeated checking, restating, dead ends. Accuracy flattens while latency and cost climb. Length penalties and budget forcing counter this, each with its own failure mode.</p></div>
+        <div class="panel"><h4 id="easy-questions-hard-treatment">Easy questions, hard treatment</h4><p>Thousands of tokens on questions a direct answer nails, occasionally talking the model out of the right answer. The serving answer is adaptive budgets: estimate difficulty, then spend.</p></div>
+        <div class="panel"><h4 id="second-guessing">Second-guessing</h4><p>Self-checking helps only when the check is independent. A shared misconception just agrees with itself at length.</p></div>
+        <div class="panel"><h4 id="when-direct-wins">When direct wins</h4><p>Recall, classification, translation, style: extra reasoning adds latency and drift. Save it for multi-step, verifiable, high-uncertainty work.</p></div>
+      </div>
+    </section>
+
+    <section class="deepsec"><h3 id="deep-dive-3-contamination-and-eval">Deep dive 3 · Contamination and eval</h3>
+      <div class="card"><div class="shapes">
+        <div class="row"><b>Benchmark leakage</b><div><code>problems in training traces</code><span>Small public benchmarks: traces trained on near-duplicates inflate scores without capability. Private, refreshed problem sets are the fix.</span></div></div>
+        <div class="row"><b>pass@k versus pass@1</b><div><code>report the budget with the score</code><span>pass@64 and pass@1 are different products at different prices. Scores without budgets are marketing.</span></div></div>
+        <div class="row"><b>Verifier coverage</b><div><code>checked domains improve fastest</code><span>Checked domains gain fastest. Open-ended judgement improves slower and measures worse.</span></div></div>
+        <div class="row"><b>Judge-graded reasoning</b><div><code>style beats substance</code><span>Judges reward long, structured, confident traces. Grade final answers and checkable steps; Chapter 7 judge warnings apply double.</span></div></div>
+      </div></div>
+    </section>
+
+    <section class="deepsec"><h3 id="deep-dive-4-bridge-to-agents">Deep dive 4 · Bridge to Agents</h3>
+      <div class="deep-explain">
+        <div class="panel"><h4 id="reasoning-inside-a-loop">Reasoning inside a loop</h4><p>Plan, act, observe, replan. Each tool result grounds the trace in the world instead of its own fluency.</p></div>
+        <div class="panel"><h4 id="budget-becomes-policy">Budget becomes policy</h4><p>How long to think, when to sample alternatives, when to stop and ask: Chapter 10, built on this budget math.</p></div>
+      </div>
+    </section>
+  </section>
+
+
+</details>
 <section class="deep reading" id="further-reading">
     <p class="kicker">Further reading</p>
     <h2 id="where-to-go-next">Where to go next</h2>
     <p class="reading-intro">Two shelves. <b>Keep exploring</b> for posts and code. <b>Landmark papers</b> for primary sources, in historical order.</p>
     <h3 id="keep-exploring">Keep exploring</h3>
-    <div class="resource-list"><a href="https://www.manning.com/books/build-a-reasoning-model-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Book, MEAP</span><span><span class="resource-title">Build a Reasoning Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka, Manning</span><span class="resource-why">Evaluation before improvement, verifier construction, and accuracy paired with response length and runtime. The verifier bundle above uses original examples inspired by those patterns.</span></span></a>
+    <div class="resource-list"><a href="https://www.manning.com/books/build-a-reasoning-model-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Book, MEAP</span><span><span class="resource-title">Build a Reasoning Model (From Scratch) ↗</span><span class="resource-source">Sebastian Raschka, Manning</span><span class="resource-why">Evaluation before improvement; accuracy paired with length and runtime. Examples above are original, inspired by these patterns.</span></span></a>
       <a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener"><span class="resource-type">Research post</span><span><span class="resource-title">Learning to Reason with LLMs ↗</span><span class="resource-source">OpenAI</span><span class="resource-why">The o1 announcement: RL-trained reasoning, test-time compute scaling curves, and what longer thinking buys.</span></span></a>
       <a href="https://github.com/deepseek-ai/DeepSeek-R1" target="_blank" rel="noopener"><span class="resource-type">Code + weights</span><span><span class="resource-title">DeepSeek-R1 repository ↗</span><span class="resource-source">DeepSeek, GitHub</span><span class="resource-why">Open reasoning model, distilled variants, and the training recipe summary. Read the usage notes on temperature and prompts.</span></span></a>
       <a href="../post-training/#methods" ><span class="resource-type">Chapter 7</span><span><span class="resource-title">Method table: RLVR and process rewards →</span><span class="resource-source">This guide</span><span class="resource-why">The training side of this chapter, side by side with SFT, RLHF and DPO.</span></span></a>
       <a href="../inference/#numbers" ><span class="resource-type">Chapter 8</span><span><span class="resource-title">Inference numbers: decode floor and KV rent →</span><span class="resource-source">This guide</span><span class="resource-why">The price list every thinking token pays.</span></span></a>
-    <a href="https://github.com/rasbt/reasoning-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Code, Apache-2.0</span><span><span class="resource-title">reasoning-from-scratch ↗</span><span class="resource-source">Sebastian Raschka, GitHub</span><span class="resource-why">Chapter notebooks plus exercise solutions: generation, verifier evaluation, inference scaling, self-refinement, GRPO, distillation. Structure inspired the bundle organization; implementation here is original.</span></span></a></div>
+    <a href="https://github.com/rasbt/reasoning-from-scratch" target="_blank" rel="noopener"><span class="resource-type">Code, Apache-2.0</span><span><span class="resource-title">reasoning-from-scratch ↗</span><span class="resource-source">Sebastian Raschka, GitHub</span><span class="resource-why">Notebooks and solutions: generation, verifier evaluation, scaling, GRPO, distillation. Implementation here is original.</span></span></a></div>
     <h3 id="landmark-papers">Landmark papers</h3>
     <div class="paper-list">
       <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener"><span class="paper-year">2022</span><span><span class="paper-title">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models ↗</span><span class="paper-authors">Wei et al., Google</span><span class="paper-why">Worked examples unlock stepwise reasoning at scale. The founding result of this chapter.</span><span class="paper-read"><b>How to read it:</b> Emergence curves and failure examples.</span></span></a>
