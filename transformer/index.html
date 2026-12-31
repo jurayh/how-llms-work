@@ -744,7 +744,7 @@ body button{overflow-wrap:anywhere}
 body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:2px 4px 2px 0}
 body .pills{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 24px}
 body .pills .pill{margin:0}
-body .chip{margin:2px 4px 2px 0}
+body .chip{margin:2px 4px 2px 0;color:#fff!important}
 body .optlegend .chip{margin:0}
 body .chips,body .seg,body nav.steps{display:flex;flex-wrap:wrap;gap:8px}
 body .chips,body .seg{margin-block:14px}
@@ -763,6 +763,21 @@ body .moe-exp{border:1.5px solid var(--border);border-radius:12px;padding:10px;b
 body .moe-exp b{display:block}body .moe-exp span{color:var(--muted);font-size:12px}
 body .moe-exp.on{opacity:1;border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}
 body .moe-exp.shared{opacity:1;border-color:var(--teal)}
+body .moe-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+body .moe-block{border:1.5px solid var(--border);border-radius:14px;padding:14px;background:var(--surface)}
+body .moe-block h4{margin:0 0 10px}
+body .moe-stage{border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center;background:var(--surface-muted);font-size:13px}
+body .moe-stage b{display:block}
+body .moe-stage.same{border-color:var(--teal)}
+body .moe-stage.diff{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+body .moe-arrow{text-align:center;color:var(--muted);line-height:1.2;margin:3px 0}
+body .moe-scorebar{height:7px;border-radius:99px;background:var(--surface-muted);overflow:hidden;margin-top:7px}
+body .moe-scorebar i{display:block;height:100%;background:var(--coral);border-radius:99px}
+body .moe-exp.shared .moe-scorebar i{background:var(--teal)}
+body .moe-exp.off{opacity:.32}
+body .moe-params{display:grid;gap:7px;margin:12px 0}
+body .moe-paramrow{display:grid;grid-template-columns:118px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+@media(max-width:760px){body .moe-compare{grid-template-columns:1fr}body .moe-experts{grid-template-columns:repeat(3,1fr)}body .moe-paramrow{grid-template-columns:92px 1fr 76px}}
 @media(max-width:640px){body .vizrow{grid-template-columns:76px 1fr 1fr 1fr}body .moe-experts{grid-template-columns:repeat(2,1fr)}}
 body .tensor-legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0;font:600 11.5px var(--atlas-mono);color:var(--muted)}
 body .tensor-key{display:inline-flex;align-items:center;gap:5px}
@@ -1922,21 +1937,48 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
     <section class="deepsec">
       <p class="kicker">Experiment 3 · Induction heads</p>
       <h3 id="how-it-learns-from-your-prompt">How it learns from your prompt</h3>
-      <p class="lead">No weights change when you chat. So how does the model pick up patterns from the conversation? One small circuit does a lot of the work: find where this token appeared before, and copy what came next.</p>
+      <p class="lead">No weights change when you chat. Activations carry the pattern instead. A two-head circuit, learned during pretraining and split across layers, can find an earlier <b>A → B</b> pattern and, when A repeats, promote B again.</p>
+      <style>
+        .ind-stage{position:relative;padding-top:78px}
+        .ind-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+        .ind-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;color:var(--muted);font-size:12.5px;margin-top:10px}
+        .ind-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+        .ind-circuit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+        .ind-panel{border:1.5px solid var(--border);border-radius:14px;background:var(--surface-muted);padding:14px;opacity:.48;transition:opacity .25s,border-color .25s,box-shadow .25s}
+        .ind-panel.active{opacity:1;border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+        .ind-panel.done{opacity:.88}
+        .ind-panel .step{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--coral)}
+        .ind-panel h4{margin:4px 0 10px;font-size:16px;line-height:1.3}
+        .ind-panel p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:10px 0 0}
+        .ind-notebox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:7px 0}
+        .ind-notebox .lab{flex:0 0 48px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+        .ind-chip{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:5px 9px;white-space:nowrap}
+        .ind-chip.a{border-color:var(--teal)} .ind-chip.b{border-color:var(--amber)} .ind-chip.cur{border-color:var(--coral)}
+        .ind-match{display:grid;gap:7px}
+        .ind-match .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+        .ind-match .who{flex:0 0 28px;font-weight:900;color:var(--violet)}
+        .ind-check{color:var(--teal);font-weight:900}
+        .ind-logit{display:grid;grid-template-columns:minmax(64px,auto) 1fr;gap:8px;align-items:center;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;margin:8px 0}
+        .ind-logit .track{height:12px}
+        @media(max-width:760px){.ind-circuit{grid-template-columns:1fr}.ind-panel{opacity:.62}.ind-stage{padding-top:72px}}
+        @media(prefers-reduced-motion:reduce){.ind-panel{transition:none}}
+      </style>
       <div class="card">
         <div class="seg teal" id="indseg">
           <button data-action="indpat" data-val="cat">The cat sat</button>
-          <button data-action="indpat" data-val="name">A name to copy</button>
-          <button data-action="indpat" data-val="code">A variable name</button>
+          <button data-action="indpat" data-val="name">A name anchors it</button>
+          <button data-action="indpat" data-val="code">total += price</button>
         </div>
         <div id="indview"></div>
-        <p class="small" id="indnote"></p>
+        <div class="ind-legend"><span><i style="background:var(--teal)"></i>earlier A</span><span><i style="background:var(--amber)"></i>B, the token to copy</span><span><i style="background:var(--coral)"></i>current A / prediction</span></div>
+        <div class="ind-circuit" id="indcircuit"></div>
+        <p class="small" id="indnote" aria-live="polite"></p>
         <div class="btnrow">
           <button class="btn primary" data-action="indnext" id="indnext">Next step</button>
           <button class="btn" data-action="indreset">Reset</button>
         </div>
       </div>
-      <div class="takeaway">Two heads cooperating, one marking “previous token” and one searching for matches, give you <b>copying, completion and a first taste of in-context learning</b>.</div>
+      <div class="takeaway"><b>Why it matters:</b> this circuit helps copy names, formats, variables and few-shot patterns from context, one concrete mechanism behind in-context learning. <b>Limits:</b> it is not all of in-context learning, the pattern must be present in context, and it can copy stale or wrong continuations. Weights stay frozen; residual activations do the work.</div>
     </section>
 
     <section class="deepsec">
@@ -1961,11 +2003,19 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 .tiny-head{position:sticky;top:-14px;z-index:2;background:var(--surface-muted);margin:-14px -14px 12px;padding:14px 14px 10px;border-bottom:1px solid var(--border)}
 .tiny-head .tiny-stack{margin-bottom:2px}
 .tiny-progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0 12px}.tiny-progress i{display:block;height:100%;background:var(--teal);width:10%;transition:width .25s ease}
-.tinymats{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.tinymat{animation:tinyRise .38s ease both}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}.tiny-probbars{flex-basis:100%;margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}.tinymat{min-width:0}.tinymat h4{margin:0 0 5px;font-size:13px}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:3px}.tinytable th{font-size:10px;color:var(--muted);font-weight:600;padding:2px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:7px;min-width:50px;padding:6px 4px;font:12px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
+.tiny-equation{font:700 14px/1.55 ui-monospace,Menlo,monospace;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--teal);border-radius:10px;padding:10px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+.tiny-flow{display:grid;gap:14px}.tiny-op-row{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:flex-start;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow-x:auto;scrollbar-width:thin}
+.tiny-op{font:800 16px ui-monospace,Menlo,monospace;color:var(--coral);text-align:center;min-width:24px;flex:none}.tiny-op small{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.tiny-ref{align-self:center;border:1.5px dashed var(--border);border-radius:12px;padding:14px 12px;color:var(--muted);font:700 13px ui-monospace,Menlo,monospace;text-align:center;background:var(--surface-muted)}
+.tinymat{--mo:1;min-width:0;flex:none;opacity:var(--mo)}.tinymat.prior{--mo:.62}.tinymat.mid{--mo:.86}.tinymat.output .tensor-frame{box-shadow:0 0 0 2px var(--coral)}@keyframes tinyRise{from{opacity:0;transform:translateY(8px)}to{opacity:var(--mo);transform:none}}
+.tinycell.hot{outline:2.5px solid var(--coral);outline-offset:1px;font-weight:700}.tinycell.row-hot{box-shadow:inset 0 0 0 2px var(--coral);font-weight:700}.tinycell.col-hot{box-shadow:inset 0 0 0 2px var(--violet)}
+.tiny-stack{display:flex;gap:5px;margin:0 0 12px}.tiny-stack span{flex:1;text-align:center;font:600 10px var(--atlas-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 2px;background:var(--surface);transition:all .3s ease}.tiny-stack span.done{background:rgba(20,102,92,.16);color:var(--text)}.tiny-stack span.now{border-color:var(--coral);color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.tiny-probbars{margin:14px 0 4px;display:grid;gap:5px}.tiny-probbars div{display:grid;grid-template-columns:52px 1fr 52px;gap:9px;align-items:center;font:12px var(--atlas-mono)}.tiny-probbars i{display:block;height:13px;border-radius:4px;background:var(--teal);transition:width .4s ease}.tiny-probbars div.top i{background:var(--coral)}.tiny-probbars div.top{font-weight:700}
+.tinymat h4{margin:0 0 5px;font-size:12px;white-space:normal;max-width:205px;line-height:1.35}.tinymat h4 span{color:var(--muted);font-weight:500}.tinytable{border-collapse:separate;border-spacing:2px}.tinytable th{font-size:9.5px;color:var(--muted);font-weight:600;padding:1px}.tinytable td{padding:0}.tinycell{border:1px solid var(--border);border-radius:6px;min-width:26px;padding:3px 1px;font:9.5px ui-monospace,Menlo,monospace;cursor:pointer;color:var(--text)}.tinycell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}.tinycell.sel{outline:3px solid var(--coral)}
 .tiny-x{background:rgba(20,102,92,.14)}.tiny-w{background:rgba(201,79,46,.14)}.tiny-q{background:rgba(91,95,151,.18)}.tiny-k{background:rgba(232,179,75,.22)}.tiny-v{background:rgba(20,102,92,.22)}.tiny-s{background:rgba(201,79,46,.10)}.tiny-o{background:rgba(91,95,151,.12)}
 .tinyprov{border-left:4px solid var(--coral);background:var(--surface);border-radius:10px;padding:11px 13px;margin:14px 0;font-size:14px;line-height:1.55}.tinycode{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font:12.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre}
-.causalgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:4px;max-width:620px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
-@media(max-width:760px){.tinywrap{padding:13px}.tiny-scroll{display:flex;flex-direction:column}.tiny-panel{order:-1;width:100%;top:64px;max-height:52vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:43px;font-size:11px}.tinymats{gap:9px}}
+.causalgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:4px;max-width:760px}.causalgrid span{border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;font-size:11px}.causalgrid .yes{background:rgba(20,102,92,.18)}.causalgrid .no{color:var(--muted);opacity:.55}.causalgrid .inst{font-weight:700;border-color:var(--coral)}
+@media(max-width:760px){.tiny-op-row{flex-wrap:wrap;justify-content:center;overflow-x:visible}.tinywrap{padding:13px}.tiny-scroll{display:flex;flex-direction:column}.tiny-panel{order:-1;width:100%;top:64px;max-height:58vh;z-index:3}.tiny-prose article{min-height:62vh;padding:28px 2px}.tinycell{min-width:31px;font-size:10px;padding:3px 1px}.tiny-op-row{gap:6px;padding:8px 6px}.tiny-op{min-width:22px;font-size:16px}.tiny-equation{font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.tiny-prose article,.tiny-progress i,.tiny-stack span,.tiny-probbars i{transition:none}.tinymat{animation:none}}
 </style>
 <div class="tinywrap">
@@ -1982,7 +2032,8 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 <div class="tiny-progress" aria-hidden="true"><i id="tiny-bar"></i></div>
 <div class="tiny-stack" id="tiny-stack" aria-label="Residual stream stages"></div>
 </div>
-<div class="tinymats" id="tiny-mats"></div>
+<div class="tiny-equation" id="tiny-equation" aria-label="Current operation equation"></div>
+<div class="tiny-flow" id="tiny-mats"></div>
 <div class="tinyprov" id="tiny-prov" aria-live="polite">Tap or hover any number to see where it came from.</div>
 <div class="tinycode" id="tiny-code" aria-label="Pseudocode with shapes"></div>
 <p class="small" id="tiny-note"></p>
@@ -1990,12 +2041,16 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 </div>
 </div>
 <div class="card" id="repeat-instruction">
-<h3 id="why-repeating-the-instruction-at-the-end-can-help">Why repeating the instruction at the end can help</h3>
-<p class="small">An instruction before a long article is represented before the article exists. Repeated after it, the instruction can attend over the whole article: instruction plus evidence.</p>
-<div class="tinysteps"><button id="causal-before" aria-pressed="true">Instruction first only</button><button id="causal-repeat" aria-pressed="false">Repeat instruction at end</button></div>
-<div class="causalgrid" id="causal-grid" aria-label="Causal visibility of instruction tokens"></div>
+<h3 id="why-repeating-the-instruction-at-the-end-can-help">Prompt repetition: repeat the whole prompt, not just the instruction</h3>
+<p class="small">Causal attention means early tokens cannot see later context. In <b>prompt repetition</b>, the entire input is sent twice: <code>&lt;QUERY&gt;&lt;QUERY&gt;</code>. Tokens in the second copy can attend to the complete first copy, so their representations can incorporate context that was still in the future during the first pass.</p>
+<div class="tinysteps"><button id="causal-before" aria-pressed="true">Prompt once</button><button id="causal-instruction" aria-pressed="false">Repeat instruction only</button><button id="causal-repeat" aria-pressed="false">Repeat whole prompt</button></div>
+<div class="causalgrid" id="causal-grid" aria-label="Causal visibility under prompt repetition"></div>
 <p class="small" id="causal-note" aria-live="polite"></p>
-<p class="small">Same mechanism, three implications: hallucination is a plausible sampled token, not a lying module; compression pressure stores reusable patterns without guaranteeing recall; shared tokens explain letter-counting failures.</p>
+<div class="grid2">
+<div class="card"><h3 id="prompt-repetition-evidence">What the paper found</h3><p class="small"><a href="https://arxiv.org/abs/2512.14982" target="_blank" rel="noopener">Leviathan, Kalman and Matias, December 2025</a>, tested seven models through provider APIs in February and March 2025. Without reasoning, whole-prompt repetition had <b>47 statistically significant wins and 0 losses across 70 model-benchmark combinations</b>. With reasoning, results were neutral to slightly positive: <b>5 wins, 1 loss, 22 neutral</b>.</p></div>
+<div class="card"><h3 id="prompt-repetition-limits">Mechanism and bill</h3><p class="small">The causal second-copy explanation is a plausible mechanism, not independently proven by internal measurements in that study. Repeating only the instruction is a different intervention and does not inherit the paper’s evidence. Whole-prompt repetition roughly doubles input tokens, context use, KV cache and prefill work; generated-token count was unchanged in the study, but it is not automatically free in cost, latency or context budget. Test it on your task and model.</p></div>
+</div>
+<p class="small">Same causal mechanism, three implications: hallucination is a plausible sampled token, not a lying module; compression pressure stores reusable patterns without guaranteeing recall; shared tokens explain letter-counting failures.</p>
 </div>
 <div class="grid2" id="ambiguity-notes">
 <div class="card"><h3 id="ambiguity-is-the-job-description">Ambiguity is the job description</h3><p class="small"><b>Bank</b> by a river versus a loan, <b>it</b> pointing to animal or street: static embeddings start identical, attention gathers disambiguating context, MLP transforms it, residual keeps identity plus selected sense.</p></div>
@@ -2260,33 +2315,86 @@ function architectureKnobsModel(o){
         <p class="verdict" id="varverdict" aria-live="polite"></p>
       </div>
     </div>
-    <div class="card"><h3 style="font-family:Georgia,serif" id="attention-variants-side-by-side">Attention variants, side by side</h3><span class="scrollcue">Scroll sideways for pros, cons and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Variant</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Failure mode</th></tr></thead><tbody><tr><td><b>GQA</b><br><span class="chip common">Common now</span></td><td>Groups of query heads share one KV head. Llama, Mistral, Qwen default.</td><td class="pros">KV cache shrinks by group size, quality near MHA. Serving win is large.</td><td class="cons">Some quality cost versus MHA at same size. Group size is a bet.</td><td class="cons">Cache still grows linearly with context and batch.</td></tr><tr><td><b>MHA</b><br><span class="chip hist">Historical</span></td><td>Every query head has its own keys and values. Original Transformer, GPT-2/3.</td><td class="pros">Maximum head diversity, simplest mental model.</td><td class="cons">KV cache is huge: 4,608 KiB per token for GPT-3 shape.</td><td class="cons">Decode becomes a memory-capacity problem.</td></tr><tr><td><b>MQA</b><br><span class="chip niche">Niche</span></td><td>All query heads share a single KV head. Falcon, PaLM style.</td><td class="pros">Smallest simple cache, fastest decode reads.</td><td class="cons">Quality drop can be real, training instability reported.</td><td class="cons">Heads compete for one memory channel.</td></tr><tr><td><b>MLA</b><br><span class="chip common">Common now</span></td><td>Cache a compressed latent vector, expand to keys and values on use. DeepSeek V2/V3.</td><td class="pros">Cache smaller than GQA at similar quality. Decouples capacity from cache.</td><td class="cons">More complex kernels. Some implementations expand the latent and lose the win.</td><td class="cons">Implementation complexity, RoPE needs decoupling.</td></tr><tr><td><b>Sliding window / sparse</b><br><span class="chip niche">Niche</span></td><td>Attend only to recent window or selected blocks. Mistral window, sparse research.</td><td class="pros">Bounds cache and attention cost. Great for local structure.</td><td class="cons">Long-range recall suffers unless mixed with full layers.</td><td class="cons">Needle-in-haystack failures past the window.</td></tr></tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div><div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
+    <div class="card" id="attention-variants">
+      <h3 style="font-family:Georgia,serif" id="attention-variants-side-by-side">Attention variants: who shares stored K/V?</h3>
+      <p class="small">Same example throughout: <b>32 query heads</b>, head width 128, L = 32 layers, bf16 cache. Query count stays 32; what changes is how much K/V must be stored and reread during decode.</p>
+      <div style="display:grid;gap:8px;margin:14px 0" role="img" aria-label="KV cache per token for MHA 512 kibibytes, GQA 128, MLA 36, MQA 16 in the shared example">
+        <div style="display:grid;grid-template-columns:58px 1fr 108px;gap:10px;align-items:center"><b>MHA</b><span class="vizbar coral"><i style="width:100%"></i></span><span>512 KiB/token</span></div>
+        <div style="display:grid;grid-template-columns:58px 1fr 108px;gap:10px;align-items:center"><b>GQA</b><span class="vizbar"><i style="width:25%"></i></span><span>128 KiB/token</span></div>
+        <div style="display:grid;grid-template-columns:58px 1fr 108px;gap:10px;align-items:center"><b>MLA</b><span class="vizbar violet"><i style="width:7%"></i></span><span>36 KiB/token</span></div>
+        <div style="display:grid;grid-template-columns:58px 1fr 108px;gap:10px;align-items:center"><b>MQA</b><span class="vizbar"><i style="width:3%;background:var(--amber)"></i></span><span>16 KiB/token</span></div>
+      </div>
+      <span class="scrollcue">Scroll sideways for quality and complexity →</span>
+      <div class="optwrap"><table class="opttable"><thead><tr><th>Variant</th><th>Definition and counts</th><th>Cache in example</th><th>Quality trade-off</th><th>Complexity / status</th></tr></thead><tbody>
+      <tr><td><b>MHA</b><br><span class="chip hist">Historical</span></td><td><b>Multi-head attention.</b> 32 query heads, 32 KV heads. Each query head has its own K and V.</td><td>512 KiB/token. Formula: 2 × L × h<sub>kv</sub> × d<sub>head</sub> × bytes.</td><td class="pros">Maximum K/V diversity; quality baseline.</td><td>Simplest kernels. Original Transformer and GPT-2/3 pattern; still used where cache is affordable.</td></tr>
+      <tr><td><b>MQA</b><br><span class="chip niche">Niche</span></td><td><b>Multi-query attention.</b> 32 query heads, 1 KV head shared by all.</td><td>16 KiB/token, 32× smaller than MHA here.</td><td class="cons">Smallest simple cache, but quality loss and training instability can be real.</td><td>Simple sharing. PaLM/Falcon-style niche; extreme end of GQA.</td></tr>
+      <tr><td><b>GQA</b><br><span class="chip common">Common now</span></td><td><b>Grouped-query attention.</b> 32 query heads, 8 KV heads here; groups of 4 query heads share one KV head.</td><td>128 KiB/token, 4× smaller than MHA here.</td><td class="pros">Usually near MHA quality with much cheaper decode reads.</td><td>Moderate kernel change. Common default in Llama, Mistral and Qwen-style models.</td></tr>
+      <tr><td><b>MLA</b><br><span class="chip common">Common now</span></td><td><b>Multi-head latent attention.</b> Many query heads, but cache stores a compressed latent instead of full per-head K/V. DeepSeek V3 shape: 512 latent values + 64 decoupled RoPE key values per layer.</td><td>36 KiB/token in this L = 32 illustration; DeepSeek V3 itself is about 68.6 KiB/token across 61 layers.</td><td class="pros">Designed to keep quality closer to MHA while shrinking cache below typical GQA.</td><td class="cons">Most complex: low-rank projections, decoupled RoPE and kernels that avoid expanding the latent back into a large cache. Current in DeepSeek family, less universal elsewhere.</td></tr>
+      </tbody></table></div>
+      <p class="small"><b>MLA mechanism:</b> a down-projection compresses each token’s K/V information into the cached latent. Up-projections, or algebraically absorbed equivalents in optimized kernels, reconstruct the per-head keys and values needed for attention. The cache stores the compressed form, not every head’s full K and V.</p>
+      <p class="optlegend"><span><span class="chip common">Common now</span> default or current family choice</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip hist">Historical</span> important baseline, often superseded for serving</span></p>
+    </div>
+<div class="takeaway">Field mark to remember: <b>query heads drive attention work, KV heads and cached elements drive cache memory.</b> That is why GQA and MLA matter even when the block diagram barely changes.</div>
   </div>
 
-<section id="moe" class="deep"><p class="kicker">Mixture of experts</p><h2 id="dense-uses-everyone-moe-calls-specialists">Dense uses everyone. MoE calls specialists.</h2><p class="lead">In a dense block, every token passes through the same MLP. In an MoE block, a router scores expert MLPs and sends each token to the top-k. A shared expert may always run for common skills.</p><div class="card"><div class="flow"><div class="box"><b>Router</b><span>score experts per token</span></div><span class="arrow">→</span><div class="box"><b>Top-k</b><span>usually 1, 2 or more experts</span></div><span class="arrow">→</span><div class="box"><b>Combine</b><span>weighted expert outputs</span></div><span class="arrow">→</span><div class="box"><b>Residual</b><span>same stream width d</span></div></div>
-<div class="viz" id="moe-routing">
-<p class="small" style="margin:14px 0 8px"><b>Tap a token:</b> the router scores 8 experts and sends it to the top 2, plus a shared expert. Hand-set scores; real experts are not topic-labelled.</p>
-<div class="seg teal" id="moe-tokens" aria-label="Choose a token to route"></div>
-<div class="moe-experts" id="moe-experts" aria-live="polite"></div>
-<p class="small" id="moe-note" aria-live="polite"></p>
+<section id="moe" class="deep"><p class="kicker">Mixture of experts</p><h2 id="dense-uses-everyone-moe-calls-specialists">Dense uses everyone. MoE calls specialists.</h2><p class="lead">MoE does not replace attention or the residual stream. It replaces the block’s one dense MLP with a router plus many expert MLPs, then runs only a few experts for each token.</p>
+<div class="card" id="moe-routing">
+  <div class="moe-compare" role="img" aria-label="Dense and MoE blocks share residual and attention; dense uses one MLP, MoE routes each token to top-k expert MLPs plus an optional shared expert">
+    <div class="moe-block"><h4 id="dense-block">Dense block</h4>
+      <div class="moe-stage same"><b>Residual note x</b>width d</div><div class="moe-arrow">↓</div>
+      <div class="moe-stage same"><b>Attention</b>same as MoE</div><div class="moe-arrow">↓ residual add</div>
+      <div class="moe-stage diff"><b>One MLP</b>every token, same weights</div><div class="moe-arrow">↓ residual add</div>
+      <div class="moe-stage same"><b>Residual note</b>width d</div>
+    </div>
+    <div class="moe-block"><h4 id="moe-block">MoE block</h4>
+      <div class="moe-stage same"><b>Residual note x</b>width d</div><div class="moe-arrow">↓</div>
+      <div class="moe-stage same"><b>Attention</b>same as dense</div><div class="moe-arrow">↓ residual add</div>
+      <div class="moe-stage diff"><b>Router → top-k experts</b>different experts per token</div><div class="moe-arrow">↓ weighted sum, residual add</div>
+      <div class="moe-stage same"><b>Residual note</b>width d</div>
+    </div>
+  </div>
+  <p class="small"><b>Tap a token:</b> the router scores 8 routed experts and runs the top 2. Inactive experts stay dim because they do no work for this token. Scores are hand-set; real experts are not cleanly topic-labelled.</p>
+  <div class="seg teal" id="moe-tokens" aria-label="Choose a token to route"></div>
+  <div class="seg" aria-label="Shared expert variant"><button id="moe-shared-toggle" aria-pressed="true">Shared expert: on</button></div>
+  <div class="moe-experts" id="moe-experts" aria-live="polite"></div>
+  <div class="formula" id="moe-equation" aria-live="polite"></div>
+  <p class="small" id="moe-note" aria-live="polite"></p>
+  <h4 id="moe-total-versus-active-parameters">Total versus active parameters</h4>
+  <p class="small">Toy accounting: each expert MLP is 1 parameter unit. The dense comparison uses one 3-unit MLP, so active compute is matched when the shared expert is on.</p>
+  <div class="moe-params" id="moe-params"></div>
+  <p class="small"><b>Total parameters</b> set memory: every expert must be stored. <b>Active parameters</b> set most compute per token: only chosen experts run. Load-balancing losses and expert capacity stop collapse onto one popular expert. See <a href="../systems/#moe" style="color:var(--coral);font-weight:700">Systems MoE economics</a> for memory, local fit and expert parallelism.</p>
 </div>
 <script>
 (function(){
  var data={"cat":[.31,.05,.27,.04,.12,.03,.10,.08],"def":[.04,.34,.06,.29,.05,.11,.03,.08],"Paris":[.08,.03,.12,.05,.36,.24,.04,.08],"the":[.16,.14,.13,.12,.11,.12,.10,.12]};
- var wrap=document.getElementById("moe-tokens"),grid=document.getElementById("moe-experts"),note=document.getElementById("moe-note");
+ var wrap=document.getElementById("moe-tokens"),grid=document.getElementById("moe-experts"),note=document.getElementById("moe-note"),eq=document.getElementById("moe-equation"),params=document.getElementById("moe-params"),toggle=document.getElementById("moe-shared-toggle");
  if(!wrap||!grid)return;
+ var current="cat",shared=true;
+ function bar(label,units,max,cls){
+   return '<div class="moe-paramrow"><span>'+label+'</span><span class="vizbar '+cls+'"><i style="width:'+Math.round(units/max*100)+'%"></i></span><b>'+units+' units</b></div>';
+ }
  function render(tok){
+  current=tok;
   var scores=data[tok],top=scores.map(function(v,i){return i}).sort(function(a,b){return scores[b]-scores[a]}).slice(0,2);
-  wrap.innerHTML=Object.keys(data).map(function(t){return '<button data-moe="'+t+'" class="'+(t===tok?"on":"")+'">'+t+'</button>'}).join("");
+  var denom=scores[top[0]]+scores[top[1]];
+  var w0=scores[top[0]]/denom,w1=scores[top[1]]/denom;
+  wrap.innerHTML=Object.keys(data).map(function(t){return '<button data-moe="'+t+'" class="'+(t===tok?"on":"")+'" aria-pressed="'+(t===tok)+'">'+t+'</button>'}).join("");
   grid.innerHTML=scores.map(function(v,i){
-    return '<div class="moe-exp'+(top.indexOf(i)>=0?" on":"")+'"><b>Expert '+(i+1)+'</b><span>router score '+v.toFixed(2)+(top.indexOf(i)>=0?" · runs":"")+'</span></div>';
-  }).join("")+'<div class="moe-exp shared"><b>Shared expert</b><span>always runs</span></div>';
-  note.textContent="“"+tok+"” runs experts "+(top[0]+1)+" and "+(top[1]+1)+" plus shared: 3 of 9 MLPs compute, all 9 stay in memory. That gap is total versus active parameters.";
+    var on=top.indexOf(i)>=0;
+    return '<div class="moe-exp'+(on?" on":" off")+'"><b>Expert '+(i+1)+'</b><span>router score '+v.toFixed(2)+(on?" · runs":" · inactive")+'</span><div class="moe-scorebar"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';
+  }).join("")+'<div class="moe-exp shared'+(shared?"":" off")+'"><b>Shared expert</b><span>'+(shared?"always runs in this variant":"variant off")+'</span><div class="moe-scorebar"><i style="width:'+(shared?100:0)+'%"></i></div></div>';
+  eq.textContent="MLP update = "+w0.toFixed(2)+" × Expert "+(top[0]+1)+"(x) + "+w1.toFixed(2)+" × Expert "+(top[1]+1)+"(x)"+(shared?" + Shared(x)":"")+"  →  residual add";
+  var active=2+(shared?1:0),total=8+(shared?1:0);
+  note.textContent="“"+tok+"” runs experts "+(top[0]+1)+" and "+(top[1]+1)+(shared?" plus the shared expert":"")+": "+active+" of "+total+" MLPs compute, while all "+total+" stay in memory. Gate weights above are renormalized over the chosen routed experts in this toy.";
+  params.innerHTML=bar("Dense total",3,9,"coral")+bar("Dense active",3,9,"coral")+bar("MoE total",total,9,"violet")+bar("MoE active",active,9,"");
+  toggle.textContent="Shared expert: "+(shared?"on":"off");
+  toggle.setAttribute("aria-pressed",String(shared));
   wrap.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){render(b.dataset.moe)})});
  }
+ toggle.addEventListener("click",function(){shared=!shared;render(current)});
  render("cat");
 })();
-</script><p class="small"><b>Total parameters</b> set memory. <b>Active parameters</b> set most compute per token. Load-balancing losses and expert capacity stop collapse onto one popular expert. See <a href="../systems/#moe">Systems MoE economics</a> for memory, local fit and expert parallelism.</p></div></section>
+</script></section>
   <div class="deep" id="deep">
     <p class="kicker">Part 8 · Appendix, grouped</p>
     <h2 id="reference-depth-in-four-shelves">Reference depth, in four shelves</h2>
@@ -3071,12 +3179,35 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
   };
   var INDPATS = {
     cat:{ toks:["The","cat","sat",".","The","cat","?"], match:1, copy:2, cur:5, answer:"sat",
-      note:"“Cat” appeared before, followed by “sat”. The circuit proposes “sat” again." },
+      note:"“cat” appeared before, followed by “sat”, so “sat” rises again." },
     name:{ toks:["Ms","Okafor","smiled",".","Ms","Okafor","?"], match:1, copy:2, cur:5, answer:"smiled",
-      note:"A rare name, copied exactly. The model does not need to have memorised “Okafor” in training. The context carries it." },
-    code:{ toks:["user_count","=","0",";","user_count","+=","?"], match:0, copy:1, cur:4, answer:"=",
-      note:"Same trick in code: variable names, API calls and formats get copied from earlier in the file. Much of code completion starts here." }
+      note:"The rare name anchors the pattern. The model need not have memorised “Okafor” in training; the prompt supplies the sequence to reuse." },
+    code:{ toks:["total","+=","price",";","total","+=","?"], match:1, copy:2, cur:5, answer:"price",
+      note:"After the repeated “+=”, the earlier continuation “price” is promoted. The same copying helps variable names, API calls and formats in code." }
   };
+  var indArcState = null;
+  function drawIndArc() {
+    if (!indArcState) return;
+    var stageEl = document.querySelector("#indview .ind-stage");
+    var svg = document.getElementById("indarc");
+    if (!stageEl || !svg) return;
+    var path = svg.querySelector("path"), label = svg.querySelector("text");
+    var from = stageEl.querySelector('[data-ind="' + indArcState.from + '"]');
+    var to = stageEl.querySelector('[data-ind="' + indArcState.to + '"]');
+    if (!from || !to || indArcState.stage === 0) { path.setAttribute("d", ""); label.textContent = ""; return; }
+    var sr = stageEl.getBoundingClientRect(), fr = from.getBoundingClientRect(), tr = to.getBoundingClientRect();
+    var w = stageEl.clientWidth, h = stageEl.clientHeight;
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    var x1 = fr.left - sr.left + fr.width / 2, y1 = fr.top - sr.top - 7;
+    var x2 = tr.left - sr.left + tr.width / 2, y2 = tr.top - sr.top - 7;
+    var cy = Math.max(34, Math.min(y1, y2) - 46);
+    path.setAttribute("d", "M" + x1 + "," + y1 + " C" + x1 + "," + cy + " " + x2 + "," + cy + " " + x2 + "," + y2);
+    label.textContent = indArcState.label;
+    label.setAttribute("x", Math.max(112, Math.min(w - 112, (x1 + x2) / 2)));
+    label.setAttribute("y", 16);
+  }
+  window.addEventListener("resize", drawIndArc);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawIndArc);
   function renderLab() {
     var ls = document.getElementById("lensslider"); if (+ls.value !== S.lens) ls.value = S.lens;
     document.getElementById("lenslabel").textContent = LENS[S.lens][0];
@@ -3113,29 +3244,56 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
       b.classList.toggle("on", b.dataset.val === S.indpat);
     });
     var pat = INDPATS[S.indpat], stage = Math.min(S.ind, 3);
+    var A = pat.toks[pat.match], B = pat.toks[pat.copy];
     var toks = pat.toks.map(function (t, i) {
       var cls = "";
       if (stage >= 1 && i === pat.copy) cls = "c2";
       if (stage >= 2 && i === pat.match) cls = "c0";
       if (stage >= 2 && i === pat.cur) cls = "c1";
       if (stage >= 3 && t === "?") { t = pat.answer; cls = "c1"; }
-      return '<span class="tok '+cls+'">'+esc(t)+'</span>';
+      return '<span class="tok '+cls+'" data-ind="'+i+'">'+esc(t)+'</span>';
     }).join("");
-    var arc = "";
-    if (stage >= 2) {
-      arc = '<svg viewBox="0 0 400 54" style="width:100%;max-width:460px;height:auto;display:block;margin:0 auto" role="img" aria-label="Induction arc">'
-        + '<path d="M330,46 C260,2 150,2 92,40" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/>'
-        + '<text x="211" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">same token as before: look here</text></svg>';
+    document.getElementById("indview").innerHTML =
+      '<div class="ind-stage"><svg class="ind-arc" id="indarc" role="img" aria-label="Induction circuit arc">'
+      + '<text text-anchor="middle" font-size="12.5" fill="var(--muted)"></text>'
+      + '<path fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/></svg>'
+      + '<div class="tokrow">' + toks + '</div></div>';
+    indArcState = {
+      stage: stage,
+      from: stage === 1 ? pat.copy : pat.cur,
+      to: stage === 1 ? pat.match : pat.copy,
+      label: stage === 1 ? "previous-token head: mark B" : stage === 2 ? "induction head: match marked B" : "value copy: promote B"
+    };
+    function panel(n, title, body) {
+      var cls = stage === n ? " active" : stage > n ? " done" : "";
+      return '<section class="ind-panel'+cls+'"><span class="step">Step '+n+'</span><h4>'+title+'</h4>'+body+'</section>';
     }
-    document.getElementById("indview").innerHTML = arc + '<div class="tokrow">' + toks + '</div>';
+    var afterChips = stage >= 1
+      ? '<span class="ind-chip b">'+esc(B)+'</span><span class="ind-chip a">prev = '+esc(A)+'</span>'
+      : '<span class="ind-chip b">'+esc(B)+'</span><span class="ind-chip">prev = ?</span>';
+    document.getElementById("indcircuit").innerHTML =
+      panel(1, "Earlier layer: previous-token head",
+        '<div class="ind-notebox"><span class="lab">Before</span><span class="ind-chip b">'+esc(B)+'</span></div>'
+        + '<div class="ind-notebox"><span class="lab">After</span>'+afterChips+'</div>'
+        + '<p>It attends one position back and writes “previous token was '+esc(A)+'” into '+esc(B)+'’s residual note. Chips are schematic contents, not separate slots.</p>')
+      + panel(2, "Later layer: induction head matches",
+        '<div class="ind-match"><div class="row"><span class="who">Q</span><span class="ind-chip cur">current '+esc(A)+'</span><span class="ind-chip">seeks prev = '+esc(A)+'</span></div>'
+        + '<div class="row"><span class="who">K</span><span class="ind-chip b">'+esc(B)+'</span><span class="ind-chip a">advertises prev = '+esc(A)+'</span>'+(stage >= 2 ? '<span class="ind-check">match</span>' : '')+'</div></div>'
+        + '<p>The query from current '+esc(A)+' matches the key at '+esc(B)+', so attention routes back to '+esc(B)+'.</p>')
+      + panel(3, "Value copy reaches the logits",
+        '<div class="ind-match"><div class="row"><span class="who">V</span><span class="ind-chip b">payload from '+esc(B)+'</span><span>→</span><span class="ind-chip cur">promote '+esc(B)+'</span></div></div>'
+        + '<div class="ind-logit"><span>'+esc(B)+'</span><span class="track"><span class="fill coral" style="display:block;width:'+(stage >= 3 ? 84 : 30)+'%"></span></span></div>'
+        + '<div class="ind-logit"><span>others</span><span class="track"><span class="fill" style="display:block;width:'+(stage >= 3 ? 22 : 48)+'%"></span></span></div>'
+        + '<p>Schematic logits, not measured probabilities. The output head now favours '+esc(B)+' as the next token.</p>');
     document.getElementById("indnote").textContent = [
-      "A pattern repeats. The model is about to predict after the second “"+pat.toks[pat.cur]+"”.",
-      "Step 1: a previous-token head writes into each note what came just before it. The note at “"+pat.toks[pat.copy]+"” now carries “I followed "+pat.toks[pat.match]+"”.",
-      "Step 2: an induction head at the current position searches for notes that followed this same token. It finds the earlier one.",
-      "Step 3: it copies what came next there. " + pat.note
+      "Pattern A → B repeats as A → ?. Simplified token chunks. Step through the circuit; weights never change.",
+      "Step 1: the previous-token head marks "+B+" with “prev = "+A+"” in its residual note.",
+      "Step 2: the induction head’s query at current "+A+" matches "+B+"’s key, because that key advertises “prev = "+A+"”.",
+      "Step 3: the value/output path promotes "+B+". " + pat.note
     ][stage];
     document.getElementById("indnext").disabled = stage >= 3;
     document.getElementById("indnext").textContent = stage >= 3 ? "Copied" : "Next step";
+    requestAnimationFrame(drawIndArc);
   }
   /* ---------- tensors at work ---------- */
   var MM_TOKENS = ["The","animal","didn’t","cross","it"];
@@ -3746,9 +3904,9 @@ function tinyTransformerModel(){
  var raw=Qr.map(function(q){return Kr.map(function(k){return q.reduce(function(s,v,j){return s+v*k[j]},0)/2})});
  var masked=raw.map(function(r,i){return r.map(function(v,j){return j<=i?v:-Infinity})});
  var weights=softmaxRows(masked),head=mm(weights,V),attn=mm(head,WO),res1=add(X,attn);
- var hidden=mm(res1,Wup).map(function(r){return r.map(function(v){return Math.max(0,v)})});
+ var pre=mm(res1,Wup),hidden=pre.map(function(r){return r.map(function(v){return Math.max(0,v)})});
  var mlp=mm(hidden,Wdown),res2=add(res1,mlp),logits=mm(res2,Wun),probs=softmaxRows(logits);
- return {tokens:tokens,vocab:vocab,X:X,WQ:WQ,WK:WK,WV:WV,WO:WO,Wup:Wup,Wdown:Wdown,Wun:Wun,avgW:avgW,handW:handW,avg:avg,weighted:weighted,Q:Q,K:K,V:V,Qr:Qr,Kr:Kr,raw:raw,masked:masked,weights:weights,head:head,attn:attn,res1:res1,hidden:hidden,mlp:mlp,res2:res2,logits:logits,probs:probs};
+ return {tokens:tokens,vocab:vocab,X:X,WQ:WQ,WK:WK,WV:WV,WO:WO,Wup:Wup,Wdown:Wdown,Wun:Wun,avgW:avgW,handW:handW,avg:avg,weighted:weighted,Q:Q,K:K,V:V,Qr:Qr,Kr:Kr,raw:raw,masked:masked,weights:weights,head:head,attn:attn,res1:res1,pre:pre,hidden:hidden,mlp:mlp,res2:res2,logits:logits,probs:probs};
 }
 /* /MODEL:tiny-transformer */
 (function(){
@@ -3775,6 +3933,7 @@ function tinyTransformerModel(){
   attn:{t:"Attention update",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"head",b:"WO"},
   res1:{t:"Residual after attention",c:"tiny-x",rows:T,cols:["d0","d1","d2"],op:"add",a:"X",b:"attn"},
   Wup:{t:"W_up frozen",c:"tiny-w",rows:["d0","d1","d2"],cols:["u0","u1","u2","u3","u4","u5"],op:"input",why:"MLP widening projection, 3 to 6"},
+  pre:{t:"MLP pre-activation",c:"tiny-o",rows:T,cols:["u0","u1","u2","u3","u4","u5"],op:"mm",a:"res1",b:"Wup"},
   hidden:{t:"ReLU hidden",c:"tiny-q",rows:T,cols:["u0","u1","u2","u3","u4","u5"],op:"relu"},
   Wdown:{t:"W_down frozen",c:"tiny-w",rows:["u0","u1","u2","u3","u4","u5"],cols:["d0","d1","d2"],op:"input",why:"MLP projection back, 6 to 3"},
   mlp:{t:"MLP update",c:"tiny-o",rows:T,cols:["d0","d1","d2"],op:"mm",a:"hidden",b:"Wdown"},
@@ -3793,6 +3952,33 @@ function tinyTransformerModel(){
   {label:"7 MLP",title:"Compute alone, per token",body:"The MLP does not move information between tokens. It widens each note 3 to 6, bends with ReLU in this toy, projects back 6 to 3, and adds another residual edit. Modern blocks often use SwiGLU instead of plain ReLU.",fix:"Attention retrieved context. MLP transformed each note.",mats:["res1","Wup","hidden","Wdown","mlp","res2"],code:"hidden=ReLU(res1@W_up) (5,3)->(5,6)\nres2=res1+hidden@W_down (5,3)",note:"Heuristic: attention retrieves from context, MLP recalls and transforms learned patterns. Useful, not a strict division."},
   {label:"8 Predict",title:"Unembed the last note into vocabulary scores",body:"The final “under” row is dotted with one unembedding column per candidate token. Softmax gives probabilities. Read the last row: the toy favors “mat”, then “rug”.",fix:"Next-token prediction is one row of logits plus a choice rule.",mats:["res2","Wun","logits","probs"],code:"logits=res2@W_unembed (5,3)@(3,8)->(5,8)\nprobs=softmax(logits); read row 'under'",note:"Every row predicts its own next token during training. Generation reads only the last row."}
  ];
+ var tinyFlows=[
+  {eq:"avg[5×3] = avgW[5×5] × X[5×3]",rows:[[["avgW","input"],["op","×","mix rows"],["X","input"],["op","=","output"],["avg","output"]]]},
+  {eq:"weighted[5×3] = handW[5×5] × X[5×3]",rows:[[["handW","input"],["op","×","mix rows"],["X","prior"],["op","=","output"],["weighted","output"]]]},
+  {eq:"Q = X×W_Q · K = X×W_K · V = X×W_V   [5×3]×[3×4]=[5×4]",rows:[
+    [["X","prior"],["op","×","project"],["WQ","input"],["op","=","queries"],["Q","output"]],
+    [["ref","X 5×3 · same input"],["op","×","project"],["WK","input"],["op","=","keys"],["K","output"]],
+    [["ref","X 5×3 · same input"],["op","×","project"],["WV","input"],["op","=","values"],["V","output"]]]},
+  {eq:"RoPE(Q)[5×4] = rotate pairs in Q · RoPE(K)[5×4] = rotate pairs in K",rows:[
+    [["Q","prior"],["op","→","RoPE"],["Qr","output"]],
+    [["K","prior"],["op","→","RoPE"],["Kr","output"]]]},
+  {eq:"weights = softmax(mask(RoPE(Q)×RoPE(K)ᵀ/2))   [5×4]×[4×5]=[5×5]",rows:[
+    [["Qr","prior"],["op","×","dot rows"],["Kr","prior"],["op","=","scores"],["raw","mid"]],
+    [["raw","mid"],["op","→","mask future"],["masked","mid"]],
+    [["masked","mid"],["op","→","softmax rows"],["weights","output"]]]},
+  {eq:"res1 = X + (weights×V)×W_O   [5×5]×[5×4]=[5×4] → [5×3]",rows:[
+    [["weights","prior"],["op","×","mix V rows"],["V","prior"],["op","=","head"],["head","mid"]],
+    [["head","mid"],["op","×","write back"],["WO","input"],["op","=","update"],["attn","mid"]],
+    [["X","prior"],["op","+","residual add"],["attn","mid"],["op","=","new note"],["res1","output"]]]},
+  {eq:"res2 = res1 + ReLU(res1×W_up)×W_down   [5×3]→[5×6]→[5×3]",rows:[
+    [["res1","prior"],["op","×","widen"],["Wup","input"],["op","=","pre-activation"],["pre","mid"]],
+    [["pre","mid"],["op","→","ReLU bend"],["hidden","mid"]],
+    [["hidden","mid"],["op","×","project back"],["Wdown","input"],["op","=","update"],["mlp","mid"]],
+    [["ref","res1 5×3 · residual"],["op","+","residual add"],["mlp","mid"],["op","=","final note"],["res2","output"]]]},
+  {eq:"probs = softmax(res2×W_unembed)   [5×3]×[3×8]=[5×8]",rows:[
+    [["res2","prior"],["op","×","score vocab"],["Wun","input"],["op","=","logits"],["logits","mid"]],
+    [["logits","mid"],["op","→","softmax rows"],["probs","output"]]]}
+ ];
  function probBars(){var row=M.probs[M.probs.length-1],order=V.map(function(v,j){return j}).sort(function(a,b){return row[b]-row[a]});
   return "<div class='tiny-probbars' aria-label='Next-token probabilities after under'>"+order.map(function(j,i){return "<div class='"+(i===0?"top":"")+"'><span>"+V[j]+"</span><span><i style='width:"+Math.round(row[j]*100)+"%'></i></span><span>"+Math.round(row[j]*100)+"%</span></div>"}).join("")+"</div>";}
  var cur=0,fmt=function(v){return isFinite(v)?v.toFixed(2):"-inf"};
@@ -3808,22 +3994,40 @@ function tinyTransformerModel(){
   if(s.op==="relu"){var pre=M.res1[i].reduce(function(sum,a,k){return sum+a*M.Wup[k][j]},0);return head+"Pre-activation "+fmt(pre)+", then ReLU keeps it if positive, else 0."}
   return head;
  }
- function matHTML(key,mi){
-  var s=specs[key],kind=s.c.replace("tiny-",""),frozen=s.op==="input"&&/^(W|Unembedding)/.test(s.t),h="<div class='tinymat' style='animation-delay:"+(mi*60)+"ms'><h4><span class='tensor-"+kind+"'>"+s.t+"</span> <span class='tensor-shape'>"+M[key].length+"×"+M[key][0].length+"</span><span class='tensor-badge "+(frozen?"frozen":"dynamic")+"'>"+(frozen?"frozen":"dynamic")+"</span></h4><div class='tensor-frame'><table class='tinytable'><tr><th>row</th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
-  M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){var hot=(key==='probs'||key==='logits'||key==='weights')&&v===Math.max.apply(null,r)?' hot':'';return "<td><button class='tinycell "+s.c+hot+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
+ function matHTML(key,mi,role){
+  var s=specs[key],kind=s.c.replace("tiny-",""),frozen=s.op==="input"&&/^(W|Unembedding)/.test(s.t);
+  var lastRow=M[key].length-1,maxCol=M[key][lastRow].indexOf(Math.max.apply(null,M[key][lastRow].filter(isFinite)));
+  var h="<div class='tinymat "+(role||"input")+"' style='animation-delay:"+(mi*60)+"ms'><h4><span class='tensor-"+kind+"'>"+s.t+"</span> <span class='tensor-shape'>"+M[key].length+"×"+M[key][0].length+"</span><span class='tensor-badge "+(frozen?"frozen":"dynamic")+"'>"+(frozen?"frozen":"dynamic")+"</span> <span>"+(role||"input")+"</span></h4><div class='tensor-frame'><table class='tinytable'><tr><th>row</th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
+  M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){
+   var cls="";
+   if(s.rows===T&&i===4)cls+=" row-hot";
+   if(frozen&&j===maxCol)cls+=" col-hot";
+   if((key==='probs'||key==='logits'||key==='weights'||key==='raw'||key==='masked')&&i===4&&j===maxCol)cls+=" hot";
+   return "<td><button class='tinycell "+s.c+cls+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
   return h+"</table></div></div>";
+ }
+ function flowHTML(stepIx){
+  var mi=0;
+  return tinyFlows[stepIx].rows.map(function(row){
+   return "<div class='tiny-op-row'>"+row.map(function(block){
+    if(block[0]==="op")return "<span class='tiny-op'>"+block[1]+"<small>"+block[2]+"</small></span>";
+    if(block[0]==="ref")return "<span class='tiny-ref'>"+block[1]+"</span>";
+    return matHTML(block[0],mi++,block[1]);
+   }).join("")+"</div>";
+  }).join("");
  }
  function render(n,scroll){
   cur=Math.max(0,Math.min(steps.length-1,n));var st=steps[cur];
   document.getElementById("tiny-count").textContent="Step "+(cur+1)+" of "+steps.length;
   document.getElementById("tiny-title").textContent=st.title;
   document.getElementById("tiny-bar").style.width=((cur+1)/steps.length*100)+"%";
-  document.getElementById("tiny-mats").innerHTML=st.mats.map(matHTML).join("")+(cur===steps.length-1?probBars():"");
+  document.getElementById("tiny-equation").textContent=tinyFlows[cur].eq;
+  document.getElementById("tiny-mats").innerHTML=flowHTML(cur)+(cur===steps.length-1?probBars():"");
   var stages=["Embed","Route","Attend","Residual","MLP","Residual","Head"],stageOf=[1,1,2,2,2,3,4,6];
   document.getElementById("tiny-stack").innerHTML=stages.map(function(n,i){return "<span class='"+(i<stageOf[cur]?"done":i===stageOf[cur]?"now":"")+"'>"+n+"</span>"}).join("");
   document.getElementById("tiny-code").textContent=st.code;if(window.__bpSet){var tr=document.getElementById("tiny-worked-example").getBoundingClientRect();if(tr.bottom>0&&tr.top<innerHeight&&(!location.hash||location.hash==="#tiny-worked-example"))window.__bpSet(cur<=5?"attn":cur===6?"mlp":"loop")}
   document.getElementById("tiny-note").textContent=st.note;
-  document.getElementById("tiny-prov").innerHTML="Tap or hover any number to see where it came from.";
+  document.getElementById("tiny-prov").innerHTML="<b>Highlighted:</b> the last token row, “under”, and the strongest output cell where relevant. Prior matrices are dimmed. Tap or hover any number for exact provenance.";
   Array.prototype.forEach.call(document.querySelectorAll("#tiny-steps button"),function(b,i){b.setAttribute("aria-pressed",i===cur?"true":"false")});
   Array.prototype.forEach.call(document.querySelectorAll("#tiny-prose article"),function(a,i){a.classList.toggle("active",i===cur)});
   if(scroll){var a=document.querySelectorAll("#tiny-prose article")[cur];if(a)a.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}
@@ -3842,17 +4046,26 @@ function tinyTransformerModel(){
   Array.prototype.forEach.call(prose.children,function(a){io.observe(a)});
  }
  render(0,false);
- function causal(repeat){
-  document.getElementById("causal-before").setAttribute("aria-pressed",repeat?"false":"true");
-  document.getElementById("causal-repeat").setAttribute("aria-pressed",repeat?"true":"false");
-  var labels=repeat?["Instr.","Article","Article","Article","Article","Instr.","Answer"]:["Instr.","Article","Article","Article","Article","Answer",""];
-  var focus=repeat?5:0;
-  document.getElementById("causal-grid").innerHTML=labels.map(function(l,i){if(!l)return "<span></span>";var cls=i<=focus?"yes":"no";if(i===focus)cls+=" inst";return "<span class='"+cls+"'>"+l+"<br>"+(i<=focus?"visible":"future")+"</span>"}).join("");
-  document.getElementById("causal-note").textContent=repeat?"Repeated instruction at position 6 can attend to the instruction and all four article chunks before answering.":"Instruction at position 1 can attend only to itself. Article tokens can read it, but its own representation never absorbed the article.";
+ function causal(mode){
+  ["before","instruction","repeat"].forEach(function(k){document.getElementById("causal-"+k).setAttribute("aria-pressed",mode===k?"true":"false")});
+  var labels,focus,note;
+  if(mode==="repeat"){
+   labels=["Instr. 1","Article 1","Instr. 2","Article 2","Answer"];focus=3;
+   note="Whole prompt repeated: second-copy tokens can attend to the complete first copy. This is the intervention tested in the December 2025 paper.";
+  }else if(mode==="instruction"){
+   labels=["Instr. 1","Article","Instr. 2","Answer"];focus=2;
+   note="Instruction-only repeat: the repeated instruction can attend over the article, which may help recency or visibility, but this is not the whole-prompt intervention measured in the paper.";
+  }else{
+   labels=["Instr.","Article","Answer"];focus=0;
+   note="Prompt once: the instruction representation is built before the article exists. Later article and answer tokens can read it, but it never absorbed the article.";
+  }
+  document.getElementById("causal-grid").innerHTML=labels.map(function(l,i){var cls=i<=focus?"yes":"no";if(i===focus)cls+=" inst";return "<span class='"+cls+"'>"+l+"<br>"+(i<=focus?"visible to focus":"future")+"</span>"}).join("");
+  document.getElementById("causal-note").textContent=note;
  }
- document.getElementById("causal-before").addEventListener("click",function(){causal(false)});
- document.getElementById("causal-repeat").addEventListener("click",function(){causal(true)});
- causal(false);
+ document.getElementById("causal-before").addEventListener("click",function(){causal("before")});
+ document.getElementById("causal-instruction").addEventListener("click",function(){causal("instruction")});
+ document.getElementById("causal-repeat").addEventListener("click",function(){causal("repeat")});
+ causal("before");
 })();
 </script>
 <script id="attention-row-lab-script">(function(){
