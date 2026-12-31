@@ -75,6 +75,13 @@ print. There is no second lifecycle strip. Scroll margins match the
 sticky menu height at each breakpoint; table wrappers scroll without
 widening the page, and bar labels, formulas and timeline text wrap.
 
+Chapter companion links (one-pager, quiz, stage, lab, timescale, master
+sheet) use one normalized two-row flex layout from
+`python3 tools/chapter-header.py` (idempotent), styled by the design
+layer. Do not reintroduce inline pill paragraphs with negative margins
+or dot separators; pills and text links need real gaps on desktop and
+phone.
+
 ## Deep links
 
 Every heading (h1-h4) and every section/article/details block is directly
