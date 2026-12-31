@@ -1581,15 +1581,16 @@ body .deep-explain{gap:14px}
         <p class="small">With GQA, W<sub>K</sub> and W<sub>V</sub> project to h<sub>kv</sub> × d<sub>head</sub> instead of d. Query heads stay numerous; stored KV heads shrink. Batch adds a leading B axis to activations.</p>
         </div>
         <div class="card" id="multi-head-training" style="margin-top:16px">
-          <h4 id="how-heads-train-together">How heads train together</h4>
-          <div class="flowboxes" role="img" aria-label="Randomly initialized head slices run in parallel, concatenate, pass through W O, and receive gradients from one shared loss">
-            <div class="fb violet"><b>1 · Random slices</b><span>Each head starts with different random Q, K, V and output weights. Symmetry is broken before training.</span></div><span class="arr">→</span>
-            <div class="fb teal"><b>2 · Parallel lookups</b><span>Heads read the same residual note at once, each through its own thinner slice.</span></div><span class="arr">→</span>
-            <div class="fb coral"><b>3 · Concat + W<sub>O</sub></b><span>Head outputs sit side by side, then W<sub>O</sub> mixes them into one residual update.</span></div><span class="arr">→</span>
-            <div class="fb"><b>4 · One loss, many gradients</b><span>Backprop sends a different gradient slice to each head through W<sub>O</sub> and concat.</span></div>
+          <h4 id="how-heads-train-together">Parallel heads, sequential layers</h4>
+          <div class="flowboxes" role="img" aria-label="Heads run in parallel inside one layer, W O mixes their outputs into the residual stream, then the next layer runs its heads in parallel">
+            <div class="fb teal"><b>Layer 1 heads ∥</b><span>All heads read the same residual stream at once. None waits for another head in this layer.</span></div><span class="arr">→</span>
+            <div class="fb coral"><b>Concat + W<sub>O</sub></b><span>Concat [T, h·d<sub>head</sub>] → W<sub>O</sub> [h·d<sub>head</sub>, d] → [T, d], usually square because h·d<sub>head</sub> = d. Not an average: W<sub>O</sub> mixes every head slice and writes the update into residual coordinates.</span></div><span class="arr">→</span>
+            <div class="fb violet"><b>Residual + MLP</b><span>The update is added, then each token computes alone.</span></div><span class="arr">→</span>
+            <div class="fb"><b>Layer 2 heads ∥</b><span>Only now do the next heads run, reading the revised notes. Depth is sequential; heads are parallel.</span></div>
           </div>
-          <p class="small"><b>Jointly trained, not assigned:</b> no head is told to become the grammar head. Different random starts and gradient slices let specializations emerge.</p>
-          <p class="small"><b>No diversity guarantee:</b> no explicit penalty for similar heads; some overlap or can be pruned. A head label is interpretation after training, not a job description.</p>
+          <p class="small"><b>Jointly trained, not assigned:</b> one loss sends different gradient slices through W<sub>O</sub> to each head. Random initialization breaks symmetry, so roles can emerge. <b>No diversity guarantee:</b> nothing penalizes similar heads, and some overlap or can be pruned. If two heads and their W<sub>O</sub> slices started <em>exactly</em> identical, deterministic training would give them identical gradients and keep them duplicates.</p>
+          <p class="small"><b>Labels are post hoc:</b> “grammar head” and “meaning head” are human summaries after inspecting a trained model. One head can mix roles by context, and an attention pattern alone does not prove its job.</p>
+          <p class="small"><b>One-head caveat:</b> with one head, weights @ X W<sub>V</sub> W<sub>O</sub> can merge W<sub>V</sub>W<sub>O</sub> into one matrix, rank at most d<sub>head</sub>, because no nonlinearity sits between them. Many heads cannot collapse that way: each has different attention weights, so each W<sub>V</sub>/W<sub>O</sub> pair writes through its own routing.</p>
         </div>
         <details class="appendix-group optional-shelf"><summary>Reference depth: heads at scale<span>T squared cost, GQA, compute versus memory bound, scaling. Optional; core path continues to MLP.</span></summary>
 <div class="card" id="attention-t2">
@@ -1636,12 +1637,12 @@ body .deep-explain{gap:14px}
         <div class="bars" id="attsharp"></div>
         <p class="small">Slide left and the lookup hardens into a pick; slide right and it blurs into an average. The √d<sub>head</sub> divisor exists to keep real scores in the useful middle.</p>
         <p class="small"><b>Why divide by √d<sub>head</sub>?</b> Dot products grow with dimension; unscaled, the softmax saturates into a hard pick and gradients vanish. Scaling keeps scores in the range where “soft” lookup stays soft. <b>Why the mask?</b> Future positions get −∞ before the softmax, so their weight is exactly zero. That is what makes next-token training honest, and what makes the KV cache exact. Cost: T² scores per head, the quadratic term that dominates at long context.</p>
-      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is just several dictionaries open at once: grammar in one, meaning in another, position in a third.</div>
+      <div class="takeaway">A head is a <b>differentiable dictionary lookup</b>: match the query against every key, blend the values. Multi-head is several dictionaries open at once. Grammar, meaning and position are useful post hoc labels, not assigned or guaranteed roles.</div>
     <div class="deep-explain"><div class="panel"><h4 id="why-scale-by-root-d"><span id="q-k-and-v-are-roles"></span>Roles, and why scale by root d</h4><p>Q, K, V are three projections of one vector: need, contain, pass along. Scaling by sqrt(d_head) keeps several positions sharing weight so learning can move them. Temperature at sampling looks similar, but attention scaling is about trainability.</p></div></div>
 </details></div>
     </section>
 
-<details class="checkpoint" id="checkpoint-predict-first-a-head-attends-70-to-because"><summary>Checkpoint, predict first: a head attends 70% to “because”. Is that a meaning head or a grammar head?</summary><p>Grammar or position head. Meaning heads gather referents like “animal”. Different heads ask different questions in parallel subspaces, then their outputs are stitched back into one update.</p></details>
+<details class="checkpoint" id="checkpoint-predict-first-a-head-attends-70-to-because"><summary>Checkpoint, predict first: a head attends 70% to “because”. Is that a meaning head or a grammar head?</summary><p>You cannot tell from that weight alone. It may look grammar-like or position-like, but head labels are emergent, post hoc and often mixed by context. Check what its value/output path writes and how behavior changes when the head is ablated.</p></details>
 <section class="part-signpost" id="mlp-residual-norm">
     <p class="kicker">Part 5 · MLP, residual, norm</p><h2 id="after-gathering-each-token-thinks-alone">After gathering, each token thinks alone</h2><p class="question">Attention moved information. Who turns it into features and stored knowledge?</p>
     <div class="path-grid">
@@ -2590,8 +2591,8 @@ function architectureKnobsModel(o){
     previous:[.01,.04,.02,.03,.01,.06,.71,.12]
   };
   var HEADNOTE = {
-    meaning:"A meaning head: “it” mostly listens to “animal”, because that is who was tired.",
-    grammar:"A grammar head: “it” listens to “because” and itself: clause structure, not meaning.",
+    meaning:"A meaning-like head (illustrative post hoc label): “it” mostly listens to “animal”, because that is who was tired.",
+    grammar:"A grammar-like head (illustrative post hoc label): “it” listens to “because” and itself: clause structure, not meaning.",
     previous:"A previous-word head: some heads just track local order, whatever the words are."
   };
   var MLPDATA = {
