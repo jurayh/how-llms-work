@@ -488,8 +488,44 @@ body button,body .btn{display:inline-flex;align-items:center;justify-content:cen
 body nav.steps button{min-width:0;overflow-wrap:anywhere}
 body [class*="-grid"]>*{min-width:0}
 body button{overflow-wrap:anywhere}
-body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:2px 4px 2px 0}
+body .pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body .pills .pill{margin:0}
+body .chip{margin:2px 4px 2px 0}
+body .optlegend .chip{margin:0}
 body .chips,body .seg,body nav.steps{display:flex;flex-wrap:wrap;gap:8px}
+body .chips,body .seg{margin-block:14px}
+body .card>.chips:first-child,body .card>.seg:first-child,body .panel>.chips:first-child,body .panel>.seg:first-child{margin-top:0}
+body .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:14px}
+body .tensor-legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0;font:600 11.5px var(--atlas-mono);color:var(--muted)}
+body .tensor-key{display:inline-flex;align-items:center;gap:5px}
+body .tensor-key i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid currentColor}
+body .tensor-q{color:var(--violet)} body .tensor-k{color:var(--amber)} body .tensor-v,body .tensor-x{color:var(--teal)}
+body .tensor-w,body .tensor-s{color:var(--coral)} body .tensor-o{color:var(--violet)}
+body .tensor-q i{background:color-mix(in srgb,var(--violet) 24%,transparent)} body .tensor-k i{background:color-mix(in srgb,var(--amber) 28%,transparent)}
+body .tensor-v i,body .tensor-x i{background:color-mix(in srgb,var(--teal) 24%,transparent)}
+body .tensor-w i,body .tensor-s i{background:color-mix(in srgb,var(--coral) 20%,transparent)}
+body .tensor-o i{background:color-mix(in srgb,var(--violet) 16%,transparent)}
+body .tensor-shape{font-family:var(--atlas-mono);font-size:.92em;color:var(--muted);border-bottom:2px dotted currentColor;padding-bottom:1px;white-space:nowrap}
+body .tensor-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;font:700 9.5px var(--atlas-mono);letter-spacing:.07em;text-transform:uppercase;vertical-align:2px}
+body .tensor-badge.frozen{color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,transparent)}
+body .tensor-badge.dynamic{color:var(--teal);border-style:dashed;background:color-mix(in srgb,var(--teal) 8%,transparent)}
+body .tensor-frame{position:relative;display:inline-block;padding:4px 10px;margin:2px 0}
+body .tensor-frame::before,body .tensor-frame::after{content:"";position:absolute;top:0;bottom:0;width:8px;border-top:2px solid var(--muted);border-bottom:2px solid var(--muted)}
+body .tensor-frame::before{left:0;border-left:2px solid var(--muted);border-radius:5px 0 0 5px}
+body .tensor-frame::after{right:0;border-right:2px solid var(--muted);border-radius:0 5px 5px 0}
+body .tensor-cell{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:0}
+body .tensor-cell:hover,body .tensor-cell:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:5px}
+body .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:14px}
+body .stat{padding:12px 14px}
+body .flowboxes{margin-block:14px}
+body .takeaway{margin-block:16px}
+body>.card,body.atlas-sheet main>.card{margin-top:14px}
+body>.card{max-width:1176px;margin-inline:auto}
+@media (max-width:640px){
+  body .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body>.card{margin-inline:16px}
+}
 body .chapter-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:52px}
 body .chapter-pager a{min-width:0}
 body footer{margin-top:48px}
@@ -958,6 +994,7 @@ body .deep-explain{gap:14px}
     ["Speculative decoding","Chapter 8","inference/#4-speculative-decoding-knob","draft verify acceptance Medusa EAGLE speedup"],
     ["PagedAttention","Chapter 8 appendix","inference/#why-paging-unlocked-batching","vLLM KV cache paging blocks eviction fragmentation"],
     ["Reasoning","Chapter 9","reasoning/","chain-of-thought CoT scratchpad self-consistency voting search verifier PRM test-time compute thinking tokens"],
+    ["Planning ahead and latent horizon","Chapter 9","reasoning/#planning-ahead","planning lookahead one token deep computation latent state goal future consequences myopia backtracking scratchpad search verifier"],
     ["Verifier lab: extract normalize compare","Chapter 9","reasoning/#verifier-lab","verifier extraction normalization equivalence grading failure taxonomy boxed answer"],
     ["Same-harness reasoning bill","Chapter 9","reasoning/#same-harness-reasoning-bill","base direct reasoning accuracy response length latency cost confidence interval prompt template subset"],
     ["Evaluation selector","Chapter 13","evaluation/#evaluation-selector","multiple choice logprob verifier elo bradley terry judge process reward model prm"],

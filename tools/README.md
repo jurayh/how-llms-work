@@ -88,3 +88,7 @@ the sticky menu via the design layer's scroll margins.
 `python3 tools/test-links.py` is the inventory gate: unique ids, an id on
 every heading, every block linkable, and every internal anchor link
 (markup, home search, timescale and quiz pointers) resolving to a real id.
+
+## Tensor visual language
+
+Use the shared classes from `tools/atlas-design.py` for matrix and tensor visuals: token row labels, bracket frames (`.tensor-frame`), dotted-underlined shapes (`.tensor-shape`), persistent object colors (X/residual and V teal, Q violet, K amber, W/scores/weights/logits coral, head/MLP output violet), highlighted rows or cells, hover/tap cell provenance, and frozen versus dynamic badges (`.tensor-badge.frozen` / `.dynamic`). Keep the same language in the tiny worked example, attention row lab and shape flow.

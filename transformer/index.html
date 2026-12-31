@@ -558,7 +558,7 @@
   .dataflow-controls input{flex:1 1 160px}
   @media(max-width:640px){.dataflow-track{grid-template-columns:repeat(2,1fr)}.dataflow-stage:last-child{grid-column:1/-1}}
   @media(prefers-reduced-motion:reduce){.dataflow-stage{transition:none}}
-<style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}<style>/* Token Journey */.tj-sentence{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.tj-token{min-height:48px;padding:9px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.tj-token small{display:block;color:var(--muted);font-size:10px}.tj-token.on{border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}.tj-token.focus{background:var(--surface-muted)}.tj-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:start}.tj-stages{display:grid;gap:4px}.tj-stage{text-align:left;min-height:56px;padding:11px 13px;border:1.5px solid var(--border);border-left:6px solid var(--teal);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}.tj-stage b{display:block}.tj-stage span{color:var(--muted);font-size:13px;line-height:1.4}.tj-stage.on{border-color:var(--coral);border-left-color:var(--coral)}.tj-down{text-align:center;color:var(--coral);font-weight:900;line-height:1}.tj-ledger{margin-top:14px}.tj-masks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-mask{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}.tj-mask span{aspect-ratio:1;border-radius:4px;background:var(--surface-muted)}.tj-mask span.on{background:var(--teal)}@media(max-width:760px){.tj-grid{grid-template-columns:1fr}.tj-token{flex:1 1 28%}}.optional-shelf{margin:22px 0}.optional-shelf>summary{cursor:pointer}.optional-shelf:not([open]){padding-bottom:4px}
+<style>.gloss{color:inherit;text-decoration:underline dotted var(--teal) 2px;text-underline-offset:3px}</style><style>/* Token Journey */.tj-sentence{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}.tj-token{min-height:48px;padding:9px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.tj-token small{display:block;color:var(--muted);font-size:10px}.tj-token.on{border-color:var(--coral);box-shadow:inset 0 0 0 2px var(--coral)}.tj-token.focus{background:var(--surface-muted)}.tj-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start;margin-top:2px}.tj-stages{display:grid;gap:6px}.tj-stage{text-align:left;min-height:56px;padding:11px 13px;border:1.5px solid var(--border);border-left:6px solid var(--teal);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}.tj-stage b{display:block}.tj-stage span{color:var(--muted);font-size:13px;line-height:1.4}.tj-stage.on{border-color:var(--coral);border-left-color:var(--coral)}.tj-down{text-align:center;color:var(--coral);font-weight:900;line-height:1}.tj-ledger{margin-top:14px}.tj-masks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tj-mask{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}.tj-mask span{aspect-ratio:1;border-radius:4px;background:var(--surface-muted)}.tj-mask span.on{background:var(--teal)}#tj-modes{justify-content:flex-start;margin:0 0 14px}#tj-presets{margin-bottom:10px}#tj-preset-note{margin:0 0 4px}.tj-grid .card{margin-top:16px}@media(max-width:760px){.tj-grid{grid-template-columns:1fr;gap:22px}.tj-token{flex:1 1 28%}.tj-sentence{margin-bottom:20px}}.optional-shelf{margin:22px 0}.optional-shelf>summary{cursor:pointer}.optional-shelf:not([open]){padding-bottom:4px}
 </style>
 
 <!-- atlas-fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet"><!-- /atlas-fonts --><!-- atlas-design --><style id="atlas-design">
@@ -720,8 +720,44 @@ body button,body .btn{display:inline-flex;align-items:center;justify-content:cen
 body nav.steps button{min-width:0;overflow-wrap:anywhere}
 body [class*="-grid"]>*{min-width:0}
 body button{overflow-wrap:anywhere}
-body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+body .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:2px 4px 2px 0}
+body .pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body .pills .pill{margin:0}
+body .chip{margin:2px 4px 2px 0}
+body .optlegend .chip{margin:0}
 body .chips,body .seg,body nav.steps{display:flex;flex-wrap:wrap;gap:8px}
+body .chips,body .seg{margin-block:14px}
+body .card>.chips:first-child,body .card>.seg:first-child,body .panel>.chips:first-child,body .panel>.seg:first-child{margin-top:0}
+body .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:14px}
+body .tensor-legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0;font:600 11.5px var(--atlas-mono);color:var(--muted)}
+body .tensor-key{display:inline-flex;align-items:center;gap:5px}
+body .tensor-key i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid currentColor}
+body .tensor-q{color:var(--violet)} body .tensor-k{color:var(--amber)} body .tensor-v,body .tensor-x{color:var(--teal)}
+body .tensor-w,body .tensor-s{color:var(--coral)} body .tensor-o{color:var(--violet)}
+body .tensor-q i{background:color-mix(in srgb,var(--violet) 24%,transparent)} body .tensor-k i{background:color-mix(in srgb,var(--amber) 28%,transparent)}
+body .tensor-v i,body .tensor-x i{background:color-mix(in srgb,var(--teal) 24%,transparent)}
+body .tensor-w i,body .tensor-s i{background:color-mix(in srgb,var(--coral) 20%,transparent)}
+body .tensor-o i{background:color-mix(in srgb,var(--violet) 16%,transparent)}
+body .tensor-shape{font-family:var(--atlas-mono);font-size:.92em;color:var(--muted);border-bottom:2px dotted currentColor;padding-bottom:1px;white-space:nowrap}
+body .tensor-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;font:700 9.5px var(--atlas-mono);letter-spacing:.07em;text-transform:uppercase;vertical-align:2px}
+body .tensor-badge.frozen{color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,transparent)}
+body .tensor-badge.dynamic{color:var(--teal);border-style:dashed;background:color-mix(in srgb,var(--teal) 8%,transparent)}
+body .tensor-frame{position:relative;display:inline-block;padding:4px 10px;margin:2px 0}
+body .tensor-frame::before,body .tensor-frame::after{content:"";position:absolute;top:0;bottom:0;width:8px;border-top:2px solid var(--muted);border-bottom:2px solid var(--muted)}
+body .tensor-frame::before{left:0;border-left:2px solid var(--muted);border-radius:5px 0 0 5px}
+body .tensor-frame::after{right:0;border-right:2px solid var(--muted);border-radius:0 5px 5px 0}
+body .tensor-cell{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:0}
+body .tensor-cell:hover,body .tensor-cell:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:5px}
+body .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:14px}
+body .stat{padding:12px 14px}
+body .flowboxes{margin-block:14px}
+body .takeaway{margin-block:16px}
+body>.card,body.atlas-sheet main>.card{margin-top:14px}
+body>.card{max-width:1176px;margin-inline:auto}
+@media (max-width:640px){
+  body .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body>.card{margin-inline:16px}
+}
 body .chapter-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:52px}
 body .chapter-pager a{min-width:0}
 body footer{margin-top:48px}
@@ -1245,7 +1281,7 @@ body .deep-explain{gap:14px}
           <div><h4 id="source-token-choose-a-k-and-v-row">Source token: choose a K and V row</h4><div class="attn-chips source" id="attn-source-chips" role="group" aria-label="Choose source token"></div></div>
         </div>
         <div class="attn-shapes" aria-label="Attention shapes"><span>X 5×3</span><i>→</i><span>Q, K, V each 5×4</span><i>→</i><span>QK<sup>T</sup> scores 5×5</span><i>→</i><span>weights 5×5</span><i>→</i><span>weights × V = head output 5×4</span></div>
-        <div class="attn-mats" id="attn-mats"></div>
+        <div class="tensor-legend" aria-label="Tensor color legend"><span class="tensor-key tensor-x"><i></i>X / residual</span><span class="tensor-key tensor-q"><i></i>Q</span><span class="tensor-key tensor-k"><i></i>K</span><span class="tensor-key tensor-v"><i></i>V</span><span class="tensor-key tensor-w"><i></i>W frozen</span><span class="tensor-key tensor-s"><i></i>scores / weights / logits</span><span class="tensor-key tensor-o"><i></i>head / MLP output</span><span>Rows are tokens. Shape is dotted-underlined. Tap a cell for provenance.</span></div><div class="attn-mats" id="attn-mats"></div><p class="small" id="attn-prov" aria-live="polite">Tap any Q, K or V cell: provenance names its token row, dimension and role.</p>
         <div class="attn-arith" id="attn-dot" aria-live="polite"></div>
         <div class="attn-flow">
           <div class="panelbox"><h4 id="all-pairs-then-scale-mask-softmax">All pairs, then scale, mask, softmax</h4><p class="small" id="attn-score-note"></p><div id="attn-score-rows"></div><p class="small">Doing the selected dot product for every source gives one row of <b>QK<sup>T</sup></b>. Doing it for every asking token gives the full 5×5 score matrix. Divide by √4 = 2, set future scores to −∞, then softmax each row.</p></div>
@@ -1527,6 +1563,17 @@ body .deep-explain{gap:14px}
         </tbody></table></div>
         <p class="small">With GQA, W<sub>K</sub> and W<sub>V</sub> project to h<sub>kv</sub> × d<sub>head</sub> instead of d. Query heads stay numerous; stored KV heads shrink. Batch adds a leading B axis to activations.</p>
         </div>
+        <div class="card" id="multi-head-training" style="margin-top:16px">
+          <h4 id="how-heads-train-together">How heads train together</h4>
+          <div class="flowboxes" role="img" aria-label="Randomly initialized head slices run in parallel, concatenate, pass through W O, and receive gradients from one shared loss">
+            <div class="fb violet"><b>1 · Random slices</b><span>Each head starts with different random Q, K, V and output weights. Symmetry is broken before training.</span></div><span class="arr">→</span>
+            <div class="fb teal"><b>2 · Parallel lookups</b><span>Heads read the same residual note at once, each through its own thinner slice.</span></div><span class="arr">→</span>
+            <div class="fb coral"><b>3 · Concat + W<sub>O</sub></b><span>Head outputs sit side by side, then W<sub>O</sub> mixes them into one residual update.</span></div><span class="arr">→</span>
+            <div class="fb"><b>4 · One loss, many gradients</b><span>Backprop sends a different gradient slice to each head through W<sub>O</sub> and concat.</span></div>
+          </div>
+          <p class="small"><b>Jointly trained, not separately assigned.</b> No head is told to become the grammar head or copying head. Different random starts plus different gradient slices let useful specializations emerge when they reduce the shared next-token loss.</p>
+          <p class="small"><b>No diversity guarantee.</b> There is usually no explicit penalty for heads doing similar work. Some overlap, some stay broad, and some can be pruned with little loss on a given task. A neat head label is an interpretation after training, not a job description before it.</p>
+        </div>
         <details class="appendix-group optional-shelf"><summary>Heads at scale<span>T squared cost, GQA, compute versus memory bound, Q/K/V roles. Reference depth; core path continues to MLP.</span></summary>
 <div class="card" id="attention-t2">
 <h3 id="why-attention-is-t2-one-head-shape-by-shape">Why attention is T²: one head, shape by shape</h3>
@@ -1740,7 +1787,7 @@ body .deep-explain{gap:14px}
 
 <div class="card" id="shape-flow" style="margin-top:14px">
 <h4 id="shape-flow-frozen-matrices-dynamic-vectors">Shape flow: frozen matrices, dynamic vectors</h4>
-<p class="small"><span style="color:var(--teal);font-weight:700">Teal boxes are frozen learned matrices.</span> <span style="color:var(--coral);font-weight:700">Coral boxes are dynamic activations for this request.</span> Shapes sit in the boxes. Arrows name the step. GQA example: h<sub>kv</sub> = h / 4. The toy version, code beside diagram, is <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
+<p class="small">Same tensor language as the tiny example and attention row lab: object color stays fixed, <span class="tensor-badge frozen">frozen</span> means learned and stored, <span class="tensor-badge dynamic">dynamic</span> means computed for this request. Shapes are dotted-underlined. GQA example: h<sub>kv</sub> = h / 4. The toy version, code beside diagram, is <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p><div class="tensor-legend" aria-label="Tensor color legend"><span class="tensor-key tensor-x"><i></i>X / residual</span><span class="tensor-key tensor-q"><i></i>Q</span><span class="tensor-key tensor-k"><i></i>K</span><span class="tensor-key tensor-v"><i></i>V</span><span class="tensor-key tensor-w"><i></i>W frozen</span><span class="tensor-key tensor-s"><i></i>scores / weights / logits</span><span class="tensor-key tensor-o"><i></i>head / MLP output</span><span>Rows are tokens. Shape is dotted-underlined. Tap a cell for provenance.</span></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
 <label class="small">Batch B <b id="sf-blabel">1</b><input type="range" id="sf-b" min="1" max="8" step="1" value="1" aria-label="Shape flow batch"></label>
 <label class="small">Current tokens T <b id="sf-tlabel">8,192</b><input type="range" id="sf-t" min="9" max="17" step="1" value="13" aria-label="Shape flow tokens"></label>
@@ -1753,26 +1800,26 @@ body .deep-explain{gap:14px}
 <script>
 (function(){var ids=["sf-b","sf-t","sf-d","sf-h"],els=ids.map(function(id){return document.getElementById(id)}),out=document.getElementById("sf-diagram"),note=document.getElementById("sf-note");if(!out||els.some(function(e){return !e}))return;
 function fmt(n){return n.toLocaleString("en-US")}
-function box(title,shape,frozen){var c=frozen?"var(--teal)":"var(--coral)";return '<div style="border:2px solid '+c+';border-radius:12px;padding:9px 10px;background:var(--surface);min-width:0"><b style="display:block;color:'+c+'">'+title+'</b><span style="font-family:monospace;font-size:12px;overflow-wrap:anywhere">'+shape+'</span></div>'}
+function box(title,shape,frozen,kind){var colors={x:"var(--teal)",q:"var(--violet)",k:"var(--amber)",v:"var(--teal)",w:"var(--coral)",s:"var(--coral)",o:"var(--violet)"},c=colors[kind||(frozen?"w":"x")];return '<div style="border:'+(frozen?"2px solid ":"1.5px dashed ")+c+';border-radius:12px;padding:9px 10px;background:var(--surface);min-width:0"><b style="display:block;color:'+c+'">'+title+'<span class="tensor-badge '+(frozen?"frozen":"dynamic")+'">'+(frozen?"frozen":"dynamic")+'</span></b><span class="tensor-shape" style="font-size:12px;overflow-wrap:anywhere;white-space:normal">'+shape+'</span></div>'}
 function arrow(label){return '<div style="text-align:center;color:var(--muted);font-family:monospace;font-size:12px;padding:3px 0">↓ '+label+'</div>'}
 function row(items){return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'+items.join("")+'</div>'}
 function render(){var B=+els[0].value,T=Math.pow(2,+els[1].value),d=Math.pow(2,+els[2].value),h=Math.pow(2,+els[3].value),hkv=Math.max(1,h/4),dh=d/h,dff=Math.round(8*d/3/256)*256,V=128256;
 document.getElementById("sf-blabel").textContent=B;document.getElementById("sf-tlabel").textContent=fmt(T);document.getElementById("sf-dlabel").textContent=fmt(d);document.getElementById("sf-hlabel").textContent=h;
 out.innerHTML=
-row([box("Token ids: numbers","["+B+", "+fmt(T)+"]",false),box("Embedding table","["+fmt(V)+", "+fmt(d)+"] frozen",true)])+
+row([box("Token ids: numbers","["+B+", "+fmt(T)+"]",false,"x"),box("Embedding table","["+fmt(V)+", "+fmt(d)+"]",true,"w")])+
 arrow("look up one row per token id")+
-row([box("Residual stream","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Norm gains","["+fmt(d)+"] frozen",true)])+
+row([box("Residual stream X","["+B+", "+fmt(T)+", "+fmt(d)+"]",false,"x"),box("Norm gains","["+fmt(d)+"]",true,"w")])+
 arrow("norm resets scale, then multiply by frozen matrices")+
-row([box("W_Q","["+fmt(d)+", "+fmt(d)+"]",true),box("W_K","["+fmt(d)+", "+fmt(hkv*dh)+"]",true),box("W_V","["+fmt(d)+", "+fmt(hkv*dh)+"]",true)])+
+row([box("W_Q","["+fmt(d)+", "+fmt(d)+"]",true,"q"),box("W_K","["+fmt(d)+", "+fmt(hkv*dh)+"]",true,"k"),box("W_V","["+fmt(d)+", "+fmt(hkv*dh)+"]",true,"v")])+
 arrow("fresh Q, K, V for this request")+
-row([box("Q","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("K","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false),box("V","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false)])+
+row([box("Q","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false,"q"),box("K","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false,"k"),box("V","["+B+", "+fmt(T)+", "+hkv+", "+dh+"]",false,"v")])+
 arrow("RoPE rotates Q and K by position; scores ["+B+", "+h+", "+fmt(T)+", "+fmt(T)+"]; softmax turns scores into weights")+
-row([box("Head outputs","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false),box("Concat","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("W_O","["+fmt(d)+", "+fmt(d)+"] frozen",true)])+
+row([box("Head outputs","["+B+", "+fmt(T)+", "+h+", "+dh+"]",false,"o"),box("Concat heads","["+B+", "+fmt(T)+", "+fmt(d)+"]",false,"o"),box("W_O","["+fmt(d)+", "+fmt(d)+"]",true,"o")])+
 arrow("add attention update back to the residual stream")+
-row([box("Residual after attention","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("MLP gate + up","["+fmt(d)+", "+fmt(dff)+"] each, frozen",true),box("MLP hidden","["+B+", "+fmt(T)+", "+fmt(dff)+"] dynamic",false),box("MLP down","["+fmt(dff)+", "+fmt(d)+"] frozen",true)])+
+row([box("Residual after attention","["+B+", "+fmt(T)+", "+fmt(d)+"]",false,"x"),box("MLP gate + up","["+fmt(d)+", "+fmt(dff)+"] each",true,"o"),box("MLP hidden","["+B+", "+fmt(T)+", "+fmt(dff)+"]",false,"o"),box("MLP down","["+fmt(dff)+", "+fmt(d)+"]",true,"o")])+
 arrow("norm, MLP, then add the update back; repeat next layer")+
-row([box("Final residual","["+B+", "+fmt(T)+", "+fmt(d)+"]",false),box("Final norm gains","["+fmt(d)+"] frozen",true),box("LM head","["+fmt(d)+", "+fmt(V)+"] frozen, often tied",true),box("Logits","["+B+", "+fmt(T)+", "+fmt(V)+"] dynamic",false)]);
-note.innerHTML="<b>Read the colors:</b> changing B or T changes only coral activation shapes and KV cache size. Changing d or h describes a different frozen model architecture. Classic MLP hidden width is near 4d = "+fmt(4*d)+"; SwiGLU here uses d_ff = "+fmt(dff)+" with gate and up matrices. KV cache for 32 layers would hold "+fmt(2*32*B*T*hkv*dh)+" numbers.";
+row([box("Final residual X","["+B+", "+fmt(T)+", "+fmt(d)+"]",false,"x"),box("Final norm gains","["+fmt(d)+"]",true,"w"),box("LM head, often tied","["+fmt(d)+", "+fmt(V)+"]",true,"s"),box("Logits","["+B+", "+fmt(T)+", "+fmt(V)+"]",false,"s")]);
+note.innerHTML="<b>Read the badges:</b> changing B or T changes only dynamic activation shapes and KV cache size. Changing d or h describes a different frozen model architecture. Classic MLP hidden width is near 4d = "+fmt(4*d)+"; SwiGLU here uses d_ff = "+fmt(dff)+" with gate and up matrices. KV cache for 32 layers would hold "+fmt(2*32*B*T*hkv*dh)+" numbers.";
 }
 els.forEach(function(e){e.addEventListener("input",render)});render()})();
 </script>
@@ -1909,7 +1956,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
 <h2 id="one-miniature-transformer-end-to-end">One miniature Transformer, end to end</h2>
 <p class="lead">Sentence: <b>“Mia hid the key under ___”</b>. Five tokens, model width <b>d = 3</b> numbers per token, one attention head of width <b>4</b>, vocabulary of 8. Weights are hand-set for readable arithmetic, not trained. Every matrix is computed live from those weights.</p>
 <p class="small"><b>Skip path:</b> want only the story? Read each bold fix line, then jump to <a href="#tour">Part 2, the guided tour</a>. Want proof? Tap any cell in the sticky panel: provenance shows the exact row, column and terms that made it. Buttons and arrow keys work without scrolling. For the same step as code beside a residual-bypass diagram, see <a href="#attention-shape-code-diagram">attention code and shapes</a>.</p>
-<div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
+<div class="tensor-legend" aria-label="Tensor color legend"><span class="tensor-key tensor-x"><i></i>X / residual</span><span class="tensor-key tensor-q"><i></i>Q</span><span class="tensor-key tensor-k"><i></i>K</span><span class="tensor-key tensor-v"><i></i>V</span><span class="tensor-key tensor-w"><i></i>W frozen</span><span class="tensor-key tensor-s"><i></i>scores / weights / logits</span><span class="tensor-key tensor-o"><i></i>head / MLP output</span><span>Rows are tokens. Shape is dotted-underlined. Tap a cell for provenance.</span></div><div class="tinysteps" id="tiny-steps" role="group" aria-label="Tiny Transformer steps"></div>
 <div class="tiny-scroll">
 <div class="tiny-prose" id="tiny-prose"></div>
 <div class="tiny-panel" id="tiny-panel" aria-label="Sticky tiny Transformer visual">
@@ -3705,9 +3752,9 @@ function tinyTransformerModel(){
   return head;
  }
  function matHTML(key,mi){
-  var s=specs[key],h="<div class='tinymat' style='animation-delay:"+(mi*60)+"ms'><h4>"+s.t+" <span>"+M[key].length+"x"+M[key][0].length+"</span></h4><table class='tinytable'><tr><th></th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
+  var s=specs[key],kind=s.c.replace("tiny-",""),frozen=s.op==="input"&&/^(W|Unembedding)/.test(s.t),h="<div class='tinymat' style='animation-delay:"+(mi*60)+"ms'><h4><span class='tensor-"+kind+"'>"+s.t+"</span> <span class='tensor-shape'>"+M[key].length+"×"+M[key][0].length+"</span><span class='tensor-badge "+(frozen?"frozen":"dynamic")+"'>"+(frozen?"frozen":"dynamic")+"</span></h4><div class='tensor-frame'><table class='tinytable'><tr><th>row</th>"+s.cols.map(function(c){return "<th>"+c+"</th>"}).join("")+"</tr>";
   M[key].forEach(function(r,i){h+="<tr><th>"+s.rows[i]+"</th>"+r.map(function(v,j){var hot=(key==='probs'||key==='logits'||key==='weights')&&v===Math.max.apply(null,r)?' hot':'';return "<td><button class='tinycell "+s.c+hot+"' data-key='"+key+"' data-i='"+i+"' data-j='"+j+"' title='"+prov(key,i,j).replace(/<[^>]+>/g,"").replace(/'/g,"")+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
-  return h+"</table></div>";
+  return h+"</table></div></div>";
  }
  function render(n,scroll){
   cur=Math.max(0,Math.min(steps.length-1,n));var st=steps[cur];
@@ -3759,17 +3806,17 @@ function tinyTransformerModel(){
  function chips(id,selected,kind){
   document.getElementById(id).innerHTML=M.tokens.map(function(t,i){return "<button type='button' data-"+kind+"='"+i+"' aria-pressed='"+(i===selected)+"'>"+t+"</button>"}).join("");
  }
- function matrix(title,sub,A,rowClass,selected){
-  var h="<div class='attn-mat'><h4>"+title+" <span>"+sub+"</span></h4><table class='attn-table'><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th></tr>";
-  A.forEach(function(r,i){var cls=(i===selected?rowClass:"")+(i>qi?" future":"");h+="<tr class='"+cls+"'><th>"+M.tokens[i]+"</th>"+r.map(function(v){return "<td>"+fmt(v)+"</td>"}).join("")+"</tr>"});
-  return h+"</table></div>";
+ function matrix(title,sub,A,rowClass,selected,kind){
+  var h="<div class='attn-mat'><h4><span class='tensor-"+kind+"'>"+title+"</span> <span class='tensor-shape'>"+sub+"</span><span class='tensor-badge dynamic'>dynamic</span></h4><div class='tensor-frame'><table class='attn-table'><tr><th>token</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>";
+  A.forEach(function(r,i){var cls=(i===selected?rowClass:"")+(i>qi?" future":"");h+="<tr class='"+cls+"'><th>"+M.tokens[i]+"</th>"+r.map(function(v,j){var role=kind==="q"?"query: what this token is looking for":kind==="k"?"key: what this token advertises":"value: payload this token delivers";return "<td><button type='button' class='tensor-cell' data-attncell='"+kind+":"+i+":"+j+"' title='"+title+"["+M.tokens[i]+", dim "+j+"] = "+fmt(v)+". "+role+".' aria-label='"+title+" row "+M.tokens[i]+" dimension "+j+" value "+fmt(v)+"'>"+fmt(v)+"</button></td>"}).join("")+"</tr>"});
+  return h+"</table></div></div>";
  }
  function render(){
   chips("attn-query-chips",qi,"attnq");chips("attn-source-chips",si,"attns");
   document.getElementById("attn-mats").innerHTML=
-   matrix("Q · looking for","RoPE(Q), 5×4",M.Qr,"qrow",qi)+
-   matrix("K · advertises","RoPE(K), 5×4",M.Kr,"krow",si)+
-   matrix("V · payload","values, 5×4",M.V,"vrow",si);
+   matrix("Q · looking for","RoPE(Q) 5×4",M.Qr,"qrow",qi,"q")+
+   matrix("K · advertises","RoPE(K) 5×4",M.Kr,"krow",si,"k")+
+   matrix("V · payload","V 5×4",M.V,"vrow",si,"v");
   var terms=M.Qr[qi].map(function(q,j){return {q:q,k:M.Kr[si][j],p:q*M.Kr[si][j]}});
   var rawDot=terms.reduce(function(a,t){return a+t.p},0),scaled=rawDot/2;
   var masked=si>qi;
@@ -3791,9 +3838,14 @@ function tinyTransformerModel(){
    "<tr class='total'><td>head output</td>"+M.head[qi].map(function(v){return "<td>"+fmt(v)+"</td>"}).join("")+"</tr></tbody></table>";
  }
  root.addEventListener("click",function(e){
-  var q=e.target.closest("[data-attnq]"),src=e.target.closest("[data-attns]");
+  var q=e.target.closest("[data-attnq]"),src=e.target.closest("[data-attns]"),cell=e.target.closest("[data-attncell]");
   if(q){qi=+q.getAttribute("data-attnq");render()}
   if(src){si=+src.getAttribute("data-attns");render()}
+  if(cell){var parts=cell.getAttribute("data-attncell").split(":"),kind=parts[0],i=+parts[1],j=+parts[2];
+   if(kind==="q")qi=i;else si=i;render();
+   var A=kind==="q"?M.Qr:kind==="k"?M.Kr:M.V,role=kind==="q"?"query, what this token is looking for":kind==="k"?"key, what this token advertises":"value, payload this token delivers";
+   document.getElementById("attn-prov").innerHTML="<b>"+kind.toUpperCase()+"["+M.tokens[i]+", dim "+j+"] = "+fmt(A[i][j])+"</b>. Token row <b>"+M.tokens[i]+"</b>, dimension "+j+", "+role+". Dynamic activation computed from X and a frozen W matrix for this request.";
+  }
  });
  render();
 })();</script>
