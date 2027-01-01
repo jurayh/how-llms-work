@@ -925,6 +925,30 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <div id="bankview"></div>
       <p class="small">This is the bridge to Chapter 3. Embeddings answer “what does this token generally bring?” Transformer layers answer “what does it mean here, next to these tokens, for the next prediction?”</p>
     </div>
+    <div class="card" id="residual-trajectory-3d">
+      <h3 id="residual-trajectory-in-3d">Residual trajectory in 3D</h3>
+      <p class="small">Hand-set projection, not measured activations. Each path is one token use moving through layers. The same starting word <b>bank</b> separates toward river and money regions as context is added. Drag to rotate. Use the slider or arrow keys to zoom and rotate.</p>
+      <canvas id="residual3d" width="900" height="520" tabindex="0" role="img" aria-label="Interactive 3D projection of hand-set residual trajectories for bank in river and money contexts, plus cat and loan" style="width:100%;height:min(58vw,520px);min-height:300px;display:block;border:1px solid var(--border);border-radius:16px;background:var(--surface-muted);touch-action:none"></canvas>
+      <div class="btnrow" aria-label="3D view controls">
+        <button class="btn" type="button" id="residual3d-left">Rotate left</button>
+        <button class="btn" type="button" id="residual3d-right">Rotate right</button>
+        <button class="btn" type="button" id="residual3d-reset">Reset view</button>
+        <label class="small">Zoom <input id="residual3d-zoom" type="range" min="65" max="145" value="100" aria-label="Zoom residual trajectory"></label>
+      </div>
+      <p class="small" id="residual3d-readout" aria-live="polite">Layer 0: bank starts at one embedding. Later layers separate the two uses.</p>
+      <details id="residual-trajectory-fallback"><summary>2D fallback and data table</summary>
+      <svg viewBox="0 0 640 220" width="100%" role="img" aria-label="Two dimensional fallback showing bank splitting toward river and money">
+      <line x1="70" y1="190" x2="590" y2="190" stroke="var(--border)"/><line x1="70" y1="190" x2="70" y2="25" stroke="var(--border)"/>
+      <path d="M100 150 C240 145 360 70 540 55" fill="none" stroke="var(--teal)" stroke-width="4"/>
+      <path d="M100 150 C240 155 360 175 540 165" fill="none" stroke="var(--coral)" stroke-width="4"/>
+      <circle cx="100" cy="150" r="7" fill="var(--violet)"/><text x="82" y="132" fill="var(--text)" font-weight="700">bank</text>
+      <text x="500" y="42" fill="var(--text)" font-weight="700">river sense</text><text x="490" y="190" fill="var(--text)" font-weight="700">money sense</text>
+      <text x="500" y="212" fill="var(--muted)">layer →</text></svg>
+      <div class="tablewrap"><table><thead><tr><th>Use</th><th>Start</th><th>Middle layers</th><th>Final region</th></tr></thead><tbody>
+      <tr><td>bank by the river</td><td>same bank row</td><td>water and shore context added</td><td>river, shore, flow</td></tr>
+      <tr><td>bank approved the loan</td><td>same bank row</td><td>loan and approval context added</td><td>money, loan, account</td></tr>
+      </tbody></table></div></details>
+    </div>
     <div class="takeaway">Static embeddings locate a token. <b>Contextual representations locate this use of it.</b></div>
   </section>
 
@@ -1395,5 +1419,53 @@ activateHash(true);
 /* Fonts and scrollytelling observers can shift layout after first paint;
    re-land once shortly after load when arriving on a hash. */
 if(location.hash)setTimeout(function(){activateHash(true);},450);
-})();</script><!-- /deep-links --></body>
+})();</script><!-- /deep-links --><script>
+(function(){
+ var canvas=document.getElementById('residual3d'); if(!canvas) return;
+ var ctx=canvas.getContext('2d'), yaw=-0.65, pitch=0.42, zoom=1, dragging=false,lastX=0,lastY=0;
+ var paths=[
+  {label:'river',color:'#0f766e',points:[[0,0,0],[.35,.18,.25],[.9,.55,.65],[1.55,1.0,1.05],[2.25,1.35,1.35]]},
+  {label:'money',color:'#c2410c',points:[[0,0,0],[.35,-.15,-.2],[.9,-.5,-.55],[1.55,-.95,-.9],[2.25,-1.3,-1.2]]},
+  {label:'cat',color:'#6d28d9',points:[[-1.7,1.15,-.7],[-1.25,1.25,-.35],[-.65,1.35,.05],[.15,1.45,.45],[1.0,1.55,.8]]},
+  {label:'loan',color:'#b45309',points:[[-1.7,-1.2,.75],[-1.2,-1.25,.35],[-.55,-1.3,-.05],[.25,-1.35,-.45],[1.15,-1.4,-.8]]}
+ ];
+ function project(p){
+  var x=p[0],y=p[1],z=p[2],cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  var x1=x*cy-z*sy, z1=x*sy+z*cy, y1=y*cp-z1*sp, z2=y*sp+z1*cp;
+  var scale=(canvas.width/8.2)*zoom/(1+z2*.08);
+  return [canvas.width/2-canvas.width*.04+x1*scale,canvas.height/2-y1*scale,z2];
+ }
+ function line(a,b,color,width){var A=project(a),B=project(b);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+ function draw(){
+  var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=dark?'#171a1d':'#f4f6f5';ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(var g=-2;g<=2;g++){line([g,-1.7,-1.7],[g,-1.7,1.7],dark?'#2b3136':'#dde3e0',1);line([-2,-1.7,g],[2.5,-1.7,g],dark?'#2b3136':'#dde3e0',1);}
+  line([-2.2,0,0],[2.7,0,0],dark?'#8b949e':'#7a8580',2);line([0,-1.8,0],[0,1.9,0],dark?'#8b949e':'#7a8580',2);line([0,0,-1.8],[0,0,1.9],dark?'#8b949e':'#7a8580',2);
+  ctx.font='700 '+Math.max(13,canvas.width/42)+'px system-ui';ctx.fillStyle=dark?'#f2f4f3':'#171b1a';
+  var lp=project([2.75,0,0]);ctx.fillText('layer →',lp[0]-35,lp[1]+28);
+  paths.forEach(function(path){
+   for(var i=1;i<path.points.length;i++) line(path.points[i-1],path.points[i],path.color,5);
+   path.points.forEach(function(p,i){var q=project(p);ctx.beginPath();ctx.arc(q[0],q[1],i===0?8:6,0,Math.PI*2);ctx.fillStyle=path.color;ctx.fill();ctx.strokeStyle=dark?'#171a1d':'#fff';ctx.lineWidth=2;ctx.stroke();});
+   var end=project(path.points[path.points.length-1]);ctx.font='700 '+Math.max(13,canvas.width/42)+'px system-ui';ctx.fillStyle=path.color;ctx.fillText(path.label,end[0]+14,end[1]+8);
+  });
+  var start=project([0,0,0]);ctx.font='700 '+Math.max(13,canvas.width/42)+'px system-ui';ctx.fillStyle=dark?'#f2f4f3':'#171b1a';ctx.fillText('same bank row',start[0]-55,start[1]-18);
+ }
+ function readout(){document.getElementById('residual3d-readout').textContent='View yaw '+Math.round(yaw*180/Math.PI)+' degrees, zoom '+Math.round(zoom*100)+' percent. Paths are hand-set to show separation, not measured coordinates.';}
+ function resize(){var w=Math.max(320,Math.min(900,canvas.clientWidth||900));var d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*d);canvas.height=Math.round((canvas.clientHeight||w*.58)*d);draw();}
+ function update(){draw();readout();}
+ canvas.addEventListener('pointerdown',function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',function(e){if(!dragging)return;yaw+=(e.clientX-lastX)*.008;pitch=Math.max(-1.1,Math.min(1.1,pitch+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;update();});
+ canvas.addEventListener('pointerup',function(){dragging=false;});
+ canvas.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(.65,Math.min(1.45,zoom+(e.deltaY<0?.05:-.05)));document.getElementById('residual3d-zoom').value=Math.round(zoom*100);update();},{passive:false});
+ canvas.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')yaw-=.12;else if(e.key==='ArrowRight')yaw+=.12;else if(e.key==='ArrowUp')pitch=Math.min(1.1,pitch+.08);else if(e.key==='ArrowDown')pitch=Math.max(-1.1,pitch-.08);else return;e.preventDefault();update();});
+ document.getElementById('residual3d-left').onclick=function(){yaw-=.25;update();};
+ document.getElementById('residual3d-right').onclick=function(){yaw+=.25;update();};
+ document.getElementById('residual3d-reset').onclick=function(){yaw=-.65;pitch=.42;zoom=1;document.getElementById('residual3d-zoom').value=100;update();};
+ document.getElementById('residual3d-zoom').oninput=function(e){zoom=e.target.value/100;update();};
+ if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+ resize();readout();window.addEventListener('resize',resize);if(window.IntersectionObserver)new IntersectionObserver(function(es){if(es[0].isIntersecting)resize();}).observe(canvas);
+})();
+</script>
+</body>
 </html>
