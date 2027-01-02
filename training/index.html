@@ -393,7 +393,7 @@
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -846,7 +846,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <div class="formula">weight ← weight − learning rate × gradient</div>
       <div class="shapes">
         <div class="row"><b>Forward</b><div><code>guess + loss</code><span>Run the network, keep every intermediate activation. They are needed on the way back, which is why training memory dwarfs inference memory.</span></div></div>
-        <div class="row"><b>Backward</b><div><code>blame, layer by layer</code><span>The chain rule, organised. Each layer hands gradients to the one before. Cost: about twice the forward pass.</span></div></div>
+        <div class="row"><b>Backward</b><div><code>blame, layer by layer</code><span>The chain rule, organized. Each layer hands gradients to the one before. Cost: about twice the forward pass.</span></div></div>
         <div class="row"><b>Update</b><div><code>Adam turns gradients into steps</code><span>Per-weight step sizes from gradient history, plus momentum. Plain descent works; Adam works faster and forgives more.</span></div></div>
       </div>
       <p class="small">Chapter 1’s playground runs exactly this loop on 33 weights. A frontier run runs it on hundreds of billions, split across thousands of GPUs, for months.</p>
@@ -931,7 +931,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <h2 id="back-of-the-envelope-training">Back of the envelope: training</h2>
     <p class="intro">The estimates worth carrying:</p>
     <div class="card"><div class="shapes">
-      <div class="row"><b>Cost</b><div><code>about 6 · N · D FLOPs</code><span>N is total parameter count, the same P used elsewhere, embeddings, biases and norm gains included; D is training tokens. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work, while FLOPS with a capital S is the rate per second. So 7B params, P = 7e9, on 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilisation, roughly two to three weeks.</span></div></div>
+      <div class="row"><b>Cost</b><div><code>about 6 · P · D FLOPs</code><span>P is total parameter count (some papers write N for the same thing), embeddings, biases and norm gains included; D is training tokens. A FLOP is one floating-point operation, a multiply-add counts as 2, and FLOPs total the work, while FLOPS with a capital S is the rate per second. So 7B params, P = 7e9, on 2T tokens: about 8e22 FLOPs. On 1,000 H100s at 40% utilization of peak, roughly a few days of pure math; real runs add failures, checkpointing and data stalls.</span></div></div>
       <div class="row"><b>Memory</b><div><code>about 16 bytes per parameter</code><span>fp16 weights and gradients, fp32 master weights and two Adam moments. 7B parameters needs about 112 GB before activations. That is why training is sharded across GPUs.</span></div></div>
       <div class="row"><b>Batch</b><div><code>0.5M to 4M tokens per step</code><span>Typical pretraining. At 2M tokens a step, 2T tokens is a million steps. Each step is one gradient, one update.</span></div></div>
       <div class="row"><b>Loss anchors</b><div><code>10.4 → about 2</code><span>Random guessing over 32k vocab starts at 10.4 nats. Good models land near 1.8 to 2.2 on held-out text. Perplexity 6 to 9.</span></div></div>
@@ -988,10 +988,10 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <h3 id="the-tradeoffs-in-one-place">The tradeoffs, in one place</h3>
       <p class="lead">Epochs, batch size and learning rate are not independent dials. They trade against each other and against data and compute:</p>
       <div class="card"><div class="shapes">
-        <div class="row"><b>Batch ↑</b><div><code>smoother gradient, fewer updates</code><span>Each step costs more compute but points truer. Past the critical batch size, extra batch buys almost nothing per token. It does buy GPU utilisation and parallelism.</span></div></div>
+        <div class="row"><b>Batch ↑</b><div><code>smoother gradient, fewer updates</code><span>Each step costs more compute but points truer. Past the critical batch size, extra batch buys almost nothing per token. It does buy GPU utilization and parallelism.</span></div></div>
         <div class="row"><b>Batch ↑ ⇒ LR ↑</b><div><code>scale the rate with the batch</code><span>A steadier gradient tolerates bigger steps. Rule of thumb: double the batch, raise the learning rate, roughly linearly for SGD and more gently for Adam. Change one without the other and you have changed the recipe.</span></div></div>
         <div class="row"><b>LR ↑</b><div><code>faster progress, worse floor</code><span>Hot rates escape bad regions and train quickly, then bounce around the minimum. That is why schedules decay: speed early, precision late.</span></div></div>
-        <div class="row"><b>Epochs ↑</b><div><code>more learning per document, then memorisation</code><span>Second and third passes still help, with diminishing returns; by about four epochs on the same data, gains mostly stop. Fresh data beats repetition, which is why LLM pretraining is roughly one epoch and data quality is the bottleneck.</span></div></div>
+        <div class="row"><b>Epochs ↑</b><div><code>more learning per document, then memorization</code><span>Second and third passes still help, with diminishing returns; by about four epochs on the same data, gains mostly stop. Fresh data beats repetition, which is why LLM pretraining is roughly one epoch and data quality is the bottleneck.</span></div></div>
         <div class="row"><b>Model ↑ vs data ↑</b><div><code>Chinchilla: grow both together</code><span>At fixed compute, an oversized undertrained model and a small overtrained one both waste the budget. About 20 tokens per parameter balances them; train smaller models longer when inference cost dominates.</span></div></div>
         <div class="row"><b>Steps vs tokens</b><div><code>tokens = steps × batch</code><span>The identity tying it together. Halve the batch and you double the updates for the same data, at noisier gradients. Every recipe is a point in this triangle: batch, rate, steps.</span></div></div>
       </div></div>
@@ -1161,7 +1161,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <a href="../pretraining/"><small>Previous · Interlude</small><b>← Pretraining</b></a>
     <a class="pager-next" href="../multimodal/"><small>Next · Chapter 6</small><b>Multimodal →</b><span class="bridge">A trained base model exists. Next, senses beyond text.</span></a>
   </nav>
-  <p class="fineprint">Numbers here are rules of thumb, labelled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 4 · Tokenization</a></p>
+  <p class="fineprint">Numbers here are rules of thumb, labeled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../tokenization/" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 4 · Tokenization</a></p>
 </div>
 <script>
 (function () {

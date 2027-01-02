@@ -494,7 +494,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -570,7 +570,7 @@
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1072,7 +1072,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <div class="fb"><b>Trace</b><span>Decomposition, sub-results, checks. Each step conditions the next.</span></div><span class="arr">→</span>
         <div class="fb teal"><b>Answer</b><span>Read off the end of the trace instead of guessed in one pass.</span></div>
       </div>
-      <p class="small">Decomposition makes each prediction easier and errors local. But a wrong early step poisons the rest, and fluent traces can rationalize wrong answers. CoT elicits latent skill; it adds no new capability.</p>
+      <p class="small">Decomposition makes each prediction easier and errors local. But a wrong early step poisons the rest, and fluent traces can rationalize wrong answers. CoT elicits latent skill; it adds no new weights or knowledge, but the extra serial steps are new computation.</p>
     </div>
     <div class="takeaway">CoT is the cheapest reasoning upgrade ever found: <b>same weights, more serial steps</b>, paid in output tokens.</div>
   </section>
@@ -1095,7 +1095,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Search and verifiers</p>
     <h2 id="branch-score-prune">Branch, score, prune</h2>
-    <p class="lead">Search intervenes mid-trace: branch, score, prune. Tree of Thoughts and beam search are the classic shapes. The scorer is a <b>verifier</b>: outcome models (ORM) grade answers, process models (PRM) grade steps.</p>
+    <p class="lead">Search intervenes mid-trace: branch, score, prune. Tree of Thoughts and beam search are the classic shapes. The scorer is a <b>verifier</b>: outcome reward models (ORM) grade answers, process reward models (PRM) grade steps.</p>
     <div class="card">
       <div class="tree" role="img" aria-label="Search tree with verifier scores: branches scoring 0.8 and 0.7 are kept, the 0.3 branch is pruned, then verification keeps 0.9 and 0.75 and prunes 0.2">
         <div class="lvl"><small>Start</small><span class="node keep">problem</span></div>
@@ -1177,7 +1177,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 
     <div class="deepsec"><h3 id="3-search-branching">3 · Search branching</h3>
       <div class="card">
-        <p class="small">Full tree: b to the d nodes. Beam search keeps w paths per level, so verifier calls stay near w·b·d. Pruning is the whole game.</p>
+        <p class="small">Full tree: b to the d leaves. Beam search keeps w paths per level, so verifier calls stay near w·b·d. Pruning is the whole game.</p>
         <div class="sliderlab"><span>Branching, depth, beam width</span><span id="searchlabel"></span></div>
         <input type="range" id="search" min="0" max="4" step="1" aria-label="Search branching">
         <div class="stats" id="searchstats"></div>
@@ -1242,16 +1242,16 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   <section class="deep" id="methods">
     <p class="kicker">Comparison</p>
     <h2 id="verifier-methods">Every method, side by side</h2>
-    <p class="intro">Teal common now, amber niche, violet research, grey historical. Pros teal edge, cons coral.</p>
+    <p class="intro">Teal common now, amber niche, violet research, gray historical. Pros teal edge, cons coral.</p>
     <div class="card"><span class="scrollcue">Scroll sideways for pros, cons, needs and failure modes →</span><div class="optwrap"><table class="opttable"><thead><tr><th>Method</th><th>How it works</th><th>Pros</th><th>Cons</th><th>Needs and failure mode</th></tr></thead><tbody>
     <tr><td><b>Few-shot CoT prompting</b><br><span class="chip hist">Historical</span></td><td>Worked examples show stepwise solutions; model imitates.</td><td class="pros">No training; the 2022 breakthrough.</td><td class="cons">Prompt cost every request; brittle; superseded.</td><td class="cons">Needs: good exemplars. Failure: format copied, logic not.</td></tr>
     <tr><td><b>Zero-shot CoT</b><br><span class="chip niche">Niche</span></td><td>Append think step by step, or instruct stepwise reasoning.</td><td class="pros">One line; still a useful probe.</td><td class="cons">Uncontrolled length; weak versus trained traces.</td><td class="cons">Needs: nothing. Failure: rambling rationalization.</td></tr>
     <tr><td><b>Self-consistency voting</b><br><span class="chip common">Common now</span></td><td>Sample k traces, majority-vote the final answer.</td><td class="pros">Simple, robust, parallel in one batch.</td><td class="cons">k times the decode cost, correlated errors vote wrong together.</td><td class="cons">Needs: extractable answers, temperature diversity. Failure: confident wrong mode.</td></tr>
     <tr><td><b>Tree / Graph of Thoughts</b><br><span class="chip research">Research</span></td><td>Branch steps, score states, backtrack.</td><td class="pros">Explores alternatives CoT cannot revisit.</td><td class="cons">Expensive; scorer quality caps everything.</td><td class="cons">Needs: state scorer, search infra. Failure: pruning the right branch early.</td></tr>
-    <tr><td><b>ORM / PRM verifiers</b><br><span class="chip common">Common now</span></td><td>Grade answers (ORM) or steps (PRM); rank or prune.</td><td class="pros">Sampling becomes selection; PRM catches right answer, wrong reasoning.</td><td class="cons">Step labels costly, verifier biases become selection biases.</td><td class="cons">Needs: labelled steps or rollouts. Failure: gaming the verifier style.</td></tr>
+    <tr><td><b>ORM / PRM verifiers</b><br><span class="chip common">Common now</span></td><td>Grade answers (ORM) or steps (PRM); rank or prune.</td><td class="pros">Sampling becomes selection; PRM catches right answer, wrong reasoning.</td><td class="cons">Step labels costly, verifier biases become selection biases.</td><td class="cons">Needs: labeled steps or rollouts. Failure: gaming the verifier style.</td></tr>
     <tr><td><b>STaR / rejection sampling</b><br><span class="chip common">Common now</span></td><td>Sample, keep verified, fine-tune, repeat harder.</td><td class="pros">No teacher required.</td><td class="cons">Wastes samples, diversity narrows each round.</td><td class="cons">Needs: verifier, problems with checkable answers. Failure: mode collapse.</td></tr>
-    <tr><td><b>Trace distillation</b><br><span class="chip common">Common now</span></td><td>Train a smaller model on teacher traces.</td><td class="pros">Small-model serving cost.</td><td class="cons">Student inherits teacher blind spots, licence and provenance questions.</td><td class="cons">Needs: teacher traces at scale. Failure: fluent mimicry without the skill.</td></tr>
-    <tr><td><b>RLVR reasoning RL</b><br><span class="chip common">Common now</span></td><td>RL on verifiable rewards; traces lengthen, self-check.</td><td class="pros">Strongest known gains; generalises beyond training tasks.</td><td class="cons">Rollout compute heavy, only where answers verify, length explosion.</td><td class="cons">Needs: verifiable tasks, RL infra. Failure: verifier gaming, overthinking.</td></tr>
+    <tr><td><b>Trace distillation</b><br><span class="chip common">Common now</span></td><td>Train a smaller model on teacher traces.</td><td class="pros">Small-model serving cost.</td><td class="cons">Student inherits teacher blind spots, license and provenance questions.</td><td class="cons">Needs: teacher traces at scale. Failure: fluent mimicry without the skill.</td></tr>
+    <tr><td><b>RLVR reasoning RL</b><br><span class="chip common">Common now</span></td><td>RL on verifiable rewards; traces lengthen, self-check.</td><td class="pros">Strongest known gains; generalizes beyond training tasks.</td><td class="cons">Rollout compute heavy, only where answers verify, length explosion.</td><td class="cons">Needs: verifiable tasks, RL infra. Failure: verifier gaming, overthinking.</td></tr>
     <tr><td><b>Budget forcing</b><br><span class="chip research">Research</span></td><td>Append wait tokens, or cap thinking.</td><td class="pros">Direct control of the accuracy-latency dial per request.</td><td class="cons">Crude, forced continuation can derail correct traces.</td><td class="cons">Needs: trace format control. Failure: thinking past the answer.</td></tr>
     <tr><td><b>Hidden / latent reasoning</b><br><span class="chip research">Research</span></td><td>Reason in hidden states, not readable text.</td><td class="pros">Faster, no token tax, no trace to leak answers.</td><td class="cons">Uninspectable, training methods immature, faithfulness unknowable.</td><td class="cons">Needs: new architectures or training. Failure: silent wrong computation.</td></tr>
     </tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier, not settled</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
@@ -1273,8 +1273,8 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <div class="row"><b>Majority vote</b><div><code>binomial tail above k/2</code><span>p = 0.6, k = 9 lifts accuracy to about 73 percent. Below p = 0.5 voting hurts: the wrong mode wins more reliably.</span></div></div>
       <div class="row"><b>Thinking latency</b><div><code>tokens × 8 ms floor</code><span>8B bf16 at 2 TB/s. A 4k-token trace is at least 32 seconds of serial decode.</span></div></div>
       <div class="row"><b>KV rent</b><div><code>128 KiB per token</code><span>16k thinking tokens: about 2 GiB of KV for one sequence.</span></div></div>
-      <div class="row"><b>Search size</b><div><code>b^d nodes, beam w·b·d calls</code><span>Branching 4, depth 6: 4,096 leaves. Beam width 8: about 192 verifier calls, a 20x saving.</span></div></div>
-      <div class="row"><b>Cost per correct</b><div><code>total tokens / accuracy</code><span>Doubling samples for 2 points of accuracy doubles cost per correct answer, unless errors were expensive.</span></div></div>
+      <div class="row"><b>Search size</b><div><code>b^d leaves, beam w·b·d calls</code><span>Branching 4, depth 6: 4,096 leaves. Beam width 8: about 192 verifier calls, a 20x saving.</span></div></div>
+      <div class="row"><b>Cost per correct</b><div><code>total tokens / accuracy</code><span>Doubling samples for 2 points of accuracy nearly doubles cost per correct answer, unless errors were expensive.</span></div></div>
     </div></div>
     <div class="takeaway">Reasoning budgets are <b>decode budgets</b>. Every accuracy point has a token price, and Chapter 8 wrote the price list.</div>
   </section>
@@ -1343,7 +1343,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <div class="panel"><h4 id="3-teacher-trace-distillation">3 · Teacher-trace distillation</h4><p>Filter strong traces with a verifier, SFT a cheaper student on survivors. Bill: teacher cost and blind spots. Grade outcomes, not trace resemblance.</p></div>
 <div class="panel"><h4 id="when-not-to-reason">When not to reason</h4><p>Skip it for recall, extraction, formatting, classification and exact arithmetic, and whenever no checker can tell better from merely more confident. Spend on retrieval, tools, constraints or human review.</p></div>
 </div>
-<p class="small"><b>Reward source matters.</b> RLHF rewards predicted preference, which can favour fluent confidence. RLVR rewards a checkable outcome, which can favour a narrow trick. Name the steering signal before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
+<p class="small"><b>Reward source matters.</b> RLHF rewards predicted preference, which can favor fluent confidence. RLVR rewards a checkable outcome, which can favor a narrow trick. Name the steering signal before trusting the gain. See <a href="../post-training/#verifier-bridge">the verifier bridge in Chapter 7</a>.</p>
 
 <p class="small"><b>Two more shapes:</b> self-refinement revises a draft after critique, helping only when critique adds information. Log-probability scoring ranks candidates without generating each, but wording and length bias it. (Self-consistency is Step 03.)</p><h3 id="calibration-stated-versus-actual">Calibration: stated versus actual</h3>
 <p class="small">A verifier or model that says “80 percent sure” should be right about 80 percent of the time. Plot stated confidence against actual accuracy on held-out cases: on the diagonal is calibrated, below it is overconfident. Route and escalate on calibrated numbers, not raw scores.</p>
@@ -1486,8 +1486,8 @@ function sameHarnessModel(input){
       <div class="deep-explain">
         <div class="panel"><h4 id="stated-versus-actual">Stated versus actual</h4><p>Traces can omit the real driver: Turpin and colleagues showed biased hints change answers while traces argue as if they did not. A trace is generated text, under the same next-token pressures as any other text.</p></div>
         <div class="panel"><h4 id="what-traces-are-good-for">What traces are good for</h4><p>Debugging, partial credit, verifier input, trust calibration. A trace that catches its own error is evidence. A fluent trace with no checks is mostly evidence of fluency.</p></div>
-        <div class="panel"><h4 id="hidden-traces">Hidden traces</h4><p>Frontier systems often hide raw reasoning for safety monitoring, distillation defence and product reasons: less user auditability, internal monitoring still possible.</p></div>
-        <div class="panel"><h4 id="monitorability">Monitorability</h4><p>If traces are the safety signal, training them to look clean destroys it. Keep raw traces monitorable; penalise outcomes, not trace appearance.</p></div>
+        <div class="panel"><h4 id="hidden-traces">Hidden traces</h4><p>Frontier systems often hide raw reasoning for safety monitoring, distillation defense and product reasons: less user auditability, internal monitoring still possible.</p></div>
+        <div class="panel"><h4 id="monitorability">Monitorability</h4><p>If traces are the safety signal, training them to look clean destroys it. Keep raw traces monitorable; penalize outcomes, not trace appearance.</p></div>
       </div>
     </section>
 
@@ -1504,7 +1504,7 @@ function sameHarnessModel(input){
       <div class="card"><div class="shapes">
         <div class="row"><b>Benchmark leakage</b><div><code>problems in training traces</code><span>Small public benchmarks: traces trained on near-duplicates inflate scores without capability. Private, refreshed problem sets are the fix.</span></div></div>
         <div class="row"><b>pass@k versus pass@1</b><div><code>report the budget with the score</code><span>pass@64 and pass@1 are different products at different prices. Scores without budgets are marketing.</span></div></div>
-        <div class="row"><b>Verifier coverage</b><div><code>checked domains improve fastest</code><span>Checked domains gain fastest. Open-ended judgement improves slower and measures worse.</span></div></div>
+        <div class="row"><b>Verifier coverage</b><div><code>checked domains improve fastest</code><span>Checked domains gain fastest. Open-ended judgment improves slower and measures worse.</span></div></div>
         <div class="row"><b>Judge-graded reasoning</b><div><code>style beats substance</code><span>Judges reward long, structured, confident traces. Grade final answers and checkable steps; Chapter 7 judge warnings apply double.</span></div></div>
       </div></div>
     </section>

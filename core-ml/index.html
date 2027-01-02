@@ -489,7 +489,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -565,7 +565,7 @@
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1104,7 +1104,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 </div>
 
 <section class="deep" id="lab"><p class="kicker">Lab</p><h2 id="two-calculators-one-shared-tested-model">Two calculators, one shared tested model</h2>
-<p class="intro">Hand-set teaching arithmetic, labelled as such. The same pure function drives readouts here and unit tests in the repo.</p>
+<p class="intro">Hand-set teaching arithmetic, labeled as such. The same pure function drives readouts here and unit tests in the repo.</p>
 <div class="card"><h3 id="1-epoch-batch-step-identity">1 · Epoch, batch, step identity</h3>
 <div class="sliderlab"><span>Dataset examples</span><span id="datalab"></span></div><input type="range" id="dataslider" min="3" max="9" step="0.5" value="6" aria-label="Dataset size log10">
 <div class="sliderlab"><span>Batch size</span><span id="batchlab"></span></div><input type="range" id="batchslider" min="4" max="14" step="1" value="8" aria-label="Batch size log2">
@@ -1125,7 +1125,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <tr><td><b>Self-supervised pretraining</b><br><span class="chip common">Common now</span></td><td>Next token, masked token, contrastive pairs from raw data.</td><td class="pros">Free labels at web scale, learns structure.</td><td class="cons">Objective is a proxy for usefulness.</td><td class="cons">Fluent, confident, wrong.</td></tr>
 <tr><td><b>Supervised fine-tuning</b><br><span class="chip common">Common now</span></td><td>Human demonstrations.</td><td class="pros">Direct behavior shaping, stable.</td><td class="cons">Label cost, bounded by demo quality.</td><td class="cons">Imitates style over substance.</td></tr>
 <tr><td><b>Preference / RL tuning</b><br><span class="chip common">Common now</span></td><td>Rankings, rewards, verifiers.</td><td class="pros">Optimizes what examples cannot show.</td><td class="cons">Reward hacking, instability.</td><td class="cons">Sycophancy, verbosity creep.</td></tr>
-<tr><td><b>Classic supervised ML</b><br><span class="chip common">Common now</span></td><td>Labelled rows, trees and linear models.</td><td class="pros">Cheap, interpretable, strong on tables.</td><td class="cons">Feature engineering burden.</td><td class="cons">Leakage in tabular pipelines.</td></tr>
+<tr><td><b>Classic supervised ML</b><br><span class="chip common">Common now</span></td><td>Labeled rows, trees and linear models.</td><td class="pros">Cheap, interpretable, strong on tables.</td><td class="cons">Feature engineering burden.</td><td class="cons">Leakage in tabular pipelines.</td></tr>
 <tr><td><b>Unsupervised clustering</b><br><span class="chip niche">Niche</span></td><td>No labels, structure only.</td><td class="pros">Exploration, deduplication, discovery.</td><td class="cons">Clusters need human interpretation.</td><td class="cons">Pretty groups, no meaning.</td></tr>
 <tr><td><b>Rule-based expert systems</b><br><span class="chip hist">Historical</span></td><td>Hand-written rules.</td><td class="pros">Auditable, exact in narrow domains.</td><td class="cons">Brittle, does not scale with nuance.</td><td class="cons">Rule explosion.</td></tr>
 </tbody></table></div></div>
@@ -1139,9 +1139,9 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 </tbody></table></div><p class="optlegend"><span><span class="chip common">Common now</span> default choice today</span><span><span class="chip niche">Niche</span> right in specific settings</span><span><span class="chip research">Research</span> active frontier</span><span><span class="chip hist">Historical</span> important, mostly superseded</span></p></div>
 </section>
 
-<section class="deep" id="history"><p class="kicker">History</p><h2 id="from-labelled-rows-to-self-labelling-scale">From labelled rows to self-labelling scale</h2>
+<section class="deep" id="history"><p class="kicker">History</p><h2 id="from-labeled-rows-to-self-labeling-scale">From labeled rows to self-labeling scale</h2>
 <div class="card"><div class="shapes">
-<div class="row"><b>1958</b><div><code>Perceptron</code><span>Learn weights from labelled examples. Supervised learning is born, limits included.</span></div></div>
+<div class="row"><b>1958</b><div><code>Perceptron</code><span>Learn weights from labeled examples. Supervised learning is born, limits included.</span></div></div>
 <div class="row"><b>1986</b><div><code>Backpropagation</code><span>Credit assignment for hidden layers. Chapter 1 machinery becomes trainable.</span></div></div>
 <div class="row"><b>1990s</b><div><code>Train/val/test discipline</code><span>Cross-validation and held-out benchmarks professionalize evaluation. Leakage becomes a named sin.</span></div></div>
 <div class="row"><b>2012</b><div><code>AlexNet</code><span>Supervised labels plus GPUs plus augmentation. Data scale starts beating cleverness.</span></div></div>
@@ -1161,7 +1161,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <div class="deep-explain">
 <div class="panel"><h4 id="data-quality-beats-data-quantity-eventually">Data quality beats data quantity, eventually</h4><p>Duplicates inflate epochs without new signal. Mislabeled examples teach confident errors. Deduplication, filtering and mixture design are training decisions, not janitorial work.</p></div>
 <div class="panel"><h4 id="distribution-shift">Distribution shift</h4><p>Test data from a different world than train data: new users, new year, new dialect. Validation only protects you if it resembles deployment. Monitor inputs, not just scores.</p></div>
-<div class="panel"><h4 id="contamination">Contamination</h4><p>Benchmark questions inside training data inflate scores without capability. Fresh private evals, canary strings and decontamination filters are the defences. Chapter 9 returns to this.</p></div>
+<div class="panel"><h4 id="contamination">Contamination</h4><p>Benchmark questions inside training data inflate scores without capability. Fresh private evals, canary strings and decontamination filters are the defenses. Chapter 9 returns to this.</p></div>
 <div class="panel"><h4 id="calibration">Calibration</h4><p>A calibrated model that says 70% is right about 70% of the time. Ranking can be perfect while calibration is awful. Temperature scaling on validation data is the classic cheap fix, same knob as Chapter 0.</p></div>
 </div>
 <div class="takeaway">Core ML in one line: <b>choose the answer key, guard the test pile, price your mistakes, and never confuse memorization with understanding.</b> Next, embeddings: how symbols become the features.</div>
@@ -1180,7 +1180,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <a href="../neural-networks/"><small>Previous · Chapter 1</small><b>← Neural Networks</b><span class="bridge">The game is named. Next, symbols become vectors: embeddings.</span></a>
 <a class="pager-next" href="../embeddings/"><small>Next · Chapter 2</small><b>Embeddings →</b><span class="bridge">Features need numbers. Next, how symbols become vectors with meaning.</span></a>
 </nav>
-<p class="fineprint">Tour numbers are hand-set illustrations, labelled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
+<p class="fineprint">Tour numbers are hand-set illustrations, labeled as such.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a></p>
 </div>
 <script>
 /* MODEL:core-ml */

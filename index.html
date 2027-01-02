@@ -292,7 +292,7 @@
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -698,7 +698,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <a class="route-choice" href="math/"><small>Start here</small><b>Foundations route</b><span>Math, neural networks, embeddings, Transformer, tokens, data, pretraining, training, multimodal, post-training, then inference.</span></a>
     <a class="route-choice" href="transformer/"><small>Know the basics?</small><b>Transformer route</b><span>Jump to attention and the block, then use field marks and the appendix for depth.</span></a>
     <a class="route-choice" href="principles/"><small>See the whole</small><b>Principles Atlas</b><span>Seven recurring principles across every chapter, in four costumes each.</span></a>
-    <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See eighty years on one timescale, then enter the chapter that matches the era.</span></a>
+    <a class="route-choice" href="#timescale"><small>Orient first</small><b>History route</b><span>See 83 years on one timescale, then enter the chapter that matches the era.</span></a>
   </nav>
   <section class="guide-search" aria-label="Search the guide" id="search-the-guide">
     <label for="guidesearch">Find a concept</label>
@@ -818,7 +818,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <a class="chapter live" href="reasoning/">
       <span class="num">09</span>
       <span><h3 id="reasoning">Reasoning</h3>
-      <p>The answer is cheap, thinking is the budget: scratchpad serial compute, reasoning intuition direct CoT vote search tools verifiability self-correction latent looped verifier distillation chain-of-thought, self-consistency voting, search with verifiers, training reasoning traces, and test-time compute scaling. Think → check → choose.</p></span>
+      <p>The answer is cheap, thinking is the budget: scratchpad serial compute, chain-of-thought, self-consistency voting, search with verifiers, training reasoning traces, and test-time compute scaling. Think → check → choose.</p></span>
       <span class="status">Read →</span>
     </a>
     <a class="chapter live" href="agents/">
@@ -841,7 +841,6 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     </a>
   <a class="chapter live" href="evaluation/"><span class="num">13</span><span><h3 id="evaluation">Evaluation</h3><p>Validity, datasets, judges, harness fairness, statistics, agent traces and cost per success. Measure → compare → decide.</p></span><span class="status">Read →</span></a>
   <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3 id="interpretability-interlude">Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
-  <a class="chapter live" href="interpretability/"><span class="num">✦</span><span><h3 id="interpretability-interlude-2">Interpretability Interlude</h3><p>Superposition, sparse autoencoders, Golden Gate feature clamping, circuits, patching, probes, steering and causal evidence. Observe → intervene → verify.</p></span><span class="status">Open →</span></a>
   <a class="chapter live" href="rag/"><span class="num">14</span><span><h3 id="rag">RAG</h3><p>Chunking, hybrid retrieval, reranking, grounded citations, GraphRAG, freshness, permissions and cost. Find → ground → cite.</p></span><span class="status">Read →</span></a>
    <a class="chapter live" href="production/"><span class="num">15</span><span><h3 id="production">Production</h3><p>Routing, caching, guardrails, observability, feedback, A/B tests, drift, incidents, privacy and cost SLOs. Ship → observe → improve.</p></span><span class="status">Read →</span></a>
    <a class="chapter live" href="futures/"><span class="num">16</span><span><h3 id="futures">Futures</h3><p>RSI scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance and signposts. Imagine → test → prepare.</p></span><span class="status">Read →</span></a>
@@ -876,7 +875,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <section class="timescale" id="timescale">
     <h2 id="timescale-timescale">Timescale</h2>
     <h3 id="from-threshold-neurons-to-reasoning-models">From threshold neurons to reasoning models</h3>
-    <p class="intro">Eighty years on one line. The long quiet stretches matter as much as the breakthroughs: ideas often waited decades for data, compute, or one missing mechanism. Tap a point, filter by thread, or switch from story spacing to real time.</p>
+    <p class="intro">83 years on one line, 1943 to 2026. The long quiet stretches matter as much as the breakthroughs: ideas often waited decades for data, compute, or one missing mechanism. Tap a point, filter by thread, or switch from story spacing to real time.</p>
     <div class="time-card">
       <div class="time-controls">
         <div class="time-seg" id="timefilters" aria-label="Timeline thread filter">
@@ -927,7 +926,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <a href="evaluation/#further-reading"><span class="resource-type">Chapter 13</span><span><span class="resource-title">Evaluation shelf →</span><span class="resource-why">Benchmark design, judge bias, contamination and statistics; papers from HELM and MT-Bench to agent horizons.</span></span></a>
       <a href="rag/#further-reading"><span class="resource-type">Chapter 14</span><span><span class="resource-title">RAG shelf →</span><span class="resource-why">Dense retrieval, hybrid search, reranking and grounding; papers from DPR and RAG to GraphRAG.</span></span></a>
       <a href="production/#further-reading"><span class="resource-type">Chapter 15</span><span><span class="resource-title">Production shelf →</span><span class="resource-why">Hidden technical debt, observability, canaries and feedback loops; shipping as a measured system.</span></span></a>
-      <a href="futures/#further-reading"><span class="resource-type">Chapter 16</span><span><span class="resource-title">Futures shelf →</span><span class="resource-why">World models, robotics, continual learning and governance, with observed, plausible and speculative claims labelled.</span></span></a>
+      <a href="futures/#further-reading"><span class="resource-type">Chapter 16</span><span><span class="resource-title">Futures shelf →</span><span class="resource-why">World models, robotics, continual learning and governance, with observed, plausible and speculative claims labeled.</span></span></a>
       <a href="https://link.springer.com/book/10.1007/978-3-031-65647-7" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">Large Language Models: A Deep Dive ↗</span><span class="resource-source">Kamath et al., Springer</span><span class="resource-why">Companion to Chapters 7, 13 and 14. A 2024 lifecycle map; update agents and reasoning from newer sources.</span></span></a>
       <a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener"><span class="resource-type">Book</span><span><span class="resource-title">AI Engineering ↗</span><span class="resource-source">Chip Huyen, O’Reilly</span><span class="resource-why">Companion to Chapters 8, 13, 14 and 15: evaluation, RAG, dataset engineering, latency, cost and feedback loops. Print ISBN 9781098166304.</span></span></a>
       <a href="https://aaryan1524.github.io/Visualize/" target="_blank" rel="noopener"><span class="resource-type">Inspiration</span><span><span class="resource-title">Visualize: lessons, not walls of text ↗</span><span class="resource-source">Aaryan Gajula, open-source skill</span><span class="resource-why">One tested model drives scene, telemetry and challenge, with fact and design reviewers. Desktop-first and heavy; this guide borrows the discipline, not the 3D engine. Code: github.com/Aaryan1524/Visualize.</span></span></a>
@@ -948,10 +947,10 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   <div class="how">
     <h3 id="how-to-read-this-guide">How to read this guide</h3>
     <p>Every chapter is a short sequence of tappable steps, followed by a deep-dive appendix. <b>Turn every knob</b> (tokens, heads, sliders, cache sizes) and watch what happens. When there is a formula, it sits right next to the picture it describes.</p>
-    <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labelled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
+    <p>Numbers in the tour are <b>hand-set illustrations</b>, chosen to show the shape of each mechanism and labeled as such; appendix numbers use real model dimensions. In a real model, every vector, weight and probability is learned from data.</p>
   </div>
 
-  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 0 to 16 are live, plus Core ML, Data, Pretraining and Principles interludes.</footer>
+  <footer>How LLMs Work, a growing field guide to large language models.<br>Chapters 0 to 16 are live, plus Core ML, Data, Pretraining, Principles and Interpretability interludes.</footer>
 </div>
 
 <script>
@@ -965,7 +964,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     {year:1997,cat:"networks",title:"LSTM memory",short:"Hochreiter and Schmidhuber",body:"Long short-term memory gives recurrent networks gates that protect information across many time steps.",why:"Sequence models get a usable memory, at the cost of serial computation.",href:"transformer/#history",link:"Chapter 3 history"},
     {year:1998,cat:"networks",title:"LeNet reads digits",short:"LeCun et al.",body:"Convolution, pooling and end-to-end gradient training recognize handwritten digits in a practical system.",why:"Learned features beat hand-designed features when data and compute arrive.",href:"neural-networks/#further-reading",link:"Landmark paper"},
     {year:2012,cat:"scale",title:"AlexNet and GPUs",short:"Krizhevsky, Sutskever, Hinton",body:"A deep convolutional network trained on GPUs wins ImageNet by a wide margin. ReLU, dropout and augmentation become defaults.",why:"The modern recipe appears: architecture plus data plus parallel hardware.",href:"neural-networks/#further-reading",link:"Landmark paper"},
-    {year:2013,cat:"networks",title:"word2vec geometry",short:"Meaning becomes place",body:"Mikolov and colleagues train shallow context-prediction models and get word vectors whose neighbours and directions carry meaning.",why:"Embeddings become a practical representation layer, not just a lookup trick.",href:"embeddings/",link:"Chapter 2"},
+    {year:2013,cat:"networks",title:"word2vec geometry",short:"Meaning becomes place",body:"Mikolov and colleagues train shallow context-prediction models and get word vectors whose neighbors and directions carry meaning.",why:"Embeddings become a practical representation layer, not just a lookup trick.",href:"embeddings/",link:"Chapter 2"},
     {year:2014,cat:"attention",title:"Attention cracks the bottleneck",short:"Bahdanau et al.",body:"A translation decoder learns where to look in the source sentence instead of relying on one fixed-size vector.",why:"Soft lookup over positions is born. The Transformer later removes everything around it.",href:"transformer/#history",link:"Chapter 3 history"},
     {year:2015,cat:"networks",title:"Residuals and normalization",short:"ResNet and BatchNorm",body:"Residual connections and normalization make very deep networks trainable in practice.",why:"Depth stops being the enemy. The residual stream becomes central plumbing.",href:"neural-networks/#further-reading",link:"Landmark papers"},
     {year:2015,cat:"scale",title:"Hidden technical debt",short:"ML systems in production",body:"Sculley and colleagues show the model is a small part of a production ML system, surrounded by data, configuration, monitoring and glue code.",why:"Production, evaluation and feedback loops are part of the machine, not afterthoughts.",href:"production/",link:"Chapter 15"},

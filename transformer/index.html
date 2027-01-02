@@ -453,7 +453,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -468,7 +468,7 @@
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1046,7 +1046,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 </tbody></table></div>
 <div class="grid2">
 <div class="card"><h3 id="why-q-k-v-must-separate">Why Q, K, V must separate</h3><p class="small">One vector cannot optimize three jobs at once: a pronoun must ask for a noun, advertise as subject, and deliver pronoun features. Three learned projections read the same note three ways. QK matching sets scores; V carries content; the output projection writes back.</p><div class="formula">Attention(Q,K,V) = softmax(QK^T / sqrt(d_head) + mask) V</div></div>
-<div class="card"><h3 id="mask-policy-visual">Mask policy visual</h3><p class="small">Rows query, columns source. Teal can attend, grey cannot.</p><div id="tj-masks"></div><p class="small">Causal for decoder generation, bidirectional for encoders, cross for decoder reading a source, prefix for shared prompt plus causal answer.</p></div>
+<div class="card"><h3 id="mask-policy-visual">Mask policy visual</h3><p class="small">Rows query, columns source. Teal can attend, gray cannot.</p><div id="tj-masks"></div><p class="small">Causal for decoder generation, bidirectional for encoders, cross for decoder reading a source, prefix for shared prompt plus causal answer.</p></div>
 </div>
 <div class="grid2">
 <div class="card"><h3 id="paper-reading-questions">Paper reading questions</h3><ul class="small">
@@ -1073,7 +1073,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   </nav>
 <section class="part-signpost" id="tour-part">
     <p class="kicker">Part 2 · Guided tour</p><h2 id="walk-the-whole-machine-once">Walk the whole machine once</h2><p class="question">What happens to “it”, from raw token to next-token scores?</p>
-    <p class="bridge-line"><b>How to read:</b> tap Next. Six steps: predict, vectors, attention, MLP, layers, answer. Hand-set numbers are labelled.</p>
+    <p class="bridge-line"><b>How to read:</b> tap Next. Six steps: predict, vectors, attention, MLP, layers, answer. Hand-set numbers are labeled.</p>
   </section>
   <div id="tour"></div>
   <nav class="steps" id="stepnav" aria-label="Steps"></nav>
@@ -1163,7 +1163,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     </div>
     <div class="takeaway">A <b>soft lookup</b>: blend many tokens, weighted by relevance, dozens of heads in parallel. Tokens look only <b>backwards</b>; the future is masked, because predicting it is the job.</div>
     <details id="the-one-formula-attention-q-k-v-softmax-qkt-d-v-m"><summary>The one formula</summary>
-      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d) · V</div>
+      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d<sub>head</sub>) · V</div>
       <p>Match queries against keys (QKᵀ), softmax into weights summing to 1, blend values (· V). The rest is learned tables producing Q, K, V. <a href="../math/#tour" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 explains softmax, logits and temperature →</a></p>
     </details>
   </section>
@@ -1450,7 +1450,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
                 <button type="button" class="bp-line" data-bp="mlp">    x = x + mlp(norm(x))        <span class="cm"># compute</span></button>
                 <button type="button" class="bp-line" data-bp="head">logits = norm(x) @ W_unembed    <span class="cm"># [T, V]</span></button>
               </div>
-              <div class="ub-formula" aria-label="Residual attention formula with labelled parts">
+              <div class="ub-formula" aria-label="Residual attention formula with labeled parts">
                 <span class="ub"><span><i>x′</i></span><small>activation [T, d]</small></span>
                 <span class="ub-op">=</span>
                 <span class="ub"><span><i>x</i></span><small>residual input [T, d]</small></span>
@@ -1490,7 +1490,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
           </div>
           <h4 id="inside-mlp-swiglu-now-relu-then">Inside mlp(): SwiGLU now, ReLU then</h4>
           <p class="small">Modern blocks use <b>SwiGLU</b> (parallel gate and up); the tiny example keeps older ReLU for readable numbers. Either way: width d in, width d out.</p>
-          <div class="ub-formula" aria-label="SwiGLU MLP formula with labelled parts">
+          <div class="ub-formula" aria-label="SwiGLU MLP formula with labeled parts">
             <span class="ub"><span>mlp(<i>h</i>)</span><small>update [T, d]</small></span>
             <span class="ub-op">=</span>
             <span class="ub"><span>[ SiLU(</span><small>valve</small></span>
@@ -1502,7 +1502,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
             <span class="ub"><span> ] </span><small>hidden [T, d_ff]</small></span>
             <span class="ub"><span><span class="term-w">W<sub>down</sub></span></span><small>weights [d_ff, d]</small></span>
           </div>
-          <div class="ub-formula" aria-label="Historical ReLU MLP formula with labelled parts">
+          <div class="ub-formula" aria-label="Historical ReLU MLP formula with labeled parts">
             <span class="ub"><span>mlp<sub>2017</sub>(<i>h</i>)</span><small>update [T, d]</small></span>
             <span class="ub-op">=</span>
             <span class="ub"><span>ReLU(</span><small>bend</small></span>
@@ -1529,7 +1529,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     h = gate * up        <span class="cm"># valve x payload</span>
     update = h @ <span class="term-w">W_down</span> <span class="cm"># (T,d)</span>
     <span class="kw">return</span> x + update    <span class="cm"># (T,d)</span></pre>
-                <p class="small"><b>Per token, no mixing:</b> row 1 never sees row 2. Toy W<sub>up</sub> 3×6, W<sub>down</sub> 6×3; real d = 4,096, d<sub>ff</sub> near 11,008.</p>
+                <p class="small"><b>Per token, no mixing:</b> row 1 never sees row 2. Toy W<sub>up</sub> 3×6, W<sub>down</sub> 6×3; real d = 4,096, d<sub>ff</sub> 11,008 in Llama-2 7B and 14,336 in Llama 3.1 8B.</p>
               </div>
               <div class="mlp-ill-diagram-wrap">
                 <h4 id="mlp-diagram-with-residual-bypass">Diagram, with the residual bypass</h4>
@@ -1754,7 +1754,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
           <div class="arrow">vs</div>
           <div class="box"><b style="color:var(--coral)">SwiGLU MLP</b><span>two projections: SiLU(gate) ⊙ up, then → d. Three matrices, hidden ≈ 8d/3.</span></div>
         </div>
-        <p class="small">Modern models mostly use the gated form: content projection times a per-feature valve. Same budget, measurably better; hence Llama’s 11,008 hidden width, not 16,384.</p>
+        <p class="small">Modern models mostly use the gated form: content projection times a per-feature valve. Same budget, measurably better; hence Llama-2 7B’s 11,008 hidden width, not 16,384.</p>
       </div>
       <div class="takeaway">Attention decides <b>where information flows</b>; the activation decides <b>what computation happens</b> when it arrives. No bend, no features, just averaging.</div><div class="card" id="mlp-plain">
 <h3 id="the-transformer-mlp-plainly-one-hidden-layer-per-block">Alternate view, plainly: one hidden layer per block</h3>
@@ -2165,7 +2165,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
       </div>
     </div>
 
-<div class="card"><div class="shapes"><div class="row"><b>Where params live</b><div><code>MLP about 2/3</code><span>Feed-forward matrices hold about twice attention’s weights; “knowing” mostly lives there. Example: 12·4096²·32 ≈ 6.4B plus embeddings, a 7B model. KV at 128 KiB/token: 32k context ≈ 4 GiB per user.</span></div></div><div class="row"><b>Decode speed</b><div><code>bandwidth ÷ model bytes</code><span>One token streams the whole model: 14 GB at 2 TB/s caps near 140 tokens/s, whatever FLOPs say.</span></div></div></div></div><div class="takeaway">Architecture in one line: <b>12d² per layer, T² attention, memory-bound decoding.</b></div>
+<div class="card"><div class="shapes"><div class="row"><b>Where params live</b><div><code>MLP share</code><span>In classic MHA plus 4d MLP accounting, feed-forward matrices hold about twice attention’s weights; in GQA plus SwiGLU models like Llama 3.1 8B the MLP share is nearer four fifths. “knowing” mostly lives there. Example: 12·4096²·32 ≈ 6.4B plus embeddings, a 7B model. KV at 128 KiB/token: 32k context ≈ 4 GiB per user.</span></div></div><div class="row"><b>Decode speed</b><div><code>bandwidth ÷ model bytes</code><span>One token streams the whole model: 14 GB at 2 TB/s caps near 140 tokens/s, whatever FLOPs say.</span></div></div></div></div><div class="takeaway">Architecture in one line: <b>12d² per layer, T² attention, memory-bound decoding.</b></div>
   </div>
 
 
@@ -2205,7 +2205,7 @@ els.forEach(function(e){e.addEventListener("input",render)});render()})();
       </tbody></table></div>
       <p class="small"><b>Reading a model card:</b> L, d are rounds and note size; h_kv, d_head price cache; total versus active splits memory from compute; D and data say how well capacity was filled. See <a href="../state-of-llms/#model-sizing">capability sizing</a> and <a href="../systems/#model-sizing">hardware fit</a>.</p>
       <h4 id="doubling-calculator-one-knob-at-a-time">Doubling calculator: one knob at a time</h4>
-      <p class="small">Baseline: Llama-like, L = 32, d = 4,096, h = 32, h_kv = 8, T = 8,192, bf16, tied embeddings. FLOPs/token is 2 · active parameters plus attention term; decode floor streams weights at 2 TB/s, batch 1. Arithmetic, not a benchmark.</p>
+      <p class="small">Baseline: Llama-like, L = 32, d = 4,096, h = 32, h_kv = 8, T = 8,192, bf16, untied embeddings like Llama 3.1 8B. FLOPs/token is 2 · active parameters plus attention term; decode floor streams weights at 2 TB/s, batch 1. Arithmetic, not a benchmark.</p>
       <div class="seg teal" id="knobseg" aria-label="Choose a knob to double"></div>
       <div class="bigstats" id="knobstats"></div>
       <div class="formula" id="knobformula"></div>
@@ -2419,7 +2419,7 @@ function architectureKnobsModel(o){
       <div class="moe-stage same"><b>Residual note</b>width d</div>
     </div>
   </div>
-  <p class="small"><b>Tap a token:</b> the router scores 8 routed experts and runs the top 2. Inactive experts stay dim because they do no work for this token. Scores are hand-set; real experts are not cleanly topic-labelled.</p>
+  <p class="small"><b>Tap a token:</b> the router scores 8 routed experts and runs the top 2. Inactive experts stay dim because they do no work for this token. Scores are hand-set; real experts are not cleanly topic-labeled.</p>
   <div class="seg teal" id="moe-tokens" aria-label="Choose a token to route"></div>
   <div class="seg" aria-label="Shared expert variant"><button id="moe-shared-toggle" aria-pressed="true">Shared expert: on</button></div>
   <div class="moe-experts" id="moe-experts" aria-live="polite"></div>
@@ -2497,7 +2497,7 @@ function architectureKnobsModel(o){
       </div>
       <div class="card">
         <h3 id="why-this-parallelizes-so-well">Why this parallelizes so well</h3>
-        <p class="small"><b>Every output cell is independent.</b> The cell you tapped needs one row and one column, and nothing from its neighbours. So a GPU can compute thousands of cells at the same time, in tiles, with its tensor cores. The same holds along every axis: all positions, all heads, all batch sequences at once. Only two things are truly serial: <b>depth</b> (layer 12 needs layer 11’s notes) and <b>generation</b> (token 50 needs token 49 to exist).</p>
+        <p class="small"><b>Every output cell is independent.</b> The cell you tapped needs one row and one column, and nothing from its neighbors. So a GPU can compute thousands of cells at the same time, in tiles, with its tensor cores. The same holds along every axis: all positions, all heads, all batch sequences at once. Only two things are truly serial: <b>depth</b> (layer 12 needs layer 11’s notes) and <b>generation</b> (token 50 needs token 49 to exist).</p>
         <div class="seg teal" id="parseg" style="margin-top:14px">
           <button data-action="parmode" data-val="train">Training</button>
           <button data-action="parmode" data-val="gen">Generating</button>
@@ -2624,7 +2624,7 @@ function architectureKnobsModel(o){
         <input type="range" id="batchslider" min="1" max="32" step="1" aria-label="Batch size">
         <div class="bigstats" id="kvcost"></div>
         <div class="formula">cache bytes = 2 · layers · KV heads · d<sub>head</sub> · T · batch · bytes/number</div>
-        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 7, Inference.</p>
+        <p class="small">For a 7B-class model (32 layers, d<sub>head</sub> 128, fp16). <b>GQA</b> (sharing each KV head across a group of query heads) is the standard shrink: same queries, a quarter of the cache. Full treatment in Chapter 8, Inference.</p>
       </div>
       <div class="takeaway">The cache trades <b>memory for compute</b>: generation drops from re-reading the prefix every token to one query against stored keys. Long context is, in large part, a cache-size problem.</div>
     <div class="deep-explain"><div class="panel"><h4 id="cache-trades-memory-for-recomputation">Cache trades memory for recomputation</h4><p>Saving is compute; bill is memory growing with layers, KV heads, context, batch. Long-context serving is memory allocation.</p></div><div class="panel"><h4 id="why-gqa-and-mla-matter">Why GQA and MLA matter</h4><p>Cache follows KV storage, not query count; MLA caches a compressed latent instead.</p><p>Part 7 field marks put real numbers on that trade.</p></div></div>
@@ -2653,7 +2653,7 @@ function architectureKnobsModel(o){
     <section class="deepsec" id="content-not-position">
       <p class="kicker">Appendix C3 · Why attention follows content</p>
       <h3 id="move-the-decisive-word">Move the decisive word</h3>
-      <p class="lead">A fixed-position mixer learns “look at slot 3”. Attention learns “look for the receiver, wherever they stand”. Same question in all three sentences: who got the key? Hand-set weights, labelled as illustration:</p>
+      <p class="lead">A fixed-position mixer learns “look at slot 3”. Attention learns “look for the receiver, wherever they stand”. Same question in all three sentences: who got the key? Hand-set weights, labeled as illustration:</p>
       <div class="card">
         <div class="seg teal" id="moveseg">
           <button data-action="movepos" data-val="0">Receiver third</button>
@@ -2735,7 +2735,7 @@ function architectureKnobsModel(o){
     <div class="paper-list">
       <a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener"><span class="paper-year">2015</span><span><span class="paper-title">Neural Machine Translation by Jointly Learning to Align and Translate ↗</span><span class="paper-authors">Bahdanau, Cho and Bengio</span><span class="paper-why">Introduced attention as a learned soft alignment, freeing translation from one fixed-size sentence vector.</span><span class="paper-read"><b>How to read it:</b> Read the model section and alignment figures.</span></span></a>
       <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener"><span class="paper-year">2017</span><span><span class="paper-title">Attention Is All You Need ↗</span><span class="paper-authors">Vaswani et al.</span><span class="paper-why">Removed recurrence and convolution, made attention the whole sequence mixer, and unlocked parallel training at scale.</span><span class="paper-read"><b>How to read it:</b> Read Figure 1, Section 3 and the training setup. Keep the appendix diagram from this chapter beside it.</span></span></a>
-      <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">BERT: Pre-training of Deep Bidirectional Transformers ↗</span><span class="paper-authors">Devlin et al.</span><span class="paper-why">Established the encoder-only, pretrain-then-fine-tune pattern for language understanding.</span><span class="paper-read"><b>How to read it:</b> Read masked language modelling, input embeddings and the ablation studies.</span></span></a>
+      <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">BERT: Pre-training of Deep Bidirectional Transformers ↗</span><span class="paper-authors">Devlin et al.</span><span class="paper-why">Established the encoder-only, pretrain-then-fine-tune pattern for language understanding.</span><span class="paper-read"><b>How to read it:</b> Read masked language modeling, input embeddings and the ablation studies.</span></span></a>
       <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">Language Models Are Few-Shot Learners ↗</span><span class="paper-authors">Brown et al.</span><span class="paper-why">GPT-3 showed scale plus in-context examples can turn next-token prediction into a general task interface.</span><span class="paper-read"><b>How to read it:</b> Read the introduction, few-shot setup and scaling discussion. The benchmark catalogue can be skimmed.</span></span></a>
       <a href="https://arxiv.org/abs/2002.05202" target="_blank" rel="noopener"><span class="paper-year">2020</span><span><span class="paper-title">GLU Variants Improve Transformer ↗</span><span class="paper-authors">Noam Shazeer</span><span class="paper-why">A short paper behind SwiGLU and the gated MLPs used in Llama-style models.</span><span class="paper-read"><b>How to read it:</b> Read the variants and perplexity table.</span></span></a>
       <a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener"><span class="paper-year">2021</span><span><span class="paper-title">RoFormer: Enhanced Transformer with Rotary Position Embedding ↗</span><span class="paper-authors">Su et al.</span><span class="paper-why">RoPE encodes relative position by rotating queries and keys, now a default in modern decoders.</span><span class="paper-read"><b>How to read it:</b> Read the motivation and relative-position derivation.</span></span></a>
@@ -3198,7 +3198,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
   }
   var ARCHS = {
     enc:{cap:"Rows ask, columns answer. Everything allowed: bidirectional.",
-      d:"<b>Encoder-only (BERT, RoBERTa).</b> Every token sees every other, both directions. Trained by hiding ~15% of tokens and reconstructing them (masked language modelling). Great at understanding: classification, search, embeddings. It cannot generate left-to-right. There is no “next” in its world."},
+      d:"<b>Encoder-only (BERT, RoBERTa).</b> Every token sees every other, both directions. Trained by hiding ~15% of tokens and reconstructing them (masked language modeling). Great at understanding: classification, search, embeddings. It cannot generate left-to-right. There is no “next” in its world."},
     dec:{cap:"The triangle again: each token sees itself and the past only.",
       d:"<b>Decoder-only (GPT, Llama, Claude).</b> Causal mask, trained to predict the next token at every position. One objective, endless data, and generation falls out naturally. This is the family the tour describes, and the one that won."},
     encdec:{cap:"Cross-attention: decoder rows ask, encoder columns answer, all allowed.",
@@ -3474,7 +3474,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
     document.getElementById("posview").innerHTML = rows
       + '<p class="hint">Each column is one position’s barcode across 16 dimensions. Yours is outlined. Fast waves flip every token or two; slow waves barely move.</p>';
     document.getElementById("posnote").textContent =
-      "Position "+S.pos+" and position "+(S.pos+1)+" share the slow-wave pattern and differ in the fast waves. That mix is the point: the model can tell neighbours apart and still sense rough distance across the whole sequence.";
+      "Position "+S.pos+" and position "+(S.pos+1)+" share the slow-wave pattern and differ in the fast waves. That mix is the point: the model can tell neighbors apart and still sense rough distance across the whole sequence.";
   }
 
   /* ---------- architecture field marks ---------- */
@@ -3650,7 +3650,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
       if (i > S.query) return '<div class="bar blocked"><span class="word">'+t+'</span><span class="track"></span><span class="pct">future</span></div>';
       return barHTML(t, w[i], i === S.query ? "violet" : "");
     }).join("");
-    // matrix: every token asking at once; the grey triangle is the causal mask
+    // matrix: every token asking at once; the gray triangle is the causal mask
     var short = ["The","ani","did","cro","the","str","bec","it","was","tir"];
     var mx = '<div class="matrix"><span></span>' + short.map(function (s) {
       return '<span class="colhead">'+s+'</span>';
@@ -3666,7 +3666,7 @@ cross:["Cross-attention","Problem: the decoder must use what the encoder read. F
           + 'style="background:rgba(20,150,135,'+a.toFixed(2)+');color:'+(a>0.55?"#fff":"var(--muted)")+'">'+txt+'</span>';
       });
     });
-    mx += '</div><p class="hint">Each row is one token asking; stronger teal = listens more. The grey × triangle is the future, masked out. Tap a row to inspect it.</p>';
+    mx += '</div><p class="hint">Each row is one token asking; stronger teal = listens more. The gray × triangle is the future, masked out. Tap a row to inspect it.</p>';
     document.getElementById("attmatrix").innerHTML = mx;
     document.getElementById("attnote").textContent =
       "“"+ATT[S.query]+"” is asking. " + (S.query === 7 ? HEADNOTE[S.head] : "Try “it” for the clearest example, or switch heads and watch the same token ask different questions.");

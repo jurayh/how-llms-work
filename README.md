@@ -60,7 +60,7 @@ filters.
    and hallucination, with an image patcher, a CLIP matching lab and a
    modality token-budget calculator.
 7. **[Post-training](post-training/)**: pretraining teaches language,
-   post-training teaches behaviour. *Imitate → Prefer → Verify.* Base
+   post-training teaches behavior. *Imitate → Prefer → Verify.* Base
    versus tuned, SFT masking and format, preference pairs and reward
    models, RLHF with PPO and a KL leash, DPO margins, RLVR and GRPO
    group advantages, method comparison table with era chips, LoRA and
@@ -81,8 +81,9 @@ filters.
    pass@k, thinking-budget, search-size and verifier-threshold calculators, plus reasoning effort (low/medium/high/xhigh/adaptive), thinking-token costs, routing, overthinking, and provider parameter caveats.
 10. **[Agents](agents/)**: the model proposes, the world disposes. *Act → Observe → Verify.* Tool loops, ReAct planning, schemas and MCP, memory and RAG, guardrails and sandboxes, traces, evals, failure taxonomy, and reliability compounding, with a shared tested reliability and cost calculator. The model in a
    loop with the world.
-J. **[Systems](systems/)**: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels, MFU and local-model fit. *Move → Multiply → Synchronize.*
-K. **[Evaluation](evaluation/)**: construct validity, datasets and contamination, metrics, judges, harness fairness, statistics, agent traces, safety, online feedback and benchmark lifecycle. *Measure → Compare → Decide.*
+11. **[State of LLMs](state-of-llms/)**: a date-stamped December 2026 snapshot of model families, access, evidence quality and tradeoffs. *Compare → Contextualize → Choose.*
+12. **[Systems](systems/)**: tensors, GPUs, roofline, training-step anatomy, memory budgets, precision, parallelism, kernels, MFU and local-model fit. *Move → Multiply → Synchronize.*
+13. **[Evaluation](evaluation/)**: construct validity, datasets and contamination, metrics, judges, harness fairness, statistics, agent traces, safety, online feedback and benchmark lifecycle. *Measure → Compare → Decide.*
 
 **Interlude: [Core ML](core-ml/)** (between Chapters 1 and 2): supervised,
 self-supervised, unsupervised and reinforcement paradigms, features and
@@ -97,7 +98,7 @@ and provenance; then the next-token task, shifted labels, packing, scale
 arithmetic, annealing and base models. *Source → Clean → Mix* and
 *Predict → Pack → Anneal.*
 
-**Interlude: [Principles and Interpretability interludes Atlas](principles/)**: seven principles across the
+**Interlude: [Principles Atlas](principles/)** (between Chapters 6 and 7): seven principles across the
 whole guide: representation, composition, inductive bias, optimization,
 generalization, scale and uncertainty, each shown in neural networks,
 embeddings, Transformers and training, plus causal chain, architectural
@@ -106,12 +107,12 @@ bias, failure museum and scale ladder.
 ## One-pagers
 
 Printable one-page summaries live in [one-pagers/](one-pagers/): one per
-chapter (00 to 16 plus Core ML, Data, Pretraining and Principles), an index, and a master sheet for the
+chapter (00 to 16 plus Core ML, Data, Pretraining, Principles and Interpretability), an index, and a master sheet for the
 whole guide. Each sheet opens with a visual spine diagram and four mini diagrams, designed to scan in 10 seconds, 1 minute, or 5 minutes. Each chapter page links its own one-pager under the breadcrumb.
 
 ## Quiz
 
-Concept questions live in [quiz/](quiz/): 86 multiple-choice questions, three to six per
+Concept questions live in [quiz/](quiz/): 95 multiple-choice questions, three to six per
 chapter plus Core ML, Data, Pretraining and Principles, testing mechanisms, tradeoffs and
 calculations rather than trivia. Choose all chapters, the first chapters up to
 a point, a coherent range, custom chapters, or only questions missed before.
@@ -128,10 +129,10 @@ Open `index.html` in any browser, or serve the folder with any static host
 ## A note on the numbers
 
 Tour numbers are hand-set illustrations, chosen to show the shape of each
-mechanism and labelled as such; appendix numbers use real model dimensions
+mechanism and labeled as such; appendix numbers use real model dimensions
 (GPT-2 small, Llama-2 7B). In a real model every vector, weight and
 probability is learned from data, and features are distributed rather than
-neatly labelled.
+neatly labeled.
 
 ## Companion notebook
 
@@ -142,7 +143,7 @@ tensors, broadcasting, autograd, modules, the training loop, DataLoader,
 saving, seeds, devices and debugging. Math steps cover
 torch.distributions sampling and log_prob, empirical versus true means,
 ancestral sampling, temperature, cross-entropy, perplexity, KL and
-reparameterized versus score-function gradients. Then fourteen builds: autograd,
+reparameterized versus score-function gradients. Then 32 builds: autograd,
 one neuron, training the ring, loss, embeddings, attention and multi-head
 shapes, a tiny language model, RMSNorm, residuals, depth versus width,
 KV cache equivalence, sampling, BPE merges, image patches and CLIP-style
@@ -155,7 +156,7 @@ alignment. Executed end to end on CPU with outputs saved. Also as a
 Interactive calculators and challenges follow one shared pattern: a pure
 model function drives the diagram, the telemetry/readout strip and the
 challenge grade, with assumptions stated beside it and hand-set numbers
-labelled. Models live inline between MODEL markers because pages are
+labeled. Models live inline between MODEL markers because pages are
 self-contained; `node tools/test-models.mjs` extracts the exact page code
 and asserts hand-computed values, ordering and finite outputs. See
 [tools/README.md](tools/README.md).
@@ -317,7 +318,7 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 - **2020**, [Language Models Are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al.. GPT-3 made the training objective itself the interface: predict text well enough and tasks emerge from prompts. *How to read it:* Read scale, in-context learning and limitations.
 - **2022**, [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556), Hoffmann et al.. Chinchilla corrected the model-versus-data split and gave the roughly 20 tokens per parameter rule. *How to read it:* Read the three approaches and IsoFLOP analysis.
 - **2023**, [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264), Muennighoff et al.. Quantified repeated epochs: extra passes help, then decay, which matters when fresh text runs out. *How to read it:* Read the repeated-data scaling curves and practical recommendations.
-- **2023**, [PaLM: Scaling Language Modeling with Pathways](https://arxiv.org/abs/2204.02311), Chowdhery et al.. A systems and training report from the first 540B dense model era, including failures and discontinuous improvements. *How to read it:* Read training stability, scaling and few-shot sections.
+- **2022**, [PaLM: Scaling Language Modeling with Pathways](https://arxiv.org/abs/2204.02311), Chowdhery et al.. A systems and training report from the first 540B dense model era, including failures and discontinuous improvements. *How to read it:* Read training stability, scaling and few-shot sections.
 - **2024**, [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783), Grattafiori et al.. A modern open training report: data curation, scaling-law choices, parallelism, quality control and post-training. *How to read it:* Read pretraining and infrastructure first; use the rest as a reference.
 
 ### Chapter 6: Multimodal
@@ -427,13 +428,13 @@ For an ordered route beyond this guide, see Sebastian Raschka’s [A Learning Pa
 ### Chapter 13: Evaluation
 
 - [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685): judge bias and agreement.
-- [SWE-bench](https://arxiv.org/abs/2310.12823): executable agent grading.
+- [SWE-bench](https://arxiv.org/abs/2310.06770): executable agent grading.
 - [Anthropic statistical approach to model evals](https://www.anthropic.com/research/statistical-approach-to-model-evals): intervals and design.
 - [METR time horizons](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/): long-task success and uncertainty.
 
-L. **[RAG](rag/)**: indexing, chunking, hybrid retrieval, reranking, citations, GraphRAG, evaluation, security and cost. *Find → Ground → Cite.*
-M. **[Production](production/)**: routing, caching, guardrails, observability, feedback, A/B and canary release, drift, incidents, privacy, cost SLOs and retraining triggers. *Ship → Observe → Improve.*
-N. **[Futures](futures/)**: RSI and singularity scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance, bottlenecks and signposts. *Imagine → Test → Prepare.*
+14. **[RAG](rag/)**: indexing, chunking, hybrid retrieval, reranking, citations, GraphRAG, evaluation, security and cost. *Find → Ground → Cite.*
+15. **[Production](production/)**: routing, caching, guardrails, observability, feedback, A/B and canary release, drift, incidents, privacy, cost SLOs and retraining triggers. *Ship → Observe → Improve.*
+16. **[Futures](futures/)**: RSI and singularity scenarios with evidence labels, world models, robotics and VLA, continual learning, science, governance, bottlenecks and signposts. *Imagine → Test → Prepare.*
 
 Local models, fine-tuning, classifiers and agent memory are covered explicitly in Systems, Inference, State of LLMs, Post-training and Agents, with glossary and notebook builds.
 

@@ -491,7 +491,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -567,7 +567,7 @@
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1264,7 +1264,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 </script>
 </section>
 <section class="deep" id="lab"><p class="kicker">Agents lab</p><h2 id="reliability-lab">Reliability, cost, and context rent</h2>
-<p class="intro">One tested model drives readouts and challenge. Hand-set assumptions: independent steps, one recovery chance, fixed cost and latency, observations appended. Real failures correlate, so treat this as a floor, not a forecast.</p>
+<p class="intro">One tested model drives readouts and challenge. Hand-set assumptions: independent steps, one recovery chance, fixed cost and latency, observations appended. Real failures correlate, so treat this as an illustration, not a forecast; correlation can move the true number either way.</p>
 <div class="card">
 <label class="sliderlab"><span>Steps in task</span><b id="stepslabel"></b></label><input type="range" id="steps" min="1" max="50" step="1">
 <label class="sliderlab"><span>Success per step</span><b id="plabel"></b></label><input type="range" id="pstep" min="80" max="99.9" step="0.1">
@@ -1510,7 +1510,7 @@ document.querySelectorAll('[data-improve]').forEach(function(b){b.addEventListen
 
 <details class="optional-shelf" id="optional-shelf-options"><summary>Options shelf · architectures, memory, guardrails<span>Alternate scan view of tour and delegation choices. Main path continues to history and numbers.</span></summary>
 <section class="deep" id="methods"><p class="kicker">Options, side by side</p><h2 id="architectures-memory-guardrails">Architectures, memory, guardrails</h2>
-<p class="intro">Status chips use the guide legend: teal common now, amber niche, violet research, grey historical. Pros and cons are design tradeoffs, not vendor claims.</p>
+<p class="intro">Status chips use the guide legend: teal common now, amber niche, violet research, gray historical. Pros and cons are design tradeoffs, not vendor claims.</p>
 <h3 id="agent-architectures">Agent architectures</h3><div class="tblwrap"><table class="opttable"><tr><th>Option</th><th>Status</th><th>Pros</th><th>Cons / failure mode</th></tr>
 <tr><td>Single loop, ReAct style</td><td><span class="chip now">Common now</span></td><td>Simple, debuggable, feedback every step</td><td>Context grows, local optimum, loops</td></tr>
 <tr><td>Plan then execute</td><td><span class="chip now">Common now</span></td><td>Global structure, parallel subtasks</td><td>Plan staleness, brittle decomposition</td></tr>

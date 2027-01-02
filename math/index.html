@@ -141,7 +141,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
  th,td{padding:9px 7px}
 }
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -623,7 +623,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <p class="small">Hand-set logits for mat, rug, floor, moon. Bars, entropy and effective choices are computed live. <b>Log-softmax</b> computes log probabilities directly without forming tiny probabilities first, and it is what training code actually calls.</p>
 <div class="stats" id="softstats"></div>
 </div>
-<div class="takeaway">Temperature does not add knowledge. It <b>reshapes the categorical</b> you sample from, trading the model best guess against variety.</div>
+<div class="takeaway">Temperature does not add knowledge. It <b>reshapes the categorical</b> you sample from, trading the model’s best guess against variety.</div>
 </section>
 
 <section class="panel" data-panel="4">
@@ -652,7 +652,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <section class="panel" data-panel="5">
 <p class="kicker">Step 06 · Geometry and gradients</p>
 <h2 class="sec" id="dots-measure-agreement-gradients-point-uphill">Dots measure agreement, gradients point uphill</h2>
-<p class="lead">A <b>vector</b> carries <b>direction</b> (relative pattern) and <b>length</b> (overall size). The <b>dot product</b> mixes both: large when vectors align <i>and</i> are long. Dividing by both lengths (norms) leaves <b>cosine similarity</b>, pure angle from −1 to 1. Attention, embedding neighbours and the output head are dot products, so length control matters.</p>
+<p class="lead">A <b>vector</b> carries <b>direction</b> (relative pattern) and <b>length</b> (overall size). The <b>dot product</b> mixes both: large when vectors align <i>and</i> are long. Dividing by both lengths (norms) leaves <b>cosine similarity</b>, pure angle from −1 to 1. Attention, embedding neighbors and the output head are dot products, so length control matters.</p>
 <div class="card">
 <div class="sliderlab"><span>Angle between two unit vectors, degrees</span><span id="angval"></span></div>
 <input type="range" id="angle" min="0" max="180" value="35">
@@ -674,7 +674,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <h3 id="rmsnorm-a-volume-knob-for-vectors">Lens: RMSNorm as a volume knob</h3>
 <p class="small">Think of a token vector as a song, its size as volume. <b>RMS</b> (root mean square) measures volume: square entries so signs stop cancelling, average, square-root back to original units. It is the <b>typical entry size</b>, ignoring sign. RMSNorm divides by it: pattern unchanged, typical entry reset near 1.</p>
 <div class="formula">x = [3, 4], one token vector with d = 2 entries<br>rms(x) = sqrt((3² + 4²) / 2) = sqrt(12.5) ≈ 3.54<br>RMSNorm(x) = [3 / 3.54, 4 / 3.54] ≈ [0.85, 1.13]<br>Check: rms([0.85, 1.13]) ≈ 1, and 4 / 3 = 1.13 / 0.85, same direction</div>
-<p class="small">Why divide? Dot products grow with length, so a vector ten times longer than its neighbours would swell attention scores and logits for no semantic reason. RMSNorm gives the next layer predictable scale, so scores reflect direction. Automatic gain control: keep the signal audible, do not rewrite the song.</p>
+<p class="small">Why divide? Dot products grow with length, so a vector ten times longer than its neighbors would swell attention scores and logits for no semantic reason. RMSNorm gives the next layer predictable scale, so scores reflect direction. Automatic gain control: keep the signal audible, do not rewrite the song.</p>
 <div class="sliderlab"><span>Multiply [3, 4] by this factor, then RMSNorm it</span><span id="rmsval"></span></div>
 <input type="range" id="rmsscale" min="-20" max="20" step="1" value="0" aria-label="Scale factor before RMSNorm">
 <div class="stats" id="rmsstats"></div>
@@ -1135,7 +1135,7 @@ function matrixModel(o){
 <a href="../"><small>Previous · Contents</small><b>← All chapters</b></a>
 <a class="pager-next" href="../neural-networks/"><small>Next · Chapter 1</small><b>Neural Networks →</b><span class="bridge">You can price surprise now. Next, the machine that learns to reduce it.</span></a>
 </nav>
-<p class="fineprint">Tour distributions are hand-set illustrations, labelled as such. Lab histograms are real random draws computed in your browser. Formulas are exact. Loss magnitudes are orientation ranges, not single-model measurements.</p>
+<p class="fineprint">Tour distributions are hand-set illustrations, labeled as such. Lab histograms are real random draws computed in your browser. Formulas are exact. Loss magnitudes are orientation ranges, not single-model measurements.</p>
 </div>
 
 <script>

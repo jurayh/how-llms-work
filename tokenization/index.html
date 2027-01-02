@@ -389,7 +389,7 @@
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -404,7 +404,7 @@
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -926,7 +926,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <div class="row"><b>Spelling is hard</b><div><code>ask for characters explicitly</code><span>Letter tasks need the text spelled out, or a tool. The pieces hide the letters.</span></div></div>
       </div>
     </div>
-    <div class="takeaway">Next chapter: those token ids become vectors, and training teaches the model to predict the next one. <b>That is where the pieces turn into knowledge.</b></div>
+    <div class="takeaway">Next, the Data interlude: what text becomes tokens, and in what mix. <b>That is where the pieces turn into knowledge.</b></div>
   </section>
 
   <footer class="nav">
@@ -1212,7 +1212,7 @@ Encoding new text: apply merges in rank order.</div>
     var pv = document.getElementById("pieceview"), pn = document.getElementById("piecenote");
     if (S.view === "words") {
       pv.innerHTML = '<p class="sentence">'+SENTENCE+'</p>';
-      pn.textContent = "Four words to you. The model has no word list, and no letters either.";
+      pn.textContent = "Three words to you. The model has no word list, and no letters either.";
     } else if (S.view === "chars") {
       pv.innerHTML = tokHTML(SENTENCE.replace(/ /g,"␣").split(""));
       pn.textContent = SENTENCE.length+" characters. Perfectly general, painfully long: attention cost grows with the square of length.";

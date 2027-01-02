@@ -361,7 +361,7 @@ pre { background:var(--surface-muted); border-radius:12px; padding:16px; overflo
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -763,7 +763,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <div class="row"><b>3</b><div><code>Train the ring</code><span>The Chapter 1 playground as real PyTorch. Vary hidden size, learning rate, batch size; break each in turn.</span></div></div>
       <div class="row"><b>4</b><div><code>Loss is surprise</code><span>Cross-entropy and perplexity, computed, not asserted.</span></div></div>
       <div class="row"><b>L2</b><div><code>Bigram counts + MLP</code><span>Count table, then a char MLP that generalizes it. Chapters 4 and 5.</span></div></div><div class="row"><b>5</b><div><code>Embeddings</code><span>A lookup table whose rows are weights. V × d, counted.</span></div></div>
-      <div class="row"><b>6</b><div><code>Attention in ten lines</code><span>Q, K, V, the T×T score grid, the causal mask. Remove the mask and you have an encoder.</span></div></div>
+      <div class="row"><b>6</b><div><code>Attention in ten lines</code><span>Q, K, V, the T×T score grid, the causal mask. Remove the mask and attention becomes bidirectional, one ingredient of an encoder.</span></div></div>
       <div class="row"><b>7</b><div><code>Tiny language model</code><span>Embeddings, positions, one attention block, MLP, Adam, generation. The whole series in one cell.</span></div></div>
       <div class="row"><b>8</b><div><code>RMSNorm from scratch</code><span>Square, mean, root, divide. Matched against nn.RMSNorm.</span></div></div>
       <div class="row"><b>9</b><div><code>Residuals</code><span>Gradient flow through 50 plain versus 50 residual layers.</span></div></div>

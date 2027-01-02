@@ -426,7 +426,7 @@
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -873,7 +873,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   <section class="panel" data-panel="2">
     <p class="kicker">Step 03 · Company</p>
     <h2 id="meaning-from-context">Meaning from context</h2>
-    <p class="lead">The distributional idea: words that appear in similar contexts tend to mean similar things. word2vec turned that into a training task. Predict nearby words, or predict the centre word from its neighbours, and useful geometry falls out.</p>
+    <p class="lead">The distributional idea: words that appear in similar contexts tend to mean similar things. word2vec turned that into a training task. Predict nearby words, or predict the center word from its neighbors, and useful geometry falls out.</p>
     <div class="card">
       <div class="seg teal" id="w2vseg">
         <button data-action="w2vmode" data-val="skip">Skip-gram</button>
@@ -888,7 +888,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   <section class="panel" data-panel="3">
     <p class="kicker">Step 04 · Geometry</p>
     <h2 id="nearby-means-related">Nearby means related</h2>
-    <p class="lead">Once tokens are points, similarity becomes geometry. Cosine similarity compares direction, neighbours reveal clusters, and some directions behave like semantic axes. <a href="../math/#calculus" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 covers dot products and cosine →</a> Tap a word:</p>
+    <p class="lead">Once tokens are points, similarity becomes geometry. Cosine similarity compares direction, neighbors reveal clusters, and some directions behave like semantic axes. <a href="../math/#calculus" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 0 covers dot products and cosine →</a> Tap a word:</p>
     <div class="card">
       <div class="chips" id="embchips"></div>
       <div class="map" id="embmap" style="margin-top:14px"></div>
@@ -1018,7 +1018,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <div class="card"><div class="shapes">
       <div class="row"><b>Cosine</b><div><code>a · b / (|a| |b|)</code><span>Direction similarity from −1 to 1. Magnitude often tracks frequency and confidence, so cosine removes scale before comparing meaning.</span></div></div>
       <div class="row"><b>Dimension</b><div><code>d is feature room</code><span>More dimensions can separate more senses and relations, but every token row and output score gets wider. Width is shared with the whole residual stream in a Transformer.</span></div></div>
-      <div class="row"><b>Sparse updates</b><div><code>only seen rows move</code><span>A batch updates embedding rows for tokens present in that batch. Frequent tokens get many updates. Rare tokens can remain noisy, which is one source of glitch behavior.</span></div></div>
+      <div class="row"><b>Sparse updates</b><div><code>sparse lookup, dense head</code><span>The lookup gradient touches embedding rows for tokens present in that batch; the output-head softmax gradient is dense over vocabulary rows, and with tied embeddings both paths write into the same table. Frequent tokens get many updates. Rare tokens can remain noisy, which is one source of glitch behavior.</span></div></div>
       <div class="row"><b>Tying</b><div><code>output head = Eᵀ</code><span>Tying input and output embeddings can save V × d parameters and often helps smaller models. Larger models may untie them for extra capacity.</span></div></div>
     </div></div>
   </div>
@@ -1044,11 +1044,11 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <p class="kicker">Deep dive 2 · word2vec</p>
       <h3 id="prediction-as-a-geometry-machine">Prediction as a geometry machine</h3>
       <div class="card"><div class="shapes">
-        <div class="row"><b>Skip-gram</b><div><code>centre → context</code><span>Given “cat”, predict nearby words such as “sat” and “mat”. Works well for rare words because each occurrence creates several training pairs.</span></div></div>
-        <div class="row"><b>CBOW</b><div><code>context → centre</code><span>Average nearby vectors and predict the missing centre. Faster and smoother, often weaker for rare words.</span></div></div>
+        <div class="row"><b>Skip-gram</b><div><code>center → context</code><span>Given “cat”, predict nearby words such as “sat” and “mat”. Works well for rare words because each occurrence creates several training pairs.</span></div></div>
+        <div class="row"><b>CBOW</b><div><code>context → center</code><span>Average nearby vectors and predict the missing center. Faster and smoother, often weaker for rare words.</span></div></div>
         <div class="row"><b>Negative sampling</b><div><code>real pair vs impostors</code><span>Score a true pair high and random pairs low. This approximates the full softmax over vocabulary at a fraction of the cost.</span></div></div>
       </div></div>
-      <div class="deep-explain"><div class="panel"><h4 id="what-the-dot-product-learns">What the dot product learns</h4><p>A high dot product means “these tokens plausibly occur together.” Training adjusts vectors until real contexts align and random contexts do not.</p><p>Similarity between centre vectors emerges because tokens with similar context distributions need similar dot products with many context vectors.</p></div><div class="panel"><h4 id="window-size-is-a-meaning-dial">Window size is a meaning dial</h4><p>Small windows emphasize syntax and local substitutes. Larger windows capture topic and broader association.</p><p>There is no single true embedding. The objective defines what similarity means.</p></div></div>
+      <div class="deep-explain"><div class="panel"><h4 id="what-the-dot-product-learns">What the dot product learns</h4><p>A high dot product means “these tokens plausibly occur together.” Training adjusts vectors until real contexts align and random contexts do not.</p><p>Similarity between center vectors emerges because tokens with similar context distributions need similar dot products with many context vectors.</p></div><div class="panel"><h4 id="window-size-is-a-meaning-dial">Window size is a meaning dial</h4><p>Small windows emphasize syntax and local substitutes. Larger windows capture topic and broader association.</p><p>There is no single true embedding. The objective defines what similarity means.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -1064,12 +1064,12 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 
     <section class="deepsec">
       <p class="kicker">Deep dive 4 · Geometry</p>
-      <h3 id="neighbours-directions-and-caveats">Neighbours, directions and caveats</h3>
+      <h3 id="neighbors-directions-and-caveats">Neighbors, directions and caveats</h3>
       <div class="deep-explain">
         <div class="panel"><h4 id="features-are-directions">Features are directions</h4><p>Individual coordinates rarely mean one clean thing. Useful features are often directions across many coordinates, and one direction can participate in several features.</p></div>
-        <div class="panel"><h4 id="anisotropy">Anisotropy</h4><p>Real embedding spaces are not evenly spread. Vectors may occupy a narrow cone, making raw cosine similarities inflated. Centering or whitening can change neighbour rankings.</p></div>
-        <div class="panel" id="analogy-arithmetic"><h4 id="analogy-arithmetic-analogy-arithmetic">Analogy arithmetic</h4><p>King − man + woman ≈ queen works when gender and royalty directions compose cleanly. Many analogies fail, and nearest-neighbour search can hide how weak the result is.</p></div>
-        <div class="panel"><h4 id="bias-is-geometry-too">Bias is geometry too</h4><p>Embeddings learn associations from data, including stereotypes. The same geometry that makes neighbours useful can encode social bias in directions and clusters.</p></div>
+        <div class="panel"><h4 id="anisotropy">Anisotropy</h4><p>Real embedding spaces are not evenly spread. Vectors may occupy a narrow cone, making raw cosine similarities inflated. Centering or whitening can change neighbor rankings.</p></div>
+        <div class="panel" id="analogy-arithmetic"><h4 id="analogy-arithmetic-analogy-arithmetic">Analogy arithmetic</h4><p>King − man + woman ≈ queen works when gender and royalty directions compose cleanly. Many analogies fail, and nearest-neighbor search can hide how weak the result is.</p></div>
+        <div class="panel"><h4 id="bias-is-geometry-too">Bias is geometry too</h4><p>Embeddings learn associations from data, including stereotypes. The same geometry that makes neighbors useful can encode social bias in directions and clusters.</p></div>
       </div>
     </section>
 
@@ -1120,7 +1120,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <a href="https://aclanthology.org/D14-1162/" target="_blank" rel="noopener"><span class="paper-year">2014</span><span><span class="paper-title">GloVe: Global Vectors for Word Representation ↗</span><span class="paper-authors">Pennington, Socher and Manning</span><span class="paper-why">Connected embedding dot products to global co-occurrence ratios.</span><span class="paper-read"><b>How to read it:</b> Read the ratio intuition and weighted least-squares objective.</span></span></a>
       <a href="https://arxiv.org/abs/1607.04606" target="_blank" rel="noopener"><span class="paper-year">2016</span><span><span class="paper-title">Enriching Word Vectors with Subword Information ↗</span><span class="paper-authors">Bojanowski et al.</span><span class="paper-why">FastText built word vectors from character n-grams, helping rare and unseen words.</span><span class="paper-read"><b>How to read it:</b> Read the subword model and morphology results.</span></span></a>
       <a href="https://arxiv.org/abs/1802.05365" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">Deep Contextualized Word Representations ↗</span><span class="paper-authors">Peters et al.</span><span class="paper-why">ELMo showed representations should depend on the sentence, not just the word type.</span><span class="paper-read"><b>How to read it:</b> Read the bidirectional language model and layer mixing.</span></span></a>
-      <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">BERT: Pre-training of Deep Bidirectional Transformers ↗</span><span class="paper-authors">Devlin et al.</span><span class="paper-why">Contextual Transformer representations became a general language platform.</span><span class="paper-read"><b>How to read it:</b> Read input embeddings, masked language modelling and fine-tuning.</span></span></a>
+      <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener"><span class="paper-year">2018</span><span><span class="paper-title">BERT: Pre-training of Deep Bidirectional Transformers ↗</span><span class="paper-authors">Devlin et al.</span><span class="paper-why">Contextual Transformer representations became a general language platform.</span><span class="paper-read"><b>How to read it:</b> Read input embeddings, masked language modeling and fine-tuning.</span></span></a>
     </div>
   </section>
 
@@ -1154,7 +1154,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
   ];
   function tokenByWord(w){return TOKENS.find(function(t){return t.w===w;})||TOKENS[0];}
   function cosine(a,b){var d=0,na=0,nb=0;for(var i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return d/Math.sqrt(na*nb);}
-  function neighbours(w){var t=tokenByWord(w);return TOKENS.filter(function(x){return x.w!==w;}).map(function(x){return {w:x.w,s:cosine(t.v,x.v)};}).sort(function(a,b){return b.s-a.s;}).slice(0,2);}
+  function neighbors(w){var t=tokenByWord(w);return TOKENS.filter(function(x){return x.w!==w;}).map(function(x){return {w:x.w,s:cosine(t.v,x.v)};}).sort(function(a,b){return b.s-a.s;}).slice(0,2);}
   var HISTORY=[
     ["1954","Meaning from company","Zellig Harris formalizes distributional structure: words with similar distributions tend to have similar meanings. The slogan becomes famous through Firth: you shall know a word by the company it keeps."],
     ["2003","Embeddings inside a language model","Bengio and colleagues learn word vectors as part of a neural language model. Similar words get similar vectors, so the model can generalize to unseen word sequences."],
@@ -1179,10 +1179,10 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     document.getElementById("lookupformula").textContent="one-hot(id "+sel.id+") × E = E["+sel.id+"] = ["+sel.v.map(function(v){return v.toFixed(2);}).join(", ")+"]";
     document.querySelectorAll("#w2vseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.w2vmode);});
     document.getElementById("w2vview").innerHTML=S.w2vmode==="skip"
-      ? '<div class="flow"><div class="box"><b>cat</b><span>centre</span></div><span class="arrow">→</span><div class="box"><b>the · sat · mat</b><span>predict context</span></div></div><p class="small"><b>Skip-gram:</b> one centre token creates several prediction tasks. Rare words benefit because every occurrence still teaches the model.</p>'
-      : '<div class="flow"><div class="box"><b>the · sat · mat</b><span>average context</span></div><span class="arrow">→</span><div class="box"><b>cat</b><span>predict centre</span></div></div><p class="small"><b>CBOW:</b> context vectors are averaged to predict the missing word. Fast and smooth, but the average can blur rare-word detail.</p>';
+      ? '<div class="flow"><div class="box"><b>cat</b><span>center</span></div><span class="arrow">→</span><div class="box"><b>the · sat · mat</b><span>predict context</span></div></div><p class="small"><b>Skip-gram:</b> one center token creates several prediction tasks. Rare words benefit because every occurrence still teaches the model.</p>'
+      : '<div class="flow"><div class="box"><b>the · sat · mat</b><span>average context</span></div><span class="arrow">→</span><div class="box"><b>cat</b><span>predict center</span></div></div><p class="small"><b>CBOW:</b> context vectors are averaged to predict the missing word. Fast and smooth, but the average can blur rare-word detail.</p>';
     document.getElementById("embchips").innerHTML=TOKENS.map(function(t){return '<button data-action="emb" data-val="'+t.w+'" class="'+(t.w===S.emb?"on":"")+'">'+t.w+'</button>';}).join("");
-    var near=neighbours(S.emb);
+    var near=neighbors(S.emb);
     document.getElementById("embmap").innerHTML='<div class="axis" style="left:50%;top:0;width:1.5px;height:100%"></div><div class="axis" style="top:50%;left:0;height:1.5px;width:100%"></div>'+TOKENS.map(function(t){var cls=t.w===S.emb?"on":(near.some(function(n){return n.w===t.w;})?"near":"");return '<span class="pt '+cls+'" style="left:'+t.x+'%;top:'+t.y+'%">'+t.w+'</span>';}).join("");
     document.getElementById("embnote").textContent="Nearest by cosine in the hand-set 4D tour vectors: "+near.map(function(n){return n.w+" ("+n.s.toFixed(2)+")";}).join(" and ")+". The map is squashed to 2D for display.";
     document.querySelectorAll("#bankseg button").forEach(function(b){b.classList.toggle("on",b.dataset.val===S.bank);});

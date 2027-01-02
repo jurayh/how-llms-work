@@ -491,7 +491,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -567,7 +567,7 @@
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1140,7 +1140,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <p class="lead">Judges scale subjective grading, but they import preferences: longer, more confident, better formatted, first-position, self-similar or rubric-pleasing answers can win without being better.</p>
 <div class="sysgrid"><div class="sysbox"><b>Rubric</b><span>Define dimensions, anchors and failure examples. Separate correctness, completeness, style and safety.</span></div><div class="sysbox"><b>Pairwise</b><span>Comparisons are easier than absolute scores, but order and ties must be handled.</span></div><div class="sysbox"><b>Human agreement</b><span>Report agreement with adjudicated human labels, by slice. Cohen kappa adjusts for chance agreement.</span></div><div class="sysbox"><b>Flip tests</b><span>Swap order, paraphrase, pad length, change formatting. A stable judge should mostly keep its verdict.</span></div></div>
 <div class="card"><h3 id="judge-flip-arithmetic">Judge flip arithmetic</h3><p class="readout">Observed win rate = true win rate x (1 - flip) + (1 - true win rate) x flip</p><p class="small">If A truly wins 60 percent and the judge flips 15 percent of verdicts, observed wins fall to 57 percent. Noise compresses gaps toward 50 percent. Bias can do worse: it can move the gap in a preferred direction. The lab computes this live.</p></div>
-<p><b>Calibration protocol:</b> build a human-labelled gold set, blind model identity, randomize order, use multiple judges or seeds for high stakes, audit rationales against evidence, and revalidate whenever judge model, rubric or answer style changes.</p></section>
+<p><b>Calibration protocol:</b> build a human-labeled gold set, blind model identity, randomize order, use multiple judges or seeds for high stakes, audit rationales against evidence, and revalidate whenever judge model, rubric or answer style changes.</p></section>
 
 <section class="panel" data-panel="4" id="harness"><p class="kicker">05 · Harness and statistics</p><h2 id="fair-comparison-is-an-experimental-design">Fair comparison is an experimental design</h2>
 <p class="lead">The <b>harness</b> is everything around the model: prompt, tools, retrieval, effort, temperature, attempts, timeout, retries, sandbox and grader. Change the harness and you changed the system.</p>

@@ -494,7 +494,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -1009,7 +1009,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <button data-action="prefill" data-val="3">Book</button>
       </div>
       <div id="prefillview"></div>
-      <p class="small">Arithmetic: prefill costs about <b>2P FLOPs per prompt token</b> (one multiply-add per weight, counted as 2 FLOPs), so a T-token prompt costs about 2PT, ignoring attention (grows with T squared) and small extras. Times assume about 200 useful TFLOPs per second, a stated assumption. Anatomy shelf opens prefill up. Notation: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
+      <p class="small">Arithmetic: prefill costs about <b>2P FLOPs per prompt token</b> (one multiply-add per weight, counted as 2 FLOPs), so a T-token prompt costs about 2PT, ignoring attention (grows with T squared) and small extras. Times assume about 200 useful TFLOP/s per second, a stated assumption. Anatomy shelf opens prefill up. Notation: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
     </div>
     <div class="takeaway">Prefill is <b>compute-bound</b>: the GPU math units are the bottleneck, so bigger prompts scale linearly in time until attention makes it worse.</div>
   </section>
@@ -1056,7 +1056,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       <div class="segbar" role="img" aria-label="Prefix miss prefills the entire prompt"><div class="miss">Miss: prefill the entire prompt from scratch</div><div class="sam">Token 1</div></div>
       <p class="cap">Same first token, very different TTFT. Match must be exact, token and position; one early change turns the rest into a miss. Growth shape (cliff, then steps) is in the <a href="#kv-cache-growth-a-cliff-then-steps">anatomy shelf</a>.</p></div>
     </div>
-    <div class="deep-explain"><div class="panel" id="kv-cache-why-q"><h4 id="why-k-and-v-never-q">Why K and V, never Q</h4><p>Each decode step brings one fresh query, used once; past Q already asked its question and no future token looks it up. Past K and V are read by every future query, so they are worth storing. Causal masking means token 6 cannot change token 5 key or value. W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> are frozen; Q, K, V and the cache are dynamic per request. Prefill writes K/V for the prompt in parallel; decode appends one pair per token. GQA, MQA and MLA shrink stored bytes. <a href="../transformer/#kv-cache-plain" style="color:var(--coral);font-weight:700">KV cache plainly in Chapter 3 →</a> · <a href="../pretraining/#training-t" style="color:var(--coral);font-weight:700">Training T, no cache reuse →</a></p></div></div>
+    <div class="deep-explain"><div class="panel" id="kv-cache-why-q"><h4 id="why-k-and-v-never-q">Why K and V, never Q</h4><p>Each decode step brings one fresh query, used once; past Q already asked its question and no future token looks it up. Past K and V are read by every future query, so they are worth storing. Causal masking means token 6 cannot change token 5 key or value. W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> are frozen; Q, K, V and the cache are dynamic per request. Prefill writes K/V for the prompt in parallel; decode appends one pair per token. Grouped-query attention (GQA), multi-query attention (MQA) and multi-head latent attention (MLA) shrink stored bytes. <a href="../transformer/#kv-cache-plain" style="color:var(--coral);font-weight:700">KV cache plainly in Chapter 3 →</a> · <a href="../pretraining/#training-t" style="color:var(--coral);font-weight:700">Training T, no cache reuse →</a></p></div></div>
       <div class="takeaway">The KV cache trades <b>memory for recompute</b>. Prefix caching trades the same memory across requests. Context length is therefore a memory budget before it is a quality feature.</div>
   </section>
 
@@ -1072,7 +1072,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <button data-action="batch" data-val="3">B = 128</button>
       </div>
       <div id="batchview"></div>
-      <p class="small">Illustrative model: 8B bf16, step time 8 ms at B = 1, growing as 8 × (1 + B/48) ms. Throughput climbs steeply, per-user speed sags gently, then both bend.</p>
+      <p class="small">Illustrative model: 8B bf16, step time 8 ms at B = 1, growing as 8 × (1 + (B−1)/48) ms. Throughput climbs steeply, per-user speed sags gently, then both bend.</p>
       <div class="diag"><h4 id="batching-seats-over-time-continuous-batching">Batching seats over time, continuous batching</h4>
       <div class="seats" role="img" aria-label="Sequences join and leave the batch at decode step boundaries"><div class="srow"><span>Seq A</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="srow"><span>Seq B</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i></div><div class="srow"><span>Seq C</span><i class=""></i><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i><i class=""></i></div><div class="srow"><span>Seq D</span><i class=""></i><i class="join"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="done"></i><i class=""></i></div></div>
       <div class="legend2"><span><i style="background:var(--teal)"></i>Decoding in this step</span><span><i style="background:var(--violet)"></i>Joins (prefill first)</span><span><i style="background:var(--coral)"></i>Finishes, seat frees</span></div>
@@ -1168,7 +1168,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <p class="kicker">Diagrams</p>
     <h2 id="prefill-up-close">Prefill, up close</h2>
     <p class="intro"><button class="btn" data-action="animtoggle" id="animbtn" aria-pressed="false">Pause diagram animation</button></p>
-    <p class="intro">Parallel does not mean free or unordered. Numbers use an 8B shape: P = 8 billion, L = 32, d = 4,096, 8 KV heads, bf16 KV at 128 KiB per token, 200 useful TFLOPs, 2 TB/s. Stated assumptions, not benchmarks.</p>
+    <p class="intro">Parallel does not mean free or unordered. Numbers use an 8B shape: P = 8 billion, L = 32, d = 4,096, 8 KV heads, bf16 KV at 128 KiB per token, 200 useful TFLOP/s, 2 TB/s. Stated assumptions, not benchmarks.</p>
 
     <div class="deepsec">
       <h3 id="1-the-parallel-matrix-tokens-across-layers-down">1 · The parallel matrix: tokens across, layers down</h3>
@@ -1203,7 +1203,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <div class="flowboxes">
           <div class="fb"><b>More tokens</b><span>T grows: a document, a codebase, a book</span></div><span class="arr">→</span>
           <div class="fb teal"><b>More parallel work</b><span>Dense math grows as 2PT, attention as T²</span></div><span class="arr">→</span>
-          <div class="fb"><b>Fixed GPU rate</b><span>200 useful TFLOPs here, however wide the matrices get</span></div><span class="arr">→</span>
+          <div class="fb"><b>Fixed GPU rate</b><span>200 useful TFLOP/s here, however wide the matrices get</span></div><span class="arr">→</span>
           <div class="fb coral"><b>Later token 1</b><span>Nothing streams until the whole prompt is read</span></div>
         </div>
         <p class="small" style="margin-top:12px">Parallel means well used, not free: double T, dense math doubles, attention roughly quadruples. A 131k book is seconds of reading and about 16 GiB of KV for this shape, beside weights and other requests.</p>
@@ -1270,7 +1270,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <div class="legend2"><span><i style="background:var(--coral)"></i>Weight bytes read per step, shared by the batch</span><span><i style="background:var(--teal)"></i>KV bytes read per step, grows with context and batch</span></div><p class="small" id="dcabnote"></p>
         <div class="stats" id="dcastats" style="margin-top:14px"></div>
         <p class="small" id="dcanote"></p>
-        <p class="small">Assumptions: 8B, bf16 weights 16 GB, 2 TB/s, prompt prefilled at 2,048 tokens, KV 128 KiB per token per sequence. Bandwidth floor is about <b>8 ms</b> per step before KV reads and overhead; shared model adds (1 + B/48) growth. Arithmetic intensity near 1 FLOP per byte at B = 1 starves math units; prefill intensity is near T, batching raises decode toward B.</p>
+        <p class="small">Assumptions: 8B, bf16 weights 16 GB, 2 TB/s, prompt prefilled at 2,048 tokens, KV 128 KiB per token per sequence. Bandwidth floor is about <b>8 ms</b> per step before KV reads and overhead; shared model adds (1 + (B−1)/48) growth. Arithmetic intensity near 1 FLOP per byte at B = 1 starves math units; prefill intensity is near T, batching raises decode toward B.</p>
       </div>
       <div class="deep-explain">
         <div class="panel"><h4 id="why-output-length-dominates">Why output length dominates</h4><p>Prefill is paid once; decode once per output token. A 1,000-token answer at 8 ms TPOT is 8 seconds and about 16 TB of weight reads for one sequence. Verbose and reasoning-heavy answers are latency multipliers.</p></div>
@@ -1371,7 +1371,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <section class="deep" id="lab">
     <p class="kicker">Hands on</p>
     <h2 id="inference-lab">Inference lab</h2>
-    <p class="intro">Five calculators, one imaginary GPU: 200 useful TFLOPs, 2 TB/s, 80 GiB. Move knobs; watch which clock complains.</p>
+    <p class="intro">Five calculators, one imaginary GPU: 200 useful TFLOP/s, 2 TB/s, 80 GiB. Move knobs; watch which clock complains.</p>
 
 
     <div class="deepsec" id="workload-challenge">
@@ -1421,7 +1421,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <div class="tl-legend" id="tllegend"></div>
         <div class="stats" id="tlstats"></div>
         <p class="small" id="tlnote"></p>
-        <p class="small">Assumptions: prefill 2P FLOPs per token at 200 TFLOPS; decode streams bf16 weights at 2 TB/s with (1 + B/48) step growth; no queueing. A 70B bf16 model does not fit one 80 GiB GPU: read it as a small cluster acting as one device.</p>
+        <p class="small">Assumptions: prefill 2P FLOPs per token at 200 TFLOP/s; decode streams bf16 weights at 2 TB/s with (1 + (B−1)/48) step growth; no queueing. A 70B bf16 model does not fit one 80 GiB GPU: read it as a small cluster acting as one device.</p>
       </div>
     </div>
 
@@ -1511,7 +1511,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <p class="intro">Five formulas price most decisions. P parameters, B sequences, T tokens, d width. Full symbols: <a href="../transformer/#notation" style="color:var(--coral);font-weight:700">Chapter 3</a>.</p>
     <div class="card"><div class="shapes">
       <div class="row"><b>Decode cap</b><div><code>tokens/s ≤ bandwidth / weight bytes</code><span>8B bf16: 16 GB, cap near 125 tokens/s at 2 TB/s. Int4: near 500. Batching shares the stream.</span></div></div>
-      <div class="row"><b>Prefill cost</b><div><code>O(L(Td² + T²d)), about 2PT + 2LT²d FLOPs</code><span>8B: about 16 GFLOPs per prompt token; 8k prompt about 131 TFLOPs, roughly 0.65 s at 200 TFLOPS. Attention term is small at chat length, serious at book length.</span></div></div>
+      <div class="row"><b>Prefill cost</b><div><code>O(L(Td² + T²d)), about 2PT + 2LT²d FLOPs</code><span>8B: about 16 GFLOPs per prompt token; 8k prompt about 131 TFLOPs for the dense term alone, roughly 0.74 s at 200 TFLOP/s once the attention term (about 18 TFLOPs) is added. Attention term is small at chat length, serious at book length.</span></div></div>
       <div class="row"><b>Decode cost</b><div><code>O(L(d² + Td)) per token, about 2P FLOPs plus cache attention</code><span>Same FLOPs as one prefill token, but math units idle while weights stream. Intensity near 1 in decode, near T in prefill.</span></div></div>
       <div class="row"><b>KV rent</b><div><code>2 · L · h_kv · d_head · T · B · bytes</code><span>128 KiB per token for that shape; one 128k sequence holds about 16 GiB, as much as bf16 weights. See <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700">field marks</a>.</span></div></div>
       <div class="row"><b>Cost per million</b><div><code>GPU $/hour ÷ (tokens/s × 3600) × 1,000,000</code><span>$2/hour at 4,000 output tokens/s is about $0.14 per million, before idle time and margin. Utilization is the silent multiplier.</span></div></div>
@@ -1663,7 +1663,7 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
     <a href="../post-training/"><small>Previous · Chapter 7</small><b>← Post-training</b></a>
     <a class="pager-next" href="../reasoning/"><small>Next · Chapter 9</small><b>Reasoning →</b><span class="bridge">Serving priced every token. Next, deciding how many thinking tokens to buy.</span></a>
   </nav>
-  <p class="fineprint">Tour and lab numbers are computed live from the stated assumptions beside each calculator: one imaginary GPU, 200 useful TFLOPs, 2 TB/s bandwidth, bf16 unless labelled. They teach shape and scale, not a benchmark of any real system. KV-per-token figures follow published model shapes from Chapter 3 field marks.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Field marks</a> · <a href="../training/#sampling" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 5 · Sampling</a></p>
+  <p class="fineprint">Tour and lab numbers are computed live from the stated assumptions beside each calculator: one imaginary GPU, 200 useful TFLOP/s, 2 TB/s bandwidth, bf16 unless labeled. They teach shape and scale, not a benchmark of any real system. KV-per-token figures follow published model shapes from Chapter 3 field marks.<br><br><a href="../" style="color:var(--coral);font-weight:700;text-decoration:none">← All chapters of How LLMs Work</a> · <a href="../transformer/#field-marks" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 3 · Field marks</a> · <a href="../training/#sampling" style="color:var(--coral);font-weight:700;text-decoration:none">Chapter 5 · Sampling</a></p>
 </div>
 <script>
 (function () {
@@ -1679,7 +1679,7 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
   function secs(s){ if(s<0.001) return (s*1000).toFixed(1)+" ms"; if(s<1) return Math.round(s*1000)+" ms"; if(s<60) return s.toFixed(2)+" s"; return (s/60).toFixed(1)+" min"; }
   var TFLOPS=200e12, BW=2e12;
   function prefillRate(paramsB){ return TFLOPS/(2*paramsB*1e9); }
-  function decodeStepMs(paramsB,bytesPerParam,B){ return (paramsB*1e9*bytesPerParam/BW)*1000*(1+B/48); }
+  function decodeStepMs(paramsB,bytesPerParam,B){ return (paramsB*1e9*bytesPerParam/BW)*1000*(1+(B-1)/48); }
 
   /* MODEL:inference-workload */
   function inferenceWorkloadModel(input){
@@ -1768,7 +1768,7 @@ function parameterScalingModel(o){function one(p){var gb=p*o.bits/8;var stepMs=g
   var DECODES=[[8,2,"8B bf16","16 GB weights"],[8,0.5,"8B int4","4 GB weights"],[70,2,"70B bf16","140 GB weights"],[70,1,"70B fp8","70 GB weights"]];
   var CACHES={
     none:{title:"No KV cache: recompute everything, every token",body:"Generating token 1,000 means re-running attention over 999 past tokens to rebuild their keys and values. Work per token grows with T, total work with T². This is why naive generation demos crawl.",stat:"cost per token grows with T"},
-    kv:{title:"KV cache: store keys and values once",body:"Each token computes its own keys and values once and stores them per layer. New tokens attend over the stored cache. Cost per token becomes roughly constant in compute, paid instead in memory: about 128 KiB per token for an 8B shape.",stat:"memory for recompute, per request"},
+    kv:{title:"KV cache: store keys and values once",body:"Each token computes its own keys and values once and stores them per layer. New tokens attend over the stored cache. The matrix part of cost per token becomes roughly constant; attending over the cache still grows with T, paid in memory reads: about 128 KiB per token for an 8B shape.",stat:"memory for recompute, per request"},
     prefix:{title:"Prefix cache: share the shared beginning",body:"System prompts, tool definitions and retrieved documents repeat across requests. Their KV blocks are computed once, kept in a radix tree, and reused on exact token match. Prefill shrinks to only the new suffix.",stat:"memory for recompute, across requests"}
   };
   var BATCHES=[1,8,32,128];

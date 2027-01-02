@@ -491,7 +491,7 @@
   .challenge .verdict{font-weight:700;margin-top:10px}
   @media(max-width:640px){.telemetry{grid-template-columns:1fr 1fr}.telemetry .tele:nth-child(3){grid-column:1/-1}.telemetry b{font-size:12px}.tele-actions{grid-column:1/-1}.tele-actions button{flex:1}.challenge .opts{grid-template-columns:1fr}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -567,7 +567,7 @@
   @media(prefers-reduced-motion:reduce){.pfmatrix i,.drip i,.kvgrow .kbar i,.seats i{animation:none !important}}
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -1067,7 +1067,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <nav class="companion-links" aria-label="Chapter companions"><div class="companion-primary"><a class="companion-pill companion-solid" href="../one-pagers/11-state-of-llms.html">Open the Chapter 11 one-pager →</a><a class="companion-pill companion-outline" href="../quiz/?ch=11">? Quiz this chapter</a></div></nav>
 </header>
 
-<section class="snapshot" id="snapshot"><b>Date stamp: December 26, 2026.</b> Prices, names and benchmark tables can change after this date. “Undisclosed” means the primary source checked did not publish the value, not that it is zero or small. Vendor and secondary results are labelled as such. Scenarios are speculation, not forecasts.</section>
+<section class="snapshot" id="snapshot"><b>Date stamp: December 26, 2026.</b> Prices, names and benchmark tables can change after this date. “Undisclosed” means the primary source checked did not publish the value, not that it is zero or small. Vendor and secondary results are labeled as such. Scenarios are speculation, not forecasts.</section>
 
 <section class="card" id="eli5"><p class="kicker">ELI5</p><h2 id="rent-the-flagship-workshop-own-some-tools-or-mix-both">Rent the flagship workshop, own some tools, or mix both</h2><p class="lead">A closed frontier API rents a superb workshop: capability and convenience, but your materials enter someone else’s building and prices or rules can change. <a href="../glossary/#open-weights">Open weights</a> are tools in your own workshop: you control and can modify them, and you pay for space, power, repairs and safety. Most serious systems mix both, with verifiers before anything important.</p><p class="small"><b>Analogy limit:</b> weights copy at almost no marginal cost, and downloadable weights exclude training data, recipe and the provider’s serving and safety system unless separately released.</p></section>
 
@@ -1076,11 +1076,11 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <section id="criteria"><p class="kicker">Scope · read this before the tables</p><h2 id="inclusion-criteria-so-the-comparison-is-not-a-beauty-contest">Inclusion criteria, so the comparison is not a beauty contest</h2>
 <div class="evidence">
 <div><b>Included</b><span>Publicly available or documented by Dec 26, 2026; a major family, shown by a representative tier, not every variant.</span></div>
-<div><b>Evidence order</b><span>Provider docs and model cards first, independent measurement next, vendor tables labelled, secondary only where flagged.</span></div>
+<div><b>Evidence order</b><span>Provider docs and model cards first, independent measurement next, vendor tables labeled, secondary only where flagged.</span></div>
 <div><b>Excluded</b><span>Rumored or unreleased models, duplicate checkpoints, pure media generators, narrow specialists.</span></div>
 <div><b>No naked ranking</b><span>No league table: leading one task can still lose on cost, latency, privacy, recall, tools or control.</span></div>
 </div>
-<p>Main table: OpenAI, Anthropic, Google, Meta, Mistral, Qwen, DeepSeek, primary sources checked where linked. Qwen architecture, Glimmer 1.5 and some Gemini tier names remain secondary or model-card-mirror reporting, labelled not primary-verified. The watchlist (xAI/SpaceXSI, Kimi, MiniMax, Thinking Machines) avoids omitting major families without pretending every spec is verified.</p></section>
+<p>Main table: OpenAI, Anthropic, Google, Meta, Mistral, Qwen, DeepSeek, primary sources checked where linked. Qwen architecture, Glimmer 1.5 and some Gemini tier names remain secondary or model-card-mirror reporting, labeled not primary-verified. The watchlist (xAI/SpaceXSI, Kimi, MiniMax, Thinking Machines) avoids omitting major families without pretending every spec is verified.</p></section>
 
 <nav class="steps" aria-label="Chapter 11 tour">
 <button data-step="0" class="on"><span class="no">01</span>Families</button>
@@ -1186,14 +1186,14 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 </tbody></table></div>
 </section>
 
-<section class="panel" data-panel="5" id="scenarios"><p class="kicker">06 · Scenarios</p><h2 id="2027-scenarios-labelled-as-speculation">2027 scenarios, labelled as speculation</h2><p class="lead">No single forecast is earned by the evidence. These scenarios separate assumptions so future releases can prove them wrong.</p>
+<section class="panel" data-panel="5" id="scenarios"><p class="kicker">06 · Scenarios</p><h2 id="2027-scenarios-labeled-as-speculation">2027 scenarios, labeled as speculation</h2><p class="lead">No single forecast is earned by the evidence. These scenarios separate assumptions so future releases can prove them wrong.</p>
 <div class="scenarios">
 <div class="scenario"><b>Base case: routing wins</b><span>Efficient tiers absorb volume; routing and verifiers standardize. Signpost: cost per successful task falls faster than token price.</span></div>
 <div class="scenario"><b>Faster agents</b><span>Checkable long-horizon work improves; agents take larger tasks. Signpost: horizons rise without reliability collapsing.</span></div>
 <div class="scenario"><b>Open catch-up</b><span>Small open models reach older frontier levels on laptops. Signpost: lag shrinks on factual recall, not only coding.</span></div>
 <div class="scenario"><b>Constraint case</b><span>Compute, energy, data rights, safety gates or regulation slow releases. Signpost: staged rollouts, redirects, delayed weights.</span></div>
 </div>
-<p>Epoch’s mid-2027 laptop projection (Claude Fable 5 level) and METR’s naive 200-hour horizon around July 2027 are extrapolations with wide uncertainty. Signposts to test, not dates to plan around.</p>
+<p>Epoch’s mid-2027 laptop projection (Claude Fable 5 level) and METR’s naive extrapolation toward a roughly 110-hour horizon around July 2027 (27 hours doubling every 3.6 months) are extrapolations with wide uncertainty. Signposts to test, not dates to plan around.</p>
 <div class="takeaway"><b>What would change the conclusion?</b> Independent evals on your tasks, published weights and licenses, stable prices, measured latency, failure cost. Not press-release adjectives.</div>
 </section>
 
@@ -1242,7 +1242,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
 <details class="optional-shelf" id="optional-shelf-1"><summary>Deep shelf · scale caveats<span>Emergence, theory-of-mind controls and metric mirages.</span></summary>
 <section class="deep" id="scale-caveats"><p class="kicker">Scale caveats</p><h2 id="emergence-theory-of-mind-and-metric-mirages">Emergence, theory of mind, and metric mirages</h2><div class="grid2"><div class="card"><h3 id="emergence-can-be-real-or-measured-into-existence">Emergence can be real or measured into existence</h3><p class="small">Abilities can jump when several subskills must all be right at once. But threshold metrics manufacture cliffs: exact-match jumps while log probability improves smoothly. Demand continuous metrics, calibration and multiple prompts before calling it emergent.</p></div><div class="card"><h3 id="theory-of-mind-tests-need-controls">Theory-of-mind tests need controls</h3><p class="small">False-belief stories yield to heuristics, templates and pragmatic cues. Strong claims need counterfactuals, renamed entities, reordered wording, non-social controls and human baselines. Passing shows behavior under that prompt, not human-like belief representation.</p></div></div><p class="small">Scale buys smoother probabilities and better recovery. It settles neither understanding nor reliability. Date-stamp claims; separate score, mechanism and deployment success.</p></section>
 </details>
-<section id="further-reading"><p class="kicker">Further reading · sources for this snapshot</p><h2 id="primary-first-independent-second-secondary-labelled">Primary first, independent second, secondary labelled</h2>
+<section id="further-reading"><p class="kicker">Further reading · sources for this snapshot</p><h2 id="primary-first-independent-second-secondary-labeled">Primary first, independent second, secondary labeled</h2>
 <ul class="source-list">
 <li><a href="https://openai.com/index/introducing-gpt-6-1-sol/">OpenAI, Introducing GPT-6.1 Sol</a>: tier prices, vendor claims, checked Dec 26, 2026.</li>
 <li><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">Anthropic, Claude Opus 5.6 and Sonnet 5.6</a>: vendor table, safeguards, relative pricing.</li>

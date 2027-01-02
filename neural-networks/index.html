@@ -411,7 +411,7 @@
   }
 .site-nav{grid-template-columns:repeat(10,minmax(0,1fr))}@media(max-width:640px){.site-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px}.site-nav a{min-width:0;font-size:10px;padding:4px 2px;white-space:nowrap}.site-nav .nav-num{font-size:8.5px;margin-right:2px}[id]{scroll-margin-top:150px}}
 
-  /* Top nav: short labels so no label spills into its neighbour at phone widths.
+  /* Top nav: short labels so no label spills into its neighbor at phone widths.
      Full chapter names live in title and aria-label on each link. */
   .site-nav { grid-template-columns:repeat(10,minmax(0,1fr)); }
   .site-nav a { min-width:0; overflow:hidden; white-space:nowrap; }
@@ -426,7 +426,7 @@
   @media (max-width:380px) { .site-nav a { font-size:10.5px; } }
 
   /* Options tables: one legend everywhere. Teal common now, amber niche,
-     violet research, grey historical. Pros teal edge, cons coral edge. */
+     violet research, gray historical. Pros teal edge, cons coral edge. */
   .optwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 4px;border:1px solid var(--border);border-radius:14px}
   .opttable{border-collapse:collapse;min-width:780px;width:100%;font-size:13.5px;line-height:1.5}
   .opttable th{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--coral);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
@@ -972,10 +972,10 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     <div class="deep-explain">
       <div class="panel"><h4 id="local-rule-global-blame">Local rule, global blame</h4><p>Every operation knows two things: how its output responded to each input, and how much blame arrived from downstream. Multiply them and blame flows one step backward. No layer needs to know the whole network.</p></div>
       <div class="panel"><h4 id="why-reverse-mode-is-the-trick">Why reverse mode is the trick</h4><p>Perturbing each weight separately would need one forward pass per parameter. Backprop gets every gradient in roughly one extra backward pass, because the loss is one number and blame can be shared and reused.</p></div>
-      <div class="panel"><h4 id="credit-assignment-is-the-real-problem">Credit assignment is the real problem</h4><p>Hidden units have no target of their own. Backprop invents one: change this unit in proportion to how much it influenced the final error. That is how features nobody labelled can emerge.</p></div>
+      <div class="panel"><h4 id="credit-assignment-is-the-real-problem">Credit assignment is the real problem</h4><p>Hidden units have no target of their own. Backprop invents one: change this unit in proportion to how much it influenced the final error. That is how features nobody labeled can emerge.</p></div>
       <div class="panel"><h4 id="depth-multiplies-sensitivities">Depth multiplies sensitivities</h4><p>Blame reaching early layers is a product of many local factors. Repeated factors below 1 vanish, above 1 explode. Residuals add an identity path whose factor is 1, giving gradients a highway through depth.</p></div>
     </div>
-    <div class="takeaway">Backprop is just the chain rule, organised. <b>Forward computes the guess; backward computes the blame; descent applies the fix.</b></div>
+    <div class="takeaway">Backprop is just the chain rule, organized. <b>Forward computes the guess; backward computes the blame; descent applies the fix.</b></div>
   </section>
 
   <section class="panel" data-panel="5">
@@ -1019,7 +1019,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
       </div>
       <p class="small" id="netnote"></p>
       <p class="small"><b>Sizing intuition.</b> Width adds bends side by side; depth composes bends on bends, which is far more efficient per parameter for structured problems. But parameters grow as width squared between hidden layers, so doubling width roughly quadruples that layer’s weights and compute. A Transformer MLP is this picture with width 11008 and depth 1, repeated 32 times with attention in between.</p>
-      <p class="small"><b>Activation intuition.</b> ReLU neurons are either off or linear, so the network is a patchwork of flat pieces; count the dark neurons, they are the patch boundaries. Tanh and sigmoid saturate: push the input hard and activations pin at their limits, gradients vanish, learning stalls. No bend at all and the whole stack collapses to one weighted sum, however deep you draw it.</p>
+      <p class="small"><b>Activation intuition.</b> ReLU neurons are either off or linear, so the network is a patchwork of linear pieces; boundaries are where a unit switches on or off. Tanh and sigmoid saturate: push the input hard and activations pin at their limits, gradients vanish, learning stalls. No bend at all and the whole stack collapses to one weighted sum, however deep you draw it.</p>
     </div>
   </div>
 
@@ -1092,7 +1092,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <p class="small"><b>RMSNorm means Root Mean Square Normalization.</b> Read the name backward: <b>square</b> every feature, take the <b>mean</b> of those squares, then take the square <b>root</b>. That gives the vector’s typical magnitude, ignoring sign. Divide every feature by that magnitude.</p>
         <div class="formula">x = [3, 4]<br>rms = sqrt((3² + 4²) / 2) = sqrt(12.5) ≈ 3.54<br>RMSNorm(x) ≈ [0.85, 1.13]</div>
         <p class="small">The direction and relative pattern stay the same. Only the overall volume changes, so a typical feature ends near size 1. A learned per-feature gain <b>γ</b> then lets the model turn selected features back up or down. Think automatic gain control on audio: keep the signal audible, do not rewrite the song.</p>
-        <p class="small">Why bother? A token vector carries direction, the relative pattern that holds meaning, and length, its overall volume. Dot products, which attention and the output head are built from, grow with length. So a vector that quietly swells through many layers starts shouting over its neighbours for no semantic reason. Dividing by RMS resets the volume before each sublayer reads the vector, so scores reflect direction. Chapter 0 Step 6 builds this from dot products and cosine, with a slider showing the output refuse to move as you scale the input.</p>
+        <p class="small">Why bother? A token vector carries direction, the relative pattern that holds meaning, and length, its overall volume. Dot products, which attention and the output head are built from, grow with length. So a vector that quietly swells through many layers starts shouting over its neighbors for no semantic reason. Dividing by RMS resets the volume before each sublayer reads the vector, so scores reflect direction. Chapter 0 Step 6 builds this from dot products and cosine, with a slider showing the output refuse to move as you scale the input.</p>
         <p class="small">Two small parts complete the formula. The learned gain <b>γ</b> (gamma) is one number per feature, trained like any other parameter, so the model can turn chosen features back up or down after the reset. The tiny <b>ε</b> (epsilon) sits inside the square root purely as a safety margin, so an all-zero vector divides by a small number instead of by zero. In full: y<sub>i</sub> = γ<sub>i</sub> · x<sub>i</sub> / sqrt(mean(x²) + ε), where x is the incoming token vector, x<sub>i</sub> its i-th feature, and y what the next sublayer reads.</p>
         <p class="small">Unlike LayerNorm, RMSNorm does not subtract the mean. It bets that controlling scale is the important part and recentering is optional, and that the mean itself may carry a little signal worth keeping. That makes it simpler and a little cheaper, and modern LLMs generally find it works as well. The honest limit: one outlier feature inflates the RMS and squeezes the rest toward zero, which the experiment below shows. Try the outlier preset.</p>
       </div>
@@ -1155,9 +1155,9 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
         <input type="range" id="epochslider" min="1" max="40" step="1" aria-label="Epochs">
         <div class="bars" id="epochbars"></div>
         <p class="small" id="epochnote"></p>
-        <p class="small">Defences: more data, dropout (randomly silencing units during training), weight decay, early stopping. Language models mostly use the first: so much text that one epoch already takes weeks, and memorisation is rarely the binding problem.</p>
+        <p class="small">Defenses: more data, dropout (randomly silencing units during training), weight decay, early stopping. Language models mostly use the first: so much text that one epoch already takes weeks, and memorization is rarely the binding problem.</p>
       </div>
-    <div class="deep-explain"><div class="panel wide"><h4 id="the-core-distinction">The core distinction</h4><p><b>Training loss asks:</b> can the model fit examples it has already seen? <b>Validation loss asks:</b> did it learn a rule that transfers to examples it has not seen? Overfitting is the gap between those answers growing.</p><p>A model can memorize by using capacity to carve tiny exceptions around individual points. The boundary looks perfect on the training set and arbitrary everywhere else. Generalization is the opposite: the simplest pattern that still explains the data.</p></div><div class="panel"><h4 id="three-knobs-one-tension">Three knobs, one tension</h4><ul><li><b>Capacity:</b> more units and depth can represent sharper boundaries.</li><li><b>Data:</b> more examples leave fewer places for exceptions to hide.</li><li><b>Training time:</b> early epochs usually learn broad structure; late epochs can polish noise.</li></ul><p>Underfitting is too little capacity or training. Overfitting is capacity spent on accidents of the sample.</p></div><div class="panel"><h4 id="why-each-defence-works">Why each defence works</h4><ul><li><b>More data</b> makes memorization harder and the true pattern cheaper.</li><li><b>Dropout</b> prevents co-adaptation by forcing redundant pathways.</li><li><b>Weight decay</b> prefers smaller, smoother solutions unless data really demands large weights.</li><li><b>Early stopping</b> keeps the broad pattern before noise fitting dominates.</li></ul></div><div class="panel wide"><h4 id="the-llm-version">The LLM version</h4><p>Frontier pretraining is usually data-limited in a different way: models may see most tokens once, so classic epoch overfitting is less central. The related risks are <b>memorization, contamination and distribution mismatch</b>. A benchmark score can rise because the model saw the test, memorized near-duplicates, or learned the benchmark style rather than the underlying skill.</p><p>That is why held-out data only counts if it is genuinely held out, and why fresh, private, behavior-level evals matter.</p></div></div>
+    <div class="deep-explain"><div class="panel wide"><h4 id="the-core-distinction">The core distinction</h4><p><b>Training loss asks:</b> can the model fit examples it has already seen? <b>Validation loss asks:</b> did it learn a rule that transfers to examples it has not seen? Overfitting is the gap between those answers growing.</p><p>A model can memorize by using capacity to carve tiny exceptions around individual points. The boundary looks perfect on the training set and arbitrary everywhere else. Generalization is the opposite: the simplest pattern that still explains the data.</p></div><div class="panel"><h4 id="three-knobs-one-tension">Three knobs, one tension</h4><ul><li><b>Capacity:</b> more units and depth can represent sharper boundaries.</li><li><b>Data:</b> more examples leave fewer places for exceptions to hide.</li><li><b>Training time:</b> early epochs usually learn broad structure; late epochs can polish noise.</li></ul><p>Underfitting is too little capacity or training. Overfitting is capacity spent on accidents of the sample.</p></div><div class="panel"><h4 id="why-each-defense-works">Why each defense works</h4><ul><li><b>More data</b> makes memorization harder and the true pattern cheaper.</li><li><b>Dropout</b> prevents co-adaptation by forcing redundant pathways.</li><li><b>Weight decay</b> prefers smaller, smoother solutions unless data really demands large weights.</li><li><b>Early stopping</b> keeps the broad pattern before noise fitting dominates.</li></ul></div><div class="panel wide"><h4 id="the-llm-version">The LLM version</h4><p>Frontier pretraining is usually data-limited in a different way: models may see most tokens once, so classic epoch overfitting is less central. The related risks are <b>memorization, contamination and distribution mismatch</b>. A benchmark score can rise because the model saw the test, memorized near-duplicates, or learned the benchmark style rather than the underlying skill.</p><p>That is why held-out data only counts if it is genuinely held out, and why fresh, private, behavior-level evals matter.</p></div></div>
     </section>
 
     <section class="deepsec">
@@ -1509,7 +1509,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
           return '<span class="pt '+cls+'" style="left:'+p[1]+'%;top:'+p[2]+'%">'+p[0]+'</span>';
         }).join("");
     document.getElementById("embnote").textContent = near.length
-      ? "Squashed to 2 dimensions for display. “"+S.emb+"” sits near "+near.join(" and ")+". Nobody placed them there by hand. Training did, because similar words predict similar neighbours."
+      ? "Squashed to 2 dimensions for display. “"+S.emb+"” sits near "+near.join(" and ")+". Nobody placed them there by hand. Training did, because similar words predict similar neighbors."
       : "Squashed to 2 dimensions for display. “"+S.emb+"” keeps its own neighbourhood.";
 
     renderDeep();
@@ -1629,7 +1629,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     svg+='<circle cx="450" cy="'+oy+'" r="25" fill="rgba(201,79,46,'+(0.12+0.68*Math.abs(pCenter-0.5)*2).toFixed(2)+')" stroke="var(--coral)" stroke-width="2.5"><title>output bias '+pg.b2.toFixed(3)+'</title></circle>';
     svg+='<text x="450" y="'+(oy+5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">p</text>';
     svg+='<text x="450" y="'+(oy+46)+'" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="ui-monospace,Menlo,monospace">b '+pg.b2.toFixed(2)+'</text>';
-    svg+='<text x="450" y="'+(oy+64)+'" text-anchor="middle" font-size="11" fill="var(--muted)">centre p '+pCenter.toFixed(2)+'</text>';
+    svg+='<text x="450" y="'+(oy+64)+'" text-anchor="middle" font-size="11" fill="var(--muted)">center p '+pCenter.toFixed(2)+'</text>';
     svg+='</svg>';
     return svg;
   }
@@ -1911,7 +1911,7 @@ body .idx svg [fill="#1d1a16"]{fill:var(--text)}
     document.getElementById("epochnote").textContent =
       S.epochs < 10 ? "Both losses fall together. The network is learning the pattern."
       : S.epochs <= 18 ? "Validation bottoms out around here. This is where early stopping would quit."
-      : "Training loss keeps falling, validation rises. The gap is memorisation.";
+      : "Training loss keeps falling, validation rises. The gap is memorization.";
   }
 
   document.addEventListener("click", function (e) {
